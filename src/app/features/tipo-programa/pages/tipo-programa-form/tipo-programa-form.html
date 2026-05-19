@@ -71,11 +71,11 @@
             mat-raised-button
             color="primary"
             type="submit"
-            [disabled]="form.invalid"
+            [disabled]="form.invalid || loading()"
             class="btn-guardar"
           >
-            <mat-icon>{{ idEditando ? 'edit' : 'save' }}</mat-icon>
-            {{ idEditando ? 'Actualizar Registro' : 'Guardar Nuevo' }}
+            <mat-icon>{{ loading() ? 'hourglass_empty' : (idEditando ? 'edit' : 'save') }}</mat-icon>
+            {{ loading() ? (idEditando ? 'Actualizando...' : 'Guardando...') : (idEditando ? 'Actualizar Registro' : 'Guardar Nuevo') }}
           </button>
         </div>
 
