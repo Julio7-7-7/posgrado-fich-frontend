@@ -1,49 +1,54 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-// Material Imports
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider'; // <-- Agregado para solucionar el NG8001
-import { MatIconModule } from '@angular/material/icon';       // <-- Agregado para los <mat-icon> del HTML
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 
 import { TipoProgramaService } from '../../services/tipo-programa.service';
+import { TipoProgramaCreate } from '../../models/tipo-programa.model';
 
 @Component({
   selector: 'app-tipo-programa-form',
   standalone: true,
   imports: [
-    CommonModule, 
-    ReactiveFormsModule, 
+    CommonModule,
+    ReactiveFormsModule,
     RouterLink,
-    MatFormFieldModule, 
-    MatInputModule, 
-    MatSelectModule, 
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
     MatButtonModule,
     MatCardModule,
-    MatDividerModule, // <-- Incluido en los imports del componente
-    MatIconModule     // <-- Incluido en los imports del componente
+    MatDividerModule,
+    MatIconModule,
+    MatSnackBarModule,
   ],
   templateUrl: './tipo-programa-form.html',
   styleUrl: './tipo-programa-form.css'
 })
 export class TipoProgramaFormComponent implements OnInit {
-  // Inyecciones modernas
   private fb = inject(FormBuilder);
   private service = inject(TipoProgramaService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private snackbar = inject(MatSnackBar);
+  private destroyRef = inject(DestroyRef);
 
   form: FormGroup;
   idEditando: number | null = null;
+  loading = signal(false);
+  cargandoDatos = signal(false);
 
   constructor() {
-    // Definimos la estructura del formulario y sus validaciones
     this.form = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
       estado: ['activo', Validators.required],
@@ -52,7 +57,6 @@ export class TipoProgramaFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Verificamos si la URL trae un ID (ej: /editar/5)
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.idEditando = +id;
@@ -61,13 +65,15 @@ export class TipoProgramaFormComponent implements OnInit {
   }
 
   private cargarDatosParaEditar(id: number) {
-    this.service.getById(id).subscribe({
+    this.cargandoDatos.set(true);
+    this.service.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
-        // Rellenamos el formulario con los datos que vienen de FastAPI
-        this.form.patchValue(data);
+        this.form.patchValue(data, { emitEvent: false });
+        this.cargandoDatos.set(false);
       },
-      error: (err) => {
-        alert('Error al cargar los datos del registro.');
+      error: () => {
+        this.cargandoDatos.set(false);
+        this.snackbar.open('Error al cargar los datos del registro', 'Cerrar', { duration: 4000 });
         this.router.navigate(['/tipos-programa']);
       }
     });
@@ -76,19 +82,29 @@ export class TipoProgramaFormComponent implements OnInit {
   guardar() {
     if (this.form.invalid) return;
 
-    // Decidimos si llamar a POST (crear) o PATCH (actualizar)
-    const peticion = this.idEditando 
-      ? this.service.update(this.idEditando, this.form.value)
-      : this.service.create(this.form.value);
+    this.loading.set(true);
+    const datos = this.form.value as TipoProgramaCreate;
 
-    peticion.subscribe({
+    const peticion = this.idEditando
+      ? this.service.update(this.idEditando, datos)
+      : this.service.create(datos);
+
+    peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        // Si todo sale bien, volvemos a la tabla
+        this.loading.set(false);
+        const mensaje = this.idEditando
+          ? 'Registro actualizado con éxito'
+          : 'Registro creado con éxito';
+        this.snackbar.open(mensaje, 'OK', { duration: 3000 });
         this.router.navigate(['/tipos-programa']);
       },
       error: (err) => {
-        // Mostramos el error que configuramos en FastAPI (Pydantic)
-        alert(err.error?.detail || 'Ocurrió un error al procesar la solicitud.');
+        this.loading.set(false);
+        this.snackbar.open(
+          err.error?.detail || 'Ocurrió un error al procesar la solicitud',
+          'Cerrar',
+          { duration: 4000 }
+        );
       }
     });
   }
