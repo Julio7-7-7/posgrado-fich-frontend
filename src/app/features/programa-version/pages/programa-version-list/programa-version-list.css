@@ -90,6 +90,10 @@ tr.mat-mdc-row:hover {
   font-family: 'Roboto Mono', monospace;
 }
 
+.acciones-cell {
+  white-space: nowrap;
+}
+
 .desc-cell {
   color: #334155;
   max-width: 400px;
