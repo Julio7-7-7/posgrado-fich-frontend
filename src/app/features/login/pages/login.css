@@ -194,3 +194,16 @@ button.full-width[type="submit"] {
 button.full-width[type="submit"] mat-icon {
   margin-right: 6px;
 }
+
+.login-link {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.login-link p {
+  margin: 0 0 4px;
+  color: #64748b;
+  font-size: 0.85rem;
+}
