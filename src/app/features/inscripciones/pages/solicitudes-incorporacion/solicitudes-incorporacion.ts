@@ -15,6 +15,7 @@ import { SolicitudConDetalle, SolicitudAdminItem, TipoSolicitud } from '../../..
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-solicitudes-incorporacion',
@@ -153,12 +154,19 @@ import { NavigationBackService } from '../../../../core/navigation/navigation-ba
                   <td class="col-estado" (click)="$event.stopPropagation()">
                     @if (item.estado === 'pendiente') {
                       <div class="action-btns">
-                        <button class="btn-icon btn-reject" (click)="rechazar(item)" matTooltip="Rechazar solicitud">
-                          <mat-icon>close</mat-icon>
-                        </button>
-                        <button class="btn-icon btn-approve" (click)="aprobar(item)" matTooltip="Revisar y aprobar">
-                          <mat-icon>check</mat-icon>
-                        </button>
+                        @if (puedeAprobar()) {
+                          <button class="btn-icon btn-reject" (click)="rechazar(item)" matTooltip="Rechazar solicitud">
+                            <mat-icon>close</mat-icon>
+                          </button>
+                          <button class="btn-icon btn-approve" (click)="aprobar(item)" matTooltip="Revisar y aprobar">
+                            <mat-icon>check</mat-icon>
+                          </button>
+                        } @else {
+                          <span class="estado-badge badge-pendiente">
+                            <mat-icon>schedule</mat-icon>
+                            <span>pendiente</span>
+                          </span>
+                        }
                       </div>
                     } @else if (item.estado === 'aprobado') {
                       <span class="estado-badge badge-aprobado">
@@ -212,6 +220,11 @@ export class SolicitudesIncorporacionComponent implements OnInit {
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   private navBack = inject(NavigationBackService);
+  private auth = inject(AuthService);
+
+  puedeAprobar(): boolean {
+    return this.auth.hasPermiso('solicitudes.aprobar');
+  }
 
   allItems = signal<SolicitudAdminItem[]>([]);
   items = signal<SolicitudAdminItem[]>([]);

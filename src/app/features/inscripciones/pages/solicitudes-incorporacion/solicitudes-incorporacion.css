@@ -423,6 +423,10 @@
   background: var(--fich-est-truncado-border);
   color: var(--fich-danger);
 }
+.badge-pendiente {
+  background: var(--fich-warning-lighter);
+  color: var(--fich-warning);
+}
 
 .action-btns {
   display: inline-flex;
