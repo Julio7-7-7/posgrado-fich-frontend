@@ -259,6 +259,20 @@
   height: 26px;
 }
 
+.theme-toggle {
+  color: var(--fich-text-muted);
+  transition: color var(--fich-transition), transform var(--fich-transition);
+}
+.theme-toggle:hover {
+  color: var(--fich-primary);
+  transform: rotate(-8deg);
+}
+.theme-toggle mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
 .public-navbar {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }

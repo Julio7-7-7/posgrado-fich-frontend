@@ -1213,4 +1213,36 @@ h1, h2, h3, h4, h5, h6 {
   }
 }
 
+/* ─── Dark mode polish ─── */
+@media screen {
+  html[data-theme='dark'] .mat-mdc-raised-button.mat-primary,
+  html[data-theme='dark'] .mat-mdc-flat-button.mat-primary {
+    background-color: var(--fich-primary-hover) !important;
+    --mdc-protected-button-label-text-color: #141a3c;
+    --mdc-text-button-label-text-color: #141a3c;
+    color: #141a3c !important;
+  }
+
+  html[data-theme='dark'] .mat-mdc-raised-button.mat-primary:hover,
+  html[data-theme='dark'] .mat-mdc-flat-button.mat-primary:hover {
+    background-color: var(--fich-primary) !important;
+  }
+
+  html[data-theme='dark'] .mat-mdc-stroked-button.mat-primary:hover {
+    background-color: rgba(129, 140, 248, 0.12) !important;
+  }
+}
+
+/* ─── Reduced motion global ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 
