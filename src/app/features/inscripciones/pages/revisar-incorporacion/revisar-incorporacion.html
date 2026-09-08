@@ -108,7 +108,7 @@
                       <button mat-stroked-button class="doc-view-btn" (click)="verDocumento(doc.url_documento!)">
                         <mat-icon>visibility</mat-icon> Ver
                       </button>
-                      @if (esPendiente()) {
+                      @if (puedeActuar() && esPendiente()) {
                         <button mat-icon-button class="doc-remove-btn" matTooltip="Quitar documento"
                                 (click)="quitarDocumento(doc)">
                           <mat-icon>close</mat-icon>
@@ -116,7 +116,7 @@
                       }
                     }
                   </div>
-                  @if (!doc.url_documento && esPendiente()) {
+                  @if (!doc.url_documento && esPendiente() && puedeActuar()) {
                     <div class="doc-upload-row">
                       <app-upload-box
                         accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
@@ -234,6 +234,7 @@
                   <p class="modulo-config-desc">Analizamos los m&oacute;dulos que le faltan al alumno contra las ediciones disponibles y marcamos la de mayor afinidad.</p>
                   <mat-radio-group class="destino-opciones"
                                    [value]="edicionSeleccionada()"
+                                   [disabled]="!puedeActuar()"
                                    (change)="onEdicionChange($event.value)">
                     @for (d of destinos(); track d.id_programa_version_edicion) {
                       <mat-radio-button class="destino-radio" [value]="d.id_programa_version_edicion">
@@ -267,7 +268,7 @@
                 } @else {
                   <mat-form-field appearance="outline" class="full-width">
                     <mat-label>Edici&oacute;n destino</mat-label>
-                    <mat-select [value]="edicionSeleccionada()" (selectionChange)="onEdicionChange($event.value)">
+                    <mat-select [value]="edicionSeleccionada()" [disabled]="!puedeActuar()" (selectionChange)="onEdicionChange($event.value)">
                       @for (ed of ediciones(); track ed.id_programa_version_edicion) {
                         <mat-option [value]="ed.id_programa_version_edicion">
                           {{ ed.programa_nombre }} &mdash; Ed. {{ ed.edicion }} ({{ semestreLabel(ed.semestre) }}-{{ ed.anio }})
@@ -279,7 +280,7 @@
 
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-label>Motivo de migraci&oacute;n</mat-label>
-                  <textarea matInput [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"
+                  <textarea matInput [disabled]="!puedeActuar()" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"
                             rows="3" placeholder="Describe el motivo de la migraci&oacute;n..."></textarea>
                 </mat-form-field>
               </div>
@@ -434,6 +435,7 @@
               } @else {
                 <mat-radio-group class="modulo-opciones"
                                  [value]="idModuloInicio()"
+                                 [disabled]="!puedeActuar()"
                                  (change)="idModuloInicio.set($event.value)">
                   @for (op of opcionesModulo(); track op.mod.id_detalle_programa_modulo) {
                     <mat-radio-button class="modulo-radio" [value]="op.mod.id_detalle_programa_modulo">
@@ -491,7 +493,7 @@
     </div>
 
     <div class="actions-bar">
-      @if (sol.estado === 'pendiente') {
+      @if (sol.estado === 'pendiente' && puedeActuar()) {
         <button mat-stroked-button class="action-btn reject-btn" (click)="rechazar()" [disabled]="isApproving()">
           <mat-icon>close</mat-icon> Rechazar
         </button>
@@ -503,6 +505,9 @@
           }
           Aprobar
         </button>
+      }
+      @if (sol.estado === 'pendiente' && !puedeActuar()) {
+        <span class="readonly-label"><mat-icon>visibility</mat-icon> Solo lectura &mdash; la decisi&oacute;n la toma el Director de Carrera</span>
       }
       @if (sol.estado === 'aceptado' || sol.estado === 'aprobado') {
         <span class="approved-label"><mat-icon>verified</mat-icon> Solicitud ya aprobada</span>
