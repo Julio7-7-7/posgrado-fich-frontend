@@ -251,9 +251,9 @@
               </button>
             }
             @if (ordenActivaAlumno(); as ord) {
-              <span class="orden-activa-chip">
+              <button type="button" class="orden-activa-chip" (click)="abrirGenerarOrden()" [matTooltip]="'Orden emitida — imprimir / ver'">
                 <mat-icon>receipt</mat-icon> {{ ord.numero }}
-              </span>
+              </button>
             }
           </div>
 
@@ -371,7 +371,7 @@
                         {{ transaccionEstadoLabel(t.estado) }}
                       </span>
                       @if (t.comprobante) {
-                        <a class="boleta-comprobante" [href]="apiUrl + t.comprobante" target="_blank" matTooltip="Ver comprobante">
+                        <a class="boleta-comprobante" [href]="getDocUrl(t.comprobante)" target="_blank" matTooltip="Ver comprobante">
                           <mat-icon>image</mat-icon>
                         </a>
                       }

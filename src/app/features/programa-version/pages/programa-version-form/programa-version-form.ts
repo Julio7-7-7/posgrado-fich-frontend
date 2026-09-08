@@ -15,7 +15,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { ProgramaVersionService } from '../../services/programa-version.service';
 import { ProgramaService } from '../../../programa/services/programa.service';
 import { ProgramaVersionCreate, ProgramaVersion } from '../../models/programa-version.model';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 export interface ProgramaVersionDialogData {
   id_programa: number;
@@ -96,7 +96,7 @@ export class ProgramaVersionFormComponent implements OnInit {
     this.form.patchValue({ descripcion: version.descripcion });
 
     if (version.foto) {
-      this.fotoPreview.set(`${environment.apiUrl}${version.foto}`);
+      this.fotoPreview.set(mediaUrl(version.foto));
       this.fotoActual.set(version.foto);
     }
 

@@ -15,8 +15,8 @@ import { ProgramaVersionEdicionResponse } from '../../../documentacion/models/do
 import { PagoService } from '../../services/pago.service';
 import { BusquedaPagosItem } from '../../models/pago.model';
 import { OrdenPagoDialog } from '../orden-pago-dialog/orden-pago-dialog';
-import { environment } from '../../../../../environments/environment';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 @Component({
   selector: 'app-pagos-admin',
@@ -39,7 +39,6 @@ export class PagosAdminComponent implements OnInit {
   private navBack = inject(NavigationBackService);
   @ViewChild('busquedaInput', { read: ElementRef }) private busquedaInput!: ElementRef<HTMLInputElement>;
 
-  apiUrl = environment.apiUrl;
 
   ediciones = signal<ProgramaVersionEdicionResponse[]>([]);
   isLoading = signal(true);
@@ -163,7 +162,7 @@ export class PagosAdminComponent implements OnInit {
   }
 
   getFotoUrl(foto: string | null): string {
-    return foto ? `${this.apiUrl}${foto}` : '';
+    return mediaUrl(foto);
   }
 
   onImgError(event: Event): void {

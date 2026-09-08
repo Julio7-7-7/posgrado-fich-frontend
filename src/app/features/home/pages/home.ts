@@ -17,7 +17,7 @@ import { AlumnoService } from '../../alumno/services/alumno.service';
 import { EdicionService } from '../../edicion/services/edicion.service';
 import { DashboardService } from '../services/dashboard.service';
 import { ProgramaVersionEdicion } from '../../edicion/models/edicion.model';
-import { environment } from '../../../../environments/environment';
+import { mediaUrl } from '../../../core/services/media.service';
 
 interface NavCard {
   path: string;
@@ -54,7 +54,6 @@ export class HomeComponent implements OnInit {
 
   @ViewChild('track', { static: false }) trackRef!: ElementRef<HTMLElement>;
 
-  apiUrl = environment.apiUrl;
 
   totalProgramas = signal(0);
   totalDocentes = signal(0);
@@ -119,7 +118,7 @@ export class HomeComponent implements OnInit {
   }
 
   getFotoUrl(foto: string | null): string {
-    return foto ? `${this.apiUrl}${foto}` : '';
+    return mediaUrl(foto);
   }
 
   onImgError(event: Event): void {

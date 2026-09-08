@@ -1,4 +1,4 @@
-<div class="perfil-page">
+<div class="perfil-page page-container">
   @if (cargando()) {
     <div class="loading-state">
       <div class="spinner"></div>
@@ -17,6 +17,10 @@
           @if (alumno()!.ci) {
             <span class="tag tag-muted">CI {{ alumno()!.ci }}</span>
           }
+          @if (alumno()!.numero_registro) {
+            <span class="tag">N.° Reg. {{ alumno()!.numero_registro }}</span>
+          }
+          <span class="tag tag-role"><mat-icon>school</mat-icon> Estudiante</span>
         </div>
       </div>
     </div>

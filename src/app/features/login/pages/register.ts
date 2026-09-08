@@ -12,6 +12,8 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../../core/services/auth.service';
 
+const MIN_EDAD_ANIOS = 3;
+
 @Component({
   selector: 'app-register',
   standalone: true,
@@ -65,6 +67,7 @@ export class RegisterComponent implements OnInit {
   siguiente(): void {
     if (this.currentStep() === 1 && !this.validarPaso1()) return;
     if (this.currentStep() === 2 && !this.validarPaso2()) return;
+    if (this.currentStep() === 3 && !this.validarPaso3()) return;
     this.currentStep.update(s => s + 1);
   }
 
@@ -75,6 +78,11 @@ export class RegisterComponent implements OnInit {
   private validarPaso1(): boolean {
     if (!this.email || !this.password || !this.confirmPassword) {
       this.snackBar.open('Completá todos los campos', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email);
+    if (!emailValido) {
+      this.snackBar.open('Ingresá un correo electrónico válido', 'Cerrar', { duration: 3000 });
       return false;
     }
     if (this.password !== this.confirmPassword) {
@@ -95,6 +103,34 @@ export class RegisterComponent implements OnInit {
     }
     if (!this.ci.trim() && !this.pasaporte.trim()) {
       this.snackBar.open('Debés proporcionar al menos CI o pasaporte', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    return true;
+  }
+
+  private validarPaso3(): boolean {
+    if (!this.fechaNacimiento) {
+      this.snackBar.open('Seleccioná tu fecha de nacimiento', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    const nacimiento = new Date(this.fechaNacimiento + 'T12:00:00');
+    const hoy = new Date();
+    if (isNaN(nacimiento.getTime()) || nacimiento > hoy) {
+      this.snackBar.open('La fecha de nacimiento no puede ser hoy ni en el futuro', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    const edadAnios = hoy.getFullYear() - nacimiento.getFullYear()
+      - (hoy.getMonth() < nacimiento.getMonth() || (hoy.getMonth() === nacimiento.getMonth() && hoy.getDate() < nacimiento.getDate()) ? 1 : 0);
+    if (edadAnios < MIN_EDAD_ANIOS) {
+      this.snackBar.open(`La fecha de nacimiento debe ser anterior a ${MIN_EDAD_ANIOS} años`, 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    if (!this.celular.trim()) {
+      this.snackBar.open('Ingresá tu número de celular', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    if (!/^\d{6,12}$/.test(this.celular.replace(/\s/g, ''))) {
+      this.snackBar.open('El celular debe tener solo números (6 a 12 dígitos)', 'Cerrar', { duration: 3000 });
       return false;
     }
     return true;

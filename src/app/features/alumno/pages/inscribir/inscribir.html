@@ -65,7 +65,7 @@
         <mat-card-content class="programa-body">
           <div class="programa-header">
             @if (ed.programa_version.foto; as foto) {
-              <img [src]="apiUrl + foto" class="programa-foto" (error)="$event.target.style.display='none'">
+              <img [src]="mediaUrl(foto)" class="programa-foto" (error)="$event.target.style.display='none'">
             }
             <div class="programa-info">
               <h2>{{ ed.programa_version.programa.nombre_programa }}</h2>
@@ -200,6 +200,19 @@
                 }
               </mat-select>
             </mat-form-field>
+            @if (esEducacionContinua()) {
+              <mat-form-field appearance="outline">
+                <mat-label>Carrera de origen</mat-label>
+                <mat-select [ngModel]="selectedCarrera()" (ngModelChange)="selectedCarrera.set($event)" required>
+                  @for (c of carreras(); track c.id_carrera) {
+                    <mat-option [value]="c.id_carrera">{{ c.nombre }}{{ c.sigla ? ' (' + c.sigla + ')' : '' }}</mat-option>
+                  }
+                </mat-select>
+                @if (formTocado() && !selectedCarrera()) {
+                  <mat-error>Carrera obligatoria para Educación Continua</mat-error>
+                }
+              </mat-form-field>
+            }
           </div>
         </div>
 

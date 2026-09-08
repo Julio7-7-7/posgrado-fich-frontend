@@ -1,0 +1,222 @@
+<div class="page-container">
+
+  <div class="detalle-top">
+    <button mat-button class="back-btn" (click)="volver()">
+      <mat-icon>arrow_back</mat-icon>
+      <span>Volver</span>
+    </button>
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <a routerLink="/programas">Programas</a>
+      <mat-icon>chevron_right</mat-icon>
+      <span class="breadcrumb-current">{{ programa()?.nombre_programa }}</span>
+    </nav>
+  </div>
+
+  @if (isLoading() && !programa()) {
+    <div class="loading-state">
+      <mat-spinner diameter="50" color="primary"></mat-spinner>
+      <p>Cargando programa...</p>
+    </div>
+  } @else if (error()) {
+    <div class="empty-state error-state">
+      <mat-icon>cloud_off</mat-icon>
+      <h3>No se pudo cargar</h3>
+      <p>{{ error() }}</p>
+      <button mat-raised-button color="primary" (click)="volver()">Volver a programas</button>
+    </div>
+  } @else if (programa(); as programa) {
+
+    <div class="programa-hero">
+      <div class="hero-foto">
+        @if (getFotoUrl(programa.foto)) {
+          <img [src]="getFotoUrl(programa.foto)" (error)="onImgError($event)" alt="Foto del programa" />
+        } @else {
+          <mat-icon>school</mat-icon>
+        }
+      </div>
+      <div class="hero-info">
+        <div class="hero-title-row">
+          <h1>{{ programa.nombre_programa }}</h1>
+          @if (programa.estado === 'activo') {
+            <span class="activo-pill"><span class="vigente-dot"></span> Activo</span>
+          } @else {
+            <span class="inactivo-pill">Inactivo</span>
+          }
+        </div>
+        <p class="hero-tipo">{{ programa.tipo_programa.nombre }}</p>
+        <p class="hero-created">Alta: {{ programa.created_at ? (programa.created_at | date: 'd MMM yyyy') : '—' }}</p>
+      </div>
+      <div class="hero-stats">
+        <span class="count-chip">
+          <mat-icon>layers</mat-icon>
+          {{ versiones().length }} {{ versiones().length === 1 ? 'versión' : 'versiones' }}
+        </span>
+        <span class="count-chip">
+          <mat-icon>event</mat-icon>
+          {{ totalEdiciones() }} {{ totalEdiciones() === 1 ? 'edición' : 'ediciones' }}
+        </span>
+      </div>
+      <div class="hero-actions" (click)="$event.stopPropagation()">
+        @if (canEditar) {
+          <button mat-stroked-button color="primary" (click)="abrirFormulario(programa)" class="head-btn">
+            <mat-icon>edit</mat-icon> Editar programa
+          </button>
+          <mat-slide-toggle
+            [checked]="programa.estado === 'activo'"
+            (change)="toggleEstado()"
+            [matTooltip]="programa.estado === 'activo' ? 'Dar de baja el programa' : 'Reactivar programa'"
+            [color]="'primary'"
+            class="estado-switch">
+          </mat-slide-toggle>
+        }
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-area">
+        <mat-spinner diameter="34" color="primary"></mat-spinner>
+        <span>Cargando versiones y ediciones...</span>
+      </div>
+    } @else {
+      <div class="versiones-list">
+        @for (version of versiones(); track version.id_programa_version) {
+          <div class="version-card">
+            <div class="version-head">
+              <div class="version-monogram">
+                <mat-icon>layers</mat-icon>
+                <span>V{{ version.version }}</span>
+              </div>
+              <div class="version-main">
+                <div class="version-title-row">
+                  <span class="version-title">Versión {{ version.version }}</span>
+                  @if (version.vigente) {
+                    <span class="vigente-pill">
+                      <span class="vigente-dot"></span>
+                      Vigente
+                    </span>
+                  }
+                </div>
+                <span class="version-desc">{{ version.descripcion || 'Sin descripción' }}</span>
+              </div>
+              <div class="version-actions">
+                @if (canEditar) {
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    (click)="toggleVigente(version)"
+                    class="vigente-btn"
+                    [class.on]="version.vigente"
+                    [matTooltip]="version.vigente ? 'Quitar el estado vigente' : 'Marcar como versión vigente'"
+                  >
+                    <mat-icon>{{ version.vigente ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                    <span>{{ version.vigente ? 'Vigente' : 'Marcar vigente' }}</span>
+                  </button>
+                  <button mat-stroked-button (click)="nuevaEdicion(version.id_programa_version)" class="head-btn">
+                    <mat-icon>add</mat-icon> Edición
+                  </button>
+                  <button mat-icon-button matTooltip="Editar versión" (click)="editarVersion(version)" class="head-icon-btn">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button matTooltip="Módulos de la versión" (click)="irAModulosVersion(version.id_programa_version)" class="head-icon-btn">
+                    <mat-icon>menu_book</mat-icon>
+                  </button>
+                }
+              </div>
+              <div class="version-stats">
+                <span class="count-chip">
+                  <mat-icon>event</mat-icon>
+                  {{ version.ediciones_count }} edic.
+                </span>
+              </div>
+            </div>
+
+            <div class="version-body">
+              <div class="ediciones-rail">
+                @for (edicion of edicionesDe(version.id_programa_version); track edicion.id_programa_version_edicion) {
+                  <div class="edicion-row" [style.--estado]="edicionColor(edicion)" (click)="irAModulos(version.id_programa_version, edicion.id_programa_version_edicion)">
+                    <span class="edicion-bar" [style.background]="edicionColor(edicion)"></span>
+                    <div class="edicion-avatar" [style.background]="edicionColor(edicion) + '1f'">
+                      <mat-icon [style.color]="edicionColor(edicion)">{{ modalidadIcono(edicion.modalidad) }}</mat-icon>
+                    </div>
+                    <div class="edicion-main">
+                      <div class="edicion-title">
+                        <span class="edicion-badge">E{{ edicion.edicion }}</span>
+                        <span class="edicion-gestion">{{ edicion.gestion }}</span>
+                        @if (edicion.semestre) {
+                          <span class="semestre-chip">Sem. {{ edicion.semestre }}</span>
+                        }
+                      </div>
+                      <div class="edicion-sub">
+                        <span class="edicion-modalidad">{{ modalidadLabel(edicion.modalidad) }}</span>
+                        <span class="edicion-dot">·</span>
+                        <span class="edicion-fechas">
+                          {{ edicion.fecha_inicio ? (edicion.fecha_inicio | date: 'd MMM yyyy') : '—' }}
+                          – {{ edicion.fecha_fin ? (edicion.fecha_fin | date: 'd MMM yyyy') : '—' }}
+                        </span>
+                        @if (edicion.cupo_maximo != null) {
+                          <span class="edicion-dot">·</span>
+                          <span class="edicion-cupo">
+                            <mat-icon>group</mat-icon>
+                            {{ edicion.cupo_maximo }} cupos
+                          </span>
+                        }
+                      </div>
+                    </div>
+                    <div class="spacer"></div>
+                    @if (edicion.precio != null) {
+                      <span class="edicion-precio">Bs {{ edicion.precio }}</span>
+                    }
+                    <span class="estado-pill" [class]="estadoClass(edicion.estado)">
+                      <span class="pill-dot"></span>
+                      {{ estadoLabel(edicion.estado) }}
+                    </span>
+                    <div class="edicion-acciones" (click)="$event.stopPropagation()">
+                      @if (canEditar) {
+                        <button mat-icon-button matTooltip="Editar edición" (click)="editarEdicion(version.id_programa_version, edicion.id_programa_version_edicion)">
+                          <mat-icon>edit</mat-icon>
+                        </button>
+                        <button mat-icon-button matTooltip="Postulantes" (click)="verPostulantes(version.id_programa_version, edicion.id_programa_version_edicion)">
+                          <mat-icon>people</mat-icon>
+                        </button>
+                        <button mat-icon-button matTooltip="Historial" (click)="verHistorial(version.id_programa_version, edicion.id_programa_version_edicion)">
+                          <mat-icon>history</mat-icon>
+                        </button>
+                        <button mat-icon-button matTooltip="Módulos" (click)="irAModulos(version.id_programa_version, edicion.id_programa_version_edicion)">
+                          <mat-icon>menu_book</mat-icon>
+                        </button>
+                      }
+                      @if (!canEditar) {
+                        <button mat-icon-button matTooltip="Módulos" (click)="irAModulos(version.id_programa_version, edicion.id_programa_version_edicion)">
+                          <mat-icon>menu_book</mat-icon>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                } @empty {
+                  <div class="empty-state mini">
+                    <mat-icon>event_busy</mat-icon>
+                    <p>Esta versión aún no tiene ediciones.</p>
+                    @if (canEditar) {
+                      <button mat-stroked-button color="primary" (click)="nuevaEdicion(version.id_programa_version)" class="mini-btn">
+                        <mat-icon>add</mat-icon> Edición
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-state">
+            <mat-icon>layers_clear</mat-icon>
+            <h3>Este programa aún no tiene versiones</h3>
+            <p>Creá la primera versión para comenzar a organizar las ediciones</p>
+            @if (canEditar) {
+              <button mat-raised-button color="primary" (click)="nuevaVersion()">Crear versión</button>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

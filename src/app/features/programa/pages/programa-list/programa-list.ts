@@ -17,7 +17,7 @@ import { ProgramaService } from '../../services/programa.service';
 import { Programa } from '../../models/programa.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ProgramaFormComponent } from '../programa-form/programa-form';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 @Component({
   selector: 'app-programa-list',
@@ -52,7 +52,6 @@ export class ProgramaListComponent implements OnInit {
   canCrear = computed(() => this.auth.hasPermiso('programas.crear'));
   canEditar = computed(() => this.auth.hasPermiso('programas.editar'));
 
-  apiUrl = environment.apiUrl;
   listaTotal = signal<Programa[]>([]);
   terminoBusqueda = signal('');
   isLoading = signal(true);
@@ -103,7 +102,7 @@ export class ProgramaListComponent implements OnInit {
   }
 
   getFotoUrl(foto: string | null): string {
-    return foto ? `${this.apiUrl}${foto}` : '';
+    return mediaUrl(foto);
   }
 
   onImgError(event: Event): void {

@@ -25,7 +25,6 @@ import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.m
 import { TipoDescuento } from '../../../alumno/models/tipo-descuento.model';
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
-import { environment } from '../../../../../environments/environment';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 
 const ITEMS_POR_PAGINA = 10;
@@ -61,7 +60,6 @@ export class InscribirAlumnoComponent implements OnInit {
 
   edicion = signal<ProgramaVersionEdicion | null>(null);
   cargandoEdicion = signal(true);
-  apiUrl = environment.apiUrl;
 
   currentStep = signal(1);
 

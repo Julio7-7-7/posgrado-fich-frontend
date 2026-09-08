@@ -27,7 +27,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { clasificarNota } from '../../../../core/utils/nota-utils';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 const ESTADO_HITOS: { estado: EstadoDetalleAlumno; titulo: string; descripcion: string; icono: string }[] = [
   { estado: 'postulante', titulo: 'Postulación', descripcion: 'Tu solicitud fue recibida', icono: 'how_to_reg' },
@@ -130,7 +130,6 @@ export class InscripcionDetailComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   router = inject(Router);
 
-  apiUrl = environment.apiUrl;
 
   inscripcion = signal<DetalleProgramaAlumno | null>(null);
   solicitud = signal<Solicitud | null>(null);
@@ -947,7 +946,7 @@ export class InscripcionDetailComponent implements OnInit {
   }
 
   getDocUrl(url: string | null): string {
-    return url ? `${this.apiUrl}${url}` : '#';
+    return url ? mediaUrl(url) : '#';
   }
 
   formatSize(bytes: number): string {
