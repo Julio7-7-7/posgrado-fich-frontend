@@ -189,7 +189,11 @@
   margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
   background: #eff6ff; color: #1e40af; padding: 4px 10px;
   border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+  border: 1px solid #bfdbfe; cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  font-family: inherit;
 }
+.orden-activa-chip:hover { background: #dbeafe; transform: translateY(-1px); }
 .orden-activa-chip mat-icon { font-size: 14px; width: 14px; height: 14px; }
 
 .progress-bar-wrapper { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
