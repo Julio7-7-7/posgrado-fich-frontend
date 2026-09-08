@@ -1231,6 +1231,131 @@ h1, h2, h3, h4, h5, h6 {
   html[data-theme='dark'] .mat-mdc-stroked-button.mat-primary:hover {
     background-color: rgba(129, 140, 248, 0.12) !important;
   }
+
+  /* Componentes con colores hardcodeados (light) que conviven con tokens dark.
+     Estos selectores ganan por especificidad sobre las reglas scoped. */
+
+  /* Overlay de acciones de cards de catálogo (programa-explorer) */
+  html[data-theme='dark'] .card-head-acciones {
+    background: rgba(13, 20, 36, 0.94);
+    border-color: var(--fich-border);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Badge de versión del carrusel del dashboard (fondo blanco heredado) */
+  html[data-theme='dark'] .carousel-badge--version {
+    background: rgba(13, 20, 36, 0.8);
+    color: #b3bcff;
+  }
+
+  /* Píldoras meta con fondo pastel hardcodeado (inscripciones/notas/pagos) */
+  html[data-theme='dark'] .meta-tag.tipo {
+    background: #221b3e;
+    color: #c4b5fd;
+  }
+
+  html[data-theme='dark'] .meta-tag.gestion {
+    background: #101f3d;
+    color: #93c5fd;
+  }
+
+  html[data-theme='dark'] .meta-tag.modalidad {
+    background: #0f2f2b;
+    color: #5eead4;
+  }
+
+  /* Cards de usuarios con fondo blanco hardcodeado */
+  html[data-theme='dark'] .usuario-card {
+    background: var(--fich-bg-card);
+  }
+
+  /* Chips de perfil pastel (usuarios-list) */
+  html[data-theme='dark'] .perfil-chip.av-alumno {
+    background: #083344;
+    color: #67e8f9;
+  }
+
+  html[data-theme='dark'] .perfil-chip.av-docente {
+    background: #134e4a;
+    color: #5eead4;
+  }
+
+  html[data-theme='dark'] .perfil-chip.av-admin {
+    background: #0c4a6e;
+    color: #7dd3fc;
+  }
+
+  html[data-theme='dark'] .perfil-chip.av-sin {
+    background: var(--fich-bg-subtle);
+    color: var(--fich-text-muted);
+  }
+
+  /* Números del informe económico (reportes) */
+  html[data-theme='dark'] .reporte-tabla td.num.positiva {
+    color: var(--fich-success);
+  }
+
+  html[data-theme='dark'] .reporte-tabla td.num.danger {
+    color: var(--fich-danger);
+  }
+
+  html[data-theme='dark'] .reporte-tabla td.num.warning {
+    color: var(--fich-warning);
+  }
+
+  /* Módulo activo del navbar: icono primario sobre superficie primaria oscura */
+  html[data-theme='dark'] .module-trigger-active .module-icon.mat-icon,
+  html[data-theme='dark'] .module-trigger:hover .module-icon.mat-icon {
+    color: var(--fich-primary-hover);
+  }
+
+  /* Píldoras y botones de estado con hex verde hardcodeado (programa-detalle) */
+  html[data-theme='dark'] .activo-pill,
+  html[data-theme='dark'] .vigente-pill,
+  html[data-theme='dark'] .vigente-btn.on {
+    background: rgba(52, 211, 153, 0.12);
+    color: var(--fich-success);
+  }
+
+  html[data-theme='dark'] .inactivo-pill {
+    background: rgba(159, 176, 201, 0.12);
+    color: #9fb0c9;
+    border-color: rgba(159, 176, 201, 0.4);
+  }
+
+  html[data-theme='dark'] .vigente-btn.on mat-icon.mat-icon {
+    color: var(--fich-success);
+  }
+
+  html[data-theme='dark'] .vigente-dot {
+    background: var(--fich-success);
+  }
+
+  /* Botón "Informe de Notas" (verde hardcodeado) */
+  html[data-theme='dark'] .informe-btn {
+    border-color: var(--fich-success);
+    color: var(--fich-success);
+  }
+
+  html[data-theme='dark'] .informe-btn:hover {
+    background: rgba(52, 211, 153, 0.08);
+  }
+
+  /* Chips de estado de ediciones con hex oscuro hardcodeado */
+  html[data-theme='dark'] .estado-programado {
+    background: color-mix(in srgb, var(--fich-est-programado) 12%, var(--fich-bg-card));
+    color: #8ab4ff;
+  }
+
+  html[data-theme='dark'] .estado-reprogramado {
+    background: color-mix(in srgb, var(--fich-est-reprogramado) 12%, var(--fich-bg-card));
+    color: var(--fich-est-reprogramado);
+  }
+
+  /* Precio de edición en detalle de programa (verde light hardcodeado) */
+  html[data-theme='dark'] .edicion-precio {
+    color: var(--fich-success);
+  }
 }
 
 /* ─── Reduced motion global ─── */
