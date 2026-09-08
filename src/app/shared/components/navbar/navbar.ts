@@ -58,8 +58,8 @@ export class NavbarComponent implements OnDestroy {
     const items: NavModuleGroup[] = [
       {
         key: 'inicio',
-        label: 'Inicio',
-        icon: 'home',
+        label: 'Mis Inscripciones',
+        icon: 'assignment_ind',
         permiso: 'dashboard.ver',
         items: [{ path: '/alumnos/inscripciones', label: 'Mis Inscripciones', icon: 'assignment_ind', feature: 'alumno', permiso: 'dashboard.ver' }],
       },

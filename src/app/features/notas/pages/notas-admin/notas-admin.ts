@@ -9,7 +9,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { NotaService } from '../../services/nota.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { ProgramaVersionEdicionResponse } from '../../../documentacion/models/documentacion.model';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 @Component({
   selector: 'app-notas-admin',
@@ -28,7 +28,6 @@ export class NotasAdminComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private navBack = inject(NavigationBackService);
 
-  apiUrl = environment.apiUrl;
 
   ediciones = signal<ProgramaVersionEdicionResponse[]>([]);
   isLoading = signal(true);
@@ -91,7 +90,7 @@ export class NotasAdminComponent implements OnInit {
   }
 
   getFotoUrl(foto: string | null): string {
-    return foto ? `${this.apiUrl}${foto}` : '';
+    return mediaUrl(foto);
   }
 
   onImgError(event: Event): void {

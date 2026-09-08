@@ -26,6 +26,7 @@ import { EdicionBasica } from '../../models/inscripcion-edicion.model';
 import { DetalleProgramaModulo } from '../../../detalle-programa-modulo/models/detalle.model';
 import { HistorialMovimiento, InscripcionBasica } from '../../../notas/models/nota.model';
 import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 import { aDate } from '../../../../core/utils/date-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 
@@ -57,8 +58,6 @@ export class RevisarIncorporacionComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
   private navBack = inject(NavigationBackService);
-
-  apiUrl = environment.apiUrl;
 
   solicitud = signal<SolicitudConDetalle | null>(null);
   isLoading = signal(true);
@@ -341,7 +340,7 @@ export class RevisarIncorporacionComponent implements OnInit {
   }
 
   verDocumento(url: string): void {
-    window.open(`${this.apiUrl}${url}`, '_blank');
+    window.open(mediaUrl(url), '_blank');
   }
 
   isUploading(docId: number): boolean {

@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { FormsModule } from '@angular/forms';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 import { PagoService } from '../../services/pago.service';
 import { OrdenPagoService } from '../../services/orden-pago.service';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -51,7 +51,6 @@ export class BoletasAlumnoDialog implements OnInit {
   dialogRef = inject(MatDialogRef<BoletasAlumnoDialog>);
   data = inject<BoletasDialogData>(MAT_DIALOG_DATA);
 
-  apiUrl = environment.apiUrl;
   transacciones = signal<TransaccionTranscript[]>([]);
   isLoading = signal(true);
   totalPagado = signal(0);
@@ -129,7 +128,7 @@ export class BoletasAlumnoDialog implements OnInit {
   }
 
   comprobanteUrl(url: string | null): string | null {
-    return url ? `${this.apiUrl}${url}` : null;
+    return url ? mediaUrl(url) : null;
   }
 
   puedeAnularTransaccion(t: TransaccionTranscript): boolean {

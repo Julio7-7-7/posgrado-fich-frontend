@@ -14,7 +14,7 @@ import { ProgramaService } from '../../services/programa.service';
 import { TipoProgramaService } from '../../../tipo-programa/services/tipo-programa.service';
 import { ProgramaCreate, Programa } from '../../models/programa.model';
 import { TipoPrograma } from '../../../tipo-programa/models/tipo-programa.model';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 @Component({
   selector: 'app-programa-form',
@@ -87,7 +87,7 @@ export class ProgramaFormComponent implements OnInit {
     this.form.patchValue({ nombre_programa, id_tipo_programa, estado });
 
     if (foto) {
-      this.fotoPreview.set(`${environment.apiUrl}${foto}`);
+      this.fotoPreview.set(mediaUrl(foto));
       this.fotoActual.set(foto);
     }
 

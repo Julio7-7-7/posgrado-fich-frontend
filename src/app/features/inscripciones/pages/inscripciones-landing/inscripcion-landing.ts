@@ -8,8 +8,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { DocumentacionService } from '../../../documentacion/services/documentacion.service';
 import { ProgramaVersionEdicionResponse } from '../../../documentacion/models/documentacion.model';
-import { environment } from '../../../../../environments/environment';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 @Component({
   selector: 'app-inscripciones-landing',
@@ -28,7 +28,6 @@ export class InscripcionesLandingComponent implements OnInit {
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
 
-  apiUrl = environment.apiUrl;
   ediciones = signal<ProgramaVersionEdicionResponse[]>([]);
   isLoading = signal(true);
 
@@ -94,7 +93,7 @@ export class InscripcionesLandingComponent implements OnInit {
   }
 
   getFotoUrl(foto: string | null): string {
-    return foto ? `${this.apiUrl}${foto}` : '';
+    return mediaUrl(foto);
   }
 
   onImgError(event: Event): void {

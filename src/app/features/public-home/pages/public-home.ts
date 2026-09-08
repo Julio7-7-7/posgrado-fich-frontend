@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { EdicionService } from '../../edicion/services/edicion.service';
 import { DetalleProgramaAlumnoService } from '../../alumno/services/detalle-programa-alumno.service';
 import { ProgramaVersionEdicion } from '../../edicion/models/edicion.model';
-import { environment } from '../../../../environments/environment';
+import { mediaUrl } from '../../../core/services/media.service';
 
 interface Pilar {
   icon: string;
@@ -42,7 +42,6 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
   ediciones = signal<ProgramaVersionEdicion[]>([]);
   cargando = signal(true);
 
-  apiUrl = environment.apiUrl;
 
   currentSlide = signal(0);
   private autoScrollId: ReturnType<typeof setInterval> | null = null;
@@ -158,7 +157,7 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
   }
 
   getFotoUrl(foto: string | null): string {
-    return foto ? `${this.apiUrl}${foto}` : '';
+    return mediaUrl(foto);
   }
 
   getBannerGradient(estado: string): string {
