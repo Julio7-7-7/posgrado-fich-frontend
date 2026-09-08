@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -57,16 +57,17 @@ export class ContratacionDetalleComponent implements OnInit {
   etapas = signal<EtapaContratacion[]>([]);
   loading = signal(true);
   subiendo = signal<'ninguno' | 'file-read' | 'subiendo' | 'completado'>('ninguno');
+  uploadingDocId = signal<number | null>(null);
   pendingFile = signal<File | null>(null);
   pendingFileName = signal('');
   pendingFileSize = signal('');
   pendingDocId = signal<number | null>(null);
   error = signal<string | null>(null);
-  etapaExpandida = signal<number | null>(null);
   montoEditando = signal(false);
   montoInput = signal<number | null>(null);
-  inicializandoDocs = signal(false);
   avanzando = signal(false);
+
+  @ViewChild('etapasScroll', { read: ElementRef }) etapasScrollRef: ElementRef<HTMLElement> | null = null;
 
   documentosPorEtapa = computed(() => {
     const map = new Map<number, ControlDocContratacion[]>();
@@ -84,7 +85,9 @@ export class ContratacionDetalleComponent implements OnInit {
     const etapaActual = this.contratacion()?.id_etapa_actual;
 
     return etapas.map(etapa => {
-      const docs = docsPorEtapa.get(etapa.id_etapa) ?? [];
+      const docs = [...(docsPorEtapa.get(etapa.id_etapa) ?? [])].sort(
+        (a, b) => a.id_control_doc_contratacion - b.id_control_doc_contratacion,
+      );
       const completados = docs.filter(d => d.estado === 'aceptado' || d.url_documento).length;
       const total = docs.length;
       const esActual = etapaActual === etapa.id_etapa;
@@ -96,6 +99,31 @@ export class ContratacionDetalleComponent implements OnInit {
   });
 
   contratacionId = 0;
+
+  // ─── Avance del proceso: una pasada por cada etapa documental ───
+  truncada = computed(() => this.contratacion()?.estado === 'truncado');
+
+  etapaActualNombre = computed(
+    () => this.etapasConEstado().find(e => e.esActual)?.etapa.nombre ?? '',
+  );
+
+  etapaActualCompleta = computed(
+    () => this.etapasConEstado().some(e => e.esActual && e.estaCompletada),
+  );
+
+  alFinalEtapas = computed(
+    () => this.etapasConEstado().every(e => e.estaCompletada) && this.etapasConEstado().length > 0,
+  );
+
+  hintProceso = computed(() => {
+    if (this.truncada()) return 'Proceso truncado — los documentos quedan como historial';
+    if (this.contratacion()?.estado === 'formalizado') return 'Contratación formalizada — proceso completo';
+    if (!this.etapasConEstado().length) return 'Sin ruta documental configurada para este tipo de programa';
+    if (this.etapaActualCompleta() && !this.alFinalEtapas()) {
+      return `Etapa «${this.etapaActualNombre()}» completa — avance a la siguiente etapa`;
+    }
+    return `Suba los documentos de la etapa «${this.etapaActualNombre()}» en orden para avanzar`;
+  });
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -141,9 +169,6 @@ export class ContratacionDetalleComponent implements OnInit {
     this.etapaService.getAll(tipoProgramaId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (etapas: EtapaContratacion[]) => {
         this.etapas.set(etapas.sort((a: EtapaContratacion, b: EtapaContratacion) => a.orden - b.orden));
-        if (etapas.length > 0 && this.etapaExpandida() === null) {
-          this.etapaExpandida.set(etapas[0].id_etapa);
-        }
       },
     });
   }
@@ -152,26 +177,6 @@ export class ContratacionDetalleComponent implements OnInit {
     this.docService.getAll(this.contratacionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (docs: ControlDocContratacion[]) => {
         this.documentos.set(docs);
-        if (docs.length > 0) {
-          const etapaIds = [...new Set(docs.map(d => d.id_etapa))];
-          this.etapaExpandida.set(etapaIds[0] ?? null);
-        }
-      },
-    });
-  }
-
-  inicializarDocumentos(): void {
-    this.inicializandoDocs.set(true);
-    this.docService.inicializar(this.contratacionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (docs) => {
-        this.documentos.set(docs);
-        this.snackbar.open('Documentos inicializados correctamente', 'OK', { duration: 3000 });
-        this.inicializandoDocs.set(false);
-        this.cargarDatos();
-      },
-      error: (err) => {
-        this.snackbar.open(err.error?.detail || 'Error al inicializar documentos', 'Cerrar', { duration: 4000 });
-        this.inicializandoDocs.set(false);
       },
     });
   }
@@ -204,11 +209,25 @@ export class ContratacionDetalleComponent implements OnInit {
     this.pendingDocId.set(docId ?? null);
   }
 
+  esPrimerPendiente(docs: ControlDocContratacion[], index: number): boolean {
+    return docs.findIndex(d => !d.url_documento) === index;
+  }
+
+  scrollAEtapa(index: number): void {
+    const viewport = this.etapasScrollRef?.nativeElement as HTMLElement | undefined;
+    if (!viewport) return;
+    const slide = viewport.querySelectorAll<HTMLElement>('.etapa-slide')[index];
+    if (!slide) return;
+    const left = slide.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft;
+    viewport.scrollTo({ left, behavior: 'smooth' });
+  }
+
   confirmUpload(): void {
     const file = this.pendingFile();
     const docId = this.pendingDocId();
     if (!file || !docId) return;
 
+    this.uploadingDocId.set(docId);
     this.pendingFile.set(null);
     this.pendingFileName.set('');
     this.pendingFileSize.set('');
@@ -232,10 +251,12 @@ export class ContratacionDetalleComponent implements OnInit {
         this.snackbar.open('Documento subido correctamente', 'OK', { duration: 3000 });
         setTimeout(() => {
           this.subiendo.set('ninguno');
+          this.uploadingDocId.set(null);
         }, 800);
       },
       error: (err) => {
         this.subiendo.set('ninguno');
+        this.uploadingDocId.set(null);
         this.snackbar.open(err.error?.detail || 'Error al subir documento', 'Cerrar', { duration: 4000 });
       },
     });

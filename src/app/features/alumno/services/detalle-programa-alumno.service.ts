@@ -35,6 +35,7 @@ export class DetalleProgramaAlumnoService extends ApiService {
     id_programa_version_edicion?: number | null;
     id_modalidad_academica?: number | null;
     id_tipo_descuento?: number | null;
+    id_carrera?: number | null;
     modulo_inicio?: number;
     url_documento?: string;
     motivo?: string;

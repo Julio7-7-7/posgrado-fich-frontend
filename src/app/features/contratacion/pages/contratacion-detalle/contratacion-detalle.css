@@ -38,6 +38,147 @@
   gap: var(--fich-space-sm);
 }
 
+/* ─── Avance por etapas: línea de íconos (navegación del carrusel) ─── */
+.proceso-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin-bottom: 6px;
+  padding: 4px 0 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+}
+
+.proceso-steps::-webkit-scrollbar {
+  display: none;
+}
+
+.proceso-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 112px;
+  border: none;
+  background: transparent;
+  padding: 2px 6px;
+  margin: 0;
+  border-radius: var(--fich-radius-md);
+  cursor: pointer;
+  font: inherit;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.proceso-step:hover {
+  background: var(--fich-bg-subtle);
+  transform: translateY(-2px);
+}
+
+.proceso-step:focus-visible {
+  outline: 2px solid var(--fich-primary);
+  outline-offset: 1px;
+}
+
+.step-count {
+  font-size: 0.6rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--fich-text-muted);
+  background: var(--fich-bg-subtle);
+  border: 1px solid var(--fich-border-light);
+  padding: 2px 7px;
+  border-radius: var(--fich-radius-full);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--fich-text-faint);
+  background: linear-gradient(180deg, #ffffff, var(--fich-bg-subtle));
+  border: 1.5px solid var(--fich-border-light);
+  box-shadow: inset 0 -1px 2px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-label {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--fich-text-muted);
+  text-align: center;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.proceso-step.step-done .step-icon {
+  color: #fff;
+  background: linear-gradient(180deg, var(--fich-success), #065f46);
+  border-color: var(--fich-success);
+  box-shadow: 0 3px 8px rgba(4, 120, 87, 0.28);
+}
+
+.proceso-step.step-done .step-label {
+  color: var(--fich-success);
+}
+
+.proceso-step.step-done .step-count {
+  color: var(--fich-success);
+  border-color: var(--fich-est-en-curso-border);
+  background: var(--fich-est-en-curso-bg);
+}
+
+.proceso-step.step-active .step-icon {
+  color: #fff;
+  background: linear-gradient(180deg, #4f46e5, var(--fich-primary));
+  border-color: var(--fich-primary);
+  box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.16), 0 4px 12px rgba(67, 56, 202, 0.35);
+  animation: pulse 2s infinite;
+}
+
+.proceso-step.step-active .step-label {
+  color: var(--fich-primary);
+  font-weight: 700;
+}
+
+.proceso-step.step-locked .step-icon {
+  color: var(--fich-text-faint);
+}
+
+.proceso-step.step-locked .step-label {
+  color: var(--fich-text-secondary);
+}
+
+.proceso-conector {
+  flex: 1 1 28px;
+  min-width: 8px;
+  max-width: 84px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #e2e8f0, var(--fich-border-light));
+  margin: 0 4px;
+  margin-top: 20px;
+  transition: background 0.3s ease;
+}
+
+.proceso-conector.conector-done {
+  background: linear-gradient(90deg, var(--fich-success), #34d399);
+}
+
+/* ─── Progreso general (debajo de la tira de etapas) ─── */
+
 .estado-badge {
   display: inline-flex;
   align-items: center;
@@ -98,24 +239,22 @@
 
 .info-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--fich-space-md);
   margin-bottom: var(--fich-space-lg);
-}
-
-@media (max-width: 768px) {
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .info-card {
   border-radius: var(--fich-radius-lg);
   box-shadow: var(--fich-shadow-sm);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  cursor: pointer;
+  cursor: default;
   overflow: hidden;
   position: relative;
+}
+
+.info-card.clickable {
+  cursor: pointer;
 }
 
 .info-card::before {
@@ -131,16 +270,20 @@
   background: linear-gradient(90deg, var(--fich-primary), var(--fich-primary));
 }
 
+.monto-card::before {
+  background: linear-gradient(90deg, var(--fich-feature-contratacion), var(--fich-feature-contratacion));
+}
+
 .modulo-card::before {
   background: linear-gradient(90deg, var(--fich-success), var(--fich-success));
 }
 
-.info-card:hover {
+.info-card.clickable:hover {
   transform: translateY(-2px);
   box-shadow: var(--fich-shadow-lg);
 }
 
-.info-card:active {
+.info-card.clickable:active {
   transform: translateY(0);
 }
 
@@ -225,28 +368,45 @@
   gap: 2px;
 }
 
-.monto-edit-btn {
-  width: 24px;
-  height: 24px;
-  line-height: 24px;
-  --mdc-icon-button-state-layer-size: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-left: 2px;
+.monto-card .info-value.monto {
+  color: var(--fich-feature-contratacion);
+  font-weight: 700;
 }
 
-.monto-edit-btn mat-icon {
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
-  line-height: 14px;
-  color: var(--fich-text-muted);
-  display: block;
+.monto-avatar {
+  background: linear-gradient(135deg, #f59e0b, var(--fich-feature-contratacion));
+  box-shadow: 0 2px 8px rgba(180, 83, 9, 0.3);
 }
 
-.monto-edit-btn:hover mat-icon {
-  color: var(--fich-primary);
+.monto-avatar mat-icon {
+  color: white;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.monto-actions {
+  display: flex;
+  margin-top: 10px;
+}
+
+.monto-edit-btn.clear-btn {
+  min-width: 140px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fich-feature-contratacion);
+  border-color: var(--fich-est-pendiente-border);
+  background: var(--fich-est-pendiente-bg);
+}
+
+.monto-edit-btn.clear-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.monto-edit-btn.clear-btn:hover {
+  background: var(--fich-bg-subtle);
 }
 
 .monto-edit-inline {
@@ -387,45 +547,58 @@
   font-style: italic;
 }
 
-.etapas-container {
-  padding: var(--fich-space-sm) 0;
+.etapas-viewport {
+  display: flex;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  overflow-x: auto;
+  padding: var(--fich-space-sm) 2px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fich-border-strong) transparent;
 }
 
-.etapa-wrapper {
+.etapas-viewport::-webkit-scrollbar {
+  height: 8px;
+}
+
+.etapas-viewport::-webkit-scrollbar-thumb {
+  background: var(--fich-border-strong);
+  border-radius: 4px;
+}
+
+.etapa-slide {
+  flex: 0 0 100%;
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
   border-radius: var(--fich-radius-md);
   overflow: hidden;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light);
   transition: box-shadow 0.2s ease;
-}
-
-.etapa-wrapper:hover {
-  box-shadow: var(--fich-shadow-sm);
 }
 
 .etapa-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   padding: 14px 16px;
-  cursor: pointer;
-  border-radius: var(--fich-radius-md);
-  transition: background 0.15s ease;
+  border-radius: 0;
   background: var(--fich-bg-subtle);
-  border: 1px solid var(--fich-border-light);
+  border: none;
+  border-bottom: 1px solid var(--fich-border-light);
   user-select: none;
-}
-
-.etapa-header:hover {
-  background: var(--fich-bg-hover);
 }
 
 .etapa-header-actual {
   background: var(--fich-primary-light) !important;
-  border-color: var(--fich-est-programado-border);
+  border-bottom-color: var(--fich-est-programado-border);
 }
 
 .etapa-header-completada {
   background: var(--fich-est-en-curso-bg) !important;
-  border-color: var(--fich-est-en-curso-border) !important;
+  border-bottom-color: var(--fich-est-en-curso-border) !important;
   box-shadow: inset 3px 0 0 var(--fich-success);
 }
 
@@ -433,22 +606,45 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .etapa-header-right {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 0 0 auto;
+}
+
+.etapa-nombre-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
 }
 
 .etapa-nombre {
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--fich-text);
+  overflow-wrap: anywhere;
 }
 
 .etapa-completada .etapa-nombre {
   color: var(--fich-success);
+}
+
+.etapa-etiqueta-actual {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fich-primary);
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-primary-light);
+  border-radius: var(--fich-radius-full);
+  padding: 1px 8px;
 }
 
 .etapa-progreso {
@@ -465,13 +661,6 @@
   color: var(--fich-success);
   border-color: var(--fich-est-en-curso-border);
   background: var(--fich-est-en-curso-bg);
-}
-
-.etapa-expand-icon {
-  color: var(--fich-text-muted);
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
 }
 
 .etapa-icon-completada {
@@ -496,22 +685,12 @@
   height: 22px;
 }
 
-.etapa-divider {
-  height: 1px;
-  background: var(--fich-border-light);
-  margin: 4px 0;
-}
-
-.etapa-completada + .etapa-divider {
-  background: var(--fich-est-en-curso-border);
-}
-
-.etapa-completada + .etapa-divider + .etapa-wrapper .etapa-divider {
-  background: var(--fich-border-light);
+.etapa-bloqueada {
+  opacity: 0.75;
 }
 
 .etapa-bloqueada .etapa-header {
-  opacity: 0.55;
+  opacity: 1;
 }
 
 .etapa-icon-completada, .doc-icon-ok {
@@ -519,15 +698,12 @@
 }
 
 .etapa-docs {
-  padding: 8px 16px 12px 16px;
-  border-left: 2px solid var(--fich-border-light);
-  margin-left: 30px;
-  margin-top: 4px;
-  transition: border-color 0.3s ease;
+  padding: 10px 16px 14px;
+  flex: 1 1 auto;
 }
 
 .etapa-docs-completada {
-  border-left-color: var(--fich-success);
+  border-left: 3px solid var(--fich-success);
 }
 
 .doc-item {
@@ -817,4 +993,30 @@
 
 .inline-spinner {
   display: inline-block;
+}
+
+@media (max-width: 640px) {
+  .proceso-steps {
+    padding-bottom: 6px;
+    justify-content: flex-start;
+  }
+  .proceso-step {
+    max-width: 76px;
+    min-width: 0;
+    padding: 2px 3px;
+  }
+  .proceso-step .step-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+  .proceso-step .step-label {
+    font-size: 0.58rem;
+  }
+  .proceso-conector {
+    min-width: 6px;
+    max-width: 40px;
+    margin-left: 1px;
+    margin-right: 1px;
+  }
 }

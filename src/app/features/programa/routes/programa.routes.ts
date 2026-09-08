@@ -4,6 +4,11 @@ import { ProgramaExplorerComponent } from '../pages/programa-explorer/programa-e
 export const PROGRAMA_ROUTES: Routes = [
   { path: '', component: ProgramaExplorerComponent },
   {
+    path: ':id',
+    loadComponent: () =>
+      import('../pages/programa-detalle/programa-detalle').then(m => m.ProgramaDetalleComponent),
+  },
+  {
     path: ':id/versiones',
     loadChildren: () =>
       import('../../programa-version/routes/programa-version.routes')

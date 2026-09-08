@@ -17,7 +17,7 @@ import {
   ControlDocumentacionResponse,
   RequisitoColumn,
 } from '../../models/documentacion.model';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 export interface DocMatrizDialogData {
   postulante: PostulanteResponse;
@@ -45,7 +45,6 @@ export class DocMatrizDialogComponent {
   rejectingDocId = signal<number | null>(null);
   observaciones = signal<Record<number, string>>({});
 
-  apiUrl = environment.apiUrl;
 
   p: PostulanteResponse;
   requisitos: RequisitoColumn[];
@@ -187,7 +186,7 @@ export class DocMatrizDialogComponent {
   }
 
   verDocumento(url: string): void {
-    window.open(`${this.apiUrl}${url}`, '_blank');
+    window.open(mediaUrl(url), '_blank');
   }
 
   private recalcProgress(): void {

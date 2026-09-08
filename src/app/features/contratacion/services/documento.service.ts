@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
+import { mediaUrl } from '../../../core/services/media.service';
 import { DocumentoContratacion, DocumentoCreate } from '../models/documento.model';
 
 @Injectable({ providedIn: 'root' })
@@ -36,6 +37,6 @@ export class DocumentoService extends ApiService {
 
   urlPdf(ruta: string | null): string {
     if (!ruta) return '';
-    return `${this.baseUrl}${ruta}`;
+    return mediaUrl(ruta);
   }
 }

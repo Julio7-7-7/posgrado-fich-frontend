@@ -21,14 +21,16 @@ import { EdicionService } from '../../../edicion/services/edicion.service';
 import { ModalidadAcademicaService } from '../../services/modalidad-academica.service';
 import { TipoDescuentoService } from '../../services/tipo-descuento.service';
 import { DetalleProgramaAlumnoService } from '../../services/detalle-programa-alumno.service';
+import { CarreraService } from '../../../carreras/services/carrera.service';
 import { Alumno, AlumnoUpdate, GeneroAlumno } from '../../models/alumno.model';
 import { ModalidadAcademica } from '../../models/modalidad-academica.model';
 import { TipoDescuento } from '../../models/tipo-descuento.model';
+import { Carrera } from '../../../carreras/models/carrera.model';
 import { RequisitoResumen } from '../../models/modalidad-academica.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { DetalleProgramaAlumno } from '../../models/detalle-programa-alumno.model';
 import { Solicitud, DocumentoSolicitud } from '../../models/solicitud-incorporacion.model';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 
 @Component({
@@ -52,6 +54,7 @@ export class InscribirComponent implements OnInit {
   private modalidadService = inject(ModalidadAcademicaService);
   private descuentoService = inject(TipoDescuentoService);
   private detalleService = inject(DetalleProgramaAlumnoService);
+  private carreraService = inject(CarreraService);
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
 
@@ -59,6 +62,7 @@ export class InscribirComponent implements OnInit {
   alumno = signal<Alumno | null>(null);
   modalidades = signal<ModalidadAcademica[]>([]);
   tiposDescuento = signal<TipoDescuento[]>([]);
+  carreras = signal<Carrera[]>([]);
   inscripciones = signal<DetalleProgramaAlumno[]>([]);
   cargando = signal(true);
   guardando = signal(false);
@@ -67,10 +71,11 @@ export class InscribirComponent implements OnInit {
   editData: AlumnoUpdate = {};
   selectedModalidad = signal<number | null>(null);
   selectedDescuento = signal<number | null>(null);
+  selectedCarrera = signal<number | null>(null);
   requisitosModalidad = signal<RequisitoResumen[]>([]);
 
   generos: GeneroAlumno[] = ['masculino', 'femenino'];
-  apiUrl = environment.apiUrl;
+  mediaUrl = mediaUrl;
 
   currentStep = signal(1);
   esIncorporacion = signal(false);
@@ -84,6 +89,15 @@ export class InscribirComponent implements OnInit {
       d.modalidades.some(m => m.id_modalidad_academica === modId)
     );
   });
+
+  modalidadSeleccionada = computed(() => {
+    const modId = this.selectedModalidad();
+    return this.modalidades().find(m => m.id_modalidad_academica === modId) ?? null;
+  });
+
+  esEducacionContinua = computed(() =>
+    this.modalidadSeleccionada()?.nombre_modalidad.trim().toLowerCase() === 'educación continua'
+  );
 
   solicitudAceptada = computed(() => this.solicitud()?.estado === 'aprobado' || this.solicitud()?.estado === 'aceptado');
   solicitudRechazada = computed(() => {
@@ -125,7 +139,18 @@ export class InscribirComponent implements OnInit {
       this.router.navigate(['/alumnos']);
       return;
     }
+    this._cargarCarreras();
     this._cargarDatos(id);
+  }
+
+  private _cargarCarreras(): void {
+    this.carreraService.getAll(true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (carreras) => this.carreras.set(carreras),
+      error: () => {
+        this.carreras.set([]);
+        this.snackBar.open('No se pudieron cargar las carreras', 'Cerrar', { duration: 4000 });
+      },
+    });
   }
 
   private _cargarDatos(idEdicion: number): void {
@@ -234,6 +259,10 @@ export class InscribirComponent implements OnInit {
     const mod = this.modalidades().find(m => m.id_modalidad_academica === idModalidad);
     this.requisitosModalidad.set(mod?.requisitos ?? []);
 
+    if (!this.esEducacionContinua()) {
+      this.selectedCarrera.set(null);
+    }
+
     const descActual = this.selectedDescuento();
     if (descActual) {
       const disponible = this.descuentosDisponibles().some(d => d.id_tipo_descuento === descActual);
@@ -267,6 +296,11 @@ export class InscribirComponent implements OnInit {
       return;
     }
 
+    if (this.esEducacionContinua() && !this.selectedCarrera()) {
+      this.snackBar.open('Seleccioná tu carrera de origen', 'Cerrar', { duration: 3000 });
+      return;
+    }
+
     const ed = this.edicion();
     if (!ed) return;
 
@@ -276,11 +310,13 @@ export class InscribirComponent implements OnInit {
   }
 
   private _confirmarInscripcion(ed: ProgramaVersionEdicion): void {
+    const idCarrera = this.esEducacionContinua() ? this.selectedCarrera() : undefined;
     if (ed.estado === 'en_curso') {
       this.detalleService.solicitar({
         id_programa_version_edicion: ed.id_programa_version_edicion,
         id_modalidad_academica: this.selectedModalidad()!,
         id_tipo_descuento: this.selectedDescuento(),
+        id_carrera: idCarrera,
       }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (sol) => {
           this.guardando.set(false);
@@ -298,6 +334,7 @@ export class InscribirComponent implements OnInit {
         id_programa_version_edicion: ed.id_programa_version_edicion,
         id_modalidad_academica: this.selectedModalidad()!,
         id_tipo_descuento: this.selectedDescuento(),
+        id_carrera: idCarrera,
       }).subscribe({
         next: (dpa) => {
           this.guardando.set(false);

@@ -7,7 +7,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RequisitoService } from '../../services/requisito.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { RequisitoResponse } from '../../models/requisito.model';
-import { environment } from '../../../../../environments/environment';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 @Component({
   selector: 'app-requisito-detail',
@@ -27,7 +27,6 @@ export class RequisitoDetailComponent implements OnInit {
 
   requisito = signal<RequisitoResponse | null>(null);
   cargando = signal(true);
-  apiUrl = environment.apiUrl;
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -51,7 +50,7 @@ export class RequisitoDetailComponent implements OnInit {
     const r = this.requisito();
     if (!r?.imagen_url) return null;
     if (r.imagen_url.startsWith('http')) return r.imagen_url;
-    return this.apiUrl + r.imagen_url;
+    return mediaUrl(r.imagen_url);
   }
 
   volver(): void {

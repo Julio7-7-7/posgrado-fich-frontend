@@ -52,5 +52,6 @@ export interface AutoInscribirRequest {
   id_programa_version_edicion: number;
   id_modalidad_academica: number;
   id_tipo_descuento?: number | null;
+  id_carrera?: number | null;
   modulo_inicio?: number;
 }
