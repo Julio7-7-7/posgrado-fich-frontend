@@ -78,7 +78,7 @@ export const routes: Routes = [
     path: 'solicitudes/:idSolicitud/revisar',
     loadComponent: () =>
       import('../../features/inscripciones/pages/revisar-incorporacion/revisar-incorporacion').then(m => m.RevisarIncorporacionComponent),
-    canActivate: [permisoGuard('solicitudes.aprobar')],
+    canActivate: [permisoGuard('alumnos.ver')],
   },
   {
     path: 'requisitos-incorporacion',

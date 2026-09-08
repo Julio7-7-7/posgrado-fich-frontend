@@ -29,6 +29,7 @@ import { environment } from '../../../../../environments/environment';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { aDate } from '../../../../core/utils/date-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 interface OpcionModulo {
   mod: DetalleProgramaModulo;
@@ -58,6 +59,9 @@ export class RevisarIncorporacionComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
   private navBack = inject(NavigationBackService);
+  private auth = inject(AuthService);
+
+  puedeActuar = computed(() => this.auth.hasPermiso('solicitudes.aprobar'));
 
   solicitud = signal<SolicitudConDetalle | null>(null);
   isLoading = signal(true);
@@ -490,6 +494,7 @@ this.service.quitarDocumentoSolicitud(sol.id_solicitud!, doc.id_solicitud_docume
   }
 
   puedeAprobar(): boolean {
+    if (!this.puedeActuar()) return false;
     if (this.isApproving()) return false;
     const sol = this.solicitud();
     if (!sol || sol.estado !== 'pendiente') return false;
