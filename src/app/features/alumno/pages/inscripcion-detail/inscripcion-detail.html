@@ -251,9 +251,9 @@
               </button>
             }
             @if (ordenActivaAlumno(); as ord) {
-              <span class="orden-activa-chip">
+              <button type="button" class="orden-activa-chip" (click)="abrirGenerarOrden()" [matTooltip]="'Orden emitida — imprimir / ver'">
                 <mat-icon>receipt</mat-icon> {{ ord.numero }}
-              </span>
+              </button>
             }
           </div>
 

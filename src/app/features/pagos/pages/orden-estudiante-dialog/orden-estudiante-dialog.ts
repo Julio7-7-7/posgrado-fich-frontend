@@ -34,7 +34,7 @@ export interface OrdenEstudianteData {
         <mat-icon>receipt_long</mat-icon>
       </div>
       <div>
-        <h2>Generar Orden de Pago</h2>
+        <h2>Orden de Pago</h2>
         <p class="header-sub">{{ data.programaNombre }} — {{ data.edicionLabel }}</p>
       </div>
     </div>
@@ -55,12 +55,43 @@ export interface OrdenEstudianteData {
         </div>
       </div>
 
-      @if (ordenActiva()) {
-        <div class="orden-activa">
-          <mat-icon>info</mat-icon>
-          <div>
-            <strong>Ya tenés una orden activa</strong>
-            <p>{{ ordenActiva()!.numero }} — Bs {{ fmt(ordenActiva()!.monto_total) }}</p>
+      @if (ordenActiva(); as ord) {
+        <div class="orden-activa-view">
+          <div class="orden-activa">
+            <mat-icon>receipt</mat-icon>
+            <div>
+              <strong>{{ ord.numero }}</strong>
+              <p>Emitida el {{ fechaDisplay(ord.fecha_emision) }} por Bs {{ fmt(ord.monto_total) }}.</p>
+            </div>
+          </div>
+
+          <div class="print-resumen resumen-export">
+            <div class="print-resumen-head">
+              <span>Contenido de la orden</span>
+              <span class="print-resumen-estado">Pendiente de cobro</span>
+            </div>
+            @for (item of ord.items; track $index) {
+              <div class="print-resumen-row">
+                <span>{{ item.concepto }}</span>
+                <span class="print-resumen-monto">{{ fmt(item.monto) }} Bs</span>
+              </div>
+            }
+            <div class="print-resumen-row total">
+              <span>TOTAL</span>
+              <span class="print-resumen-monto">{{ fmt(ord.monto_total) }} Bs</span>
+            </div>
+          </div>
+
+          <div class="orden-aviso">
+            <mat-icon>info</mat-icon>
+            <div>
+              <strong>Solo se puede imprimir</strong>
+              <p>Presentá esta orden en caja y aboná. No podés generar otra hasta que la administración registre el cobro. Si la orden tiene un error, contactá a administración para anularla y emitir una nueva.</p>
+            </div>
+          </div>
+
+          <div class="print-note">
+            La impresión se hace desde el navegador o desde el celular (opción "Imprimir" / compartir). Si no sale correctamente, guardá esta pantalla y mostrala en caja.
           </div>
         </div>
       } @else if (data.modulosPendientes.length === 0 && !data.matriculaPendiente) {
@@ -116,12 +147,21 @@ export interface OrdenEstudianteData {
             </div>
           </div>
         }
+
+        <p class="print-hint">
+          <mat-icon>print</mat-icon>
+          Al generar la orden vas a poder imprimirla para presentarla en caja.
+        </p>
       }
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Cancelar</button>
-      @if (!ordenActiva() && (data.modulosPendientes.length > 0 || data.matriculaPendiente)) {
+      <button mat-button type="button" (click)="cerrar()">{{ ordenActiva() ? 'Cerrar' : 'Cancelar' }}</button>
+      @if (ordenActiva()) {
+        <button mat-flat-button color="primary" type="button" (click)="imprimir()">
+          <mat-icon>print</mat-icon> Imprimir
+        </button>
+      } @else if (!ordenActiva() && (data.modulosPendientes.length > 0 || data.matriculaPendiente)) {
         <button
           mat-flat-button
           color="primary"
@@ -135,6 +175,72 @@ export interface OrdenEstudianteData {
         </button>
       }
     </mat-dialog-actions>
+
+    @if (ordenActiva(); as ord) {
+      <div class="print-area">
+        <div class="print-doc">
+          <div class="print-head">
+            <div class="print-logo">FICH</div>
+            <div class="print-head-txt">
+              <div class="print-institucion">Facultad Integral del Chaco — FICH</div>
+              <div class="print-sub">Unidad de Postgrado Chaco</div>
+            </div>
+          </div>
+
+          <div class="print-titulo">ORDEN DE PAGO</div>
+          <div class="print-numero">{{ ord.numero }}</div>
+
+          <div class="print-datos">
+            <div class="print-dato">
+              <span class="print-campo">Alumno</span>
+              <span class="print-valor">{{ data.alumnoNombre }}</span>
+            </div>
+            <div class="print-dato">
+              <span class="print-campo">Programa</span>
+              <span class="print-valor">{{ data.programaNombre }}</span>
+            </div>
+            <div class="print-dato">
+              <span class="print-campo">Edición</span>
+              <span class="print-valor">{{ data.edicionLabel }}</span>
+            </div>
+            <div class="print-dato">
+              <span class="print-campo">Fecha de emisión</span>
+              <span class="print-valor">{{ fechaDisplay(ord.fecha_emision) }}</span>
+            </div>
+          </div>
+
+          <table class="print-tabla">
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th class="print-col-monto">Monto (Bs)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of ord.items; track $index) {
+                <tr>
+                  <td>{{ item.concepto }}</td>
+                  <td class="print-col-monto">{{ fmt(item.monto) }}</td>
+                </tr>
+              }
+              <tr class="print-total-row">
+                <td>TOTAL</td>
+                <td class="print-col-monto">{{ fmt(ord.monto_total) }} Bs</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="print-nota">
+            Presentar esta orden en caja y abonar el monto indicado. El cobro queda registrado cuando la administración lo confirma.
+          </div>
+
+          <div class="print-footer">
+            <div class="print-firma">Firma y sello de caja</div>
+            <div class="print-firma">Firma del alumno</div>
+          </div>
+        </div>
+      </div>
+    }
   `,
   styles: [`
     .dialog-header {
@@ -167,13 +273,53 @@ export interface OrdenEstudianteData {
     .fin-value { font-variant-numeric: tabular-nums; }
     .fin-value.pagado { color: #15803d; }
 
+    .orden-activa-view { display: flex; flex-direction: column; gap: 12px; }
+
     .orden-activa {
       display: flex; align-items: flex-start; gap: 10px;
       background: #eff6ff; border-radius: 10px; padding: 12px 14px;
       color: #1e40af; font-size: 0.85rem;
     }
     .orden-activa mat-icon { color: #3b82f6; margin-top: 2px; }
-    .orden-activa p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.8; }
+    .orden-activa p { margin: 4px 0 0; font-size: 0.8rem; opacity: 0.85; }
+
+    .resumen-export {
+      border: 1px solid var(--fich-border); border-radius: 10px;
+      overflow: hidden; background: #fff;
+    }
+    .print-resumen-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 14px; font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--fich-text-secondary);
+      background: var(--fich-bg-subtle);
+      border-bottom: 1px solid var(--fich-border-light);
+    }
+    .print-resumen-estado {
+      font-weight: 600; color: #b45309;
+    }
+    .print-resumen-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 14px; font-size: 0.82rem;
+      border-bottom: 1px solid var(--fich-border-light);
+    }
+    .print-resumen-row:last-child { border-bottom: none; }
+    .print-resumen-row.total { font-weight: 700; }
+    .print-resumen-monto { font-variant-numeric: tabular-nums; color: var(--fich-text-secondary); }
+    .print-resumen-row.total .print-resumen-monto { color: #15803d; }
+
+    .orden-aviso {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #fff7ed; border: 1px solid #fdba7426; border-radius: 10px;
+      padding: 12px 14px; color: #92400e; font-size: 0.82rem;
+    }
+    .orden-aviso mat-icon { color: #d97706; margin-top: 2px; }
+    .orden-aviso p { margin: 4px 0 0; line-height: 1.5; }
+
+    .print-note {
+      font-size: 0.75rem; color: var(--fich-text-muted);
+      text-align: center; line-height: 1.5;
+    }
 
     .empty-state {
       display: flex; flex-direction: column; align-items: center;
@@ -233,7 +379,182 @@ export interface OrdenEstudianteData {
     .preview-row.total { font-weight: 700; }
     .preview-monto { color: #15803d; font-variant-numeric: tabular-nums; }
 
+    .print-hint {
+      display: flex; align-items: center; gap: 6px;
+      margin: 12px 0 0; padding: 8px 12px;
+      font-size: 0.78rem; color: var(--fich-text-secondary);
+      background: var(--fich-bg-subtle); border-radius: 8px;
+    }
+    .print-hint mat-icon { font-size: 15px; width: 15px; height: 15px; color: #15803d; }
+
     mat-dialog-actions { padding: 8px 24px 16px; gap: 8px; }
+
+    /* ===== Impresión del documento (oculto en pantalla) ===== */
+    .print-area { display: none; }
+
+    @media print {
+      .print-area { display: block !important; }
+
+      .print-doc {
+        padding: 10mm 14mm;
+        color: #0f172a;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .print-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 3px double #0f172a;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+
+      .print-logo {
+        width: 54px;
+        height: 54px;
+        border: 2px solid #0f172a;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 13px;
+        letter-spacing: 0.04em;
+        flex: 0 0 auto;
+      }
+
+      .print-institucion {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        line-height: 1.4;
+      }
+
+      .print-sub {
+        font-size: 10px;
+        color: #475569;
+        margin-top: 3px;
+      }
+
+      .print-titulo {
+        text-align: center;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        margin: 18px 0 2px;
+      }
+
+      .print-numero {
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: #15803d;
+        margin-bottom: 18px;
+        letter-spacing: 0.04em;
+      }
+
+      .print-datos {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 24px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+      }
+
+      .print-dato {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .print-campo {
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #64748b;
+      }
+
+      .print-valor {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .print-tabla {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        margin-bottom: 12px;
+      }
+
+      .print-tabla th {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        padding: 7px 10px;
+        text-align: left;
+        text-transform: uppercase;
+        font-size: 10.5px;
+        letter-spacing: 0.06em;
+        color: #334155;
+      }
+
+      .print-tabla td {
+        border: 1px solid #cbd5e1;
+        padding: 7px 10px;
+      }
+
+      .print-tabla tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      .print-col-monto {
+        text-align: right !important;
+        width: 120px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .print-total-row td {
+        font-weight: 800;
+        font-size: 13.5px;
+        background: #f8fafc;
+      }
+
+      .print-total-row td.print-col-monto {
+        color: #15803d;
+      }
+
+      .print-nota {
+        font-size: 11px;
+        font-style: italic;
+        color: #334155;
+        border: 1px dashed #94a3b8;
+        border-radius: 6px;
+        padding: 9px 12px;
+        margin: 14px 0 30px;
+      }
+
+      .print-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 40px;
+        margin-top: 38px;
+      }
+
+      .print-firma {
+        flex: 1;
+        border-top: 1px solid #0f172a;
+        padding-top: 7px;
+        text-align: center;
+        font-size: 10.5px;
+        color: #334155;
+      }
+    }
   `],
 })
 export class OrdenEstudianteDialogComponent implements OnInit {
@@ -242,7 +563,7 @@ export class OrdenEstudianteDialogComponent implements OnInit {
   dialogRef = inject(MatDialogRef<OrdenEstudianteDialogComponent>);
   data = inject<OrdenEstudianteData>(MAT_DIALOG_DATA);
 
-  cantidadModulos = signal(0);
+  cantidadModulos = signal(this.data.modulosPendientes.length > 0 ? 1 : 0);
   creando = signal(false);
   ordenActiva = signal<OrdenPagoResponse | null>(null);
 
@@ -292,14 +613,28 @@ export class OrdenEstudianteDialogComponent implements OnInit {
       cantidad_modulos: this.cantidadModulos(),
     }).subscribe({
       next: (orden) => {
-        this.snackBar.open(`Orden ${orden.numero} generada`, 'Cerrar', { duration: 3000 });
-        this.dialogRef.close(orden);
+        this.creando.set(false);
+        this.ordenActiva.set(orden);
+        this.snackBar.open(`Orden ${orden.numero} generada — imprimila para presentarla en caja`, 'Cerrar', { duration: 4000 });
       },
       error: (err) => {
         this.snackBar.open(err.error?.detail || 'Error al generar orden', 'Cerrar', { duration: 4000 });
         this.creando.set(false);
       },
     });
+  }
+
+  imprimir(): void {
+    window.print();
+  }
+
+  cerrar(): void {
+    this.dialogRef.close(this.ordenActiva() ?? null);
+  }
+
+  fechaDisplay(iso: string): string {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('es-BO', { day: '2-digit', month: 'long', year: 'numeric' });
   }
 
   fmt(n: number): string {
