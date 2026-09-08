@@ -100,6 +100,16 @@ export interface OrdenEstudianteData {
           <p>No hay conceptos pendientes de pago.</p>
         </div>
       } @else {
+        @if (bloqueoBeca()) {
+          <div class="orden-beca-bloqueo">
+            <mat-icon>gpp_maybe</mat-icon>
+            <div>
+              <strong>Documentos de la beca en revisión</strong>
+              <p>No podés generar la orden de pago hasta que la administración apruebe: {{ listaDocBeca() }}.</p>
+            </div>
+          </div>
+        }
+
         <div class="modules-section">
           <h4>Conceptos a incluir</h4>
 
@@ -165,7 +175,7 @@ export interface OrdenEstudianteData {
         <button
           mat-flat-button
           color="primary"
-          [disabled]="creando()"
+          [disabled]="creando() || bloqueoBeca()"
           (click)="emitir()">
           @if (creando()) {
             <mat-spinner diameter="18"></mat-spinner>
@@ -315,6 +325,15 @@ export interface OrdenEstudianteData {
     }
     .orden-aviso mat-icon { color: #d97706; margin-top: 2px; }
     .orden-aviso p { margin: 4px 0 0; line-height: 1.5; }
+
+    .orden-beca-bloqueo {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: #fff7ed; border: 1px solid #fdba7426; border-radius: 10px;
+      padding: 12px 14px; color: #92400e; font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+    .orden-beca-bloqueo mat-icon { color: #d97706; margin-top: 2px; }
+    .orden-beca-bloqueo p { margin: 4px 0 0; line-height: 1.5; }
 
     .print-note {
       font-size: 0.75rem; color: var(--fich-text-muted);
@@ -566,9 +585,16 @@ export class OrdenEstudianteDialogComponent implements OnInit {
   cantidadModulos = signal(this.data.modulosPendientes.length > 0 ? 1 : 0);
   creando = signal(false);
   ordenActiva = signal<OrdenPagoResponse | null>(null);
+  docsBecaPendientes = signal<{ id_requisito: number; nombre: string; estado: string }[]>([]);
 
   modulosIncluidos = computed(() =>
     this.data.modulosPendientes.slice(0, this.cantidadModulos())
+  );
+
+  bloqueoBeca = computed(() => this.docsBecaPendientes().length > 0);
+
+  listaDocBeca = computed(() =>
+    this.docsBecaPendientes().map(d => d.nombre).join(', ')
   );
 
   saldoPendiente = computed(() => Math.max(0, this.data.totalEsperado - this.data.totalPagado));
@@ -589,6 +615,11 @@ export class OrdenEstudianteDialogComponent implements OnInit {
         if (activa) this.ordenActiva.set(activa);
       },
     });
+
+    this.ordenService.puedeEmitir(this.data.idDetalleProgramaAlumno).subscribe({
+      next: (res) => this.docsBecaPendientes.set(res.documentos_beca_pendientes),
+      error: () => this.docsBecaPendientes.set([]),
+    });
   }
 
   incModules() {
@@ -604,6 +635,7 @@ export class OrdenEstudianteDialogComponent implements OnInit {
   }
 
   emitir() {
+    if (this.bloqueoBeca()) return;
     if (this.cantidadModulos() === 0 && !this.data.matriculaPendiente) return;
     this.creando.set(true);
 
