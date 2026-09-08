@@ -17,6 +17,11 @@
           </div>
         </div>
         <div class="header-right">
+          @if (canEditar()) {
+            <button mat-flat-button color="primary" class="btn-nuevo" (click)="abrirEditar()">
+              <mat-icon>edit</mat-icon> Editar modalidad
+            </button>
+          }
           <span class="estado-pill" [class]="m.estado">{{ m.estado }}</span>
         </div>
       </div>
