@@ -78,13 +78,15 @@
   border-radius: 14px;
   cursor: pointer;
   transition: all 0.2s ease;
-  border: 1px solid transparent;
+  border: 1px solid var(--fich-border);
+  background: var(--fich-bg-card);
+  box-shadow: var(--fich-shadow-xs);
 }
 
 .dash-stat:hover {
-  border-color: var(--fich-border);
+  border-color: var(--fich-primary);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+  box-shadow: var(--fich-shadow-md);
 }
 
 .dash-stat-icon {
@@ -131,11 +133,74 @@
   height: 18px;
   color: var(--fich-text-faint);
   opacity: 0;
+  transform: translateX(-4px);
   transition: all 0.2s ease;
 }
 
 .dash-stat:hover .dash-stat-arrow {
   opacity: 1;
+  transform: translateX(0);
+}
+
+/* ── Skeleton loading ── */
+.stat-skeleton,
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border);
+  border-radius: 14px;
+}
+
+.stat-skeleton {
+  min-height: 66px;
+}
+
+.skeleton-card {
+  flex: 0 0 340px;
+  height: 280px;
+}
+
+.stat-skeleton::after,
+.skeleton-card::after,
+.skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--fich-bg-hover), transparent);
+  animation: skeleton-shimmer 1.4s infinite;
+}
+
+.skeleton-line {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--fich-bg-subtle);
+}
+
+.skeleton-line--sm {
+  width: 96px;
+}
+
+.skeleton-card {
+  background: var(--fich-bg-subtle);
+}
+
+@keyframes skeleton-shimmer {
+  100% { transform: translateX(100%); }
+}
+
+.carousel-section--loading {
+  overflow: hidden;
+}
+
+.carousel-section--loading .carousel-track {
+  padding: 20px 24px;
+  gap: 16px;
+  display: flex;
 }
 
 /* ── Empty state ── */
@@ -247,6 +312,11 @@
 .carousel-viewport {
   overflow: hidden;
   width: 100%;
+  cursor: grab;
+}
+
+.carousel-viewport:active {
+  cursor: grabbing;
 }
 
 .carousel-track {
@@ -490,8 +560,7 @@
   font-size: 20px;
   width: 20px;
   height: 20px;
-  color: var(--fich-primary-dark);
-  opacity: 0.8;
+  color: #fff;
 }
 
 .module-card-body {
@@ -628,5 +697,40 @@
 
   .modules-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .dash-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .modules-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .carousel-card,
+  .skeleton-card {
+    flex: 0 0 240px;
+  }
+
+  .dash-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-card,
+  .dash-stat,
+  .module-card,
+  .carousel-arrow {
+    transition: none;
+  }
+
+  .stat-skeleton,
+  .skeleton-card,
+  .skeleton-line {
+    animation: none;
   }
 }

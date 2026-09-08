@@ -29,6 +29,13 @@ interface NavCard {
 
 const CARD_STEP = 380;
 
+const STAT_GRADS = [
+  'linear-gradient(135deg, #818cf8, #4338ca)',
+  'linear-gradient(135deg, #2dd4bf, #0f766e)',
+  'linear-gradient(135deg, #a78bfa, #7c3aed)',
+  'linear-gradient(135deg, #22d3ee, #0e7490)',
+];
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -60,6 +67,11 @@ export class HomeComponent implements OnInit {
   totalTipos = signal(0);
   totalAlumnos = signal(0);
 
+  statsCargando = signal(true);
+  edicionesCargando = signal(true);
+
+  statGrads = STAT_GRADS;
+
   edicionesActivas = signal<ProgramaVersionEdicion[]>([]);
 
   fechaHoy = '';
@@ -69,16 +81,17 @@ export class HomeComponent implements OnInit {
   private scrollTimeout: ReturnType<typeof setTimeout> | null = null;
 
   cards: NavCard[] = [
-    { path: '/programas', icon: 'menu_book', title: 'Programas', desc: 'Maestrías, diplomados y cursos', bg: 'linear-gradient(135deg, #eef2ff, #dbeafe)' },
-    { path: '/docentes', icon: 'person_pin', title: 'Docentes', desc: 'Banco de docentes y asignaciones', bg: 'linear-gradient(135deg, #f0fdfa, #ccfbf1)' },
-    { path: '/estudiantes', icon: 'people', title: 'Alumnos', desc: 'Inscripciones y perfiles', bg: 'linear-gradient(135deg, #ecfeff, #cffafe)' },
-    { path: '/tipos-programa', icon: 'category', title: 'Tipos de Programa', desc: 'Categorías académicas', bg: 'linear-gradient(135deg, #f5f3ff, #ede9fe)' },
+    { path: '/programas', icon: 'menu_book', title: 'Programas', desc: 'Maestrías, diplomados y cursos', bg: 'linear-gradient(135deg, #818cf8, #4338ca)' },
+    { path: '/docentes', icon: 'person_pin', title: 'Docentes', desc: 'Banco de docentes y asignaciones', bg: 'linear-gradient(135deg, #2dd4bf, #0f766e)' },
+    { path: '/estudiantes', icon: 'people', title: 'Alumnos', desc: 'Inscripciones y perfiles', bg: 'linear-gradient(135deg, #22d3ee, #0e7490)' },
+    { path: '/tipos-programa', icon: 'category', title: 'Tipos de Programa', desc: 'Categorías académicas', bg: 'linear-gradient(135deg, #a78bfa, #7c3aed)' },
   ];
 
   ngOnInit(): void {
-    this.fechaHoy = new Date().toLocaleDateString('es-BO', {
-      day: '2-digit', month: 'long', year: 'numeric',
+    const hoy = new Date().toLocaleDateString('es-BO', {
+      weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
     });
+    this.fechaHoy = hoy.charAt(0).toUpperCase() + hoy.slice(1);
     this.cargarStats();
     this.cargarEdiciones();
     this.destroyRef.onDestroy(() => this.detenerAutoScroll());
@@ -101,7 +114,9 @@ export class HomeComponent implements OnInit {
         this.totalDocentes.set(data.total_docentes);
         this.totalTipos.set(data.total_tipos);
         this.totalAlumnos.set(data.total_alumnos);
+        this.statsCargando.set(false);
       },
+      error: () => this.statsCargando.set(false),
     });
   }
 
@@ -109,9 +124,11 @@ export class HomeComponent implements OnInit {
     this.edicionService.getAll(undefined, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.edicionesActivas.set(data);
+        this.edicionesCargando.set(false);
         setTimeout(() => this.iniciarAutoScroll());
       },
       error: () => {
+        this.edicionesCargando.set(false);
         this.snackBar.open('Error al cargar ediciones activas', 'Cerrar', { duration: 4000 });
       },
     });
@@ -176,6 +193,7 @@ export class HomeComponent implements OnInit {
   private iniciarAutoScroll(): void {
     this.detenerAutoScroll();
     if (!this.track || this.totalWidth === 0) return;
+    if (!this.motionOk()) return;
     const step = () => {
       this.offset -= 0.5;
       if (this.offset <= -this.totalWidth) {
@@ -185,6 +203,11 @@ export class HomeComponent implements OnInit {
       this.autoScrollId = requestAnimationFrame(step);
     };
     this.autoScrollId = requestAnimationFrame(step);
+  }
+
+  private motionOk(): boolean {
+    if (typeof window === 'undefined') return true;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   private detenerAutoScroll(): void {

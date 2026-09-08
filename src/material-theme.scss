@@ -18,9 +18,49 @@ $my-theme: mat.define-theme((
   ),
 ));
 
+$my-dark-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: mat.$azure-palette,
+    tertiary: mat.$blue-palette,
+  ),
+  density: (
+    scale: 0,
+  ),
+  typography: (
+    plain-family: 'Inter, Roboto, sans-serif',
+    brand-family: 'Inter, Roboto, sans-serif',
+    bold-weight: 700,
+  ),
+));
+
 html {
-  @include mat.all-component-themes($my-theme);
   height: 100%;
+}
+
+/* Modo claro: por defecto o con data-theme="light" en <html> */
+html:not([data-theme='dark']) {
+  color-scheme: light;
+  @include mat.all-component-themes($my-theme);
+
+  /* Marca: forzar el índigo institucional sobre el azul default de M3 */
+  --mat-sys-primary: #4338ca;
+  --mat-sys-on-primary: white;
+  --mat-toolbar-container-background-color: var(--fich-primary) !important;
+  --mat-toolbar-container-text-color: white !important;
+}
+
+/* El dark se limita a pantalla: al imprimir, los documentos conservan su tema claro. */
+@media screen {
+  html[data-theme='dark'] {
+    color-scheme: dark;
+    @include mat.all-component-colors($my-dark-theme);
+
+    --mat-sys-primary: #b3bcff;
+    --mat-sys-on-primary: #171d3f;
+    --mat-toolbar-container-background-color: var(--fich-bg-card) !important;
+    --mat-toolbar-container-text-color: var(--fich-text) !important;
+  }
 }
 
 body {
@@ -211,10 +251,176 @@ body {
   --fich-feature-carreras-light: #fff1f2;
   --fich-feature-backups: #6d28d9;
   --fich-feature-backups-light: #f5f3ff;
+}
 
-  /* ─── Material Overrides ─── */
-  --mat-toolbar-container-background-color: var(--fich-primary) !important;
-  --mat-toolbar-container-text-color: white !important;
-  --mat-sys-primary: #4338ca;
-  --mat-sys-on-primary: white;
+/* ─────────────────────────────────────────────
+   Dark mode global
+   Se activa con data-theme="dark" en <html>.
+   Respeto de prefers-reduced-motion y de la impresión
+   (el dark queda scoped a pantalla).
+   ───────────────────────────────────────────── */
+@media screen {
+  :root[data-theme='dark'] {
+    /* ─── Brand Colors ─── */
+    --fich-primary: #6d7cf0;
+    --fich-primary-hover: #a5b4fc;
+    --fich-primary-light: #1b2547;
+    --fich-primary-lighter: #253257;
+    --fich-primary-dark: #aeb8ff;
+    --fich-accent: #f87171;
+    --fich-accent-light: #3d111a;
+    --fich-accent-lighter: #521c26;
+    --fich-success: #34d399;
+    --fich-success-light: #062d23;
+    --fich-success-lighter: #0c3d2f;
+    --fich-warning: #fbbf24;
+    --fich-warning-light: #3a2508;
+    --fich-warning-lighter: #57360c;
+    --fich-danger: #f87171;
+    --fich-danger-light: #3d111a;
+    --fich-danger-lighter: #521c26;
+    --fich-info: #38bdf8;
+    --fich-info-light: #0a2540;
+    --fich-info-lighter: #11304f;
+
+    /* ─── Semantic Estado Colors ───
+       El fondo y el borde se derivan del propio color con
+       color-mix sobre la superficie oscura (tint translúcido). */
+    --fich-est-programado: #7cb1ff;
+    --fich-est-programado-bg: color-mix(in srgb, var(--fich-est-programado) 15%, var(--fich-bg-card));
+    --fich-est-programado-border: color-mix(in srgb, var(--fich-est-programado) 38%, var(--fich-bg-card));
+    --fich-est-en-curso: #34d399;
+    --fich-est-en-curso-bg: color-mix(in srgb, var(--fich-est-en-curso) 15%, var(--fich-bg-card));
+    --fich-est-en-curso-border: color-mix(in srgb, var(--fich-est-en-curso) 38%, var(--fich-bg-card));
+    --fich-est-reprogramado: #b9a6ff;
+    --fich-est-reprogramado-bg: color-mix(in srgb, var(--fich-est-reprogramado) 15%, var(--fich-bg-card));
+    --fich-est-reprogramado-border: color-mix(in srgb, var(--fich-est-reprogramado) 38%, var(--fich-bg-card));
+    --fich-est-finalizado: #9fb0c9;
+    --fich-est-finalizado-bg: color-mix(in srgb, var(--fich-est-finalizado) 15%, var(--fich-bg-card));
+    --fich-est-finalizado-border: color-mix(in srgb, var(--fich-est-finalizado) 38%, var(--fich-bg-card));
+    --fich-est-pendiente: #fbbf24;
+    --fich-est-pendiente-bg: color-mix(in srgb, var(--fich-est-pendiente) 15%, var(--fich-bg-card));
+    --fich-est-pendiente-border: color-mix(in srgb, var(--fich-est-pendiente) 38%, var(--fich-bg-card));
+    --fich-est-formalizado: #34d399;
+    --fich-est-formalizado-bg: color-mix(in srgb, var(--fich-est-formalizado) 15%, var(--fich-bg-card));
+    --fich-est-formalizado-border: color-mix(in srgb, var(--fich-est-formalizado) 38%, var(--fich-bg-card));
+    --fich-est-truncado: #fca5a5;
+    --fich-est-truncado-bg: color-mix(in srgb, var(--fich-est-truncado) 15%, var(--fich-bg-card));
+    --fich-est-truncado-border: color-mix(in srgb, var(--fich-est-truncado) 38%, var(--fich-bg-card));
+    --fich-est-activo: #34d399;
+    --fich-est-activo-bg: color-mix(in srgb, var(--fich-est-activo) 15%, var(--fich-bg-card));
+    --fich-est-activo-border: color-mix(in srgb, var(--fich-est-activo) 38%, var(--fich-bg-card));
+    --fich-est-inactivo: #9fb0c9;
+    --fich-est-inactivo-bg: color-mix(in srgb, var(--fich-est-inactivo) 15%, var(--fich-bg-card));
+    --fich-est-inactivo-border: color-mix(in srgb, var(--fich-est-inactivo) 38%, var(--fich-bg-card));
+    --fich-est-vigente: #34d399;
+    --fich-est-vigente-bg: color-mix(in srgb, var(--fich-est-vigente) 15%, var(--fich-bg-card));
+    --fich-est-vigente-border: color-mix(in srgb, var(--fich-est-vigente) 38%, var(--fich-bg-card));
+    --fich-est-historico: #fbbf24;
+    --fich-est-historico-bg: color-mix(in srgb, var(--fich-est-historico) 15%, var(--fich-bg-card));
+    --fich-est-historico-border: color-mix(in srgb, var(--fich-est-historico) 38%, var(--fich-bg-card));
+    --fich-est-verificacion: #4cc2ff;
+    --fich-est-verificacion-bg: color-mix(in srgb, var(--fich-est-verificacion) 15%, var(--fich-bg-card));
+    --fich-est-verificacion-border: color-mix(in srgb, var(--fich-est-verificacion) 38%, var(--fich-bg-card));
+    --fich-est-convocatoria: #9db4ff;
+    --fich-est-convocatoria-bg: color-mix(in srgb, var(--fich-est-convocatoria) 15%, var(--fich-bg-card));
+    --fich-est-convocatoria-border: color-mix(in srgb, var(--fich-est-convocatoria) 38%, var(--fich-bg-card));
+    --fich-est-seleccion: #6ea8ff;
+    --fich-est-seleccion-bg: color-mix(in srgb, var(--fich-est-seleccion) 15%, var(--fich-bg-card));
+    --fich-est-seleccion-border: color-mix(in srgb, var(--fich-est-seleccion) 38%, var(--fich-bg-card));
+    --fich-est-resolucion: #c4b5fd;
+    --fich-est-resolucion-bg: color-mix(in srgb, var(--fich-est-resolucion) 15%, var(--fich-bg-card));
+    --fich-est-resolucion-border: color-mix(in srgb, var(--fich-est-resolucion) 38%, var(--fich-bg-card));
+    --fich-est-legal: #fda4af;
+    --fich-est-legal-bg: color-mix(in srgb, var(--fich-est-legal) 15%, var(--fich-bg-card));
+    --fich-est-legal-border: color-mix(in srgb, var(--fich-est-legal) 38%, var(--fich-bg-card));
+
+    /* ─── Clasificación de notas ─── */
+    --fich-cal-sobresaliente: #9db4ff;
+    --fich-cal-sobresaliente-bg: color-mix(in srgb, var(--fich-cal-sobresaliente) 15%, var(--fich-bg-card));
+    --fich-cal-distinguido: #34d399;
+    --fich-cal-distinguido-bg: color-mix(in srgb, var(--fich-cal-distinguido) 15%, var(--fich-bg-card));
+    --fich-cal-bueno: #4cc2ff;
+    --fich-cal-bueno-bg: color-mix(in srgb, var(--fich-cal-bueno) 15%, var(--fich-bg-card));
+    --fich-cal-suficiente: #fbbf24;
+    --fich-cal-suficiente-bg: color-mix(in srgb, var(--fich-cal-suficiente) 15%, var(--fich-bg-card));
+    --fich-cal-insuficiente: #fca5a5;
+    --fich-cal-insuficiente-bg: color-mix(in srgb, var(--fich-cal-insuficiente) 15%, var(--fich-bg-card));
+    --fich-cal-abandono: #9fb0c9;
+    --fich-cal-abandono-bg: color-mix(in srgb, var(--fich-cal-abandono) 15%, var(--fich-bg-card));
+
+    /* ─── Tinted Neutrals ─── */
+    --fich-text: #e8edf6;
+    --fich-text-secondary: #c3ccdc;
+    --fich-text-muted: #96a4ba;
+    --fich-text-faint: #7d8ba2;
+    --fich-text-x-faint: #7d8ba2;
+    --fich-border: #26344c;
+    --fich-border-light: #1d2a40;
+    --fich-border-strong: #32415c;
+    --fich-bg: #0a101c;
+    --fich-bg-card: #121a2b;
+    --fich-bg-subtle: #0e1626;
+    --fich-bg-hover: #18233a;
+    --fich-bg-active: #1f2b46;
+    --fich-bg-overlay: rgba(1, 4, 12, 0.68);
+
+    /* ─── Shadows (más profundas sobre fondo oscuro) ─── */
+    --fich-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --fich-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.38);
+    --fich-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.32);
+    --fich-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.45), 0 4px 6px rgba(0, 0, 0, 0.35);
+    --fich-shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.5), 0 8px 10px rgba(0, 0, 0, 0.4);
+    --fich-shadow-glow: 0 0 20px rgba(129, 140, 248, 0.28);
+    --fich-shadow-glow-success: 0 0 20px rgba(52, 211, 153, 0.24);
+    --fich-shadow-glow-warning: 0 0 20px rgba(251, 191, 36, 0.2);
+
+    /* ─── Feature Accent Colors (aclarados para texto/íconos sobre oscuro) ─── */
+    --fich-feature-programa: #818cf8;
+    --fich-feature-programa-light: color-mix(in srgb, var(--fich-feature-programa) 16%, var(--fich-bg-card));
+    --fich-feature-tipo-programa: #a78bfa;
+    --fich-feature-tipo-programa-light: color-mix(in srgb, var(--fich-feature-tipo-programa) 16%, var(--fich-bg-card));
+    --fich-feature-docente: #2dd4bf;
+    --fich-feature-docente-light: color-mix(in srgb, var(--fich-feature-docente) 16%, var(--fich-bg-card));
+    --fich-feature-docente-lighter: color-mix(in srgb, var(--fich-feature-docente) 34%, var(--fich-bg-card));
+    --fich-feature-contratacion: #fbbf24;
+    --fich-feature-contratacion-light: color-mix(in srgb, var(--fich-feature-contratacion) 16%, var(--fich-bg-card));
+    --fich-feature-alumno: #22d3ee;
+    --fich-feature-alumno-light: color-mix(in srgb, var(--fich-feature-alumno) 16%, var(--fich-bg-card));
+    --fich-feature-edicion: #a5b4fc;
+    --fich-feature-edicion-light: color-mix(in srgb, var(--fich-feature-edicion) 16%, var(--fich-bg-card));
+    --fich-feature-modulo: #2dd4bf;
+    --fich-feature-modulo-light: color-mix(in srgb, var(--fich-feature-modulo) 16%, var(--fich-bg-card));
+    --fich-feature-home: #818cf8;
+    --fich-feature-requisitos: #2dd4bf;
+    --fich-feature-requisitos-light: color-mix(in srgb, var(--fich-feature-requisitos) 16%, var(--fich-bg-card));
+    --fich-feature-modalidades: #34d399;
+    --fich-feature-modalidades-light: color-mix(in srgb, var(--fich-feature-modalidades) 16%, var(--fich-bg-card));
+    --fich-feature-descuentos: #fbbf24;
+    --fich-feature-descuentos-light: color-mix(in srgb, var(--fich-feature-descuentos) 16%, var(--fich-bg-card));
+    --fich-feature-documentacion: #38bdf8;
+    --fich-feature-documentacion-light: color-mix(in srgb, var(--fich-feature-documentacion) 16%, var(--fich-bg-card));
+    --fich-feature-inscripciones: #a5b4fc;
+    --fich-feature-inscripciones-light: color-mix(in srgb, var(--fich-feature-inscripciones) 16%, var(--fich-bg-card));
+    --fich-feature-pagos: #4ade80;
+    --fich-feature-pagos-light: color-mix(in srgb, var(--fich-feature-pagos) 16%, var(--fich-bg-card));
+    --fich-feature-notas: #c084fc;
+    --fich-feature-notas-light: color-mix(in srgb, var(--fich-feature-notas) 16%, var(--fich-bg-card));
+    --fich-feature-certificados-notas: #fbbf24;
+    --fich-feature-certificados-notas-light: color-mix(in srgb, var(--fich-feature-certificados-notas) 16%, var(--fich-bg-card));
+    --fich-feature-reportes: #e879f9;
+    --fich-feature-reportes-light: color-mix(in srgb, var(--fich-feature-reportes) 16%, var(--fich-bg-card));
+    --fich-feature-solicitudes: #60a5fa;
+    --fich-feature-solicitudes-light: color-mix(in srgb, var(--fich-feature-solicitudes) 16%, var(--fich-bg-card));
+    --fich-feature-roles: #a78bfa;
+    --fich-feature-roles-light: color-mix(in srgb, var(--fich-feature-roles) 16%, var(--fich-bg-card));
+    --fich-feature-usuarios: #38bdf8;
+    --fich-feature-usuarios-light: color-mix(in srgb, var(--fich-feature-usuarios) 16%, var(--fich-bg-card));
+    --fich-feature-personas: #a78bfa;
+    --fich-feature-personas-light: color-mix(in srgb, var(--fich-feature-personas) 16%, var(--fich-bg-card));
+    --fich-feature-carreras: #fb7185;
+    --fich-feature-carreras-light: color-mix(in srgb, var(--fich-feature-carreras) 16%, var(--fich-bg-card));
+    --fich-feature-backups: #a78bfa;
+    --fich-feature-backups-light: color-mix(in srgb, var(--fich-feature-backups) 16%, var(--fich-bg-card));
+  }
 }

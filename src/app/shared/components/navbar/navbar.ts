@@ -8,6 +8,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../../../core/services/auth.service';
+import { ThemeService } from '../../../core/services/theme.service';
 import { NAV_MODULES, NavModuleGroup, NavItem } from '../../../core/config/nav.config';
 
 @Component({
@@ -23,6 +24,7 @@ import { NAV_MODULES, NavModuleGroup, NavItem } from '../../../core/config/nav.c
 export class NavbarComponent implements OnDestroy {
   router = inject(Router);
   auth = inject(AuthService);
+  theme = inject(ThemeService);
 
   openModule = signal<string | null>(null);
   menuAbierto = signal(false);
