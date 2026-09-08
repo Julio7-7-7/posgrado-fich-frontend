@@ -119,7 +119,7 @@ export class DocMatrizDialogComponent {
   }
 
   canApprove(doc: ControlDocumentacionResponse): boolean {
-    return doc.estado === 'entregado' || doc.estado === 'pendiente';
+    return !!doc.url_documento && (doc.estado === 'entregado' || doc.estado === 'pendiente');
   }
 
   isManualApproval(doc: ControlDocumentacionResponse): boolean {
