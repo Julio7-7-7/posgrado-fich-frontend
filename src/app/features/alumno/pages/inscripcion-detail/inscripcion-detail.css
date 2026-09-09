@@ -230,6 +230,21 @@
 
 .doc-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
 .doc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.doc-acciones {
+  max-width: 0; opacity: 0; transform: translateX(8px);
+  overflow: hidden; pointer-events: none;
+  transition: max-width 0.24s ease, opacity 0.2s ease, transform 0.24s ease;
+}
+.doc-item:hover .doc-acciones,
+.doc-item:focus-within .doc-acciones,
+.doc-item.doc-uploading .doc-acciones,
+.doc-item.doc-pending-confirm .doc-acciones,
+.doc-item.doc-success .doc-acciones {
+  max-width: 460px; opacity: 1; transform: translateX(0); pointer-events: auto;
+}
+@media (hover: none) {
+  .doc-acciones { max-width: none; opacity: 1; transform: none; pointer-events: auto; }
+}
 .doc-row-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 .doc-status-icon {

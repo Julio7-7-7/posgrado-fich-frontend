@@ -29,6 +29,10 @@ export class OrdenPagoService extends ApiService {
     return this.http.get<OrdenPagoResponse[]>(`${this.baseUrl}/ordenes-pago/mis-ordenes/${idDpa}`);
   }
 
+  puedeEmitir(idDpa: number): Observable<{ puede_emitir: boolean; documentos_beca_pendientes: { id_requisito: number; nombre: string; estado: string }[] }> {
+    return this.http.get<{ puede_emitir: boolean; documentos_beca_pendientes: { id_requisito: number; nombre: string; estado: string }[] }>(`${this.baseUrl}/ordenes-pago/puede-emitir/${idDpa}`);
+  }
+
   pagar(id: number, data: OrdenPagoPagar): Observable<TransaccionPagoResponse> {
     return this.http.post<TransaccionPagoResponse>(`${this.baseUrl}/ordenes-pago/${id}/pagar`, data);
   }

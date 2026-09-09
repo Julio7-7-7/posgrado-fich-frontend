@@ -22,6 +22,7 @@ import { EdicionService } from '../../../edicion/services/edicion.service';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { AuthService } from '../../../../core/services/auth.service';
+import { ThemeService } from '../../../../core/services/theme.service';
 import { mediaUrl } from '../../../../core/services/media.service';
 
 const VERSIONES_POR_PAGINA = 100;
@@ -46,6 +47,7 @@ const VERSIONES_POR_PAGINA = 100;
 export class ProgramaDetalleComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private theme = inject(ThemeService);
   private navBack = inject(NavigationBackService);
   private programaService = inject(ProgramaService);
   private versionService = inject(ProgramaVersionService);
@@ -318,12 +320,14 @@ export class ProgramaDetalleComponent implements OnInit {
   }
 
   edicionColor(edicion: ProgramaVersionEdicion): string {
-    const map: Record<string, string> = {
-      programado: '#f59e0b',
-      en_curso: '#10b981',
-      reprogramado: '#6366f1',
-      finalizado: '#64748b',
+    const dark = this.theme.isDark();
+    const map: Record<string, Record<'light' | 'dark', string>> = {
+      programado: { light: '#f59e0b', dark: '#fbbf24' },
+      en_curso: { light: '#10b981', dark: '#34d399' },
+      reprogramado: { light: '#6366f1', dark: '#a5b4fc' },
+      finalizado: { light: '#64748b', dark: '#9fb0c9' },
     };
-    return map[edicion.estado] || '#64748b';
+    const c = map[edicion.estado] ?? { light: '#64748b', dark: '#9fb0c9' };
+    return c[dark ? 'dark' : 'light'];
   }
 }

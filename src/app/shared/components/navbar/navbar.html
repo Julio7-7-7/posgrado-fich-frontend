@@ -76,6 +76,9 @@
     <div class="navbar-spacer"></div>
 
     <div class="navbar-actions">
+      <button mat-icon-button class="theme-toggle" (click)="theme.toggle()" matTooltip="Cambiar tema (claro/oscuro)" aria-label="Cambiar tema">
+        <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
       <button mat-icon-button [matMenuTriggerFor]="profileMenu" class="profile-btn" matTooltip="Usuario">
         <mat-icon>account_circle</mat-icon>
       </button>
@@ -165,6 +168,10 @@
             <mat-icon>swap_horiz</mat-icon> Cambiar de rol
           </button>
         }
+        <button mat-button class="drawer-foot-btn" (click)="theme.toggle()" aria-label="Cambiar tema">
+          <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          Tema {{ theme.isDark() ? 'claro' : 'oscuro' }}
+        </button>
         <button mat-button class="drawer-foot-btn drawer-foot-logout" (click)="logout()">
           <mat-icon>logout</mat-icon> Cerrar sesión
         </button>
@@ -186,6 +193,10 @@
     </div>
 
     <div class="navbar-spacer"></div>
+
+    <button mat-icon-button class="theme-toggle" (click)="theme.toggle()" matTooltip="Cambiar tema (claro/oscuro)" aria-label="Cambiar tema">
+      <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
 
     <a mat-stroked-button routerLink="/login" class="login-btn">
       <mat-icon>login</mat-icon> Iniciar Sesión

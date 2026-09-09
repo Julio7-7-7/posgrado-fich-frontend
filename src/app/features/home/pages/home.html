@@ -18,41 +18,61 @@
   </header>
 
   <div class="dash-stats">
-    <div class="dash-stat" [routerLink]="'/programas'" [style.background]="'var(--fich-primary-light)'">
-      <div class="dash-stat-icon" [style.background]="'var(--fich-primary)'"><mat-icon>menu_book</mat-icon></div>
-      <div class="dash-stat-body">
-        <span class="dash-stat-value">{{ totalProgramas() }}</span>
-        <span class="dash-stat-label">Programas</span>
+    @if (statsCargando()) {
+      @for (n of [0,1,2,3]; track n) {
+        <div class="stat-skeleton"></div>
+      }
+    } @else {
+      <div class="dash-stat" [routerLink]="'/programas'">
+        <div class="dash-stat-icon" [style.background]="statGrads[0]"><mat-icon>menu_book</mat-icon></div>
+        <div class="dash-stat-body">
+          <span class="dash-stat-value">{{ totalProgramas() }}</span>
+          <span class="dash-stat-label">Programas</span>
+        </div>
+        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
       </div>
-      <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-    </div>
-    <div class="dash-stat" [routerLink]="'/docentes'" [style.background]="'var(--fich-primary-light)'">
-      <div class="dash-stat-icon" [style.background]="'var(--fich-primary)'"><mat-icon>person_pin</mat-icon></div>
-      <div class="dash-stat-body">
-        <span class="dash-stat-value">{{ totalDocentes() }}</span>
-        <span class="dash-stat-label">Docentes</span>
+      <div class="dash-stat" [routerLink]="'/docentes'">
+        <div class="dash-stat-icon" [style.background]="statGrads[1]"><mat-icon>person_pin</mat-icon></div>
+        <div class="dash-stat-body">
+          <span class="dash-stat-value">{{ totalDocentes() }}</span>
+          <span class="dash-stat-label">Docentes</span>
+        </div>
+        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
       </div>
-      <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-    </div>
-    <div class="dash-stat" [routerLink]="'/tipos-programa'" [style.background]="'var(--fich-primary-light)'">
-      <div class="dash-stat-icon" [style.background]="'var(--fich-primary)'"><mat-icon>category</mat-icon></div>
-      <div class="dash-stat-body">
-        <span class="dash-stat-value">{{ totalTipos() }}</span>
-        <span class="dash-stat-label">Tipos</span>
+      <div class="dash-stat" [routerLink]="'/tipos-programa'">
+        <div class="dash-stat-icon" [style.background]="statGrads[2]"><mat-icon>category</mat-icon></div>
+        <div class="dash-stat-body">
+          <span class="dash-stat-value">{{ totalTipos() }}</span>
+          <span class="dash-stat-label">Tipos</span>
+        </div>
+        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
       </div>
-      <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-    </div>
-    <div class="dash-stat" [routerLink]="'/estudiantes'" [style.background]="'var(--fich-primary-light)'">
-      <div class="dash-stat-icon" [style.background]="'var(--fich-primary)'"><mat-icon>people</mat-icon></div>
-      <div class="dash-stat-body">
-        <span class="dash-stat-value">{{ totalAlumnos() }}</span>
-        <span class="dash-stat-label">Alumnos</span>
+      <div class="dash-stat" [routerLink]="'/estudiantes'">
+        <div class="dash-stat-icon" [style.background]="statGrads[3]"><mat-icon>people</mat-icon></div>
+        <div class="dash-stat-body">
+          <span class="dash-stat-value">{{ totalAlumnos() }}</span>
+          <span class="dash-stat-label">Alumnos</span>
+        </div>
+        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
       </div>
-      <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-    </div>
+    }
   </div>
 
-  @if (edicionesActivas().length === 0) {
+  @if (edicionesCargando()) {
+    <div class="carousel-section carousel-section--loading">
+      <div class="carousel-section-header">
+        <div class="carousel-section-left">
+          <h2><mat-icon>event_note</mat-icon> Oferta Académica</h2>
+          <span class="skeleton-line skeleton-line--sm"></span>
+        </div>
+      </div>
+      <div class="carousel-track">
+        @for (n of [0,1,2]; track n) {
+          <div class="carousel-card skeleton-card"></div>
+        }
+      </div>
+    </div>
+  } @else if (edicionesActivas().length === 0) {
     <div class="dash-empty">
       <mat-icon>event_busy</mat-icon>
       <p>No hay ediciones activas</p>
