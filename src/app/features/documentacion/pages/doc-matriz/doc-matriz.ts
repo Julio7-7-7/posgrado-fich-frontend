@@ -17,6 +17,7 @@ import {
 import { DocMatrizDialogComponent } from '../doc-matriz-dialog/doc-matriz-dialog';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 
 export interface GrupoModalidad {
@@ -64,6 +65,7 @@ export class DocMatrizComponent implements OnInit {
   grupos = signal<GrupoModalidad[]>([]);
   isLoading = signal(true);
   filtroEstado = signal('');
+  sortsModalidad = signal<Record<number, SortDir>>({});
 
   total = computed(() => this.postulantes().length);
   countSinAvance = computed(() => this.allPostulantes().filter(p => p.docs_completados === 0).length);
@@ -177,6 +179,34 @@ export class DocMatrizComponent implements OnInit {
 
   nombrePostulante(p: PostulanteResponse): string {
     return nombreCompleto(p.alumno);
+  }
+
+  alumnosOrdenados(grupo: GrupoModalidad): PostulanteResponse[] {
+    const dir = this.sortsModalidad()[grupo.id_modalidad];
+    if (!dir) return grupo.postulantes;
+    return sortItems(
+      grupo.postulantes,
+      p => `${p.alumno?.apellido ?? ''} ${p.alumno?.nombre ?? ''}`.trim(),
+      dir
+    );
+  }
+
+  ordenarPorNombre(idModalidad: number): void {
+    this.sortsModalidad.update(sorts => {
+      const next = sorts[idModalidad] === 'asc' ? 'desc' : 'asc';
+      return { ...sorts, [idModalidad]: next };
+    });
+  }
+
+  sortIconNombre(idModalidad: number): string {
+    const dir = this.sortsModalidad()[idModalidad];
+    if (!dir) return 'swap_vert';
+    return dir === 'asc' ? 'arrow_upward' : 'arrow_downward';
+  }
+
+  sortClaseNombre(idModalidad: number): string {
+    const dir = this.sortsModalidad()[idModalidad];
+    return dir ? `col-alumno sortable-active sorted ${dir}` : 'col-alumno sortable-active';
   }
 
   tipoCarta(p: PostulanteResponse): string | null {

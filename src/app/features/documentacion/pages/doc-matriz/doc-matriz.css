@@ -225,6 +225,34 @@
   text-overflow: ellipsis;
 }
 
+.matriz-table th.sortable-active {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.matriz-table th.sortable-active:hover {
+  background: var(--fich-bg-active);
+}
+
+.matriz-table th.sorted,
+.matriz-table th.sorted span {
+  color: var(--fich-feature-documentacion);
+}
+
+.matriz-table th mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  vertical-align: text-bottom;
+  margin-left: 4px;
+  color: var(--fich-text-faint);
+}
+
+.matriz-table th.sorted mat-icon {
+  color: var(--fich-feature-documentacion);
+}
+
 .matriz-table td {
   padding: 10px 14px;
   border-bottom: 1px solid var(--fich-border-light);
