@@ -1,0 +1,90 @@
+<div class="rotulos-ui">
+  <div class="dialog-header">
+    <div class="header-icon">
+      <mat-icon>label</mat-icon>
+    </div>
+    <div class="header-text">
+      <h2>Imprimir rótulos</h2>
+      <p>Rótulos de 13 × 3.2 cm para identificadores de calificación</p>
+    </div>
+    <button mat-icon-button (click)="cerrar()" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-body">
+    <div class="toolbar-row">
+      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Buscar alumno...</mat-label>
+        <input matInput [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+        @if (busqueda()) {
+          <button matSuffix mat-icon-button (click)="busqueda.set('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <div class="sel-count">
+        <span class="sel-pill">{{ seleccionCount() }} seleccionado{{ seleccionCount() !== 1 ? 's' : '' }}</span>
+      </div>
+    </div>
+
+    @if (data.items.length === 0) {
+      <div class="empty">
+        <mat-icon>label_off</mat-icon>
+        <span>No hay alumnos inscritos para rotular</span>
+      </div>
+    } @else {
+      <div class="select-all-row">
+        <mat-checkbox [checked]="todosSeleccionados()" [indeterminate]="seleccionCount() > 0 && !todosSeleccionados()"
+                      (change)="toggleAll()">
+          Seleccionar todo
+        </mat-checkbox>
+      </div>
+
+      <div class="alumnos-list">
+        @for (item of filtrados(); track item.id_detalle_programa_alumno) {
+          <label class="alumno-row" [class.checked]="selectedIds().includes(item.id_detalle_programa_alumno)">
+            <mat-checkbox [checked]="selectedIds().includes(item.id_detalle_programa_alumno)"
+                          (change)="toggle(item.id_detalle_programa_alumno)"></mat-checkbox>
+            <div class="alumno-nombre">{{ nombreCompleto(item.alumno) }}</div>
+            <div class="alumno-ident">{{ ident(item) }}</div>
+            <div class="alumno-modalidad">{{ item.modalidad }}</div>
+          </label>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="dialog-actions">
+    <button mat-stroked-button (click)="cerrar()">
+      <mat-icon>close</mat-icon> Cancelar
+    </button>
+    <button mat-flat-button color="primary" [disabled]="seleccionCount() === 0" (click)="imprimir()">
+      <mat-icon>print</mat-icon> Imprimir ({{ seleccionCount() }})
+    </button>
+  </div>
+</div>
+
+<div class="print-area rotulos-print-area">
+  @for (pagina of paginas(); track $index; let i = $index) {
+    <div class="rotulo-pagina" [class.primera]="i === 0">
+      @for (item of pagina; track item.id_detalle_programa_alumno) {
+        <div class="rotulo">
+          <div class="rotulo-head">
+            <div class="rotulo-logo">UP</div>
+            <div class="rotulo-institucion">UNIDAD DE POSTGRADO CHACO</div>
+          </div>
+          <div class="rotulo-programa">{{ contexto() }}</div>
+          <div class="rotulo-modalidad">{{ item.modalidad }}</div>
+          <div class="rotulo-nombre-row">
+            <div class="rotulo-avatar">{{ inicialesNombre(item.alumno) }}</div>
+            <div class="rotulo-nombre">{{ nombreCompleto(item.alumno).toUpperCase() }}</div>
+          </div>
+          <div class="rotulo-ident">CI: {{ item.alumno.ci || '—' }}{{ item.alumno.numero_registro ? ' · Reg: ' + item.alumno.numero_registro : '' }}</div>
+        </div>
+      }
+    </div>
+  }
+</div>

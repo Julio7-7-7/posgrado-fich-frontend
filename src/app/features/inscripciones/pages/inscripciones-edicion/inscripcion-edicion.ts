@@ -10,7 +10,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { InscripcionEdicionService } from '../../services/inscripcion-edicion.service';
+import { RotuloDialogComponent } from '../../components/rotulo-dialog/rotulo-dialog';
 import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -27,7 +29,7 @@ import { EdicionContextoComponent } from '../../../../shared/components/edicion-
     CommonModule, FormsModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
     MatProgressSpinnerModule, MatFormFieldModule, MatInputModule,
-    MatSnackBarModule, EdicionContextoComponent,
+    MatSnackBarModule, MatDialogModule, EdicionContextoComponent,
   ],
   templateUrl: './inscripcion-edicion.html',
   styleUrl: './inscripcion-edicion.css',
@@ -41,6 +43,7 @@ export class InscripcionesEdicionComponent implements OnInit {
   private auth = inject(AuthService);
   private edicionService = inject(EdicionService);
   private navBack = inject(NavigationBackService);
+  private dialog = inject(MatDialog);
 
   puedeInscribir = computed(() => this.auth.hasPermiso('alumnos.crear'));
   esEnCurso = computed(() => this.edicionData()?.estado === 'en_curso');
@@ -261,5 +264,39 @@ export class InscripcionesEdicionComponent implements OnInit {
   verTranscript(item: InscripcionEdicionItem): void {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/transcript', item.alumno.id_alumno], { queryParams: { idDpa: item.id_detalle_programa_alumno } });
+  }
+
+  contextoPrint(): string {
+    const ed = this.edicionData();
+    const pv = ed?.programa_version;
+    const programa = pv?.programa?.nombre_programa || 'Programa';
+    return `${programa} · V${pv?.version ?? '?'} · E${ed?.edicion ?? '?'} · ${ed?.anio ?? '?'}-S${ed?.semestre ?? '?'}`;
+  }
+
+  fechaImpresion(): string {
+    const d = new Date();
+    return d.toLocaleDateString('es-BO');
+  }
+
+  imprimirLista(): void {
+    window.print();
+  }
+
+  abrirRotulos(): void {
+    if (this.allItems().length === 0) return;
+    const ed = this.edicionData();
+    const pv = ed?.programa_version;
+    this.dialog.open(RotuloDialogComponent, {
+      data: {
+        items: this.allItems(),
+        programa: pv?.programa?.nombre_programa || 'Programa',
+        version: pv?.version ?? 0,
+        edicion: ed?.edicion ?? 0,
+        anio: ed?.anio ?? 0,
+        semestre: ed?.semestre ?? 0,
+      },
+      width: '600px',
+      autoFocus: false,
+    });
   }
 }

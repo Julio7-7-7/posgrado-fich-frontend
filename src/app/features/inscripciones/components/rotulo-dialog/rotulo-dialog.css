@@ -1,0 +1,235 @@
+:host { display: block; width: 560px; max-width: 92vw; }
+
+.rotulos-ui { display: flex; flex-direction: column; }
+
+/* Header */
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 0;
+}
+
+.header-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--fich-feature-inscripciones), #6366f1);
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.header-icon mat-icon { font-size: 20px; width: 20px; height: 20px; }
+
+.header-text { flex: 1; min-width: 0; }
+
+.header-text h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fich-text);
+  margin: 0;
+}
+
+.header-text p {
+  font-size: 0.78rem;
+  color: var(--fich-text-secondary);
+  margin: 2px 0 0;
+}
+
+/* Body */
+.dialog-body { padding: 12px 20px 4px; min-height: 260px; max-height: 50vh; overflow: auto; }
+
+.toolbar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+.search-field { flex: 1; }
+
+.sel-pill {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--fich-feature-inscripciones-light);
+  color: var(--fich-feature-inscripciones);
+  white-space: nowrap;
+}
+
+.select-all-row { margin: 6px 0 4px; }
+
+.select-all-row mat-checkbox { font-size: 0.85rem; }
+
+/* List */
+.alumnos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.alumno-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--fich-border);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.alumno-row:hover { background: var(--fich-bg-hover); }
+.alumno-row.checked { border-color: var(--fich-feature-inscripciones); background: var(--fich-feature-inscripciones-light); }
+
+.alumno-nombre { flex: 1; min-width: 0; font-size: 0.86rem; font-weight: 500; color: var(--fich-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.alumno-ident {
+  font-family: var(--fich-font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--fich-text-secondary);
+  background: var(--fich-card-bg);
+  border: 1px solid var(--fich-border);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.alumno-modalidad { font-size: 0.72rem; color: var(--fich-text-faint); white-space: nowrap; }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 40px 0; color: var(--fich-text-secondary); font-size: 0.86rem; }
+
+.empty mat-icon { font-size: 42px; width: 42px; height: 42px; color: var(--fich-text-faint); }
+
+/* Actions */
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px 16px;
+}
+
+/* Print area */
+.rotulos-print-area { display: none; }
+
+@media print {
+  @page {
+    size: Letter landscape;
+    margin: 4mm;
+  }
+
+  .rotulos-ui { display: none !important; }
+
+  .rotulos-print-area {
+    display: block !important;
+  }
+
+  .rotulo-pagina {
+    display: grid;
+    grid-template-columns: repeat(2, 13cm);
+    grid-auto-rows: 3.2cm;
+    gap: 2mm 3mm;
+    align-content: start;
+    break-after: page;
+  }
+
+  .rotulo-pagina.primera { break-before: auto; }
+  .rotulo-pagina:last-child { break-after: auto; }
+
+  .rotulo {
+    box-sizing: border-box;
+    width: 13cm;
+    height: 3.2cm;
+    padding: 2mm 3mm;
+    border: 0.4mm solid #111827;
+    border-radius: 2mm;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5mm;
+  }
+
+  .rotulo-head {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+  }
+
+  .rotulo-logo {
+    width: 7mm;
+    height: 7mm;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3a8a, #312e81);
+    color: #fff;
+    font-size: 6pt;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rotulo-institucion {
+    font-size: 9pt;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #1e3a8a;
+    line-height: 1.1;
+  }
+
+  .rotulo-programa {
+    font-size: 7pt;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rotulo-modalidad {
+    font-size: 6.5pt;
+    color: #6b7280;
+    line-height: 1.1;
+  }
+
+  .rotulo-nombre-row {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    min-width: 0;
+  }
+
+  .rotulo-avatar {
+    width: 9mm;
+    height: 9mm;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--fich-feature-inscripciones), #6366f1);
+    color: #fff;
+    font-size: 7pt;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rotulo-nombre {
+    font-size: 9.5pt;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rotulo-ident {
+    font-family: var(--fich-font-mono, ui-monospace, monospace);
+    font-size: 6.5pt;
+    color: #374151;
+    line-height: 1.1;
+  }
+}
