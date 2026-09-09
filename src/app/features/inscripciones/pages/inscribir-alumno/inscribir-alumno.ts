@@ -77,6 +77,7 @@ export class InscribirAlumnoComponent implements OnInit {
     nombre: '',
     apellido: '',
     celular: '',
+    genero: '',
   });
 
   modalidades = signal<ModalidadAcademica[]>([]);
@@ -85,6 +86,7 @@ export class InscribirAlumnoComponent implements OnInit {
   selectedModalidad = signal<number | null>(null);
   selectedDescuento = signal<number | null>(null);
   selectedCarrera = signal<number | null>(null);
+  numeroRegistro = signal('');
 
   inscribiendo = signal(false);
   resultadoInscripcion = signal<any>(null);
@@ -157,6 +159,7 @@ export class InscribirAlumnoComponent implements OnInit {
   pasaPaso2 = computed(() => {
     if (!this.selectedModalidad()) return false;
     if (this.esEducacionContinua() && !this.selectedCarrera()) return false;
+    if (this.esEducacionContinua() && !this.numeroRegistro().trim()) return false;
     return true;
   });
 
@@ -214,6 +217,34 @@ export class InscribirAlumnoComponent implements OnInit {
     });
   }
 
+  recargarPersonaPorEmail(email: string) {
+    this.personaService.getAll(email, 'alumno', 1, 1).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (res) => {
+        const persona = res.items.find(p => p.email.toLowerCase() === email.toLowerCase()) ?? null;
+        this.creandoAlumno.set(false);
+        if (persona) {
+          this.seleccionarAlumno(persona);
+        } else {
+          this.snackBar.open(
+            'Alumno creado, pero no se pudo recargar su perfil. Buscalo en la lista.',
+            'Cerrar',
+            { duration: 5000 },
+          );
+        }
+      },
+      error: () => {
+        this.creandoAlumno.set(false);
+        this.snackBar.open(
+          'Alumno creado, pero no se pudo recargar su perfil. Buscalo en la lista.',
+          'Cerrar',
+          { duration: 5000 },
+        );
+      },
+    });
+  }
+
   cargarInscritos() {
     const idEd = this.edicion()?.id_programa_version_edicion;
     if (!idEd) return;
@@ -258,6 +289,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedModalidad.set(null);
     this.selectedDescuento.set(null);
     this.selectedCarrera.set(null);
+    this.numeroRegistro.set(persona.alumno?.numero_registro || '');
   }
 
   abrirCrearAlumno() {
@@ -271,6 +303,7 @@ export class InscribirAlumnoComponent implements OnInit {
         nombre: parts[0] || '',
         apellido: parts.slice(1).join(' ') || '',
         celular: '',
+        genero: '',
       });
     }
   }
@@ -288,19 +321,13 @@ export class InscribirAlumnoComponent implements OnInit {
       nombre: f.nombre,
       apellido: f.apellido,
       celular: f.celular || undefined,
+      genero: f.genero || undefined,
     }).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (res) => {
-        const persona: Persona = {
-          id_usuario: res.id_usuario,
-          email: res.email,
-          alumno: res.perfiles?.find((p: any) => p.type === 'alumno') || null,
-        } as Persona;
         this.cargarAlumnos();
-        this.alumnoSeleccionado.set(persona);
-        this.creandoAlumno.set(false);
-        this.currentStep.set(2);
+        this.recargarPersonaPorEmail(res.email);
         this.snackBar.open(
           `Alumno creado. Password inicial: ${res.password_inicial}`,
           'Cerrar',
@@ -319,6 +346,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedModalidad.set(null);
     this.selectedDescuento.set(null);
     this.selectedCarrera.set(null);
+    this.numeroRegistro.set('');
   }
 
   inscribir() {
@@ -349,6 +377,7 @@ export class InscribirAlumnoComponent implements OnInit {
     }
     if (this.esEducacionContinua()) {
       data.id_carrera = this.selectedCarrera();
+      data.numero_registro = this.numeroRegistro().trim() || null;
     }
 
     this.detalleService.inscribirAdmin(data).pipe(
@@ -380,6 +409,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedModalidad.set(null);
     this.selectedDescuento.set(null);
     this.selectedCarrera.set(null);
+    this.numeroRegistro.set('');
     this.resultadoInscripcion.set(null);
     this.busqueda.set('');
     this.paginaActual.set(0);
