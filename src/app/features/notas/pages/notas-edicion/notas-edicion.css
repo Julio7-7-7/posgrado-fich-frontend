@@ -512,3 +512,126 @@
 .retirados-section .matriz-scroll {
   margin-top: 8px;
 }
+
+/* ===== Impresión: planilla de calificaciones (solo al imprimir) ===== */
+.notas-print-area {
+  display: none;
+}
+
+.notas-print-area .breadcrumb-contexto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notas-print-area .np-meta {
+  color: #64748b;
+}
+
+@media print {
+  @page {
+    size: Letter landscape;
+    margin: 0;
+  }
+
+  .notas-print-area {
+    width: 100%;
+    padding: 20px 30px;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .np-tabla {
+    table-layout: fixed;
+    font-size: 0.78rem;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .np-tabla th,
+  .np-tabla td {
+    border: 1px solid #cbd5e1;
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .np-tabla thead th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .np-alumno,
+  .np-prom {
+    background: #f8fafc;
+  }
+
+  .np-alumno {
+    width: 14%;
+    text-align: left !important;
+  }
+
+  .np-alumno-nombre {
+    font-weight: 700;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+  }
+
+  .np-alumno-ci {
+    font-size: 0.68rem;
+    color: #64748b;
+  }
+
+  .np-nota {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .np-pago {
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+
+  .np-pago-ok {
+    color: #047857;
+    font-weight: 800;
+  }
+
+  .np-pago-no {
+    color: #b91c1c;
+    font-weight: 800;
+  }
+
+  .np-fila-pago td {
+    background: #fdfdfe;
+  }
+
+  .np-prom {
+    width: 6%;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .np-fila-retirado .np-alumno-nombre {
+    color: #64748b;
+  }
+
+  .np-fila-retirado .np-nota {
+    color: #94a3b8;
+  }
+
+  .np-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 22px;
+    padding-top: 8px;
+    border-top: 2px solid #1e3a8a;
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+}
