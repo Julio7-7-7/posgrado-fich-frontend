@@ -36,6 +36,7 @@ export class DetalleProgramaAlumnoService extends ApiService {
     id_modalidad_academica?: number | null;
     id_tipo_descuento?: number | null;
     id_carrera?: number | null;
+    numero_registro?: string | null;
     modulo_inicio?: number;
     url_documento?: string;
     motivo?: string;
@@ -78,6 +79,8 @@ export class DetalleProgramaAlumnoService extends ApiService {
     id_programa_version_edicion: number;
     id_modalidad_academica: number;
     id_tipo_descuento?: number | null;
+    id_carrera?: number | null;
+    numero_registro?: string | null;
     id_modulo_inicio?: number | null;
     motivo?: string;
   }): Observable<SolicitudConDetalle> {

@@ -2,12 +2,16 @@ import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angula
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { UsuariosService } from '../../services/usuarios.service';
 import { RolesService } from '../../../roles/services/roles.service';
 import { UserAdminResponse } from '../../models/usuarios.model';
@@ -22,9 +26,11 @@ import { AuthService } from '../../../../core/services/auth.service';
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatProgressSpinnerModule,
     MatSnackBarModule, MatDialogModule,
+    MatFormFieldModule, MatInputModule,
   ],
   templateUrl: './usuarios-list.html',
   styleUrl: './usuarios-list.css',
@@ -50,6 +56,9 @@ export class UsuariosListComponent implements OnInit {
   total = signal(0);
   perPage = 20;
 
+  termino = signal('');
+  private busqueda$ = new Subject<string>();
+
   pageNumbers = computed(() => {
     const total = this.totalPages();
     const current = this.page();
@@ -62,6 +71,14 @@ export class UsuariosListComponent implements OnInit {
   rangeEnd = computed(() => Math.min(this.page() * this.perPage, this.total()));
 
   ngOnInit(): void {
+    this.busqueda$.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => {
+      this.page.set(1);
+      this.cargarDatos();
+    });
     this.cargarDatos();
     this.rolesService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: data => this.roles.set(data),
@@ -69,10 +86,20 @@ export class UsuariosListComponent implements OnInit {
     });
   }
 
+  onBuscar(term: string): void {
+    this.termino.set(term);
+    this.busqueda$.next(term);
+  }
+
+  limpiarBusqueda(): void {
+    this.termino.set('');
+    this.busqueda$.next('');
+  }
+
   cargarDatos(): void {
     this.isLoading.set(true);
     this.error.set(null);
-    this.service.getAll(this.page(), this.perPage).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.service.getAll(this.page(), this.perPage, this.termino()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: data => {
         this.usuarios.set(data.items);
         this.totalPages.set(data.pages);

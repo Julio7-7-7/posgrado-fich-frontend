@@ -14,7 +14,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -22,6 +21,7 @@ import { DocenteService } from '../../services/docente.service';
 import { Docente } from '../../models/docente.model';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 
 @Component({
   selector: 'app-docente-list',
@@ -40,7 +40,6 @@ import { nombreCompleto } from '../../../../core/utils/nombre-utils';
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatDialogModule,
-    MatMenuModule,
   ],
   templateUrl: './docente-list.html',
   styleUrl: './docente-list.css'
@@ -62,7 +61,8 @@ export class DocenteListComponent implements OnInit {
   terminoBusqueda = signal('');
   isLoading = signal(true);
   error = signal<string | null>(null);
-  criterioOrden = signal<'id' | 'nombre' | 'estado'>('id');
+  sortKey = signal<string | null>(null);
+  sortDir = signal<SortDir>('asc');
   showInactivos = signal(false);
   pageIndex = signal(0);
   pageSize = signal(20);
@@ -82,26 +82,48 @@ export class DocenteListComponent implements OnInit {
 
   private filtrarYOrdenar(estado: string) {
     const busqueda = this.terminoBusqueda().toLowerCase();
-    const criterio = this.criterioOrden();
+    const key = this.sortKey();
 
-    let resultado = this.listaTotal().filter(item =>
+    const resultado = this.listaTotal().filter(item =>
       item.estado === estado &&
       (item.nombre.toLowerCase().includes(busqueda) ||
        item.apellido.toLowerCase().includes(busqueda) ||
        item.ci.toLowerCase().includes(busqueda))
     );
 
-    return [...resultado].sort((a, b) => {
-      if (criterio === 'nombre') {
-        const nombreA = `${a.nombre} ${a.apellido}`;
-        const nombreB = `${b.nombre} ${b.apellido}`;
-        return nombreA.localeCompare(nombreB);
-      }
-      if (criterio === 'estado') {
-        return a.estado.localeCompare(b.estado);
-      }
-      return a.id_docente - b.id_docente;
-    });
+    if (!key) return resultado;
+    return sortItems(resultado, a => this.valorDeOrden(a, key), this.sortDir());
+  }
+
+  private valorDeOrden(d: Docente, col: string): unknown {
+    switch (col) {
+      case 'nombre': return `${d.nombre} ${d.apellido}`;
+      case 'id': return d.id_docente;
+      case 'ci': return `${d.ci} ${d.extension ?? ''}`;
+      case 'correo': return d.correo;
+      case 'grado': return d.grado;
+      case 'titulo': return d.titulo;
+      case 'estado': return d.estado;
+      default: return d.id_docente;
+    }
+  }
+
+  ordenarPor(col: string): void {
+    if (this.sortKey() === col) {
+      this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortKey.set(col);
+      this.sortDir.set('asc');
+    }
+  }
+
+  sortIcon(col: string): string {
+    if (this.sortKey() !== col) return 'swap_vert';
+    return this.sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward';
+  }
+
+  sortClase(col: string): string {
+    return this.sortKey() === col ? `sorted ${this.sortDir()}` : '';
   }
 
   cargarDatos(): void {

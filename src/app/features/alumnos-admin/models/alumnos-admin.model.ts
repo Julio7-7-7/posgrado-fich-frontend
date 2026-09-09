@@ -4,6 +4,7 @@ export interface AlumnoAdmin {
   pasaporte: string | null;
   nombre: string;
   apellido: string;
+  numero_registro: string | null;
   fecha_nacimiento: string | null;
   genero: string | null;
   celular: string | null;

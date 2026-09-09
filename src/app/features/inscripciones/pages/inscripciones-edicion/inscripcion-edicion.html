@@ -11,6 +11,14 @@
       </div>
     </div>
     <div class="header-right">
+      @if (total() > 0) {
+        <button mat-stroked-button (click)="abrirRotulos()" matTooltip="Imprimir rótulos de identificación">
+          <mat-icon>label</mat-icon> Rótulos
+        </button>
+        <button mat-stroked-button (click)="imprimirLista()" matTooltip="Imprimir lista de inscritos">
+          <mat-icon>print</mat-icon> Lista
+        </button>
+      }
       @if (puedeInscribir()) {
         <button mat-flat-button class="btn-nuevo" (click)="irAInscribir()">
           <mat-icon>person_add</mat-icon>
@@ -153,4 +161,44 @@
       </div>
     }
   }
+</div>
+
+<div class="print-area lista-print-area">
+  <div class="l-head">
+    <div class="l-logo">FICH</div>
+    <div class="l-text">
+      <div class="l-institucion">UNIDAD DE POSTGRADO CHACO</div>
+      <div class="l-facultad">Facultad Integral del Chaco — UAGRM</div>
+    </div>
+  </div>
+  <div class="l-titulo">
+    <h2>LISTA DE INSCRITOS</h2>
+    <div class="l-contexto">{{ contextoPrint() }}</div>
+    <div class="l-fecha">Fecha: {{ fechaImpresion() }}</div>
+  </div>
+  <div class="l-tabla-wrap">
+    <table class="l-tabla">
+      <thead>
+        <tr>
+          <th class="l-col-n">#</th>
+          <th>Apellido</th>
+          <th>Nombre</th>
+          <th>CI</th>
+          <th>Registro</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of sortedItems(); track item.id_detalle_programa_alumno; let i = $index) {
+          <tr>
+            <td class="l-col-n">{{ i + 1 }}</td>
+            <td>{{ item.alumno.apellido }}</td>
+            <td>{{ item.alumno.nombre }}</td>
+            <td>{{ item.alumno.ci || '—' }}</td>
+            <td>{{ item.alumno.numero_registro || '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="l-footer">Total de inscritos: {{ sortedItems().length }}</div>
 </div>

@@ -69,39 +69,54 @@
   color: var(--fich-danger);
 }
 
-/* ===== Grid de cards ===== */
-.usuarios-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+/* ===== Barra de búsqueda ===== */
+.filtros-bar {
+  display: flex;
+  align-items: center;
   gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
 }
 
-.usuario-card {
+.busqueda-field {
+  width: min(480px, 100%);
+}
+
+.busqueda-field .mat-mdc-form-field-flex {
+  background: white;
+}
+
+.filtro-hint {
+  font-size: 0.8rem;
+  color: var(--fich-text-x-faint);
+}
+
+/* ===== Fichas horizontales ===== */
+.usuarios-fichas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.usuario-ficha {
   background: white;
   border: 1px solid var(--fich-border);
   border-radius: 14px;
-  padding: 16px;
+  padding: 12px 14px;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
   transition: all 0.15s ease;
 }
 
-.usuario-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--fich-est-verificacion-border);
-  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.1);
-}
-
-.usuario-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.usuario-ficha:hover {
+  border-color: var(--fich-feature-usuarios);
+  box-shadow: 0 4px 14px rgba(7, 89, 133, 0.08);
 }
 
 .avatar {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -120,20 +135,27 @@
 
 .av-alumno { background: linear-gradient(135deg, #0e7490, #22d3ee); }
 .av-docente { background: linear-gradient(135deg, #0f766e, #2dd4bf); }
-.av-admin { background: linear-gradient(135deg, #0369a1, #38bdf8); }
+.av-admin { background: linear-gradient(135deg, #075985, #38bdf8); }
 .av-sin { background: var(--fich-border); color: var(--fich-text-x-faint); }
 
-.usuario-info {
+.ficha-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   flex: 1;
 }
 
+.ficha-nombre-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .usuario-nombre {
-  font-weight: 600;
-  font-size: 0.92rem;
+  font-weight: 650;
+  font-size: 0.95rem;
   color: var(--fich-text);
   white-space: nowrap;
   overflow: hidden;
@@ -147,6 +169,40 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.usuario-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.perfil-chip {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.perfil-chip.av-alumno { background: #ecfeff; color: #0e7490; }
+.perfil-chip.av-docente { background: #f0fdfa; color: #0f766e; }
+.perfil-chip.av-admin { background: var(--fich-feature-usuarios-light); color: #075985; }
+.perfil-chip.av-sin { background: var(--fich-border-light); color: var(--fich-text-x-faint); }
+
+.rol-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.rol-alumno { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+.rol-docente { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+.rol-admin { background: var(--fich-feature-usuarios-light); color: #075985; border-color: #bae6fd; }
+.rol-otro { background: var(--fich-border-light); color: var(--fich-text-muted); border-color: var(--fich-border); }
 
 .estado-pill {
   display: inline-flex;
@@ -178,45 +234,13 @@
   background: var(--fich-success);
 }
 
-.usuario-tags {
+.ficha-detalle {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.perfil-chip {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-.perfil-chip.av-alumno { background: #ecfeff; color: #0e7490; }
-.perfil-chip.av-docente { background: #f0fdfa; color: #0f766e; }
-.perfil-chip.av-admin { background: var(--fich-est-verificacion-bg); color: #0369a1; }
-.perfil-chip.av-sin { background: var(--fich-border-light); color: var(--fich-text-x-faint); }
-
-.rol-pill {
-  font-size: 0.68rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  white-space: nowrap;
-}
-
-.rol-alumno { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
-.rol-docente { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
-.rol-admin { background: var(--fich-est-convocatoria-bg); color: var(--fich-est-convocatoria); border-color: var(--fich-est-convocatoria-border); }
-.rol-otro { background: var(--fich-border-light); color: var(--fich-text-muted); border-color: var(--fich-border); }
-
-.usuario-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 10px;
-  border-top: 1px solid var(--fich-border-light);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 6px;
+  flex-shrink: 0;
 }
 
 .alta {
@@ -225,6 +249,7 @@
   gap: 4px;
   font-size: 0.72rem;
   color: var(--fich-text-x-faint);
+  white-space: nowrap;
 }
 
 .alta mat-icon {
@@ -233,20 +258,34 @@
   height: 14px;
 }
 
+.ficha-id {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--fich-text-faint);
+  letter-spacing: 0.02em;
+}
+
 .acciones {
   display: flex;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .acciones button {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
 }
 
 .acciones button mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+@media (max-width: 768px) {
+  .ficha-detalle {
+    display: none;
+  }
 }
 
 .empty-state {

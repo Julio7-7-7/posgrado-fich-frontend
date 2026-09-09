@@ -221,6 +221,14 @@
                 <input matInput [value]="formAlumno().celular"
                        (input)="formAlumno.update(f => ({...f, celular: $any($event.target).value}))">
               </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Sexo</mat-label>
+                <mat-select [value]="formAlumno().genero"
+                            (selectionChange)="formAlumno.update(f => ({...f, genero: $event.value}))">
+                  <mat-option value="masculino">Masculino</mat-option>
+                  <mat-option value="femenino">Femenino</mat-option>
+                </mat-select>
+              </mat-form-field>
             </div>
             <div class="form-actions">
               <button mat-stroked-button (click)="cancelarCrearAlumno()">Cancelar</button>
@@ -287,6 +295,14 @@
               </mat-select>
               <mat-hint>Obligatoria para la modalidad Educación Continua</mat-hint>
             </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Número de registro</mat-label>
+              <input matInput type="text" [value]="numeroRegistro()"
+                     (input)="numeroRegistro.set($any($event.target).value)"
+                     placeholder="Ej: REG-2025-001">
+              <mat-hint>Obligatorio para la modalidad Educación Continua</mat-hint>
+            </mat-form-field>
           }
         </div>
 
@@ -319,6 +335,12 @@
             <span class="resumen-label">CI</span>
             <span class="resumen-value">{{ getCiAlumno() || '—' }}</span>
           </div>
+          @if (alumnoSeleccionado()?.alumno?.genero) {
+            <div class="resumen-row">
+              <span class="resumen-label">Sexo</span>
+              <span class="resumen-value">{{ alumnoSeleccionado()?.alumno?.genero }}</span>
+            </div>
+          }
           <div class="resumen-row">
             <span class="resumen-label">Email</span>
             <span class="resumen-value">{{ getEmailAlumno() }}</span>
@@ -353,6 +375,12 @@
               <span class="resumen-value">
                 {{ carreras().find(c => c.id_carrera === selectedCarrera())?.nombre || '—' }}
               </span>
+            </div>
+          }
+          @if (esEducacionContinua() && numeroRegistro().trim()) {
+            <div class="resumen-row">
+              <span class="resumen-label">N° de registro</span>
+              <span class="resumen-value">{{ numeroRegistro().trim() }}</span>
             </div>
           }
           <div class="resumen-row">

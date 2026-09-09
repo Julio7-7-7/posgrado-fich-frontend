@@ -40,32 +40,6 @@
         }
       </mat-form-field>
 
-      <div class="sort-section">
-        <span class="sort-label">Ordenar por:</span>
-        <button mat-stroked-button [matMenuTriggerFor]="menuOrden" class="sort-button">
-          @if (criterioOrden() === 'id') { <mat-icon>fingerprint</mat-icon> }
-          @if (criterioOrden() === 'nombre') { <mat-icon>sort_by_alpha</mat-icon> }
-          @if (criterioOrden() === 'estado') { <mat-icon>toggle_on</mat-icon> }
-
-          <span class="current-sort">
-            {{ criterioOrden() === 'id' ? 'ID' : criterioOrden() === 'nombre' ? 'Nombre' : 'Estado' }}
-          </span>
-          <mat-icon>arrow_drop_down</mat-icon>
-        </button>
-
-        <mat-menu #menuOrden="matMenu">
-          <button mat-menu-item (click)="criterioOrden.set('id')">
-            <mat-icon>fingerprint</mat-icon><span>ID</span>
-          </button>
-          <button mat-menu-item (click)="criterioOrden.set('nombre')">
-            <mat-icon>sort_by_alpha</mat-icon><span>Nombre</span>
-          </button>
-          <button mat-menu-item (click)="criterioOrden.set('estado')">
-            <mat-icon>toggle_on</mat-icon><span>Estado</span>
-          </button>
-        </mat-menu>
-      </div>
-
       @if (canCrear()) {
         <button mat-raised-button
                 color="primary"
@@ -82,19 +56,19 @@
       <table mat-table [dataSource]="paginatedActivos()" class="full-width-table">
 
         <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef> ID </th>
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('id')" [class]="'sortable-active ' + sortClase('id')"> ID <mat-icon>{{ sortIcon('id') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element" class="id-cell"> {{ element.id_docente }} </td>
         </ng-container>
 
         <ng-container matColumnDef="nombre">
-          <th mat-header-cell *matHeaderCellDef> Nombre </th>
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('nombre')" [class]="'sortable-active ' + sortClase('nombre')"> Nombre <mat-icon>{{ sortIcon('nombre') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element" class="name-cell">
             <span class="docente-name">{{ nombreCompleto(element) }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="ci">
-          <th mat-header-cell *matHeaderCellDef> CI </th>
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('ci')" [class]="'sortable-active ' + sortClase('ci')"> CI <mat-icon>{{ sortIcon('ci') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element"> {{ element.ci }} </td>
         </ng-container>
 
@@ -106,26 +80,26 @@
         </ng-container>
 
         <ng-container matColumnDef="correo">
-          <th mat-header-cell *matHeaderCellDef> Correo </th>
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('correo')" [class]="'sortable-active ' + sortClase('correo')"> Correo <mat-icon>{{ sortIcon('correo') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element">
             <span class="email-cell">{{ element.correo }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="grado">
-          <th mat-header-cell *matHeaderCellDef> Grado </th>
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('grado')" [class]="'sortable-active ' + sortClase('grado')"> Grado <mat-icon>{{ sortIcon('grado') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element">
             <span class="grado-badge">{{ element.grado || '---' }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="titulo">
-          <th mat-header-cell *matHeaderCellDef> Título </th>
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('titulo')" [class]="'sortable-active ' + sortClase('titulo')"> Título <mat-icon>{{ sortIcon('titulo') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element"> {{ element.titulo || '---' }} </td>
         </ng-container>
 
         <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef> Estado </th>
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('estado')" [class]="'sortable-active ' + sortClase('estado')"> Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element">
             @if (element.estado === 'inactivo') {
               <span class="estado-pill inactivo">Inactivo</span>
@@ -189,19 +163,19 @@
           <table mat-table [dataSource]="listaInactivos()" class="full-width-table">
 
             <ng-container matColumnDef="id">
-              <th mat-header-cell *matHeaderCellDef> ID </th>
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('id')" [class]="'sortable-active ' + sortClase('id')"> ID <mat-icon>{{ sortIcon('id') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element" class="id-cell"> {{ element.id_docente }} </td>
             </ng-container>
 
             <ng-container matColumnDef="nombre">
-              <th mat-header-cell *matHeaderCellDef> Nombre </th>
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('nombre')" [class]="'sortable-active ' + sortClase('nombre')"> Nombre <mat-icon>{{ sortIcon('nombre') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element" class="name-cell">
                 <span class="docente-name">{{ nombreCompleto(element) }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="ci">
-              <th mat-header-cell *matHeaderCellDef> CI </th>
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('ci')" [class]="'sortable-active ' + sortClase('ci')"> CI <mat-icon>{{ sortIcon('ci') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element"> {{ element.ci }} </td>
             </ng-container>
 
@@ -213,26 +187,26 @@
             </ng-container>
 
             <ng-container matColumnDef="correo">
-              <th mat-header-cell *matHeaderCellDef> Correo </th>
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('correo')" [class]="'sortable-active ' + sortClase('correo')"> Correo <mat-icon>{{ sortIcon('correo') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element">
                 <span class="email-cell">{{ element.correo }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="grado">
-              <th mat-header-cell *matHeaderCellDef> Grado </th>
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('grado')" [class]="'sortable-active ' + sortClase('grado')"> Grado <mat-icon>{{ sortIcon('grado') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element">
                 <span class="grado-badge">{{ element.grado || '---' }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="titulo">
-              <th mat-header-cell *matHeaderCellDef> Título </th>
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('titulo')" [class]="'sortable-active ' + sortClase('titulo')"> Título <mat-icon>{{ sortIcon('titulo') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element"> {{ element.titulo || '---' }} </td>
             </ng-container>
 
             <ng-container matColumnDef="estado">
-              <th mat-header-cell *matHeaderCellDef> Estado </th>
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('estado')" [class]="'sortable-active ' + sortClase('estado')"> Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element">
                 <span class="estado-pill inactivo">Inactivo</span>
               </td>

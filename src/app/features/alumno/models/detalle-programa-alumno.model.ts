@@ -53,5 +53,6 @@ export interface AutoInscribirRequest {
   id_modalidad_academica: number;
   id_tipo_descuento?: number | null;
   id_carrera?: number | null;
+  numero_registro?: string | null;
   modulo_inicio?: number;
 }

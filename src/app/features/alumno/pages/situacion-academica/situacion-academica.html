@@ -1,0 +1,93 @@
+<div class="situacion-wrap">
+  @if (isLoading()) {
+    <div class="situacion-loading">
+      <mat-spinner diameter="36" strokeWidth="3"></mat-spinner>
+      <span>Cargando situación académica…</span>
+    </div>
+  } @else if (error()) {
+    <div class="situacion-empty">
+      <mat-icon>error_outline</mat-icon>
+      <p>No se pudo cargar la situación académica del estudiante.</p>
+    </div>
+  } @else if (transcript()) {
+    @if (alumno(); as persona) {
+      <div class="situacion-hero">
+        <div class="sa-avatar">{{ inicialesNombre(persona) }}</div>
+        <div class="sa-datos">
+          <h2>{{ nombreCompleto(persona) }}</h2>
+          <div class="sa-chips">
+            @if (transcript()?.alumno_ci) {
+              <span class="sa-chip">
+                <mat-icon>badge</mat-icon>
+                C.I. {{ transcript()?.alumno_ci }}
+              </span>
+            }
+            <span class="sa-chip">
+              <mat-icon>school</mat-icon>
+              {{ conteoProgramas() }} programa{{ conteoProgramas() === 1 ? '' : 's' }} · {{ inscripciones().length }} inscripcion{{ inscripciones().length === 1 ? '' : 'es' }}
+            </span>
+            @if (promedioGeneral() !== null) {
+              <span class="sa-chip sa-promedio">
+                <mat-icon>stars</mat-icon>
+                Promedio general {{ promedioGeneral() }} pts
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (inscripciones().length === 0) {
+      <div class="situacion-empty">
+        <mat-icon>assignment_turned_in</mat-icon>
+        <p>Todavía no tiene inscripciones registradas.</p>
+      </div>
+    } @else {
+      <div class="sa-grid">
+        @for (item of inscripciones(); track item.id_detalle_programa_alumno) {
+          <button type="button" class="sa-card" (click)="verDetalle(item)">
+            <div class="sa-card-head">
+              <div class="sa-programa">{{ item.programa_nombre }}</div>
+              <span class="sa-estado" [ngClass]="estadoClass(item.estado)">{{ item.estado }}</span>
+            </div>
+            <div class="sa-edicion">
+              <mat-icon>event</mat-icon>
+              Ed. {{ item.edicion_numero ?? '—' }} · {{ item.edicion_anio ?? '—' }}-S{{ item.edicion_semestre ?? '—' }}
+            </div>
+            <div class="sa-meta">
+              <span *ngIf="item.modalidad_nombre" class="sa-tag">
+                <mat-icon>category</mat-icon>
+                {{ item.modalidad_nombre }}
+              </span>
+              <span *ngIf="item.carrera_nombre" class="sa-tag">
+                <mat-icon>school</mat-icon>
+                {{ item.carrera_nombre }}
+              </span>
+            </div>
+            <div class="sa-stats">
+              <div class="sa-stat">
+                <span class="sa-stat-num">{{ item.promedio ?? '—' }}</span>
+                <span class="sa-stat-label">Promedio</span>
+              </div>
+              <div class="sa-stat">
+                <span class="sa-stat-num">{{ modulosConNota(item) }}/{{ item.modulos.length }}</span>
+                <span class="sa-stat-label">Módulos con nota</span>
+              </div>
+              <div class="sa-stat">
+                <span class="sa-stat-num">{{ avancePct(item) }}%</span>
+                <span class="sa-stat-label">Avance aprobado</span>
+              </div>
+            </div>
+            <div class="sa-bar">
+              <div class="sa-bar-fill" [style.width.%]="avancePct(item)"></div>
+            </div>
+            <div class="sa-cta">
+              <span>{{ modo() === 'propio' ? 'Ver mi expediente' : 'Ver expediente' }}</span>
+              <mat-icon>chevron_right</mat-icon>
+            </div>
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

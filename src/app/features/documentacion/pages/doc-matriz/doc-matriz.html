@@ -65,7 +65,9 @@
             <table class="matriz-table">
               <thead>
                 <tr>
-                  <th class="col-alumno">Alumno</th>
+                  <th class="col-alumno" (click)="ordenarPorNombre(grupo.id_modalidad)" [class]="sortClaseNombre(grupo.id_modalidad)">
+                    Alumno <mat-icon>{{ sortIconNombre(grupo.id_modalidad) }}</mat-icon>
+                  </th>
                   <th class="col-estado">Estado</th>
                   @for (req of grupo.requisitos; track req.id) {
                     <th class="col-doc">{{ req.nombre }}</th>
@@ -74,7 +76,7 @@
                 </tr>
               </thead>
               <tbody>
-                @for (p of grupo.postulantes; track p.id_detalle_programa_alumno) {
+                @for (p of alumnosOrdenados(grupo); track p.id_detalle_programa_alumno) {
                   <tr class="matriz-row" [class.retirado]="p.estado === 'retirado'"
                       (click)="openDetail(p, $event, grupo.requisitos)">
                     <td class="col-alumno">

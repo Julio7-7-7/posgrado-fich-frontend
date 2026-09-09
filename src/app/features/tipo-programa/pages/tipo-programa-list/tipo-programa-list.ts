@@ -15,7 +15,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { MatMenuModule } from '@angular/material/menu';
 
 // Componentes compartidos, Servicios y Modelos
 import { AuthService } from '../../../../core/services/auth.service';
@@ -23,6 +22,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { TipoProgramaFormComponent } from '../tipo-programa-form/tipo-programa-form'; 
 import { TipoProgramaService } from '../../services/tipo-programa.service'; 
 import { TipoPrograma } from '../../models/tipo-programa.model';
+import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 
 @Component({
   selector: 'app-tipo-programa-list',
@@ -40,7 +40,6 @@ import { TipoPrograma } from '../../models/tipo-programa.model';
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatDialogModule,
-    MatMenuModule,
   ],
   templateUrl: './tipo-programa-list.html',
   styleUrl: './tipo-programa-list.css'
@@ -63,7 +62,8 @@ export class TipoProgramaListComponent implements OnInit {
   error = signal<string | null>(null);
   showInactivos = signal(false);
 
-  criterioOrden = signal<'id' | 'nombre' | 'cupo' | 'duracion'>('id');
+  sortKey = signal<string | null>(null);
+  sortDir = signal<SortDir>('asc');
 
   // Listas Computadas con Filtro + Ordenamiento
   listaActivos = computed(() => this.filtrarYOrdenar('activo'));
@@ -80,28 +80,44 @@ export class TipoProgramaListComponent implements OnInit {
    */
   private filtrarYOrdenar(estado: 'activo' | 'inactivo') {
     const busqueda = this.terminoBusqueda().toLowerCase();
-    const criterio = this.criterioOrden();
+    const key = this.sortKey();
 
     // 1. Filtrar
-    let resultado = this.listaTotal().filter(item => 
-      item.estado === estado && 
+    const resultado = this.listaTotal().filter(item =>
+      item.estado === estado &&
       item.nombre.toLowerCase().includes(busqueda)
     );
 
-    // 2. Ordenar (Clonamos con [...] para no mutar el original)
-    return [...resultado].sort((a, b) => {
-      if (criterio === 'nombre') {
-        return a.nombre.localeCompare(b.nombre);
-      }
-      if (criterio === 'cupo') {
-        return (a.cupo_minimo || 0) - (b.cupo_minimo || 0);
-      }
-      if (criterio === 'duracion') {
-        return (a.duracion_minima_meses || 0) - (b.duracion_minima_meses || 0);
-      }
-      // Por defecto ordena por ID
-      return a.id_tipo_programa - b.id_tipo_programa;
-    });
+    // 2. Ordenar
+    if (!key) return resultado;
+    return sortItems(resultado, a => this.valorDeOrden(a, key), this.sortDir());
+  }
+
+  private valorDeOrden(t: TipoPrograma, col: string): unknown {
+    switch (col) {
+      case 'nombre': return t.nombre;
+      case 'cupo': return t.cupo_minimo;
+      case 'duracion': return t.duracion_minima_meses;
+      default: return t.id_tipo_programa;
+    }
+  }
+
+  ordenarPor(col: string): void {
+    if (this.sortKey() === col) {
+      this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
+    } else {
+      this.sortKey.set(col);
+      this.sortDir.set('asc');
+    }
+  }
+
+  sortIcon(col: string): string {
+    if (this.sortKey() !== col) return 'swap_vert';
+    return this.sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward';
+  }
+
+  sortClase(col: string): string {
+    return this.sortKey() === col ? `sorted ${this.sortDir()}` : '';
   }
 
   cargarDatos(): void {

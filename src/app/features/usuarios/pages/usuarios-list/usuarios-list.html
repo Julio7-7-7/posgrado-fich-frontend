@@ -16,6 +16,24 @@
     }
   </div>
 
+  <div class="filtros-bar">
+    <mat-form-field appearance="outline" class="busqueda-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput
+             placeholder="Buscar por nombre, CI o email..."
+             [ngModel]="termino()"
+             (ngModelChange)="onBuscar($event)" />
+      @if (termino()) {
+        <button matSuffix mat-icon-button matTooltip="Limpiar" (click)="limpiarBusqueda()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+    @if (termino()) {
+      <span class="filtro-hint">{{ total() }} resultado(s) para «{{ termino() }}»</span>
+    }
+  </div>
+
   @if (isLoading()) {
     <div class="loading-container">
       <mat-spinner diameter="36"></mat-spinner>
@@ -31,59 +49,61 @@
     @if (usuarios().length === 0) {
       <div class="empty-state">
         <mat-icon>group</mat-icon>
-        <h4>No hay usuarios registrados</h4>
-        <p>Creá el primer usuario del sistema</p>
+        <h4>{{ termino() ? 'Sin resultados' : 'No hay usuarios registrados' }}</h4>
+        <p>{{ termino() ? `No se encontró nadie para «${termino()}»` : 'Creá el primer usuario del sistema' }}</p>
       </div>
     } @else {
-      <div class="usuarios-grid">
+      <div class="usuarios-fichas">
         @for (u of usuarios(); track u.id_usuario) {
-          <div class="usuario-card">
-            <div class="usuario-main">
-              <div class="avatar" [class]="perfilClase(u)">
-                @if (u.perfiles[0]?.nombre) {
-                  <span>{{ iniciales(u) }}</span>
-                } @else {
-                  <mat-icon>person_outline</mat-icon>
-                }
-              </div>
-              <div class="usuario-info">
-                <span class="usuario-nombre" [matTooltip]="u.perfiles[0]?.nombre" matTooltipPosition="above">
-                  {{ nombrePrincipal(u) || 'Sin perfil' }}
-                </span>
-                <span class="usuario-email">{{ u.email }}</span>
-              </div>
-              <span class="estado-pill" [class.activo]="u.activo">
-                <span class="dot"></span>{{ u.activo ? 'Activo' : 'Inactivo' }}
-              </span>
-            </div>
-
-            <div class="usuario-tags">
-              <span class="perfil-chip" [class]="perfilClase(u)">{{ perfilLabel(u) }}</span>
-              @for (rol of u.roles; track rol) {
-                <span class="rol-pill" [class]="rolClase(rol)">{{ rolLabel(rol) }}</span>
+          <div class="usuario-ficha">
+            <div class="avatar" [class]="perfilClase(u)">
+              @if (u.perfiles[0]?.nombre) {
+                <span>{{ iniciales(u) }}</span>
+              } @else {
+                <mat-icon>person_outline</mat-icon>
               }
             </div>
 
-            <div class="usuario-footer">
+            <div class="ficha-info">
+              <div class="ficha-nombre-row">
+                <span class="usuario-nombre" [matTooltip]="u.perfiles[0]?.nombre" matTooltipPosition="above">
+                  {{ nombrePrincipal(u) || 'Sin perfil' }}
+                </span>
+                <span class="estado-pill" [class.activo]="u.activo">
+                  <span class="dot"></span>{{ u.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+              <span class="usuario-email">{{ u.email }}</span>
+              <div class="usuario-tags">
+                <span class="perfil-chip" [class]="perfilClase(u)">{{ perfilLabel(u) }}</span>
+                @for (rol of u.roles; track rol) {
+                  <span class="rol-pill" [class]="rolClase(rol)">{{ rolLabel(rol) }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="ficha-detalle">
               <span class="alta">
                 <mat-icon>schedule</mat-icon>
                 Alta {{ fechaAlta(u.created_at) }}
               </span>
-              <div class="acciones">
-                @if (canGestionar()) {
-                <button mat-icon-button matTooltip="Editar" (click)="editarUsuario(u)">
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button matTooltip="Cambiar roles" (click)="cambiarRoles(u)">
-                  <mat-icon>shield</mat-icon>
-                </button>
-                <button mat-icon-button
-                        [matTooltip]="u.activo ? 'Desactivar' : 'Activar'"
-                        (click)="toggleActivo(u)">
-                  <mat-icon>{{ u.activo ? 'block' : 'check_circle' }}</mat-icon>
-                </button>
-                }
-              </div>
+              <span class="ficha-id">ID {{ u.id_usuario }}</span>
+            </div>
+
+            <div class="acciones">
+              @if (canGestionar()) {
+              <button mat-icon-button matTooltip="Editar" (click)="editarUsuario(u)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Cambiar roles" (click)="cambiarRoles(u)">
+                <mat-icon>shield</mat-icon>
+              </button>
+              <button mat-icon-button
+                      [matTooltip]="u.activo ? 'Desactivar' : 'Activar'"
+                      (click)="toggleActivo(u)">
+                <mat-icon>{{ u.activo ? 'block' : 'check_circle' }}</mat-icon>
+              </button>
+              }
             </div>
           </div>
         }
