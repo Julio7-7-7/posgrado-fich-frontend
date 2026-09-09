@@ -209,6 +209,18 @@ export class NotasEdicionComponent implements OnInit {
     return this.moduloDestacado() === idDpm;
   }
 
+  pagoModulo(a: AlumnoNotas, idDpm: number): boolean {
+    return a.pagos_modulos?.[idDpm] ?? false;
+  }
+
+  fechaHoy(): string {
+    return new Date().toLocaleDateString('es-AR');
+  }
+
+  imprimir(): void {
+    window.print();
+  }
+
   verTranscript(a: AlumnoNotas): void {
     if (!a.alumno) return;
     this.navBack.setReturn(this.router.url);

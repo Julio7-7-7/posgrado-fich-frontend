@@ -45,6 +45,10 @@ export interface AlumnoNotas {
   estado: string;
   notas: NotaResponse[];
   promedio: number;
+  saldo_pendiente?: number;
+  beca_activa?: boolean;
+  beca_motivo?: string | null;
+  pagos_modulos?: Record<number, boolean>;
 }
 
 export interface ModuloNotaResumen {
