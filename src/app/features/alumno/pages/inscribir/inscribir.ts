@@ -72,6 +72,7 @@ export class InscribirComponent implements OnInit {
   selectedModalidad = signal<number | null>(null);
   selectedDescuento = signal<number | null>(null);
   selectedCarrera = signal<number | null>(null);
+  numeroRegistro = signal('');
   requisitosModalidad = signal<RequisitoResumen[]>([]);
 
   generos: GeneroAlumno[] = ['masculino', 'femenino'];
@@ -187,6 +188,7 @@ export class InscribirComponent implements OnInit {
     this.alumnoService.getMiPerfil().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (a) => {
         this.alumno.set(a);
+        this.numeroRegistro.set(a.numero_registro || '');
         this.editData = {
           ci: a.ci,
           pasaporte: a.pasaporte,
@@ -301,6 +303,11 @@ export class InscribirComponent implements OnInit {
       return;
     }
 
+    if (this.esEducacionContinua() && !this.numeroRegistro().trim()) {
+      this.snackBar.open('Ingresá tu número de registro', 'Cerrar', { duration: 3000 });
+      return;
+    }
+
     const ed = this.edicion();
     if (!ed) return;
 
@@ -311,12 +318,14 @@ export class InscribirComponent implements OnInit {
 
   private _confirmarInscripcion(ed: ProgramaVersionEdicion): void {
     const idCarrera = this.esEducacionContinua() ? this.selectedCarrera() : undefined;
+    const numeroRegistro = this.esEducacionContinua() ? this.numeroRegistro().trim() || null : undefined;
     if (ed.estado === 'en_curso') {
       this.detalleService.solicitar({
         id_programa_version_edicion: ed.id_programa_version_edicion,
         id_modalidad_academica: this.selectedModalidad()!,
         id_tipo_descuento: this.selectedDescuento(),
         id_carrera: idCarrera,
+        numero_registro: numeroRegistro,
       }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (sol) => {
           this.guardando.set(false);
@@ -335,6 +344,7 @@ export class InscribirComponent implements OnInit {
         id_modalidad_academica: this.selectedModalidad()!,
         id_tipo_descuento: this.selectedDescuento(),
         id_carrera: idCarrera,
+        numero_registro: numeroRegistro,
       }).subscribe({
         next: (dpa) => {
           this.guardando.set(false);

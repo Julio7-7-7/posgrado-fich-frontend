@@ -13,6 +13,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { InscripcionEdicionService } from '../../services/inscripcion-edicion.service';
+import { CarreraService } from '../../../carreras/services/carrera.service';
+import { Carrera } from '../../../carreras/models/carrera.model';
+import { ModalidadAcademicaService } from '../../../alumno/services/modalidad-academica.service';
+import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.model';
+import { AlumnosAdminService } from '../../../alumnos-admin/services/alumnos-admin.service';
+import { AlumnoAdmin } from '../../../alumnos-admin/models/alumnos-admin.model';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { DocumentoSolicitud } from '../../../alumno/models/solicitud-incorporacion.model';
 import { DetalleService } from '../../../detalle-programa-modulo/services/detalle.service';
@@ -54,6 +60,9 @@ interface OpcionModulo {
 export class RevisarIncorporacionComponent implements OnInit {
   private service = inject(InscripcionEdicionService);
   private detalleService = inject(DetalleService);
+  private carreraService = inject(CarreraService);
+  private modalidadService = inject(ModalidadAcademicaService);
+  private alumnosAdminService = inject(AlumnosAdminService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
@@ -71,6 +80,11 @@ export class RevisarIncorporacionComponent implements OnInit {
   ediciones = signal<EdicionBasica[]>([]);
   edicionSeleccionada = signal<number | null>(null);
   motivo = signal('');
+
+  carreras = signal<Carrera[]>([]);
+  modalidades = signal<ModalidadAcademica[]>([]);
+  selectedCarrera = signal<number | null>(null);
+  datosAlumno = signal<AlumnoAdmin | null>(null);
 
   destinos = signal<DestinoRecomendado[]>([]);
   pendientesDestino = signal<ModuloPendiente[]>([]);
@@ -135,7 +149,29 @@ export class RevisarIncorporacionComponent implements OnInit {
 
   esMigracion = computed(() => this.solicitud()?.tipo_codigo === 'migracion');
   esReincorporacion = computed(() => this.solicitud()?.tipo_codigo === 'reincorporacion');
+  esIncorporacion = computed(() => this.solicitud()?.tipo_codigo === 'incorporacion');
   esPendiente = computed(() => this.solicitud()?.estado === 'pendiente');
+
+  modalidadNombre = computed<string | null>(() => {
+    const idModalidad = this.solicitud()?.incorporacion?.id_modalidad_academica;
+    if (idModalidad == null) return null;
+    return this.modalidades().find(m => m.id_modalidad_academica === idModalidad)?.nombre_modalidad || null;
+  });
+
+  esEducacionContinua = computed(() =>
+    this.modalidadNombre()?.trim().toLowerCase() === 'educación continua'
+  );
+
+  esCarreraRequerida = computed(() =>
+    this.esIncorporacion() && this.esEducacionContinua() && this.esPendiente()
+  );
+
+  carreraNombre = computed<string | null>(() => {
+    const idCarrera = this.selectedCarrera();
+    if (idCarrera == null) return null;
+    const carrera = this.carreras().find(c => c.id_carrera === idCarrera);
+    return carrera ? carrera.nombre : null;
+  });
 
   moduloAsignado = computed<DetalleProgramaModulo | null>(() => {
     const sol = this.solicitud();
@@ -171,6 +207,32 @@ export class RevisarIncorporacionComponent implements OnInit {
     }
     this.cargarSolicitud(id);
     this.cargarEdiciones();
+    this.cargarCarreras();
+    this.cargarModalidades();
+  }
+
+  cargarCarreras(): void {
+    this.carreraService.getAll(true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (carreras) => this.carreras.set(carreras),
+      });
+  }
+
+  cargarModalidades(): void {
+    this.modalidadService.getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (modalidades) => this.modalidades.set(modalidades),
+      });
+  }
+
+  cargarAlumno(idAlumno: number): void {
+    this.alumnosAdminService.getById(idAlumno)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (alumno) => this.datosAlumno.set(alumno),
+      });
   }
 
   cargarSolicitud(id: number): void {
@@ -182,11 +244,13 @@ export class RevisarIncorporacionComponent implements OnInit {
           const sol = items.find(s => s.id_solicitud === id);
           if (sol) {
             this.solicitud.set(sol);
+            this.selectedCarrera.set(sol.incorporacion?.id_carrera ?? null);
             if (sol.incorporacion?.id_programa_version_edicion) {
               this.cargarModulos(sol.incorporacion.id_programa_version_edicion);
             }
             if (sol.id_alumno) {
               this.cargarHistorial(sol.id_alumno);
+              this.cargarAlumno(sol.id_alumno);
             }
             this.cargarDestinosRecomendados();
           } else {
@@ -501,6 +565,9 @@ this.service.quitarDocumentoSolicitud(sol.id_solicitud!, doc.id_solicitud_docume
     if (this.esMigracion()) {
       return !!(this.edicionSeleccionada() && this.motivo().trim());
     }
+    if (this.esIncorporacion() && this.esEducacionContinua()) {
+      return !!this.selectedCarrera();
+    }
     return true;
   }
 
@@ -510,7 +577,10 @@ this.service.quitarDocumentoSolicitud(sol.id_solicitud!, doc.id_solicitud_docume
     this.isApproving.set(true);
 
     const modulos = this.modulosEdicion();
-    const data: any = { id_modulo_inicio: modulos.length > 0 ? this.idModuloInicio() : null };
+    const data: any = {
+      id_modulo_inicio: modulos.length > 0 ? this.idModuloInicio() : null,
+      id_carrera: sol.incorporacion ? (this.selectedCarrera() ?? null) : null,
+    };
     if (this.esMigracion()) {
       data.id_programa_version_edicion = this.edicionSeleccionada();
       data.motivo = this.motivo();

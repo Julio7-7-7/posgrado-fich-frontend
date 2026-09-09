@@ -8,6 +8,7 @@ export interface AlumnoInfo {
   id_alumno: number;
   ci: string | null;
   pasaporte: string | null;
+  numero_registro: string | null;
   nombre: string;
   apellido: string;
   correo: string;

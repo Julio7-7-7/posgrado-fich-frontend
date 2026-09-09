@@ -641,6 +641,21 @@
   color: var(--fich-text-secondary);
 }
 
+.carrera-origen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--fich-feature-solicitudes);
+}
+
+.carrera-origen mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
 .info-reincorporacion {
   background: var(--fich-est-convocatoria-bg);
   border-color: var(--fich-est-convocatoria-border);
@@ -648,6 +663,56 @@
 
 .info-reincorporacion .section-header mat-icon {
   color: var(--fich-primary);
+}
+
+/* Datos de la solicitud */
+.solicitud-datos-card .datos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dato-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  background: var(--fich-bg-subtle);
+  border: 1px solid var(--fich-border);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+
+.dato-item strong {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fich-text);
+  word-break: break-word;
+}
+
+.dato-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--fich-text-secondary);
+}
+
+.dato-label mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
+.dato-item mat-hint {
+  font-size: 0.7rem;
+}
+
+.dato-item .carrera-select {
+  margin-top: 2px;
 }
 
 /* Historial Card */

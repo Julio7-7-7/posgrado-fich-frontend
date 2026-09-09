@@ -45,6 +45,7 @@ export class RegisterComponent implements OnInit {
   pasaporte = '';
   nombre = '';
   apellido = '';
+  numeroRegistro = '';
   fechaNacimiento: string | null = null;
   genero: string | null = null;
   celular = '';
@@ -145,6 +146,7 @@ export class RegisterComponent implements OnInit {
       pasaporte: this.pasaporte.trim() || null,
       nombre: this.nombre.trim(),
       apellido: this.apellido.trim(),
+      numero_registro: this.numeroRegistro.trim() || null,
       fecha_nacimiento: this.fechaNacimiento,
       genero: this.genero,
       celular: this.celular.trim() || null,

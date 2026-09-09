@@ -3,6 +3,7 @@ export interface AlumnoBasico {
   nombre: string;
   apellido: string;
   ci: string | null;
+  numero_registro: string | null;
   correo: string | null;
 }
 
@@ -55,6 +56,7 @@ export interface InscripcionTranscript {
   edicion_semestre: number | null;
   programa_nombre: string;
   modalidad_nombre: string;
+  carrera_nombre?: string | null;
   modulo_inicio: number;
   modulos: ModuloTranscript[];
   promedio: number | null;
