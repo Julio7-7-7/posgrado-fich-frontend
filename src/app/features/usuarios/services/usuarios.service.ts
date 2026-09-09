@@ -8,8 +8,9 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService extends ApiService {
-  getAll(page: number = 1, perPage: number = 20): Observable<PaginatedUsersResponse> {
-    return this.http.get<PaginatedUsersResponse>(`${this.baseUrl}/usuarios/?page=${page}&per_page=${perPage}`);
+  getAll(page: number = 1, perPage: number = 20, q = ''): Observable<PaginatedUsersResponse> {
+    const term = q.trim() ? `&q=${encodeURIComponent(q.trim())}` : '';
+    return this.http.get<PaginatedUsersResponse>(`${this.baseUrl}/usuarios/?page=${page}&per_page=${perPage}${term}`);
   }
 
   getById(id: number): Observable<UserAdminResponse> {
