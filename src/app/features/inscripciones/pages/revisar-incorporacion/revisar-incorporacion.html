@@ -29,6 +29,9 @@
             @if (sol.alumno_ci) {
               <span class="hero-chip"><mat-icon>badge</mat-icon> {{ sol.alumno_ci }}</span>
             }
+            @if (datosAlumno()?.numero_registro) {
+              <span class="hero-chip"><mat-icon>tag</mat-icon> N&deg; {{ datosAlumno()?.numero_registro }}</span>
+            }
             <span class="hero-chip"><mat-icon>school</mat-icon> {{ sol.programa_nombre }}</span>
             @if (sol.edicion_numero) {
               <span class="hero-chip"><mat-icon>event</mat-icon> Ed. {{ sol.edicion_numero }} &mdash; {{ semestreLabel(sol.edicion_semestre) }}-{{ sol.edicion_anio }}</span>
@@ -296,6 +299,64 @@
                 </div>
               </div>
             }
+          </div>
+        }
+
+        @if (!esMigracion()) {
+          <div class="section-card solicitud-datos-card">
+            <div class="section-header">
+              <mat-icon>assignment</mat-icon>
+              <h3>Datos de la solicitud</h3>
+            </div>
+            <div class="datos-grid">
+              <div class="dato-item">
+                <span class="dato-label"><mat-icon>school</mat-icon> Modalidad acad&eacute;mica</span>
+                <strong>{{ modalidadNombre() || '&mdash;' }}</strong>
+              </div>
+
+              @if (esIncorporacion() && esEducacionContinua()) {
+                <div class="dato-item">
+                  <span class="dato-label"><mat-icon>account_balance</mat-icon> Carrera de origen</span>
+                  @if (esPendiente()) {
+                    <mat-form-field appearance="outline" class="full-width carrera-select">
+                      <mat-select [value]="selectedCarrera()" [disabled]="!puedeActuar()"
+                                  (selectionChange)="selectedCarrera.set($event.value)">
+                        @for (c of carreras(); track c.id_carrera) {
+                          <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
+                        }
+                      </mat-select>
+                      @if (!selectedCarrera()) {
+                        <mat-hint>Obligatoria: la modalidad &laquo;Educaci&oacute;n Continua&raquo; requiere la carrera de origen</mat-hint>
+                      }
+                    </mat-form-field>
+                  } @else {
+                    <strong>{{ carreraNombre() || '&mdash;' }}</strong>
+                  }
+                </div>
+              } @else if (carreraNombre()) {
+                <div class="dato-item">
+                  <span class="dato-label"><mat-icon>account_balance</mat-icon> Carrera de origen</span>
+                  <strong>{{ carreraNombre() }}</strong>
+                </div>
+              }
+
+              <div class="dato-item">
+                <span class="dato-label"><mat-icon>tag</mat-icon> N&deg; de registro</span>
+                <strong>{{ datosAlumno()?.numero_registro || '&mdash;' }}</strong>
+              </div>
+              <div class="dato-item">
+                <span class="dato-label"><mat-icon>event</mat-icon> Fecha de solicitud</span>
+                <strong>{{ formatFecha(sol.created_at) }}</strong>
+              </div>
+              <div class="dato-item">
+                <span class="dato-label"><mat-icon>email</mat-icon> Correo</span>
+                <strong>{{ datosAlumno()?.correo || '&mdash;' }}</strong>
+              </div>
+              <div class="dato-item">
+                <span class="dato-label"><mat-icon>phone</mat-icon> Celular</span>
+                <strong>{{ datosAlumno()?.celular || '&mdash;' }}</strong>
+              </div>
+            </div>
           </div>
         }
 

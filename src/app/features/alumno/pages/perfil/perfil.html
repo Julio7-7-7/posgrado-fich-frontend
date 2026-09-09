@@ -87,6 +87,11 @@
       <p class="section-note">Si necesitas actualizar tus datos personales, contactá al administrador del sistema.</p>
     </mat-card>
 
+    <!-- Situación académica -->
+    <mat-card class="section-card situacion-card">
+      <app-situacion-academica [idAlumno]="alumno()!.id_alumno" [modo]="'propio'"></app-situacion-academica>
+    </mat-card>
+
     <!-- Cambiar contraseña -->
     <mat-card class="section-card">
       <div class="section-header">

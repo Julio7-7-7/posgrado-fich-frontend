@@ -12,6 +12,7 @@ import { AlumnoService } from '../../services/alumno.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { Alumno } from '../../models/alumno.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { SituacionAcademicaComponent } from '../situacion-academica/situacion-academica';
 
 @Component({
   selector: 'app-perfil',
@@ -20,6 +21,7 @@ import { nombreCompleto } from '../../../../core/utils/nombre-utils';
     CommonModule, FormsModule,
     MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule,
     MatInputModule, MatDividerModule, MatSnackBarModule,
+    SituacionAcademicaComponent,
   ],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',

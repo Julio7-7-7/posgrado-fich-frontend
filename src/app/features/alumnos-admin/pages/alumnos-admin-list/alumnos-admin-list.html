@@ -1,8 +1,11 @@
 <div class="page-container">
   <div class="header-section">
     <div class="header-left">
+      <div class="header-icon">
+        <mat-icon>school</mat-icon>
+      </div>
       <div>
-        <h1><mat-icon>school</mat-icon> Alumnos</h1>
+        <h1>Alumnos</h1>
         <p class="subtitle">Directorio de estudiantes registrados en el sistema</p>
       </div>
     </div>
@@ -75,52 +78,87 @@
         <table class="alumnos-table">
           <thead>
             <tr>
-              <th class="th-alumno">Alumno</th>
-              <th class="th-ci">CI</th>
-              <th class="th-email">Correo</th>
-              <th class="th-celular">Celular</th>
-              <th class="th-genero">Género</th>
-              <th class="th-fecha">Ingreso</th>
+              <th class="col-alumno" (click)="ordenarPor('nombre')" [class]="sortClase('nombre')">
+                <span>Alumno</span>
+                <mat-icon>{{ sortIcon('nombre') }}</mat-icon>
+              </th>
+              <th (click)="ordenarPor('ci')" [class]="sortClase('ci')">
+                <span>C.I.</span>
+                <mat-icon>{{ sortIcon('ci') }}</mat-icon>
+              </th>
+              <th (click)="ordenarPor('registro')" [class]="sortClase('registro')">
+                <span>Registro</span>
+                <mat-icon>{{ sortIcon('registro') }}</mat-icon>
+              </th>
+              <th (click)="ordenarPor('genero')" [class]="sortClase('genero')">
+                <span>G&eacute;nero</span>
+                <mat-icon>{{ sortIcon('genero') }}</mat-icon>
+              </th>
+              <th (click)="ordenarPor('fecha')" [class]="sortClase('fecha')">
+                <span>Ingreso</span>
+                <mat-icon>{{ sortIcon('fecha') }}</mat-icon>
+              </th>
+              <th (click)="ordenarPor('celular')" [class]="sortClase('celular')">
+                <span>Celular</span>
+                <mat-icon>{{ sortIcon('celular') }}</mat-icon>
+              </th>
+              <th class="col-accion">Acciones</th>
             </tr>
           </thead>
           <tbody>
             @for (a of paginatedAlumnos(); track a.id_alumno) {
-              <tr class="alumno-row">
-                <td class="td-alumno">
-                  <div class="alumno-cell">
+              <tr>
+                <td class="col-alumno">
+                  <div class="td-alumno-cell">
                     <span class="alumno-avatar">{{ iniciales(a) }}</span>
-                    <span class="alumno-nombre">{{ a.apellido }} {{ a.nombre }}</span>
+                    <div class="td-alumno-info">
+                      <span class="alumno-nombre">{{ a.apellido }} {{ a.nombre }}</span>
+                      <span class="alumno-email">{{ a.correo }}</span>
+                    </div>
                   </div>
                 </td>
-                <td class="td-ci">{{ a.ci || a.pasaporte || '—' }}</td>
-                <td class="td-email">{{ a.correo }}</td>
-                <td class="td-celular">{{ a.celular || '—' }}</td>
-                <td class="td-genero">
-                  @if (a.genero) {
-                    <span class="genero-pill">{{ a.genero }}</span>
+                <td class="mono">{{ a.ci || a.pasaporte || '&mdash;' }}</td>
+                <td>
+                  @if (a.numero_registro) {
+                    <span class="reg-chip">{{ a.numero_registro }}</span>
                   } @else {
-                    <span class="cell-muted">—</span>
+                    <span class="cell-muted">&mdash;</span>
                   }
                 </td>
-                <td class="td-fecha">{{ a.created_at | date:'dd/MM/yy' }}</td>
+                <td>
+                  @if (a.genero) {
+                    <span class="genero-pill" [class]="generoClase(a.genero)">{{ a.genero }}</span>
+                  } @else {
+                    <span class="cell-muted">&mdash;</span>
+                  }
+                </td>
+                <td>{{ a.created_at | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  {{ a.celular || '&mdash;' }}
+                </td>
+                <td class="col-accion">
+                  <button mat-stroked-button class="situacion-btn" (click)="irASituacion(a)">
+                    <mat-icon>school</mat-icon> Situaci&oacute;n
+                  </button>
+                </td>
               </tr>
             }
           </tbody>
         </table>
+      </div>
 
-        <div class="table-footer">
-          <span>{{ rangeStart() }}–{{ rangeEnd() }} de {{ filteredAlumnos().length }}</span>
-          <div class="footer-actions">
-            <button mat-icon-button [disabled]="pageIndex() === 0" (click)="irAPagina(pageIndex() - 1)">
-              <mat-icon>chevron_left</mat-icon>
-            </button>
-            @for (p of paginasArr(); track p) {
-              <button class="page-dot" [class.active]="p === pageIndex()" (click)="irAPagina(p)">{{ p + 1 }}</button>
-            }
-            <button mat-icon-button [disabled]="pageIndex() >= totalPaginas() - 1" (click)="irAPagina(pageIndex() + 1)">
-              <mat-icon>chevron_right</mat-icon>
-            </button>
-          </div>
+      <div class="table-footer">
+        <span>{{ rangeStart() }}–{{ rangeEnd() }} de {{ filteredAlumnos().length }}</span>
+        <div class="footer-actions">
+          <button mat-icon-button [disabled]="pageIndex() === 0" (click)="irAPagina(pageIndex() - 1)">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          @for (p of paginasArr(); track p) {
+            <button class="page-dot" [class.active]="p === pageIndex()" (click)="irAPagina(p)">{{ p + 1 }}</button>
+          }
+          <button mat-icon-button [disabled]="pageIndex() >= totalPaginas() - 1" (click)="irAPagina(pageIndex() + 1)">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
         </div>
       </div>
     }

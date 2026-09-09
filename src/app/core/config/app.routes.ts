@@ -93,6 +93,12 @@ export const routes: Routes = [
     canActivate: [permisoGuard('alumnos.ver')],
   },
   {
+    path: 'estudiantes/:idAlumno/situacion',
+    loadComponent: () =>
+      import('../../features/alumno/pages/situacion-academica/situacion-admin-page').then(m => m.SituacionAdminPageComponent),
+    canActivate: [permisoGuard('alumnos.ver')],
+  },
+  {
     path: 'usuarios/nuevo',
     loadComponent: () =>
       import('../../features/usuarios/pages/usuario-form/usuario-form').then(m => m.UsuarioFormComponent),

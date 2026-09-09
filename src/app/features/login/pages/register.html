@@ -112,6 +112,14 @@
                      placeholder="Solo si no tenés CI">
               <mat-icon matPrefix>flight</mat-icon>
             </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Número de registro</mat-label>
+              <input matInput type="text" [(ngModel)]="numeroRegistro" name="numeroRegistro"
+                     placeholder="Solo si inscribís a un programa de Educación Continua">
+              <mat-icon matPrefix>tag</mat-icon>
+              <mat-hint>Se muestra en el informe de notas en lugar del CI</mat-hint>
+            </mat-form-field>
           </div>
         }
 

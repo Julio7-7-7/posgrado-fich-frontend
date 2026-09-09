@@ -212,6 +212,15 @@
                   <mat-error>Carrera obligatoria para Educación Continua</mat-error>
                 }
               </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Número de registro</mat-label>
+                <input matInput type="text" [ngModel]="numeroRegistro()"
+                       (ngModelChange)="numeroRegistro.set($event)"
+                       placeholder="Ej: REG-2025-001">
+                @if (formTocado() && esEducacionContinua() && !numeroRegistro().trim()) {
+                  <mat-error>Registro obligatorio para Educación Continua</mat-error>
+                }
+              </mat-form-field>
             }
           </div>
         </div>
