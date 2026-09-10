@@ -1,18 +1,42 @@
-.edit-email {
-  font-size: 0.82rem;
-  color: var(--fich-text-x-faint);
-  margin-bottom: 16px;
+.header-icon {
+  background: linear-gradient(135deg, var(--fich-feature-usuarios), var(--fich-cyan, #0369a1));
 }
 
-.form-section {
-  margin-bottom: 8px;
+mat-dialog-content { padding: 16px 24px; }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--fich-feature-usuarios);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 14px 0 10px;
+}
+
+.section-header:first-of-type {
+  margin-top: 0;
+}
+
+.section-header mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 2px;
 }
 
 .full-width { width: 100%; }
-
-.form-row {
-  display: flex;
-  gap: 12px;
-}
-
 .half { flex: 1; }
+
+.btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

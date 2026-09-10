@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { UserAdminResponse, UserAdminUpdate } from '../models/usuarios.model';
@@ -19,7 +20,8 @@ export interface UsuarioEditData {
   standalone: true,
   imports: [
     CommonModule, FormsModule,
-    MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSnackBarModule,
+    MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule,
+    MatSelectModule, MatIconModule, MatSnackBarModule,
   ],
   templateUrl: './usuario-edit-dialog.html',
   styleUrl: './usuario-edit-dialog.css',
@@ -35,7 +37,22 @@ export class UsuarioEditDialog {
     nombre: '',
     apellido: '',
     celular: '',
+    genero: '',
+    numero_registro: '',
+    fecha_nacimiento: '',
+    cargo: '',
+    extension: '',
+    grado: '',
+    titulo: '',
   };
+
+  readonly generos = ['masculino', 'femenino'];
+  readonly extensiones = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly grados = ['Dr.', 'MSc.', 'Mg.', 'Esp.', 'Ing.', 'Lic.', 'Otro'];
+
+  tieneAlumno = false;
+  tieneDocente = false;
+  tieneAdmin = false;
 
   loading = false;
 
@@ -44,35 +61,59 @@ export class UsuarioEditDialog {
     @Inject(MAT_DIALOG_DATA) public data: UsuarioEditData,
   ) {
     const u = data.usuario;
-    const perfil = u.perfiles.length > 0 ? u.perfiles[0] : null;
-    this.form.email = u.email;
+    this.tieneAlumno = u.perfiles.some(p => p.type === 'alumno');
+    this.tieneDocente = u.perfiles.some(p => p.type === 'docente');
+    this.tieneAdmin = u.perfiles.some(p => p.type === 'administrativo');
 
-    if (perfil) {
-      const parts = perfil.nombre.split(' ');
-      this.form.nombre = parts[0] || '';
-      this.form.apellido = parts.slice(1).join(' ') || '';
-    }
+    this.form.email = u.email ?? '';
+    this.form.ci = u.ci ?? '';
+    this.form.nombre = u.nombre ?? '';
+    this.form.apellido = u.apellido ?? '';
+    this.form.celular = u.celular ?? '';
+    this.form.genero = u.genero ?? '';
+    this.form.numero_registro = u.numero_registro ?? '';
+    this.form.fecha_nacimiento = (u.fecha_nacimiento ?? '').slice(0, 10);
+    this.form.cargo = u.cargo ?? '';
+    this.form.extension = u.extension ?? '';
+    this.form.grado = u.grado ?? '';
+    this.form.titulo = u.titulo ?? '';
   }
 
   guardar(): void {
-    if (!this.form.email) {
+    if (!this.form.email.trim()) {
       this.snackBar.open('El email es obligatorio', 'Cerrar', { duration: 3000 });
       return;
     }
 
-    this.loading = true;
     const payload: UserAdminUpdate = {
-      email: this.form.email,
-      ci: this.form.ci || undefined,
-      nombre: this.form.nombre || undefined,
-      apellido: this.form.apellido || undefined,
-      celular: this.form.celular || undefined,
+      email: this.form.email.trim().toLowerCase(),
+      nombre: this.form.nombre.trim() || undefined,
+      apellido: this.form.apellido.trim() || undefined,
+      ci: this.form.ci.trim() || undefined,
+      celular: this.form.celular.trim() || null,
     };
 
     if (this.form.password) {
       payload.password = this.form.password;
     }
 
+    if (this.tieneAlumno) {
+      payload.numero_registro = this.form.numero_registro.trim() || null;
+      payload.fecha_nacimiento = this.form.fecha_nacimiento || null;
+    }
+    if (this.tieneAlumno || this.tieneDocente) {
+      payload.genero = this.form.genero || null;
+    }
+    if (this.tieneDocente) {
+      payload.extension = this.form.extension || null;
+      payload.grado = this.form.grado || null;
+      payload.titulo = this.form.titulo.trim() || null;
+    }
+    if (this.tieneAdmin) {
+      payload.cargo = this.form.cargo.trim() || null;
+    }
+
+    this.loading = true;
     this.service.update(this.data.usuario.id_usuario, payload).subscribe({
       next: () => {
         this.snackBar.open('Usuario actualizado', 'Cerrar', { duration: 3000 });

@@ -135,7 +135,7 @@ export class UsuariosListComponent implements OnInit {
 
   editarUsuario(u: UserAdminResponse): void {
     const dialogRef = this.dialog.open(UsuarioEditDialog, {
-      width: '500px',
+      width: '640px',
       data: { usuario: u },
     });
     dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
@@ -183,6 +183,9 @@ export class UsuariosListComponent implements OnInit {
   }
 
   nombrePrincipal(u: UserAdminResponse): string {
+    if (u.apellido || u.nombre) {
+      return [u.apellido, u.nombre].filter(Boolean).join(' ');
+    }
     return u.perfiles[0]?.nombre ?? '';
   }
 
