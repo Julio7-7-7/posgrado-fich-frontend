@@ -32,6 +32,7 @@ import {
   ReporteEconomico,
   ReportePoblacion,
   ReporteRendimiento,
+  FiltroReportes,
 } from '../../models/reporte.model';
 
 Chart.register(...registerables);
@@ -89,6 +90,27 @@ export class ReportesComponent implements OnInit, AfterViewInit {
 
   idCarrera = signal<number | null>(null);
   idPrograma = signal<number | null>(null);
+  idVersion = signal<number | null>(null);
+  segmento = signal<'carrera' | 'programa'>('carrera');
+
+  cambiarSegmento(m: 'carrera' | 'programa'): void {
+    this.segmento.set(m);
+    this.idCarrera.set(null);
+    this.idPrograma.set(null);
+    this.idVersion.set(null);
+    this.cargar();
+  }
+
+  cambiarCarrera(id: number): void {
+    this.idCarrera.set(id === 0 ? null : id);
+    this.cargar();
+  }
+
+  versionesDisponibles = computed(() => {
+    const pid = this.idPrograma();
+    const p = this.opciones()?.programas.find(x => x.id_programa === pid);
+    return p?.versiones ?? [];
+  });
 
   eco = signal<ReporteEconomico | null>(null);
   pob = signal<ReportePoblacion | null>(null);
@@ -164,25 +186,38 @@ export class ReportesComponent implements OnInit, AfterViewInit {
     if (this.desde() <= this.hasta()) this.cargar();
   }
 
+  cambiarPrograma(id: number): void {
+    this.idPrograma.set(id === 0 ? null : id);
+    this.idVersion.set(null);
+    this.cargar();
+  }
+
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
     const desde = this.iso(this.desde());
     const hasta = this.iso(this.hasta());
     const t = this.tab();
+    const filtro = {
+      desde,
+      hasta,
+      id_carrera: this.idCarrera(),
+      id_programa: this.idPrograma(),
+      id_version: this.idVersion(),
+    };
 
     if (t === 'economico') {
-      this.reporteService.economico({ desde, hasta, id_carrera: this.idCarrera() }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      this.reporteService.economico(filtro).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: r => { this.eco.set(r); this.cerrarCarga(); },
         error: e => this.manejarError(e),
       });
     } else if (t === 'poblacion') {
-      this.reporteService.poblacion({ desde, hasta, id_programa: this.idPrograma() }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      this.reporteService.poblacion(filtro).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: r => { this.pob.set(r); this.cerrarCarga(); },
         error: e => this.manejarError(e),
       });
     } else {
-      this.reporteService.rendimiento({ desde, hasta, id_programa: this.idPrograma() }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      this.reporteService.rendimiento(filtro).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: r => { this.ren.set(r); this.cerrarCarga(); },
         error: e => this.manejarError(e),
       });
@@ -333,6 +368,20 @@ export class ReportesComponent implements OnInit, AfterViewInit {
     else if (t === 'rendimiento' && this.ren()) this.imprimirRendimiento();
   }
 
+  filtroDescripcion(f?: FiltroReportes): string {
+    if (!f) return '';
+    if (f.id_carrera) {
+      const c = this.opciones()?.carreras.find(x => x.id_carrera === f.id_carrera);
+      return ` · Carrera: ${c?.nombre ?? ''}`.replace(/ · \s*$/, '');
+    }
+    if (f.id_programa) {
+      const p = this.opciones()?.programas.find(x => x.id_programa === f.id_programa);
+      const v = p?.versiones.find(x => x.id_programa_version === f.id_version);
+      return ` · Programa: ${p?.nombre ?? ''}${v ? ` · Versión ${v.version}` : ''}`.replace(/ · \s*$/, '');
+    }
+    return '';
+  }
+
   private encabezadoHtml(titulo: string, periodo: string, orientacion: 'landscape' | 'portrait'): string {
     return `
       <style>
@@ -359,7 +408,7 @@ export class ReportesComponent implements OnInit, AfterViewInit {
     if (!eco) return;
     let html = this.encabezadoHtml(
       'Reporte Económico',
-      `Periodo del ${this.fmtFecha(eco.desde)} al ${this.fmtFecha(eco.hasta)}${eco.carrera ? ' · filtrado por carrera' : ''}`,
+      `Periodo del ${this.fmtFecha(eco.desde)} al ${this.fmtFecha(eco.hasta)}${this.filtroDescripcion(eco.filtro)}`,
       'landscape',
     );
     html += `
@@ -387,7 +436,7 @@ export class ReportesComponent implements OnInit, AfterViewInit {
   private imprimirPoblacion(): void {
     const pob = this.pob();
     if (!pob) return;
-    let html = this.encabezadoHtml('Reporte de Población Estudiantil', `Periodo del ${this.fmtFecha(pob.desde)} al ${this.fmtFecha(pob.hasta)}`, 'portrait');
+    let html = this.encabezadoHtml('Reporte de Población Estudiantil', `Periodo del ${this.fmtFecha(pob.desde)} al ${this.fmtFecha(pob.hasta)}${this.filtroDescripcion(pob.filtro)}`, 'portrait');
     html += `
       <div class="kpis">
         <div class="kpi"><b>${this.fmtEntero(pob.total)}</b><span>Inscripciones</span></div>
@@ -408,7 +457,7 @@ export class ReportesComponent implements OnInit, AfterViewInit {
   private imprimirRendimiento(): void {
     const ren = this.ren();
     if (!ren) return;
-    let html = this.encabezadoHtml('Reporte de Rendimiento Académico', `Periodo del ${this.fmtFecha(ren.desde)} al ${this.fmtFecha(ren.hasta)}`, 'portrait');
+    let html = this.encabezadoHtml('Reporte de Rendimiento Académico', `Periodo del ${this.fmtFecha(ren.desde)} al ${this.fmtFecha(ren.hasta)}${this.filtroDescripcion(ren.filtro)}`, 'portrait');
     html += `
       <div class="kpis">
         <div class="kpi"><b>${ren.promedio_general.toFixed(2)}</b><span>Promedio general</span></div>
