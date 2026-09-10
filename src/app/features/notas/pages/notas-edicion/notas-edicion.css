@@ -608,6 +608,31 @@
     text-align: left !important;
   }
 
+  .np-alumno-id {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .np-alumno-avatar {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.02em;
+  }
+
+  .np-alumno-txt {
+    min-width: 0;
+  }
+
   .np-alumno-nombre {
     font-weight: 700;
     color: #0f172a;
@@ -641,6 +666,19 @@
 
   .np-fila-pago td {
     background: #fdfdfe;
+    border-bottom: 2px solid #94a3b8;
+  }
+
+  .np-tabla tbody tr:nth-child(4n + 3) td,
+  .np-tabla tbody tr:nth-child(4n + 4) td {
+    background: #eef2ff;
+  }
+
+  .np-tabla tbody tr:nth-child(4n + 3) .np-pago-ok,
+  .np-tabla tbody tr:nth-child(4n + 3) .np-pago-no,
+  .np-tabla tbody tr:nth-child(4n + 4) .np-pago-ok,
+  .np-tabla tbody tr:nth-child(4n + 4) .np-pago-no {
+    font-weight: 800;
   }
 
   .np-prom {
@@ -651,6 +689,11 @@
 
   .np-fila-retirado .np-alumno-nombre {
     color: #64748b;
+  }
+
+  .np-fila-retirado .np-alumno-avatar {
+    background: #cbd5e1;
+    color: #475569;
   }
 
   .np-fila-retirado .np-nota {
