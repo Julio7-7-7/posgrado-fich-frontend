@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, DestroyRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -26,8 +26,6 @@ interface NavCard {
   desc: string;
   bg: string;
 }
-
-const CARD_STEP = 380;
 
 const STAT_GRADS = [
   'linear-gradient(135deg, #818cf8, #4338ca)',
@@ -59,13 +57,15 @@ export class HomeComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
 
-  @ViewChild('track', { static: false }) trackRef!: ElementRef<HTMLElement>;
-
-
   totalProgramas = signal(0);
   totalDocentes = signal(0);
   totalTipos = signal(0);
   totalAlumnos = signal(0);
+
+  cantidadPagosHoy = signal(0);
+  montoPagosHoy = signal(0);
+  inscripcionesHoy = signal(0);
+  modulosEnCurso = signal(0);
 
   statsCargando = signal(true);
   edicionesCargando = signal(true);
@@ -77,11 +77,11 @@ export class HomeComponent implements OnInit {
 
   edicionesActivas = signal<ProgramaVersionEdicion[]>([]);
 
-  fechaHoy = '';
+  spotIndex = signal(0);
+  spotSeq = signal(0);
+  private autoScrollId: ReturnType<typeof setInterval> | null = null;
 
-  private offset = 0;
-  private autoScrollId: number | null = null;
-  private scrollTimeout: ReturnType<typeof setTimeout> | null = null;
+  fechaHoy = '';
 
   cards: NavCard[] = [
     { path: '/programas', icon: 'menu_book', title: 'Programas', desc: 'Maestrías, diplomados y cursos', bg: 'linear-gradient(135deg, #818cf8, #4338ca)' },
@@ -118,6 +118,10 @@ export class HomeComponent implements OnInit {
         this.totalDocentes.set(data.total_docentes);
         this.totalTipos.set(data.total_tipos);
         this.totalAlumnos.set(data.total_alumnos);
+        this.cantidadPagosHoy.set(data.cantidad_pagos_hoy ?? 0);
+        this.montoPagosHoy.set(data.monto_pagos_hoy ?? 0);
+        this.inscripcionesHoy.set(data.inscripciones_hoy ?? 0);
+        this.modulosEnCurso.set(data.modulos_en_curso ?? 0);
         this.statsCargando.set(false);
       },
       error: () => this.statsCargando.set(false),
@@ -129,7 +133,8 @@ export class HomeComponent implements OnInit {
       next: (data) => {
         this.edicionesActivas.set(data);
         this.edicionesCargando.set(false);
-        setTimeout(() => this.iniciarAutoScroll());
+        this.spotIndex.set(0);
+        this.iniciarAutoScroll();
       },
       error: () => {
         this.edicionesCargando.set(false);
@@ -267,57 +272,53 @@ export class HomeComponent implements OnInit {
     }
   }
 
-  private get track(): HTMLElement | null {
-    return this.trackRef?.nativeElement ?? null;
+  spotPopular = computed(() => {
+    const list = this.edicionesActivas();
+    const i = this.spotIndex();
+    return list.length > 0 ? list[((i % list.length) + list.length) % list.length] : null;
+  });
+
+  spotSlot = computed<ProgramaVersionEdicion[]>(() => {
+    const ed = this.spotPopular();
+    return ed ? [ed] : [];
+  });
+
+  spotPrev(): void {
+    this.spotCambiar(-1);
   }
 
-  private get totalWidth(): number {
-    return this.edicionesActivas().length * CARD_STEP;
+  spotNext(): void {
+    this.spotCambiar(1);
   }
 
-  private aplicarTransform(): void {
-    const el = this.track;
-    if (el) el.style.transform = `translateX(${this.offset}px)`;
+  irASpot(i: number): void {
+    const total = this.edicionesActivas().length;
+    if (total === 0) return;
+    this.spotIndex.set(((i % total) + total) % total);
+    this.spotSeq.update(s => s + 1);
+    this.restartAutoScroll();
   }
 
-  scrollCarousel(dir: number): void {
-    this.detenerAutoScroll();
-    this.offset += dir * CARD_STEP;
-    this.clampOffset();
-    this.aplicarTransform();
-    if (this.scrollTimeout) clearTimeout(this.scrollTimeout);
-    this.scrollTimeout = setTimeout(() => this.iniciarAutoScroll(), 2500);
-  }
-
-  onWheel(event: WheelEvent): void {
-    event.preventDefault();
-    this.detenerAutoScroll();
-    this.offset -= event.deltaY || event.deltaX;
-    this.clampOffset();
-    this.aplicarTransform();
-    if (this.scrollTimeout) clearTimeout(this.scrollTimeout);
-    this.scrollTimeout = setTimeout(() => this.iniciarAutoScroll(), 1800);
-  }
-
-  private clampOffset(): void {
-    const max = 0;
-    const min = -this.totalWidth;
-    this.offset = Math.max(min, Math.min(max, this.offset));
+  private spotCambiar(dir: number): void {
+    const total = this.edicionesActivas().length;
+    if (total === 0) return;
+    this.spotIndex.update(i => ((i + dir) % total + total) % total);
+    this.spotSeq.update(s => s + 1);
+    this.restartAutoScroll();
   }
 
   private iniciarAutoScroll(): void {
     this.detenerAutoScroll();
-    if (!this.track || this.totalWidth === 0) return;
+    if (this.edicionesActivas().length <= 1) return;
     if (!this.motionOk()) return;
-    const step = () => {
-      this.offset -= 0.5;
-      if (this.offset <= -this.totalWidth) {
-        this.offset = 0;
-      }
-      this.aplicarTransform();
-      this.autoScrollId = requestAnimationFrame(step);
-    };
-    this.autoScrollId = requestAnimationFrame(step);
+    this.autoScrollId = setInterval(() => {
+      this.spotCambiar(1);
+    }, 5000);
+  }
+
+  private restartAutoScroll(): void {
+    this.detenerAutoScroll();
+    this.iniciarAutoScroll();
   }
 
   private motionOk(): boolean {
@@ -327,12 +328,8 @@ export class HomeComponent implements OnInit {
 
   private detenerAutoScroll(): void {
     if (this.autoScrollId !== null) {
-      cancelAnimationFrame(this.autoScrollId);
+      clearInterval(this.autoScrollId);
       this.autoScrollId = null;
-    }
-    if (this.scrollTimeout !== null) {
-      clearTimeout(this.scrollTimeout);
-      this.scrollTimeout = null;
     }
   }
 

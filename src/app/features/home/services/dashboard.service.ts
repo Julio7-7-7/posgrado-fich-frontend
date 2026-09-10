@@ -11,6 +11,10 @@ export interface DashboardStats {
   inscripciones_activas: number;
   total_pagos_confirmados: number;
   monto_total_pagos: number;
+  cantidad_pagos_hoy: number;
+  monto_pagos_hoy: number;
+  inscripciones_hoy: number;
+  modulos_en_curso: number;
 }
 
 export interface CronogramaModulo {
