@@ -102,6 +102,14 @@ export class CertificadoPreviewComponent implements OnInit {
     return c.aprobada ? 'Aprobado' : 'Reprobado';
   }
 
+  codigoDisplay(c: { codigo?: string | null }): string {
+    return c.codigo || 'S/N';
+  }
+
+  firmante(c: { emitido_por_nombre?: string | null } | null | undefined): string | null {
+    return c?.emitido_por_nombre ?? null;
+  }
+
   promedioLabel(p: number | null): string {
     if (p === null) return '—';
     return String(p);

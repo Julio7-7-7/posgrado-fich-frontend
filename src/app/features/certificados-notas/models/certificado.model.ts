@@ -27,6 +27,7 @@ export interface CertificadoNotas {
   id_informe: number | null;
   fecha_emision: string;
   emitido_por: number | null;
+  emitido_por_nombre?: string | null;
   emitido_at: string | null;
   procedencia: string;
   numero_certificado: number | null;
