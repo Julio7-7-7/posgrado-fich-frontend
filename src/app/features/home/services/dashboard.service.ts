@@ -13,9 +13,43 @@ export interface DashboardStats {
   monto_total_pagos: number;
 }
 
+export interface CronogramaModulo {
+  id_detalle_programa_modulo: number;
+  orden: number;
+  nombre: string;
+  sigla: string;
+  modalidad_dictado: string | null;
+  estado: string;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
+  dias_para_inicio: number | null;
+  dias_para_fin: number | null;
+}
+
+export interface CronogramaEdicion {
+  id_programa_version_edicion: number;
+  id_programa: number | null;
+  id_programa_version: number;
+  programa: string;
+  tipo_programa: string;
+  version: number;
+  edicion: number;
+  anio: number;
+  semestre: number;
+  modalidad: string;
+  estado: string;
+  fecha_inicio_edicion: string | null;
+  fecha_fin_edicion: string | null;
+  modulos: CronogramaModulo[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService extends ApiService {
   getStats(): Observable<DashboardStats> {
     return this.http.get<DashboardStats>(`${this.baseUrl}/dashboard/stats`);
+  }
+
+  getCronograma(): Observable<CronogramaEdicion[]> {
+    return this.http.get<CronogramaEdicion[]>(`${this.baseUrl}/dashboard/cronograma`);
   }
 }
