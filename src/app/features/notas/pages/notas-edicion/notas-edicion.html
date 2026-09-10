@@ -242,8 +242,13 @@
         @for (a of activos(); track a.id_detalle_programa_alumno) {
           <tr class="np-fila-nota">
             <td rowspan="2" class="np-alumno">
-              <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
-              <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
+              <div class="np-alumno-id">
+                <span class="np-alumno-avatar">{{ inicialesAlumno(a) }}</span>
+                <div class="np-alumno-txt">
+                  <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
+                  <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
+                </div>
+              </div>
             </td>
             @for (m of modulos(); track m.id_detalle_programa_modulo) {
               <td class="np-nota">{{ notaValor(a, m.id_detalle_programa_modulo) ?? '—' }}</td>
@@ -281,8 +286,13 @@
           @for (a of retirados(); track a.id_detalle_programa_alumno) {
             <tr class="np-fila-nota np-fila-retirado">
               <td rowspan="2" class="np-alumno">
-                <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
-                <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
+                <div class="np-alumno-id">
+                  <span class="np-alumno-avatar">{{ inicialesAlumno(a) }}</span>
+                  <div class="np-alumno-txt">
+                    <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
+                    <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
+                  </div>
+                </div>
               </td>
               @for (m of modulos(); track m.id_detalle_programa_modulo) {
                 <td class="np-nota">{{ notaValor(a, m.id_detalle_programa_modulo) ?? '—' }}</td>

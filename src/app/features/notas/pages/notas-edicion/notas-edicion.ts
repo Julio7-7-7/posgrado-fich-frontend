@@ -205,6 +205,13 @@ export class NotasEdicionComponent implements OnInit {
     return a.alumno ? `${a.alumno.apellido} ${a.alumno.nombre}` : 'Alumno sin datos';
   }
 
+  inicialesAlumno(a: AlumnoNotas): string {
+    if (!a.alumno) return '—';
+    const ap = (a.alumno.apellido || '')[0] || '';
+    const nm = (a.alumno.nombre || '')[0] || '';
+    return `${ap}${nm}`.toUpperCase();
+  }
+
   esColumnaDestacada(idDpm: number): boolean {
     return this.moduloDestacado() === idDpm;
   }
