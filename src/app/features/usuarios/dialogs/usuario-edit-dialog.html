@@ -74,7 +74,9 @@
       </mat-form-field>
       <mat-form-field appearance="outline" class="half">
         <mat-label>Fecha de nacimiento</mat-label>
-        <input matInput type="date" [(ngModel)]="form.fecha_nacimiento" name="fecha_nacimiento">
+        <input matInput [matDatepicker]="dnPicker" [(ngModel)]="form.fecha_nacimiento" name="fecha_nacimiento">
+        <mat-datepicker-toggle matIconSuffix [for]="dnPicker"></mat-datepicker-toggle>
+        <mat-datepicker #dnPicker></mat-datepicker>
       </mat-form-field>
     </div>
   }

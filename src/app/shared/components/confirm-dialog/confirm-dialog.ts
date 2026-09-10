@@ -13,7 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 export class ConfirmDialogComponent {
   constructor(
     public dialogRef: MatDialogRef<ConfirmDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { titulo: string; mensaje: string }
+    @Inject(MAT_DIALOG_DATA) public data: { titulo: string; mensaje: string; color?: 'primary' | 'warn' }
   ) {}
 
   onNoClick(): void {
