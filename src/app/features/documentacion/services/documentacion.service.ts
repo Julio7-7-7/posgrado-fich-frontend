@@ -19,8 +19,9 @@ export class DocumentacionService extends ApiService {
     return this.http.patch(`${this.baseUrl}/control-documentacion/${id}`, data);
   }
 
-  aprobarTodos(idDetalle: number): Observable<ControlDocumentacionResponse[]> {
+  aprobarTodos(idDetalle: number, ids?: number[]): Observable<ControlDocumentacionResponse[]> {
     return this.http.post<ControlDocumentacionResponse[]>(
-      `${this.baseUrl}/control-documentacion/aprobar-todos/${idDetalle}`, {});
+      `${this.baseUrl}/control-documentacion/aprobar-todos/${idDetalle}`,
+      ids ? { ids } : {});
   }
 }

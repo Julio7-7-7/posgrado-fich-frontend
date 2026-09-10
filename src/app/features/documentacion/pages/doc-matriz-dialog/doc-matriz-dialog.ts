@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angu
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -30,7 +31,7 @@ export interface DocMatrizDialogData {
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatDialogModule,
-    MatIconModule, MatButtonModule, MatTooltipModule,
+    MatIconModule, MatButtonModule, MatTooltipModule, MatCheckboxModule,
     MatSnackBarModule, MatFormFieldModule, MatInputModule,
   ],
   templateUrl: './doc-matriz-dialog.html',
@@ -47,6 +48,7 @@ export class DocMatrizDialogComponent {
   rejectingDocId = signal<number | null>(null);
   observaciones = signal<Record<number, string>>({});
   aprobandoTodo = signal(false);
+  seleccionados = signal<Set<number>>(new Set());
 
 
   p: PostulanteResponse;
@@ -137,6 +139,49 @@ export class DocMatrizDialogComponent {
     return this.p.control_documentacion.some(d => d.estado === 'pendiente' || d.estado === 'entregado');
   }
 
+  get seleccionadosCount(): number {
+    return this.seleccionados().size;
+  }
+
+  esAprobarSeleccionable(doc: ControlDocumentacionResponse): boolean {
+    return (doc.estado === 'pendiente' || doc.estado === 'entregado') && this.canAprobar;
+  }
+
+  estaSeleccionado(doc: ControlDocumentacionResponse): boolean {
+    return this.seleccionados().has(doc.id_control_documentacion);
+  }
+
+  toggleSeleccion(doc: ControlDocumentacionResponse): void {
+    if (!this.esAprobarSeleccionable(doc)) return;
+    const s = new Set(this.seleccionados());
+    if (s.has(doc.id_control_documentacion)) {
+      s.delete(doc.id_control_documentacion);
+    } else {
+      s.add(doc.id_control_documentacion);
+    }
+    this.seleccionados.set(s);
+    if (this.rejectingDocId()) {
+      this.rejectingDocId.set(null);
+    }
+  }
+
+  confirmarAprobarSeleccionados(): void {
+    const ids = [...this.seleccionados()];
+    if (ids.length === 0) return;
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        titulo: '¿Aprobar los documentos seleccionados?',
+        mensaje: `Se van a aprobar ${ids.length} documento${ids.length === 1 ? '' : 's'} de ${this.nombreCompleto}.`
+          + ' Asegurate de revisar cada uno antes de confirmar.',
+        color: 'warn',
+      },
+    });
+    ref.afterClosed().subscribe(ok => {
+      if (ok) this.aprobarTodo(ids);
+    });
+  }
+
   confirmarAprobarTodo(): void {
     const pendientes = this.p.control_documentacion.filter(d => d.estado === 'pendiente' || d.estado === 'entregado');
     if (pendientes.length === 0) return;
@@ -154,24 +199,31 @@ export class DocMatrizDialogComponent {
     });
   }
 
-  aprobarTodo(): void {
-    const pendientes = this.p.control_documentacion.filter(d => d.estado === 'pendiente' || d.estado === 'entregado');
-    if (pendientes.length === 0) return;
+  aprobarTodo(ids?: number[]): void {
+    const aprobables = ids && ids.length > 0
+      ? this.p.control_documentacion.filter(d => ids.includes(d.id_control_documentacion))
+      : this.p.control_documentacion.filter(d => d.estado === 'pendiente' || d.estado === 'entregado');
+    if (aprobables.length === 0) {
+      this.seleccionados.set(new Set());
+      return;
+    }
     this.aprobandoTodo.set(true);
-    this.service.aprobarTodos(this.p.id_detalle_programa_alumno)
+    this.service.aprobarTodos(this.p.id_detalle_programa_alumno, ids)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
+          const aprobadosIds = new Set(aprobables.map(d => d.id_control_documentacion));
           for (const d of this.p.control_documentacion) {
-            if (d.estado === 'pendiente' || d.estado === 'entregado') {
+            if (aprobadosIds.has(d.id_control_documentacion)) {
               d.estado = 'aceptado';
             }
           }
+          this.seleccionados.set(new Set());
           this.aprobandoTodo.set(false);
           this.recalcProgress();
           this.cdr.detectChanges();
           this.snackbar.open(
-            `Documentación aprobada (${pendientes.length} documento${pendientes.length === 1 ? '' : 's'})`,
+            `Documentación aprobada (${aprobables.length} documento${aprobables.length === 1 ? '' : 's'})`,
             'Cerrar', { duration: 2500 },
           );
         },
@@ -197,6 +249,9 @@ export class DocMatrizDialogComponent {
   }
 
   startReject(doc: ControlDocumentacionResponse): void {
+    const s = new Set(this.seleccionados());
+    s.delete(doc.id_control_documentacion);
+    this.seleccionados.set(s);
     this.rejectingDocId.set(doc.id_control_documentacion);
     this.observaciones.update(m => ({ ...m, [doc.id_control_documentacion]: doc.observaciones || '' }));
   }
