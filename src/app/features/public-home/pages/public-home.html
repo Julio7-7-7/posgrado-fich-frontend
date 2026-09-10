@@ -42,9 +42,9 @@
         @for (ed of ediciones(); track ed.id_programa_version_edicion; let i = $index) {
           <mat-card class="oferta-card"
             [class.active]="i === currentSlide()"
-            [class.prev]="i === currentSlide() - 1 || (currentSlide() === 0 && i === ediciones().length - 1)"
-            [class.next]="i === currentSlide() + 1 || (currentSlide() === ediciones().length - 1 && i === 0)"
-            [class.hidden]="!(i === currentSlide() || i === currentSlide() - 1 || i === currentSlide() + 1 ||
+            [class.prev]="ediciones().length > 1 && (i === currentSlide() - 1 || (currentSlide() === 0 && i === ediciones().length - 1))"
+            [class.next]="ediciones().length > 1 && (i === currentSlide() + 1 || (currentSlide() === ediciones().length - 1 && i === 0))"
+            [class.hidden]="ediciones().length > 1 && !(i === currentSlide() || i === currentSlide() - 1 || i === currentSlide() + 1 ||
               (currentSlide() === 0 && i === ediciones().length - 1) ||
               (currentSlide() === ediciones().length - 1 && i === 0))">
 
