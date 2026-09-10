@@ -44,6 +44,7 @@ export class DocMatrizDialogComponent {
 
   rejectingDocId = signal<number | null>(null);
   observaciones = signal<Record<number, string>>({});
+  aprobandoTodo = signal(false);
 
 
   p: PostulanteResponse;
@@ -119,7 +120,7 @@ export class DocMatrizDialogComponent {
   }
 
   canApprove(doc: ControlDocumentacionResponse): boolean {
-    return !!doc.url_documento && (doc.estado === 'entregado' || doc.estado === 'pendiente');
+    return doc.estado === 'entregado' || doc.estado === 'pendiente';
   }
 
   isManualApproval(doc: ControlDocumentacionResponse): boolean {
@@ -128,6 +129,38 @@ export class DocMatrizDialogComponent {
 
   get canAprobar(): boolean {
     return this.auth.hasPermiso('documentos.aprobar');
+  }
+
+  get tienePendientes(): boolean {
+    return this.p.control_documentacion.some(d => d.estado === 'pendiente' || d.estado === 'entregado');
+  }
+
+  aprobarTodo(): void {
+    const pendientes = this.p.control_documentacion.filter(d => d.estado === 'pendiente' || d.estado === 'entregado');
+    if (pendientes.length === 0) return;
+    this.aprobandoTodo.set(true);
+    this.service.aprobarTodos(this.p.id_detalle_programa_alumno)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          for (const d of this.p.control_documentacion) {
+            if (d.estado === 'pendiente' || d.estado === 'entregado') {
+              d.estado = 'aceptado';
+            }
+          }
+          this.aprobandoTodo.set(false);
+          this.recalcProgress();
+          this.cdr.detectChanges();
+          this.snackbar.open(
+            `Documentación aprobada (${pendientes.length} documento${pendientes.length === 1 ? '' : 's'})`,
+            'Cerrar', { duration: 2500 },
+          );
+        },
+        error: err => {
+          this.aprobandoTodo.set(false);
+          this.snackbar.open(err.error?.detail || 'Error al aprobar la documentación', 'Cerrar', { duration: 3000 });
+        },
+      });
   }
 
   approveDoc(doc: ControlDocumentacionResponse): void {

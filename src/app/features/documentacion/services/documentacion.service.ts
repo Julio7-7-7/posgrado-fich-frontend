@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
-  ProgramaVersionEdicionResponse, PostulanteResponse, ControlDocumentacionUpdate,
+  ProgramaVersionEdicionResponse, PostulanteResponse, ControlDocumentacionResponse, ControlDocumentacionUpdate,
 } from '../models/documentacion.model';
 
 @Injectable({ providedIn: 'root' })
@@ -17,5 +17,10 @@ export class DocumentacionService extends ApiService {
 
   updateControlDocumentacion(id: number, data: ControlDocumentacionUpdate): Observable<any> {
     return this.http.patch(`${this.baseUrl}/control-documentacion/${id}`, data);
+  }
+
+  aprobarTodos(idDetalle: number): Observable<ControlDocumentacionResponse[]> {
+    return this.http.post<ControlDocumentacionResponse[]>(
+      `${this.baseUrl}/control-documentacion/aprobar-todos/${idDetalle}`, {});
   }
 }

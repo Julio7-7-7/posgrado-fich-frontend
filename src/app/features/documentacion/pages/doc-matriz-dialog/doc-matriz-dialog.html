@@ -113,5 +113,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  @if (canAprobar && tienePendientes) {
+    <button mat-flat-button color="primary" (click)="aprobarTodo()" [disabled]="aprobandoTodo()">
+      <mat-icon>{{ aprobandoTodo() ? 'hourglass_top' : 'done_all' }}</mat-icon>
+      {{ aprobandoTodo() ? 'Aprobando...' : 'Aprobar todo' }}
+    </button>
+  }
   <button mat-button (click)="close()">Cerrar</button>
 </mat-dialog-actions>
