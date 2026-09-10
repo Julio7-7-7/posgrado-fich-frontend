@@ -75,32 +75,56 @@
       </div>
     }
 
-    @if (tab() === 'economico' && (opciones()?.carreras ?? []).length) {
+    @if ((opciones()?.carreras ?? []).length || (opciones()?.programas ?? []).length) {
       <div class="filtro-grupo">
-        <span class="filtro-label">Segmentar por carrera</span>
+        <span class="filtro-label">Segmentar por</span>
         <mat-form-field appearance="outline" class="filtro-select filtro-segmento">
-          <mat-select [ngModel]="idCarrera() ?? 0" (ngModelChange)="idCarrera.set($event === 0 ? null : $event); cargar()">
-            <mat-option [value]="0">Todas las carreras</mat-option>
-            @for (c of opciones()?.carreras; track c.id_carrera) {
-              <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
-            }
+          <mat-select [ngModel]="segmento()" (ngModelChange)="cambiarSegmento($event)">
+            <mat-option value="carrera">Carrera</mat-option>
+            <mat-option value="programa">Programa → Versión</mat-option>
           </mat-select>
         </mat-form-field>
       </div>
-    }
 
-    @if (tab() !== 'economico' && (opciones()?.programas ?? []).length) {
-      <div class="filtro-grupo">
-        <span class="filtro-label">Segmentar por programa</span>
-        <mat-form-field appearance="outline" class="filtro-select filtro-segmento">
-          <mat-select [ngModel]="idPrograma() ?? 0" (ngModelChange)="idPrograma.set($event === 0 ? null : $event); cargar()">
-            <mat-option [value]="0">Todos los programas</mat-option>
-            @for (p of opciones()?.programas; track p.id_programa) {
-              <mat-option [value]="p.id_programa">{{ p.nombre }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
+      @if (segmento() === 'carrera') {
+        <div class="filtro-grupo">
+          <span class="filtro-label">Carrera</span>
+          <mat-form-field appearance="outline" class="filtro-select">
+            <mat-select [ngModel]="idCarrera() ?? 0" (ngModelChange)="cambiarCarrera($event)">
+              <mat-option [value]="0">Todas las carreras</mat-option>
+              @for (c of opciones()?.carreras; track c.id_carrera) {
+                <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      } @else {
+        <div class="filtro-grupo">
+          <span class="filtro-label">Programa</span>
+          <mat-form-field appearance="outline" class="filtro-select">
+            <mat-select [ngModel]="idPrograma() ?? 0" (ngModelChange)="cambiarPrograma($event)">
+              <mat-option [value]="0">Todos los programas</mat-option>
+              @for (p of opciones()?.programas; track p.id_programa) {
+                <mat-option [value]="p.id_programa">{{ p.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        @if (idPrograma() !== null) {
+          <div class="filtro-grupo">
+            <span class="filtro-label">Versión</span>
+            <mat-form-field appearance="outline" class="filtro-select">
+              <mat-select [ngModel]="idVersion() ?? 0" (ngModelChange)="idVersion.set($event === 0 ? null : $event); cargar()">
+                <mat-option [value]="0">Todas las versiones</mat-option>
+                @for (v of versionesDisponibles(); track v.id_programa_version) {
+                  <mat-option [value]="v.id_programa_version">Versión {{ v.version }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
+      }
     }
   </div>
 

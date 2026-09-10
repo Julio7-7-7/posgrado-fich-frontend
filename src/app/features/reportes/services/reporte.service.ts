@@ -8,6 +8,14 @@ import {
   ReporteRendimiento,
 } from '../models/reporte.model';
 
+export type FiltroReportes = {
+  desde?: string;
+  hasta?: string;
+  id_carrera?: number | null;
+  id_programa?: number | null;
+  id_version?: number | null;
+};
+
 @Injectable({ providedIn: 'root' })
 export class ReporteService extends ApiService {
   private readonly endpoint = 'reportes';
@@ -16,27 +24,15 @@ export class ReporteService extends ApiService {
     return this.http.get<OpcionesReportes>(`${this.baseUrl}/${this.endpoint}/opciones`);
   }
 
-  economico(params: {
-    desde?: string;
-    hasta?: string;
-    id_carrera?: number | null;
-  }): Observable<ReporteEconomico> {
+  economico(params: FiltroReportes): Observable<ReporteEconomico> {
     return this.http.get<ReporteEconomico>(`${this.baseUrl}/${this.endpoint}/economico`, { params: this.clean(params) });
   }
 
-  poblacion(params: {
-    desde?: string;
-    hasta?: string;
-    id_programa?: number | null;
-  }): Observable<ReportePoblacion> {
+  poblacion(params: FiltroReportes): Observable<ReportePoblacion> {
     return this.http.get<ReportePoblacion>(`${this.baseUrl}/${this.endpoint}/poblacion`, { params: this.clean(params) });
   }
 
-  rendimiento(params: {
-    desde?: string;
-    hasta?: string;
-    id_programa?: number | null;
-  }): Observable<ReporteRendimiento> {
+  rendimiento(params: FiltroReportes): Observable<ReporteRendimiento> {
     return this.http.get<ReporteRendimiento>(`${this.baseUrl}/${this.endpoint}/rendimiento`, { params: this.clean(params) });
   }
 

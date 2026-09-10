@@ -75,10 +75,19 @@ export interface DeudoresGrupo {
   deudores: Deudor[];
 }
 
-export interface ReporteEconomico {
+export interface FiltroReportes {
+  id_carrera: number | null;
+  id_programa: number | null;
+  id_version: number | null;
+}
+
+export interface ReporteBase {
   desde: string;
   hasta: string;
-  carrera: number | null;
+  filtro: FiltroReportes;
+}
+
+export interface ReporteEconomico extends ReporteBase {
   ingresos: Ingresos;
   deuda: {
     total: number;
@@ -95,9 +104,7 @@ export interface EstadoPoblacion {
   cantidad: number;
 }
 
-export interface ReportePoblacion {
-  desde: string;
-  hasta: string;
+export interface ReportePoblacion extends ReporteBase {
   total: number;
   por_estado: EstadoPoblacion[];
   incorporaciones: number;
@@ -125,9 +132,7 @@ export interface ModuloRendimiento {
   reprobados: number;
 }
 
-export interface ReporteRendimiento {
-  desde: string;
-  hasta: string;
+export interface ReporteRendimiento extends ReporteBase {
   total_notas: number;
   promedio_general: number;
   por_clasificacion: ClasificacionNota[];
