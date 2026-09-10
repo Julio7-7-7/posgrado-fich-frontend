@@ -58,6 +58,112 @@
     }
   </div>
 
+  <section class="cg-section">
+    <div class="cg-header">
+      <div class="cg-header-left">
+        <h2><mat-icon>timeline</mat-icon> Cronograma de Módulos</h2>
+        <span class="cg-count">{{ cronograma().length }} ediciones activas</span>
+      </div>
+      <div class="cg-legend">
+        <span class="cg-legend-item"><i class="cg-dot cg-dot--calma"></i>Lejano</span>
+        <span class="cg-legend-item"><i class="cg-dot cg-dot--proximo"></i>Próximo</span>
+        <span class="cg-legend-item"><i class="cg-dot cg-dot--atencion"></i>Atención</span>
+        <span class="cg-legend-item"><i class="cg-dot cg-dot--urgente"></i>Urgente</span>
+        <span class="cg-legend-item"><i class="cg-dot cg-dot--done"></i>Finalizado</span>
+      </div>
+    </div>
+
+    @if (cronogramaCargando()) {
+      <div class="cg-skeleton" aria-busy="true"></div>
+    } @else if (cronograma().length === 0) {
+      <div class="dash-empty">
+        <mat-icon>view_timeline</mat-icon>
+        <p>No hay ediciones con cronograma</p>
+      </div>
+    } @else {
+      @for (g of gruposCronograma(); track g.programa) {
+        <div class="cg-card">
+          <div class="cg-card-head">
+            <span class="cg-card-tipo">{{ g.tipo }}</span>
+            <h3>{{ g.programa }}</h3>
+            <span class="cg-card-count">{{ g.ediciones.length }} {{ g.ediciones.length === 1 ? 'edición' : 'ediciones' }}</span>
+          </div>
+          @for (e of g.ediciones; track e.id_programa_version_edicion) {
+            <div class="cg-edicion">
+              <div class="cg-edicion-head">
+                <button class="cg-badge-ve" (click)="irAModulosCron(e)" matTooltip="Ver módulos">
+                  V{{ e.version }} · E{{ e.edicion }} <mat-icon>chevron_right</mat-icon>
+                </button>
+                <span class="cg-edicion-meta">
+                  {{ e.anio }} / S{{ e.semestre }} · {{ e.modalidad }}
+                </span>
+                <span class="cg-edicion-fechas">
+                  <mat-icon>date_range</mat-icon>
+                  {{ convertirFecha(e.fecha_inicio_edicion) }} — {{ convertirFecha(e.fecha_fin_edicion) }}
+                </span>
+                <span [class]="'cg-estado cg-estado--' + e.estado">{{ estadoEdicionLabel(e.estado) }}</span>
+              </div>
+
+              @if (moduloActivoDe(e); as m) {
+                <div
+                  class="cg-en-curso cg-en-curso--{{ faseDe(m) }}"
+                  (click)="irAModuloEspecifico(e, m)"
+                  matTooltip="Ir a la tarjeta de M{{ m.orden }} — {{ m.nombre }}"
+                >
+                  <div class="cg-en-curso-head">
+                    <span class="cg-chip cg-chip--{{ faseDe(m) }}">M{{ m.orden }}<i>{{ chipCronograma(m) }}</i></span>
+                    <h4 class="cg-en-curso-title">{{ m.nombre }}@if (m.sigla) {<span class="cg-en-curso-sigla"> · {{ m.sigla }}</span>}</h4>
+                    <span class="cg-en-curso-cursados" matTooltip="Módulos ya cursados de la edición">
+                      <mat-icon>task_alt</mat-icon>
+                      {{ modulosCursados(e) }}<span class="cg-en-curso-cursados-total">/{{ e.modulos.length }}</span>
+                    </span>
+                    <mat-icon class="cg-en-curso-go">chevron_right</mat-icon>
+                  </div>
+
+                  @let pct = progresoModuloActivo(m);
+                  @if (pct !== null) {
+                    <div class="cg-en-curso-track">
+                      <div class="cg-en-curso-fill cg-en-curso-fill--{{ faseDe(m) }}" [style.width.%]="pct"></div>
+                    </div>
+                    <div class="cg-en-curso-meta">
+                      <span>
+                        <mat-icon>play_circle</mat-icon>
+                        {{ convertirFecha(m.fecha_inicio) }}
+                      </span>
+                      <span>
+                        <mat-icon>flag</mat-icon>
+                        {{ convertirFecha(m.fecha_fin) }}
+                      </span>
+                      <span class="cg-en-curso-pct">{{ pct }}%</span>
+                    </div>
+                  } @else {
+                    <div class="cg-en-curso-meta">
+                      <span>{{ m.modalidad_dictado ? (m.modalidad_dictado.charAt(0).toUpperCase() + m.modalidad_dictado.slice(1)) : 'Módulo en curso' }}</span>
+                      <span class="cg-en-curso-pct">—</span>
+                    </div>
+                  }
+                </div>
+              } @else if (proximoModuloDe(e); as p) {
+                <div class="cg-proximo" (click)="irAModuloEspecifico(e, p)" matTooltip="Ir a la tarjeta de M{{ p.orden }} — {{ p.nombre }}">
+                  <span class="cg-chip cg-chip--{{ faseDe(p) }}">M{{ p.orden }}<i>{{ chipCronograma(p) }}</i></span>
+                  <span class="cg-proximo-label">
+                    Próximo módulo: {{ p.nombre }}
+                    @if (!p.fecha_inicio && !p.fecha_fin) {<span class="cg-proximo-sin-fechas"> · sin fechas aún</span>}
+                  </span>
+                  <mat-icon class="cg-en-curso-go">chevron_right</mat-icon>
+                </div>
+              } @else if (e.modulos.every(m => m.estado === 'finalizado')) {
+                <div class="cg-sin-fechas">Módulos finalizados — gestión desde la edición</div>
+              } @else {
+                <div class="cg-sin-fechas">Módulos sin fechas programadas — gestioná desde la edición</div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </section>
+
   @if (edicionesCargando()) {
     <div class="carousel-section carousel-section--loading">
       <div class="carousel-section-header">

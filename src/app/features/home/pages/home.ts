@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, DestroyRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,7 +15,7 @@ import { DocenteService } from '../../docente/services/docente.service';
 import { TipoProgramaService } from '../../tipo-programa/services/tipo-programa.service';
 import { AlumnoService } from '../../alumno/services/alumno.service';
 import { EdicionService } from '../../edicion/services/edicion.service';
-import { DashboardService } from '../services/dashboard.service';
+import { DashboardService, CronogramaEdicion, CronogramaModulo } from '../services/dashboard.service';
 import { ProgramaVersionEdicion } from '../../edicion/models/edicion.model';
 import { mediaUrl } from '../../../core/services/media.service';
 
@@ -70,6 +70,9 @@ export class HomeComponent implements OnInit {
   statsCargando = signal(true);
   edicionesCargando = signal(true);
 
+  cronograma = signal<CronogramaEdicion[]>([]);
+  cronogramaCargando = signal(true);
+
   statGrads = STAT_GRADS;
 
   edicionesActivas = signal<ProgramaVersionEdicion[]>([]);
@@ -94,6 +97,7 @@ export class HomeComponent implements OnInit {
     this.fechaHoy = hoy.charAt(0).toUpperCase() + hoy.slice(1);
     this.cargarStats();
     this.cargarEdiciones();
+    this.cargarCronograma();
     this.destroyRef.onDestroy(() => this.detenerAutoScroll());
   }
 
@@ -132,6 +136,117 @@ export class HomeComponent implements OnInit {
         this.snackBar.open('Error al cargar ediciones activas', 'Cerrar', { duration: 4000 });
       },
     });
+  }
+
+  private cargarCronograma() {
+    this.dashboardService.getCronograma().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (data) => {
+        const sinFechas = data.map(e => ({ ...e, modulos: e.modulos ?? [] }));
+        this.cronograma.set(sinFechas);
+        this.cronogramaCargando.set(false);
+      },
+      error: () => this.cronogramaCargando.set(false),
+    });
+  }
+
+  gruposCronograma = computed(() => {
+    const map = new Map<number, { programa: string; tipo: string; ediciones: CronogramaEdicion[] }>();
+    for (const e of this.cronograma()) {
+      const k = e.id_programa ?? 0;
+      const g = map.get(k) ?? { programa: e.programa || 'Sin programa', tipo: e.tipo_programa || '', ediciones: [] };
+      g.ediciones.push(e);
+      map.set(k, g);
+    }
+    return [...map.values()];
+  });
+
+  faseDe(m: CronogramaModulo): string {
+    if (m.estado === 'finalizado') return 'done';
+    if (m.dias_para_fin !== null) {
+      if (m.dias_para_fin <= 3) return 'urgente';
+      if (m.dias_para_fin <= 7) return 'atencion';
+      if (m.dias_para_fin <= 10) return 'proximo';
+      return 'calma';
+    }
+    if (m.dias_para_inicio !== null && m.dias_para_inicio >= 0) {
+      if (m.dias_para_inicio <= 7) return 'proximo';
+      return 'calma';
+    }
+    return 'sin-fechas';
+  }
+
+  chipCronograma(m: CronogramaModulo): string {
+    const f = this.faseDe(m);
+    if (f === 'done') return 'Finalizado';
+    if (f === 'urgente') {
+      const d = m.dias_para_fin ?? 0;
+      return d <= 0 ? 'Termina hoy / venció' : `Termina en ${d} d`;
+    }
+    if (f === 'atencion') return `Termina en ${m.dias_para_fin} d`;
+    if (f === 'proximo') {
+      const d = m.dias_para_fin ?? m.dias_para_inicio;
+      return d !== null && m.dias_para_fin !== null ? `Termina en ${d} d` : `Empieza en ${d} d`;
+    }
+    if (f === 'calma') {
+      if (m.dias_para_inicio !== null && m.dias_para_inicio >= 0) return `Empieza en ${m.dias_para_inicio} d`;
+      if (m.dias_para_fin !== null) return `Termina en ${m.dias_para_fin} d`;
+      return 'Sin fechas';
+    }
+    return 'Sin fechas';
+  }
+
+  esModuloActivo(m: CronogramaModulo): boolean {
+    if (m.estado === 'finalizado') return false;
+    if (m.estado === 'en_curso') return true;
+    const s = m.fecha_inicio ? new Date(m.fecha_inicio + 'T00:00:00').getTime() : null;
+    const t = m.fecha_fin ? new Date(m.fecha_fin + 'T00:00:00').getTime() : null;
+    const now = Date.now();
+    if (s === null) return false;
+    if (t === null) return now >= s;
+    return now >= s && now <= t;
+  }
+
+  moduloActivoDe(e: CronogramaEdicion): CronogramaModulo | null {
+    return e.modulos.find(m => this.esModuloActivo(m)) ?? null;
+  }
+
+  proximoModuloDe(e: CronogramaEdicion): CronogramaModulo | null {
+    return e.modulos.find(m => !this.esModuloActivo(m) && m.estado !== 'finalizado') ?? null;
+  }
+
+  modulosCursados(e: CronogramaEdicion): number {
+    return e.modulos.filter(m => m.estado === 'finalizado').length;
+  }
+
+  progresoModuloActivo(m: CronogramaModulo): number | null {
+    if (!m.fecha_inicio || !m.fecha_fin) return null;
+    const s = new Date(m.fecha_inicio + 'T00:00:00').getTime();
+    const t = new Date(m.fecha_fin + 'T00:00:00').getTime();
+    if (t <= s) return null;
+    return Math.max(0, Math.min(100, Math.round(((Date.now() - s) / (t - s)) * 100)));
+  }
+
+  irAModuloEspecifico(e: CronogramaEdicion, m: CronogramaModulo | null): void {
+    if (!e.id_programa_version) return;
+    this.router.navigate(
+      ['/programas', e.id_programa ?? 0, 'versiones', e.id_programa_version, 'ediciones', e.id_programa_version_edicion, 'modulos'],
+      m ? { queryParams: { destacar: m.id_detalle_programa_modulo } } : undefined,
+    );
+  }
+
+  estadoEdicionLabel(s: string): string {
+    if (s === 'en_curso') return 'En curso';
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  irAModulosCron(e: CronogramaEdicion): void {
+    if (!e.id_programa_version) return;
+    this.router.navigate([
+      '/programas', e.id_programa ?? 0,
+      'versiones', e.id_programa_version,
+      'ediciones', e.id_programa_version_edicion,
+      'modulos',
+    ]);
   }
 
   getFotoUrl(foto: string | null): string {

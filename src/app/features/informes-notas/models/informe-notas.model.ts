@@ -98,6 +98,7 @@ export interface CertificadoNotasInfo {
   id_programa_version_edicion: number;
   id_informe: number;
   fecha_emision: string;
+  emitido_por_nombre?: string | null;
   ruta_pdf: string | null;
   codigo?: string | null;
   datos?: {

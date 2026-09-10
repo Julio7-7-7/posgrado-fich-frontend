@@ -43,7 +43,7 @@
             </div>
             <div class="doc-titulo">
               <h1>CERTIFICADO DE NOTAS</h1>
-              <h2 class="codigo">{{ c.codigo || 'S/N' }}</h2>
+              <h2 class="codigo">{{ codigoDisplay(c) }}</h2>
             </div>
           </header>
 
@@ -71,6 +71,17 @@
             <div class="ident-cell">
               <span class="ident-label">Emitido el</span>
               <span class="ident-value">{{ fmtMesLargo(c.fecha_emision) }}</span>
+            </div>
+          </div>
+
+          <div class="fechas-block">
+            <div class="fecha-item">
+              <span class="fecha-label">Fecha de emisión</span>
+              <span class="fecha-val">{{ fmtMesLargo(c.fecha_emision) }}</span>
+            </div>
+            <div class="fecha-item">
+              <span class="fecha-label">Fecha de impresión</span>
+              <span class="fecha-val">{{ impresoLabel() }}</span>
             </div>
           </div>
 
@@ -127,7 +138,7 @@
           <div class="firmas">
             <div class="firma-box">
               <span class="firma-linea"></span>
-              <span class="firma-texto">Firma y sello</span>
+              <span class="firma-texto">{{ firmante(c) || 'Firma y sello' }}</span>
               <span class="firma-cargo">Dirección de Postgrado</span>
             </div>
             <div class="firma-box">
@@ -136,6 +147,21 @@
               <span class="firma-cargo">Secretaría Académica</span>
             </div>
           </div>
+
+          <footer class="doc-footer">
+            <div class="foot-left">
+              <div class="foot-logo">
+                <span>F</span><span>I</span><span>C</span><span>H</span>
+              </div>
+              <div class="foot-text">
+                <strong>Facultad Integral del Chaco</strong>
+                <span>Unidad de Postgrado Chaco</span>
+              </div>
+            </div>
+            <p class="foot-gen">
+              Certificado oficial N° {{ codigoDisplay(c) }} · Emitido por {{ firmante(c) }}
+            </p>
+          </footer>
         </div>
       }
     </div>
@@ -154,7 +180,7 @@
         </div>
         <div class="doc-titulo">
           <h1>CERTIFICADO DE NOTAS</h1>
-          <h2 class="codigo">{{ c.codigo || 'S/N' }}</h2>
+          <h2 class="codigo">{{ codigoDisplay(c) }}</h2>
         </div>
       </header>
 
@@ -249,7 +275,7 @@
       <div class="firmas">
         <div class="firma-box">
           <span class="firma-linea"></span>
-          <span class="firma-texto">Firma y sello</span>
+          <span class="firma-texto">{{ firmante(c) || 'Firma y sello' }}</span>
           <span class="firma-cargo">Dirección de Postgrado</span>
         </div>
         <div class="firma-box">
@@ -270,7 +296,7 @@
           </div>
         </div>
         <p class="foot-gen">
-          Certificado oficial N° {{ c.codigo || 'S/N' }} emitido el {{ fmtMesLargo(c.fecha_emision) }}
+          Certificado oficial N° {{ codigoDisplay(c) }} emitido el {{ fmtMesLargo(c.fecha_emision) }}
           · {{ c.n_impresiones }} impresión(es) registrada(s)
         </p>
       </footer>
