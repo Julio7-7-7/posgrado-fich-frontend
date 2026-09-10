@@ -1243,9 +1243,209 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   /* Badge de versión del carrusel del dashboard (fondo blanco heredado) */
-  html[data-theme='dark'] .carousel-badge--version {
+  html[data-theme='dark'] .spotlight-badge--version {
     background: rgba(13, 20, 36, 0.8);
     color: #b3bcff;
+  }
+
+  /* Contador de programas del cronograma (fondo blanco hardcodeado) */
+  html[data-theme='dark'] .cg-card-count {
+    background: var(--fich-bg-subtle);
+    color: var(--fich-text-muted);
+  }
+
+  /* Público: cards de oferta y flechas de navegación con fondo blanco hardcodeado */
+  html[data-theme='dark'] .oferta-card {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .nav-btn {
+    background: var(--fich-bg-card);
+    color: var(--fich-text-secondary);
+    border: 1px solid var(--fich-border);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Fichas de usuarios y campo de búsqueda con fondo blanco hardcodeado */
+  html[data-theme='dark'] .usuario-ficha {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .busqueda-field .mat-mdc-form-field-flex {
+    background: var(--fich-bg-card);
+  }
+
+  /* Wizard de usuarios: chips de rol, cards de tipo y check (fondo blanco) */
+  html[data-theme='dark'] .role-chip,
+  html[data-theme='dark'] .tipo-card {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .tipo-check {
+    background: var(--fich-bg-card);
+  }
+
+  /* Filas de catálogos y grupos con fondo blanco hardcodeado */
+  html[data-theme='dark'] .entity-row,
+  html[data-theme='dark'] .rol-card,
+  html[data-theme='dark'] .grupo-card {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .cascada {
+    background: var(--fich-bg-card);
+  }
+
+  /* Documentación: chip limpiar filtro, formulario de rechazo */
+  html[data-theme='dark'] .clear-filter {
+    background: var(--fich-bg-subtle);
+    color: var(--fich-text-muted);
+  }
+
+  html[data-theme='dark'] .reject-form {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .reject-field ::ng-deep .mat-mdc-text-field-wrapper,
+  html[data-theme='dark'] .autocomplete-field ::ng-deep .mat-mdc-text-field-wrapper,
+  html[data-theme='dark'] .monto-field ::ng-deep .mat-mdc-text-field-wrapper,
+  html[data-theme='dark'] .edit-field ::ng-deep .mat-mdc-text-field-wrapper {
+    background: var(--fich-bg-card);
+  }
+
+  /* Backups: tabla y píldora "previo" ámbar */
+  html[data-theme='dark'] .table-card {
+    background: var(--fich-bg-card);
+    border-color: var(--fich-border);
+  }
+
+  html[data-theme='dark'] .pill-previo {
+    background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
+    color: var(--fich-feature-contratacion-light);
+  }
+
+  html[data-theme='dark'] .drop:hover,
+  html[data-theme='dark'] .alerta {
+    background: color-mix(in srgb, var(--fich-feature-contratacion) 16%, var(--fich-bg-card));
+    border-color: color-mix(in srgb, var(--fich-feature-contratacion) 35%, var(--fich-bg-card));
+  }
+
+  /* Informes de notas: bloques y píldora de tanda */
+  html[data-theme='dark'] .informe-block {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .count-pill {
+    background: var(--fich-bg-subtle);
+    color: var(--fich-text-muted);
+  }
+
+  html[data-theme='dark'] .action-right button[mat-flat-button][color='primary'] {
+    background: var(--fich-bg-card) !important;
+    color: var(--fich-feature-pagos) !important;
+  }
+
+  /* Orden de pago (dialog): bloques, ícono descuento y items */
+  html[data-theme='dark'] .orden-block,
+  html[data-theme='dark'] .orden-items {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .fin-card.descuento .fin-icon {
+    background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
+    color: var(--fich-feature-contratacion-light);
+  }
+
+  /* Detalle de programa-módulo: sigla, hover y horario */
+  html[data-theme='dark'] .sigla-badge {
+    background: var(--fich-bg-subtle);
+  }
+
+  html[data-theme='dark'] .info-row:hover {
+    background: var(--fich-bg-subtle);
+  }
+
+  html[data-theme='dark'] .horario-item {
+    background: var(--fich-bg-card);
+  }
+
+  /* Inscripciones: filas pendientes, filtros y paginador */
+  html[data-theme='dark'] .table-row.pending-row {
+    background: color-mix(in srgb, var(--fich-feature-contratacion) 10%, var(--fich-bg-card));
+  }
+
+  html[data-theme='dark'] .paginator-btn,
+  html[data-theme='dark'] .paginator-perpage {
+    background: var(--fich-bg-card);
+  }
+
+  /* Estado pill blanca del flujo de revisar incorporación */
+  html[data-theme='dark'] .estado-pill.pendiente {
+    background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
+    color: var(--fich-feature-contratacion-light);
+  }
+
+  /* Login/registro: pasos de rol, cards y form */
+  html[data-theme='dark'] .roles-step,
+  html[data-theme='dark'] .role-card {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .form-step {
+    background: transparent;
+  }
+
+  /* Situación académica del alumno */
+  html[data-theme='dark'] .sa-card {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .sa-chip {
+    background: var(--fich-bg-subtle);
+  }
+
+  html[data-theme='dark'] .pill-observado {
+    background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
+    color: var(--fich-feature-contratacion-light);
+  }
+
+  /* Inscripción del alumno (detalle): tabs, KPI, danger-zone y tarjetas */
+  html[data-theme='dark'] .tab-btn.active {
+    background: var(--fich-bg-card);
+    box-shadow: none;
+  }
+
+  html[data-theme='dark'] .kpi-tile {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .danger-zone-body {
+    background: color-mix(in srgb, var(--fich-danger) 6%, var(--fich-bg-card));
+  }
+
+  html[data-theme='dark'] .reinc-req-item,
+  html[data-theme='dark'] .mod-card {
+    background: var(--fich-bg-card);
+  }
+
+  html[data-theme='dark'] .retirar-btn {
+    background: var(--fich-bg-card);
+    color: var(--fich-est-truncado);
+    border-color: var(--fich-est-truncado-border);
+  }
+
+  html[data-theme='dark'] .motivo-textarea {
+    background: var(--fich-bg-card);
+    color: var(--fich-text);
+  }
+
+  html[data-theme='dark'] .promedio-inner {
+    background: var(--fich-bg-subtle);
+    color: var(--fich-text);
+  }
+
+  html[data-theme='dark'] .boleta-asig {
+    background: var(--fich-bg-subtle);
   }
 
   /* Píldoras meta con fondo pastel hardcodeado (inscripciones/notas/pagos) */
