@@ -93,6 +93,7 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
 
   private iniciarAutoScroll(): void {
     this.detenerAutoScroll();
+    if (this.ediciones().length <= 1) return;
     this.autoScrollId = setInterval(() => {
       const total = this.ediciones().length;
       if (total === 0) return;
