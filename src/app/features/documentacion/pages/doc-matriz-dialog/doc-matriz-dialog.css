@@ -4,7 +4,20 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   padding: 20px 24px 0;
+  flex-wrap: wrap;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.aprobar-todo-btn {
+  white-space: nowrap;
 }
 
 .header-left {
@@ -280,6 +293,53 @@
 
 .reject-btn:hover {
   background: var(--fich-est-truncado-bg) !important;
+}
+
+.select-checkbox {
+  --mdc-checkbox-unselected-icon-color: var(--fich-text-muted);
+  --mdc-checkbox-selected-icon-color: var(--fich-success);
+  --mdc-checkbox-selected-checkmark-color: #fff;
+  margin-right: 4px;
+}
+
+.select-checkbox .mdc-form-field > label {
+  font-size: 0.8rem;
+  color: var(--fich-text-secondary);
+}
+
+/* ─── Selección masiva ─── */
+
+.seleccion-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 24px;
+  padding: 10px 14px;
+  background: var(--fich-feature-documentacion-light);
+  border: 1px solid var(--fich-border-light);
+  border-radius: 10px;
+}
+
+.seleccion-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+  white-space: nowrap;
+}
+
+.seleccion-info mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--fich-feature-documentacion);
+}
+
+.seleccion-bar button {
+  white-space: nowrap;
 }
 
 /* ─── Reject form ─── */

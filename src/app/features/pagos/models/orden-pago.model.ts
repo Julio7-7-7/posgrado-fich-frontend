@@ -28,6 +28,7 @@ export interface OrdenPagoAlumno {
   nombre: string;
   apellido: string;
   ci: string | null;
+  numero_registro?: string | null;
 }
 
 export interface OrdenPagoEdicion {

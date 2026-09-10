@@ -8,6 +8,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OrdenPagoService } from '../../services/orden-pago.service';
 import { OrdenPagoResponse } from '../../models/orden-pago.model';
+import { LOGO_UAGRM, LOGO_UPGC } from '../../../../core/utils/imagenes';
 
 export interface OrdenEstudianteData {
   idDetalleProgramaAlumno: number;
@@ -189,60 +190,50 @@ export interface OrdenEstudianteData {
     @if (ordenActiva(); as ord) {
       <div class="print-area">
         <div class="print-doc">
-          <div class="print-head">
-            <div class="print-logo">FICH</div>
-            <div class="print-head-txt">
-              <div class="print-institucion">Facultad Integral del Chaco — FICH</div>
-              <div class="print-sub">Unidad de Postgrado Chaco</div>
+          <div class="op-encabezado">
+            <img [src]="LOGO_UAGRM" class="op-logo op-logo-izq" alt="UAGRM">
+            <div class="op-titulo">
+              <p>Universidad Autónoma Gabriel René Moreno</p>
+              <p>Facultad Integral del Chaco</p>
+              <h2>Unidad de Postgrado Chaco</h2>
+              <p class="op-subtitle">Orden de Pago · {{ ord.numero }}</p>
+            </div>
+            <img [src]="LOGO_UPGC" class="op-logo op-logo-der" alt="Unidad de Postgrado Chaco">
+          </div>
+
+          <hr class="op-separador">
+
+          <div class="op-datos">
+            <div class="op-fila">
+              <span class="op-etiqueta">Alumno:</span>
+              <span class="op-valor">{{ alumnoNombre(ord) }}</span>
+            </div>
+            <div class="op-fila">
+              <span class="op-etiqueta">Registro o C.I.:</span>
+              <span class="op-valor">{{ registroOci(ord) }}</span>
+            </div>
+            <div class="op-fila">
+              <span class="op-etiqueta">Fecha:</span>
+              <span class="op-valor">{{ fechaPorExtenso(ord.fecha_emision) }}</span>
+            </div>
+            <div class="op-fila">
+              <span class="op-etiqueta">Concepto:</span>
+              <span class="op-valor">{{ conceptoResumen(ord) }}</span>
             </div>
           </div>
 
-          <div class="print-titulo">ORDEN DE PAGO</div>
-          <div class="print-numero">{{ ord.numero }}</div>
-
-          <div class="print-datos">
-            <div class="print-dato">
-              <span class="print-campo">Alumno</span>
-              <span class="print-valor">{{ data.alumnoNombre }}</span>
-            </div>
-            <div class="print-dato">
-              <span class="print-campo">Programa</span>
-              <span class="print-valor">{{ data.programaNombre }}</span>
-            </div>
-            <div class="print-dato">
-              <span class="print-campo">Edición</span>
-              <span class="print-valor">{{ data.edicionLabel }}</span>
-            </div>
-            <div class="print-dato">
-              <span class="print-campo">Fecha de emisión</span>
-              <span class="print-valor">{{ fechaDisplay(ord.fecha_emision) }}</span>
-            </div>
+          <div class="op-total">
+            Total: Bs {{ fmt(ord.monto_total) }}
           </div>
 
-          <table class="print-tabla">
-            <thead>
-              <tr>
-                <th>Concepto</th>
-                <th class="print-col-monto">Monto (Bs)</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of ord.items; track $index) {
-                <tr>
-                  <td>{{ item.concepto }}</td>
-                  <td class="print-col-monto">{{ fmt(item.monto) }}</td>
-                </tr>
-              }
-              <tr class="print-total-row">
-                <td>TOTAL</td>
-                <td class="print-col-monto">{{ fmt(ord.monto_total) }} Bs</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="print-nota">
-            Presentar esta orden en caja y abonar el monto indicado. El cobro queda registrado cuando la administración lo confirma.
+          <div class="op-imagen">
+            <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco">
           </div>
+
+          <p class="op-mensaje">
+            Esta orden de pago debe ser presentada en Caja de la FICH, luego el <b>RECIBO DE PAGO</b>
+            entregar en la UPG para su respectivo control y archivo.
+          </p>
 
           <div class="print-footer">
             <div class="print-firma">Firma y sello de caja</div>
@@ -567,7 +558,7 @@ export interface OrdenEstudianteData {
 
       .print-firma {
         flex: 1;
-        border-top: 1px solid #0f172a;
+        border-top: 1px solid #000;
         padding-top: 7px;
         text-align: center;
         font-size: 10.5px;
@@ -658,6 +649,32 @@ export class OrdenEstudianteDialogComponent implements OnInit {
 
   imprimir(): void {
     window.print();
+  }
+
+  readonly LOGO_UAGRM = LOGO_UAGRM;
+  readonly LOGO_UPGC = LOGO_UPGC;
+
+  alumnoNombre(ord: OrdenPagoResponse): string {
+    if (ord.alumno) return [ord.alumno.apellido, ord.alumno.nombre].filter(Boolean).join(' ');
+    return this.data.alumnoNombre;
+  }
+
+  registroOci(ord: OrdenPagoResponse): string {
+    if (!ord.alumno) return '—';
+    return ord.alumno.numero_registro || ord.alumno.ci || '—';
+  }
+
+  conceptoResumen(ord: OrdenPagoResponse): string {
+    if (!ord.items || ord.items.length === 0) return '—';
+    return ord.items.map(i => `${i.concepto}: Bs ${this.fmt(i.monto)}`).join(' · ');
+  }
+
+  fechaPorExtenso(iso: string): string {
+    if (!iso) return '—';
+    const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
+    const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+      'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    return `${d.getDate()} del mes ${meses[d.getMonth()]} del año ${d.getFullYear()}`;
   }
 
   cerrar(): void {

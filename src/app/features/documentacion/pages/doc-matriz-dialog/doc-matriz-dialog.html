@@ -14,9 +14,21 @@
       </div>
     </div>
   </div>
-  <button mat-icon-button (click)="close()" class="close-btn">
-    <mat-icon>close</mat-icon>
-  </button>
+  <div class="header-right">
+    @if (canAprobar && tienePendientes) {
+      <button mat-flat-button color="primary"
+              class="aprobar-todo-btn"
+              (click)="confirmarAprobarTodo()"
+              [disabled]="aprobandoTodo()"
+              matTooltip="Aprobar todas las carpetas pendientes o en revisión de una sola vez">
+        <mat-icon>{{ aprobandoTodo() ? 'hourglass_top' : 'done_all' }}</mat-icon>
+        {{ aprobandoTodo() ? 'Aprobando...' : 'Aprobar todo' }}
+      </button>
+    }
+    <button mat-icon-button (click)="close()" class="close-btn">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
 </div>
 
 <div class="dialog-progress">
@@ -69,9 +81,11 @@
           </button>
         }
         @if (doc && canApprove(doc) && canAprobar) {
-          <button mat-flat-button color="primary" class="action-btn" (click)="approveDoc(doc)">
-            <mat-icon>check</mat-icon> Aprobar
-          </button>
+          <mat-checkbox class="select-checkbox"
+                        [checked]="estaSeleccionado(doc)"
+                        (change)="toggleSeleccion(doc)">
+            Seleccionar
+          </mat-checkbox>
           <button mat-stroked-button class="action-btn reject-btn" (click)="startReject(doc)">
             <mat-icon>close</mat-icon> Rechazar
           </button>
@@ -112,12 +126,21 @@
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end">
-  @if (canAprobar && tienePendientes) {
-    <button mat-flat-button color="primary" (click)="aprobarTodo()" [disabled]="aprobandoTodo()">
-      <mat-icon>{{ aprobandoTodo() ? 'hourglass_top' : 'done_all' }}</mat-icon>
-      {{ aprobandoTodo() ? 'Aprobando...' : 'Aprobar todo' }}
+@if (canAprobar && seleccionadosCount > 0) {
+  <div class="seleccion-bar">
+    <span class="seleccion-info">
+      <mat-icon>check_circle_outline</mat-icon>
+      {{ seleccionadosCount }} documento{{ seleccionadosCount === 1 ? '' : 's' }} seleccionado{{ seleccionadosCount === 1 ? '' : 's' }}
+    </span>
+    <button mat-flat-button color="primary"
+            (click)="confirmarAprobarSeleccionados()"
+            [disabled]="aprobandoTodo()">
+      <mat-icon>{{ aprobandoTodo() ? 'hourglass_top' : 'checklist' }}</mat-icon>
+      {{ aprobandoTodo() ? 'Aprobando...' : 'Aprobar seleccionados (' + seleccionadosCount + ')' }}
     </button>
-  }
+  </div>
+}
+
+<mat-dialog-actions align="end">
   <button mat-button (click)="close()">Cerrar</button>
 </mat-dialog-actions>
