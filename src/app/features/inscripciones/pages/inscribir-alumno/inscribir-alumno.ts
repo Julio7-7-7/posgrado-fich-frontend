@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
@@ -9,6 +10,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -29,14 +32,30 @@ import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 
 const ITEMS_POR_PAGINA = 10;
 
+function normalizar(v: string): string {
+  return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
 @Component({
   selector: 'app-inscribir-alumno',
   standalone: true,
   imports: [
     CommonModule, FormsModule, RouterModule,
     MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, MatDividerModule, MatTooltipModule,
-    MatProgressSpinnerModule, MatSnackBarModule,
+    MatInputModule, MatSelectModule, MatDatepickerModule, MatDividerModule,
+    MatTooltipModule, MatProgressSpinnerModule, MatSnackBarModule,
+  ],
+  providers: [
+    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
+    provideNativeDateAdapter({
+      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
+      display: {
+        dateInput: 'DD/MM/YYYY',
+        monthYearLabel: 'MMM YYYY',
+        dateA11yLabel: 'DD/MM/YYYY',
+        monthYearA11yLabel: 'MMMM YYYY',
+      },
+    }),
   ],
   templateUrl: './inscribir-alumno.html',
   styleUrl: './inscribir-alumno.css',
@@ -53,6 +72,9 @@ export class InscribirAlumnoComponent implements OnInit {
   private carreraService = inject(CarreraService);
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
+
+  private busqueda$ = new Subject<string>();
+  private busquedaSeq = 0;
 
   readonly ITEMS_POR_PAGINA = ITEMS_POR_PAGINA;
 
@@ -71,14 +93,21 @@ export class InscribirAlumnoComponent implements OnInit {
 
   alumnoSeleccionado = signal<Persona | null>(null);
   creandoAlumno = signal(false);
-  formAlumno = signal({
-    email: '',
-    ci: '',
-    nombre: '',
-    apellido: '',
-    celular: '',
-    genero: '',
-  });
+  formAlumno = signal(this.formAlumnoVacio());
+
+  private formAlumnoVacio() {
+    return {
+      email: '',
+      ci: '',
+      nombre: '',
+      apellido: '',
+      pasaporte: '',
+      celular: '',
+      genero: '',
+      fecha_nacimiento: null as Date | null,
+      direccion: '',
+    };
+  }
 
   modalidades = signal<ModalidadAcademica[]>([]);
   tiposDescuento = signal<TipoDescuento[]>([]);
@@ -109,19 +138,20 @@ export class InscribirAlumnoComponent implements OnInit {
   });
 
   alumnosVisibles = computed(() => {
-    const q = this.busqueda().toLowerCase().trim();
+    const qRaw = this.busqueda().trim();
+    const q = normalizar(qRaw);
     const sorted = this.alumnosSorted();
-    if (q) {
+    if (qRaw) {
       return sorted.filter(({ persona: p }) => {
         const a = p.alumno;
         if (!a) return false;
         return (
-          a.nombre.toLowerCase().includes(q) ||
-          a.apellido.toLowerCase().includes(q) ||
-          (a.ci || '').toLowerCase().includes(q) ||
-          p.email.toLowerCase().includes(q) ||
-          `${a.nombre} ${a.apellido}`.toLowerCase().includes(q) ||
-          `${a.apellido} ${a.nombre}`.toLowerCase().includes(q)
+          normalizar(a.nombre).includes(q) ||
+          normalizar(a.apellido).includes(q) ||
+          normalizar(a.ci || '').includes(q) ||
+          normalizar(p.email).includes(q) ||
+          normalizar(`${a.nombre} ${a.apellido}`).includes(q) ||
+          normalizar(`${a.apellido} ${a.nombre}`).includes(q)
         );
       });
     }
@@ -192,6 +222,37 @@ export class InscribirAlumnoComponent implements OnInit {
 
     this.cargarAlumnos();
     this.cargarCarreras();
+
+    this.busqueda$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      debounceTime(300),
+      distinctUntilChanged(),
+    ).subscribe((valor) => {
+      const q = valor.trim();
+      if (q.length >= 3 && this.alumnosVisibles().length === 0) {
+        this.buscarEnServidor(q);
+      } else if (q.length === 0) {
+        this.cargarAlumnos();
+      }
+    });
+  }
+
+  buscarEnServidor(q: string) {
+    const seq = ++this.busquedaSeq;
+    this.cargandoAlumnos.set(true);
+    this.personaService.getAll(q, 'alumno', 1, 100).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (res) => {
+        if (seq !== this.busquedaSeq) return;
+        this.allAlumnos.set(res.items);
+        this.cargandoAlumnos.set(false);
+      },
+      error: () => {
+        if (seq !== this.busquedaSeq) return;
+        this.cargandoAlumnos.set(false);
+      },
+    });
   }
 
   cargarCarreras() {
@@ -203,6 +264,7 @@ export class InscribirAlumnoComponent implements OnInit {
   }
 
   cargarAlumnos() {
+    this.busquedaSeq++;
     this.cargandoAlumnos.set(true);
     this.personaService.getAll(undefined, 'alumno', 1, 100).pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -277,6 +339,7 @@ export class InscribirAlumnoComponent implements OnInit {
   onBusqueda(valor: string) {
     this.busqueda.set(valor);
     this.paginaActual.set(0);
+    this.busqueda$.next(valor);
   }
 
   irAPagina(p: number) {
@@ -302,9 +365,14 @@ export class InscribirAlumnoComponent implements OnInit {
         ci: '',
         nombre: parts[0] || '',
         apellido: parts.slice(1).join(' ') || '',
+        pasaporte: '',
         celular: '',
         genero: '',
+        fecha_nacimiento: null,
+        direccion: '',
       });
+    } else {
+      this.formAlumno.set(this.formAlumnoVacio());
     }
   }
 
@@ -320,13 +388,17 @@ export class InscribirAlumnoComponent implements OnInit {
       ci: f.ci,
       nombre: f.nombre,
       apellido: f.apellido,
+      pasaporte: f.pasaporte.trim() || undefined,
       celular: f.celular || undefined,
       genero: f.genero || undefined,
+      fecha_nacimiento: this.fechaNacimientoIso(),
+      direccion: f.direccion.trim() || undefined,
     }).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (res) => {
         this.cargarAlumnos();
+        this.formAlumno.set(this.formAlumnoVacio());
         this.recargarPersonaPorEmail(res.email);
         this.snackBar.open(
           `Alumno creado. Password inicial: ${res.password_inicial}`,
@@ -338,6 +410,15 @@ export class InscribirAlumnoComponent implements OnInit {
         this.snackBar.open(err.error?.detail || 'Error al crear alumno', 'Cerrar', { duration: 4000 });
       },
     });
+  }
+
+  fechaNacimientoIso(): string | null {
+    const d = this.formAlumno().fecha_nacimiento;
+    if (!d) return null;
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
   volverAPaso1() {
@@ -387,6 +468,7 @@ export class InscribirAlumnoComponent implements OnInit {
         this.resultadoInscripcion.set(res);
         this.inscribiendo.set(false);
         this.currentStep.set(4);
+        this.cargarInscritos();
         this.snackBar.open('Inscripción registrada exitosamente', 'Cerrar', { duration: 3000 });
       },
       error: (err) => {
@@ -411,8 +493,9 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedCarrera.set(null);
     this.numeroRegistro.set('');
     this.resultadoInscripcion.set(null);
-    this.busqueda.set('');
-    this.paginaActual.set(0);
+    this.formAlumno.set(this.formAlumnoVacio());
+    this.onBusqueda('');
+    this.cargarInscritos();
   }
 
   getNombreAlumno(): string {
