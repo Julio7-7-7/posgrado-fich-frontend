@@ -67,9 +67,11 @@ export class DetalleProgramaAlumnoService extends ApiService {
     ci: string;
     nombre: string;
     apellido: string;
+    pasaporte?: string;
     celular?: string;
-    fecha_nacimiento?: string;
+    fecha_nacimiento?: string | null;
     genero?: string;
+    direccion?: string;
   }): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/alumnos/crear-con-usuario`, data);
   }

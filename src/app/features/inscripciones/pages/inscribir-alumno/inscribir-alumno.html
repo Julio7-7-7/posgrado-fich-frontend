@@ -212,6 +212,12 @@
                        (input)="formAlumno.update(f => ({...f, ci: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
+                <mat-label>Pasaporte</mat-label>
+                <input matInput [value]="formAlumno().pasaporte"
+                       placeholder="Opcional si tenés CI"
+                       (input)="formAlumno.update(f => ({...f, pasaporte: $any($event.target).value}))">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
                 <mat-label>Email</mat-label>
                 <input matInput type="email" [value]="formAlumno().email"
                        (input)="formAlumno.update(f => ({...f, email: $any($event.target).value}))">
@@ -228,6 +234,20 @@
                   <mat-option value="masculino">Masculino</mat-option>
                   <mat-option value="femenino">Femenino</mat-option>
                 </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha de nacimiento</mat-label>
+                <input matInput [matDatepicker]="pickerNac"
+                       [value]="formAlumno().fecha_nacimiento"
+                       (dateChange)="formAlumno.update(f => ({...f, fecha_nacimiento: $event.value}))">
+                <mat-datepicker-toggle matSuffix [for]="pickerNac"></mat-datepicker-toggle>
+                <mat-datepicker #pickerNac></mat-datepicker>
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Dirección (opcional)</mat-label>
+                <input matInput [value]="formAlumno().direccion"
+                       placeholder="Barrio, calle, n° de casa"
+                       (input)="formAlumno.update(f => ({...f, direccion: $any($event.target).value}))">
               </mat-form-field>
             </div>
             <div class="form-actions">
