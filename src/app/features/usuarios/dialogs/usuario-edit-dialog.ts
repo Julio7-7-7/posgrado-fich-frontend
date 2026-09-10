@@ -7,6 +7,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { UserAdminResponse, UserAdminUpdate } from '../models/usuarios.model';
 import { UsuariosService } from '../services/usuarios.service';
@@ -18,10 +20,22 @@ export interface UsuarioEditData {
 @Component({
   selector: 'app-usuario-edit-dialog',
   standalone: true,
+  providers: [
+    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
+    provideNativeDateAdapter({
+      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
+      display: {
+        dateInput: 'DD/MM/YYYY',
+        monthYearLabel: 'MMM YYYY',
+        dateA11yLabel: 'DD/MM/YYYY',
+        monthYearA11yLabel: 'MMMM YYYY',
+      },
+    }),
+  ],
   imports: [
     CommonModule, FormsModule,
     MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule,
-    MatSelectModule, MatIconModule, MatSnackBarModule,
+    MatSelectModule, MatIconModule, MatSnackBarModule, MatDatepickerModule,
   ],
   templateUrl: './usuario-edit-dialog.html',
   styleUrl: './usuario-edit-dialog.css',
@@ -39,7 +53,7 @@ export class UsuarioEditDialog {
     celular: '',
     genero: '',
     numero_registro: '',
-    fecha_nacimiento: '',
+    fecha_nacimiento: null as Date | null,
     cargo: '',
     extension: '',
     grado: '',
@@ -72,7 +86,9 @@ export class UsuarioEditDialog {
     this.form.celular = u.celular ?? '';
     this.form.genero = u.genero ?? '';
     this.form.numero_registro = u.numero_registro ?? '';
-    this.form.fecha_nacimiento = (u.fecha_nacimiento ?? '').slice(0, 10);
+    this.form.fecha_nacimiento = u.fecha_nacimiento
+      ? new Date(`${u.fecha_nacimiento.slice(0, 10)}T00:00:00`)
+      : null;
     this.form.cargo = u.cargo ?? '';
     this.form.extension = u.extension ?? '';
     this.form.grado = u.grado ?? '';
@@ -99,7 +115,7 @@ export class UsuarioEditDialog {
 
     if (this.tieneAlumno) {
       payload.numero_registro = this.form.numero_registro.trim() || null;
-      payload.fecha_nacimiento = this.form.fecha_nacimiento || null;
+      payload.fecha_nacimiento = this.fechaNacimientoIso();
     }
     if (this.tieneAlumno || this.tieneDocente) {
       payload.genero = this.form.genero || null;
@@ -125,5 +141,11 @@ export class UsuarioEditDialog {
         this.snackBar.open(err.error?.detail || 'Error al actualizar', 'Cerrar', { duration: 4000 });
       },
     });
+  }
+
+  private fechaNacimientoIso(): string | null {
+    const d = this.form.fecha_nacimiento;
+    if (!d) return null;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 }

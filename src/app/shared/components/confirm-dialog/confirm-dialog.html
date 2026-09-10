@@ -8,9 +8,9 @@
   <button mat-button type="button" (click)="onNoClick()">
     Cancelar
   </button>
-  <button mat-flat-button 
+  <button mat-flat-button
           type="button"
-          color="primary" 
+          [color]="data.color || 'primary'"
           [mat-dialog-close]="true">
     Confirmar
   </button>

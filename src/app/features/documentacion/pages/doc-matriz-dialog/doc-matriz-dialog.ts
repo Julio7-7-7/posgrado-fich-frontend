@@ -1,7 +1,7 @@
 import { Component, Inject, signal, inject, DestroyRef, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -18,6 +18,7 @@ import {
   RequisitoColumn,
 } from '../../models/documentacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 
 export interface DocMatrizDialogData {
   postulante: PostulanteResponse;
@@ -39,6 +40,7 @@ export class DocMatrizDialogComponent {
   private service = inject(DocumentacionService);
   private auth = inject(AuthService);
   private snackbar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
@@ -133,6 +135,23 @@ export class DocMatrizDialogComponent {
 
   get tienePendientes(): boolean {
     return this.p.control_documentacion.some(d => d.estado === 'pendiente' || d.estado === 'entregado');
+  }
+
+  confirmarAprobarTodo(): void {
+    const pendientes = this.p.control_documentacion.filter(d => d.estado === 'pendiente' || d.estado === 'entregado');
+    if (pendientes.length === 0) return;
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      width: '400px',
+      data: {
+        titulo: '¿Aprobar toda la documentación?',
+        mensaje: `Se van a aprobar ${pendientes.length} documento${pendientes.length === 1 ? '' : 's'} de ${this.nombreCompleto}.`
+          + ' Esta acción aprueba de una sola vez toda la documentación pendiente y no se puede deshacer.',
+        color: 'warn',
+      },
+    });
+    ref.afterClosed().subscribe(ok => {
+      if (ok) this.aprobarTodo();
+    });
   }
 
   aprobarTodo(): void {
