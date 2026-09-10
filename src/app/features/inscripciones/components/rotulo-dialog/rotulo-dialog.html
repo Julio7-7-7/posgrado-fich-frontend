@@ -5,7 +5,7 @@
     </div>
     <div class="header-text">
       <h2>Imprimir rótulos</h2>
-      <p>Rótulos de 13 × 3.2 cm para identificadores de calificación</p>
+      <p>Rótulos de 5 × 20 cm para identificación de estudiantes</p>
     </div>
     <button mat-icon-button (click)="cerrar()" aria-label="Cerrar">
       <mat-icon>close</mat-icon>
@@ -72,17 +72,17 @@
     <div class="rotulo-pagina" [class.primera]="i === 0">
       @for (item of pagina; track item.id_detalle_programa_alumno) {
         <div class="rotulo">
-          <div class="rotulo-head">
-            <div class="rotulo-logo">UP</div>
-            <div class="rotulo-institucion">UNIDAD DE POSTGRADO CHACO</div>
+          <div class="rotulo-izq">
+            <img src="img/upgc.png" class="rotulo-logo-img" alt="UPGC">
           </div>
-          <div class="rotulo-programa">{{ contexto() }}</div>
-          <div class="rotulo-modalidad">{{ item.modalidad }}</div>
-          <div class="rotulo-nombre-row">
+          <div class="rotulo-centro">
+            <div class="rotulo-unidad">Unidad de Postgrado Chaco</div>
+            <div class="rotulo-nombre">{{ nombreCompleto(item.alumno) }}</div>
+            <div class="rotulo-meta">{{ contexto() }}</div>
+          </div>
+          <div class="rotulo-der">
             <div class="rotulo-avatar">{{ inicialesNombre(item.alumno) }}</div>
-            <div class="rotulo-nombre">{{ nombreCompleto(item.alumno).toUpperCase() }}</div>
           </div>
-          <div class="rotulo-ident">CI: {{ item.alumno.ci || '—' }}{{ item.alumno.numero_registro ? ' · Reg: ' + item.alumno.numero_registro : '' }}</div>
         </div>
       }
     </div>
