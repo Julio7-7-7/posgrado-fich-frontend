@@ -97,7 +97,7 @@ export class DocenteListComponent implements OnInit {
 
   private valorDeOrden(d: Docente, col: string): unknown {
     switch (col) {
-      case 'nombre': return `${d.nombre} ${d.apellido}`;
+      case 'nombre': return `${d.apellido} ${d.nombre}`;
       case 'id': return d.id_docente;
       case 'ci': return `${d.ci} ${d.extension ?? ''}`;
       case 'correo': return d.correo;
