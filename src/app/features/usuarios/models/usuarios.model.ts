@@ -13,6 +13,17 @@ export interface UserAdminResponse {
   perfiles: ProfileInfo[];
   password_inicial?: string | null;
   created_at: string;
+  ci?: string | null;
+  nombre?: string | null;
+  apellido?: string | null;
+  celular?: string | null;
+  numero_registro?: string | null;
+  fecha_nacimiento?: string | null;
+  genero?: string | null;
+  cargo?: string | null;
+  extension?: string | null;
+  grado?: string | null;
+  titulo?: string | null;
 }
 
 export interface UserAdminCreate {
@@ -39,7 +50,13 @@ export interface UserAdminUpdate {
   nombre?: string | null;
   apellido?: string | null;
   celular?: string | null;
+  numero_registro?: string | null;
+  fecha_nacimiento?: string | null;
+  genero?: string | null;
   cargo?: string | null;
+  extension?: string | null;
+  grado?: string | null;
+  titulo?: string | null;
 }
 
 export interface UserUpdateRoles {

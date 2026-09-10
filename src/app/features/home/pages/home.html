@@ -164,18 +164,49 @@
     }
   </section>
 
+  <section class="resumen-section">
+    <div class="resumen-header">
+      <h2><mat-icon>bolt</mat-icon> Resumen del día</h2>
+    </div>
+    <div class="resumen-grid">
+      <div class="resumen-tile resumen-tile--pagos">
+        <div class="resumen-tile-icon"><mat-icon>payments</mat-icon></div>
+        <div class="resumen-tile-body">
+          <span class="resumen-tile-value">
+            {{ cantidadPagosHoy() }} {{ cantidadPagosHoy() === 1 ? 'pago' : 'pagos' }}
+          </span>
+          <span class="resumen-tile-label">
+            Hoy por <strong>Bs {{ montoPagosHoy().toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</strong>
+          </span>
+        </div>
+      </div>
+      <div class="resumen-tile resumen-tile--inscripciones">
+        <div class="resumen-tile-icon"><mat-icon>person_add</mat-icon></div>
+        <div class="resumen-tile-body">
+          <span class="resumen-tile-value">{{ inscripcionesHoy() }} {{ inscripcionesHoy() === 1 ? 'inscripción' : 'inscripciones' }}</span>
+          <span class="resumen-tile-label">registradas el día de hoy</span>
+        </div>
+      </div>
+      <div class="resumen-tile resumen-tile--modulos">
+        <div class="resumen-tile-icon"><mat-icon>play_lesson</mat-icon></div>
+        <div class="resumen-tile-body">
+          <span class="resumen-tile-value">{{ modulosEnCurso() }} {{ modulosEnCurso() === 1 ? 'módulo' : 'módulos' }}</span>
+          <span class="resumen-tile-label">dictándose en este momento</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   @if (edicionesCargando()) {
-    <div class="carousel-section carousel-section--loading">
-      <div class="carousel-section-header">
-        <div class="carousel-section-left">
+    <div class="spotlight-section spotlight-section--loading">
+      <div class="spotlight-header">
+        <div class="spotlight-left">
           <h2><mat-icon>event_note</mat-icon> Oferta Académica</h2>
           <span class="skeleton-line skeleton-line--sm"></span>
         </div>
       </div>
-      <div class="carousel-track">
-        @for (n of [0,1,2]; track n) {
-          <div class="carousel-card skeleton-card"></div>
-        }
+      <div class="spotlight-stage">
+        <div class="skeleton-card skeleton-card--spot"></div>
       </div>
     </div>
   } @else if (edicionesActivas().length === 0) {
@@ -184,109 +215,71 @@
       <p>No hay ediciones activas</p>
     </div>
   } @else {
-    <section class="carousel-section">
-      <div class="carousel-section-header">
-        <div class="carousel-section-left">
+    <section class="spotlight-section">
+      <div class="spotlight-header">
+        <div class="spotlight-left">
           <h2><mat-icon>event_note</mat-icon> Oferta Académica</h2>
-          <span class="carousel-count">{{ edicionesActivas().length }} ediciones activas</span>
+          <span class="spotlight-count">{{ edicionesActivas().length }} ediciones activas</span>
         </div>
-        <div class="carousel-section-arrows">
-          <button class="carousel-arrow carousel-arrow--prev" (click)="scrollCarousel(-1)" matTooltip="Anterior">
+        <div class="spotlight-arrows">
+          <button class="spotlight-arrow spotlight-arrow--prev" (click)="spotPrev()" matTooltip="Anterior" aria-label="Anterior">
             <mat-icon>chevron_left</mat-icon>
           </button>
-          <button class="carousel-arrow carousel-arrow--next" (click)="scrollCarousel(1)" matTooltip="Siguiente">
+          <button class="spotlight-arrow spotlight-arrow--next" (click)="spotNext()" matTooltip="Siguiente" aria-label="Siguiente">
             <mat-icon>chevron_right</mat-icon>
           </button>
         </div>
       </div>
 
-      <div class="carousel-viewport" (wheel)="onWheel($event)">
-        <div class="carousel-track" #track>
-          @for (edicion of edicionesActivas(); track edicion.id_programa_version_edicion) {
-            <div class="carousel-card" (click)="irAModulos(edicion)">
-              <div class="carousel-card-banner" [style.background]="getBannerGradient(edicion.estado)">
-                @if (edicion.programa_version.foto) {
-                  <img [src]="getFotoUrl(edicion.programa_version.foto)" (error)="onImgError($event)" alt="" class="carousel-card-photo" />
-                }
-                <div class="carousel-card-banner-overlay"></div>
-                <div class="carousel-card-badges">
-                  <span class="carousel-badge carousel-badge--version">V{{ edicion.programa_version.version }}</span>
-                  <span class="carousel-badge carousel-badge--edicion">E{{ edicion.edicion }}</span>
-                </div>
-                <span class="carousel-card-tipo">{{ edicion.programa_version.programa.tipo_programa.nombre }}</span>
+      <div class="spotlight-stage">
+        @for (edicion of spotSlot(); track spotSeq() + '-' + edicion.id_programa_version_edicion) {
+          <div class="spotlight-card" (click)="irAModulos(edicion)">
+            <div class="spotlight-card-banner" [style.background]="getBannerGradient(edicion.estado)">
+              @if (edicion.programa_version.foto) {
+                <img [src]="getFotoUrl(edicion.programa_version.foto)" (error)="onImgError($event)" alt="" class="spotlight-card-photo" />
+              }
+              <div class="spotlight-card-overlay"></div>
+              <div class="spotlight-card-badges">
+                <span class="spotlight-badge spotlight-badge--version">V{{ edicion.programa_version.version }}</span>
+                <span class="spotlight-badge spotlight-badge--edicion">E{{ edicion.edicion }}</span>
               </div>
-              <div class="carousel-card-body">
-                <h3 class="carousel-card-title">{{ edicion.programa_version.programa.nombre_programa }}</h3>
-                <div class="carousel-card-meta">
-                  <div class="carousel-card-meta-row">
-                    <mat-icon>calendar_today</mat-icon>
-                    <span>{{ convertirFecha(edicion.fecha_inicio) }} — {{ convertirFecha(edicion.fecha_fin) }}</span>
-                  </div>
-                  <div class="carousel-card-meta-row">
-                    <mat-icon>schedule</mat-icon>
-                    <span>{{ edicion.gestion }} · {{ edicion.modalidad.charAt(0).toUpperCase() + edicion.modalidad.slice(1) }}</span>
-                  </div>
-                  @if (edicion.cupo_maximo) {
-                    <div class="carousel-card-meta-row">
-                      <mat-icon>groups</mat-icon>
-                      <span>Cupo: {{ edicion.cupo_maximo }}</span>
-                    </div>
-                  }
+              <span class="spotlight-card-tipo">{{ edicion.programa_version.programa.tipo_programa.nombre }}</span>
+            </div>
+            <div class="spotlight-card-body">
+              <h3 class="spotlight-card-title">{{ edicion.programa_version.programa.nombre_programa }}</h3>
+              <div class="spotlight-card-meta">
+                <div class="spotlight-meta-row">
+                  <mat-icon>calendar_today</mat-icon>
+                  <span>{{ convertirFecha(edicion.fecha_inicio) }} — {{ convertirFecha(edicion.fecha_fin) }}</span>
                 </div>
-                <div class="carousel-card-footer">
-                  <span [class]="'carousel-card-status estado-badge--' + edicion.estado">
-                    {{ edicion.estado === 'en_curso' ? 'En curso' : (edicion.estado.charAt(0).toUpperCase() + edicion.estado.slice(1)) }}
-                  </span>
-                  <span class="carousel-card-cta">
-                    Ver módulos <mat-icon>arrow_forward</mat-icon>
-                  </span>
+                <div class="spotlight-meta-row">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{ edicion.gestion }} · {{ edicion.modalidad.charAt(0).toUpperCase() + edicion.modalidad.slice(1) }}</span>
                 </div>
+                @if (edicion.cupo_maximo) {
+                  <div class="spotlight-meta-row">
+                    <mat-icon>groups</mat-icon>
+                    <span>Cupo: {{ edicion.cupo_maximo }}</span>
+                  </div>
+                }
+              </div>
+              <div class="spotlight-card-footer">
+                <span [class]="'estado-badge--' + edicion.estado">
+                  {{ edicion.estado === 'en_curso' ? 'En curso' : (edicion.estado.charAt(0).toUpperCase() + edicion.estado.slice(1)) }}
+                </span>
+                <span class="spotlight-card-cta">
+                  Ver módulos <mat-icon>arrow_forward</mat-icon>
+                </span>
               </div>
             </div>
-          }
-          @for (edicion of edicionesActivas(); track 'c-' + edicion.id_programa_version_edicion) {
-            <div class="carousel-card" (click)="irAModulos(edicion)">
-              <div class="carousel-card-banner" [style.background]="getBannerGradient(edicion.estado)">
-                @if (edicion.programa_version.foto) {
-                  <img [src]="getFotoUrl(edicion.programa_version.foto)" (error)="onImgError($event)" alt="" class="carousel-card-photo" />
-                }
-                <div class="carousel-card-banner-overlay"></div>
-                <div class="carousel-card-badges">
-                  <span class="carousel-badge carousel-badge--version">V{{ edicion.programa_version.version }}</span>
-                  <span class="carousel-badge carousel-badge--edicion">E{{ edicion.edicion }}</span>
-                </div>
-                <span class="carousel-card-tipo">{{ edicion.programa_version.programa.tipo_programa.nombre }}</span>
-              </div>
-              <div class="carousel-card-body">
-                <h3 class="carousel-card-title">{{ edicion.programa_version.programa.nombre_programa }}</h3>
-                <div class="carousel-card-meta">
-                  <div class="carousel-card-meta-row">
-                    <mat-icon>calendar_today</mat-icon>
-                    <span>{{ convertirFecha(edicion.fecha_inicio) }} — {{ convertirFecha(edicion.fecha_fin) }}</span>
-                  </div>
-                  <div class="carousel-card-meta-row">
-                    <mat-icon>schedule</mat-icon>
-                    <span>{{ edicion.gestion }} · {{ edicion.modalidad.charAt(0).toUpperCase() + edicion.modalidad.slice(1) }}</span>
-                  </div>
-                  @if (edicion.cupo_maximo) {
-                    <div class="carousel-card-meta-row">
-                      <mat-icon>groups</mat-icon>
-                      <span>Cupo: {{ edicion.cupo_maximo }}</span>
-                    </div>
-                  }
-                </div>
-                <div class="carousel-card-footer">
-                  <span [class]="'carousel-card-status estado-badge--' + edicion.estado">
-                    {{ edicion.estado === 'en_curso' ? 'En curso' : (edicion.estado.charAt(0).toUpperCase() + edicion.estado.slice(1)) }}
-                  </span>
-                  <span class="carousel-card-cta">
-                    Ver módulos <mat-icon>arrow_forward</mat-icon>
-                  </span>
-                </div>
-              </div>
-            </div>
-          }
-        </div>
+          </div>
+        }
+      </div>
+
+      <div class="spotlight-dots">
+        @for (edicion of edicionesActivas(); track edicion.id_programa_version_edicion; let i = $index) {
+          <button class="spotlight-dot" [class.active]="i === spotIndex()" (click)="irASpot(i)" [attr.aria-label]="'Ir a la edición ' + (i + 1)"></button>
+        }
       </div>
     </section>
   }
