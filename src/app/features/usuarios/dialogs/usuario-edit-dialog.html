@@ -1,43 +1,123 @@
-<h2 mat-dialog-title>Editar Usuario</h2>
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>edit</mat-icon>
+  </div>
+  <div>
+    <h2 mat-dialog-title>Editar Usuario</h2>
+    <p class="header-sub">Modificá los datos de acceso y del perfil</p>
+  </div>
+</div>
+
 <mat-dialog-content>
-  <div class="edit-email">{{ data.usuario.email }}</div>
-
-  <div class="form-section">
-    <mat-form-field appearance="outline" class="full-width">
+  <div class="section-header">
+    <mat-icon>vpn_key</mat-icon>
+    Acceso al sistema
+  </div>
+  <div class="field-row">
+    <mat-form-field appearance="outline" class="half">
       <mat-label>Correo electrónico</mat-label>
-      <input matInput type="email" [(ngModel)]="form.email" name="email">
+      <input matInput type="email" [(ngModel)]="form.email" name="email" required>
     </mat-form-field>
-
-    <mat-form-field appearance="outline" class="full-width">
+    <mat-form-field appearance="outline" class="half">
       <mat-label>Nueva contraseña</mat-label>
       <input matInput type="password" [(ngModel)]="form.password" name="password"
-             placeholder="Dejar vacío para no cambiar" autocomplete="new-password">
+             placeholder="Vacío = no cambiar" autocomplete="new-password">
     </mat-form-field>
   </div>
 
-  <div class="form-section">
-    <mat-form-field appearance="outline" class="full-width">
+  <div class="section-header">
+    <mat-icon>badge</mat-icon>
+    Identidad
+  </div>
+  <div class="field-row">
+    <mat-form-field appearance="outline" class="half">
+      <mat-label>Nombre</mat-label>
+      <input matInput type="text" [(ngModel)]="form.nombre" name="nombre">
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="half">
+      <mat-label>Apellido</mat-label>
+      <input matInput type="text" [(ngModel)]="form.apellido" name="apellido">
+    </mat-form-field>
+  </div>
+  <div class="field-row">
+    <mat-form-field appearance="outline" class="half">
       <mat-label>CI</mat-label>
       <input matInput type="text" [(ngModel)]="form.ci" name="ci">
     </mat-form-field>
-
-    <div class="form-row">
-      <mat-form-field appearance="outline" class="half">
-        <mat-label>Nombre</mat-label>
-        <input matInput type="text" [(ngModel)]="form.nombre" name="nombre">
-      </mat-form-field>
-
-      <mat-form-field appearance="outline" class="half">
-        <mat-label>Apellido</mat-label>
-        <input matInput type="text" [(ngModel)]="form.apellido" name="apellido">
-      </mat-form-field>
-    </div>
-
-    <mat-form-field appearance="outline" class="full-width">
+    <mat-form-field appearance="outline" class="half">
       <mat-label>Celular</mat-label>
       <input matInput type="tel" [(ngModel)]="form.celular" name="celular">
     </mat-form-field>
   </div>
+  @if (tieneAlumno || tieneDocente) {
+    <div class="field-row">
+      <mat-form-field appearance="outline" class="half">
+        <mat-label>Género</mat-label>
+        <mat-select [(ngModel)]="form.genero" name="genero">
+          @for (g of generos; track g) {
+            <mat-option [value]="g">{{ g }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  }
+
+  @if (tieneAlumno) {
+    <div class="section-header">
+      <mat-icon>school</mat-icon>
+      Perfil de alumno
+    </div>
+    <div class="field-row">
+      <mat-form-field appearance="outline" class="half">
+        <mat-label>Número de registro (Ed. Continua)</mat-label>
+        <input matInput type="text" [(ngModel)]="form.numero_registro" name="numero_registro">
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="half">
+        <mat-label>Fecha de nacimiento</mat-label>
+        <input matInput type="date" [(ngModel)]="form.fecha_nacimiento" name="fecha_nacimiento">
+      </mat-form-field>
+    </div>
+  }
+
+  @if (tieneDocente) {
+    <div class="section-header">
+      <mat-icon>co_present</mat-icon>
+      Perfil de docente
+    </div>
+    <div class="field-row">
+      <mat-form-field appearance="outline" class="half">
+        <mat-label>Extensión</mat-label>
+        <mat-select [(ngModel)]="form.extension" name="extension">
+          @for (e of extensiones; track e) {
+            <mat-option [value]="e">{{ e }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="half">
+        <mat-label>Grado</mat-label>
+        <mat-select [(ngModel)]="form.grado" name="grado">
+          @for (g of grados; track g) {
+            <mat-option [value]="g">{{ g }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Título</mat-label>
+      <input matInput type="text" [(ngModel)]="form.titulo" name="titulo" placeholder="Ej: Ingeniero en Sistemas">
+    </mat-form-field>
+  }
+
+  @if (tieneAdmin) {
+    <div class="section-header">
+      <mat-icon>admin_panel_settings</mat-icon>
+      Perfil administrativo
+    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Cargo</mat-label>
+      <input matInput type="text" [(ngModel)]="form.cargo" name="cargo">
+    </mat-form-field>
+  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>Cancelar</button>
@@ -45,9 +125,9 @@
     @if (loading) {
       Guardando...
     } @else {
-      <ng-container>
+      <span class="btn-label">
         <mat-icon>save</mat-icon> Guardar
-      </ng-container>
+      </span>
     }
   </button>
 </mat-dialog-actions>
