@@ -10,6 +10,12 @@
         <p class="subtitle">Vista general de documentación por postulante — hacé click en una fila para revisar</p>
       </div>
     </div>
+    <div class="header-section-actions">
+      <button mat-stroked-button (click)="imprimirMatriz()" matTooltip="Imprimir matriz de documentación">
+        <mat-icon>print</mat-icon>
+        Imprimir
+      </button>
+    </div>
   </div>
 
   @if (isLoading()) {
@@ -41,13 +47,45 @@
           <mat-icon>check_circle</mat-icon>
           <span>{{ countAprobados() }} aprobados</span>
         </div>
-        @if (filtroEstado()) {
-          <button class="clear-filter" (click)="onFiltroEstado('')">
+        @if (tieneFiltros()) {
+          <button class="clear-filter" (click)="limpiarFiltros()">
             <mat-icon>close</mat-icon>
             Limpiar
           </button>
         }
       </div>
+
+      @if (modalidadesDisponibles().length > 1 || carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
+      <div class="stats-row filter-extra">
+        @if (modalidadesDisponibles().length > 1) {
+          <span class="filter-group-label"><mat-icon>school</mat-icon> Modalidad</span>
+          @for (mod of modalidadesDisponibles(); track mod.id) {
+            <div class="stat-chip chip-modalidad" (click)="onFiltroModalidad(mod.id)"
+                 [class.active]="filtroModalidad() === mod.id">
+              <span>{{ mod.count }} {{ mod.nombre }}</span>
+            </div>
+          }
+        }
+        @if (modalidadesDisponibles().length > 1 && carrerasDisponibles().carreras.length + (carrerasDisponibles().sinCarrera > 0 ? 1 : 0) > 0) {
+          <span class="filter-group-sep"></span>
+        }
+        @if (carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
+          <span class="filter-group-label"><mat-icon>account_balance</mat-icon> Carrera</span>
+          @for (car of carrerasDisponibles().carreras; track car.nombre) {
+            <div class="stat-chip chip-carrera" (click)="onFiltroCarrera(car.nombre)"
+                 [class.active]="filtroCarrera() === car.nombre">
+              <span>{{ car.count }} {{ car.nombre }}</span>
+            </div>
+          }
+          @if (carrerasDisponibles().sinCarrera > 0) {
+            <div class="stat-chip chip-sin-carrera" (click)="onFiltroCarrera(sinCarreraConst)"
+                 [class.active]="filtroCarrera() === sinCarreraConst">
+              <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
+            </div>
+          }
+        }
+      </div>
+    }
 
       @for (grupo of grupos(); track grupo.id_modalidad) {
         <div class="modalidad-section">
@@ -65,6 +103,7 @@
             <table class="matriz-table">
               <thead>
                 <tr>
+                  <th class="col-num">#</th>
                   <th class="col-alumno" (click)="ordenarPorNombre(grupo.id_modalidad)" [class]="sortClaseNombre(grupo.id_modalidad)">
                     Alumno <mat-icon>{{ sortIconNombre(grupo.id_modalidad) }}</mat-icon>
                   </th>
@@ -76,9 +115,10 @@
                 </tr>
               </thead>
               <tbody>
-                @for (p of alumnosOrdenados(grupo); track p.id_detalle_programa_alumno) {
+                @for (p of alumnosOrdenados(grupo); track p.id_detalle_programa_alumno; let i = $index) {
                   <tr class="matriz-row" [class.retirado]="p.estado === 'retirado'"
                       (click)="openDetail(p, $event, grupo.requisitos)">
+                    <td class="col-num">{{ i + 1 }}</td>
                     <td class="col-alumno">
                       <div class="alumno-cell">
                         <div class="avatar-sm">{{ iniciales(p) }}</div>
@@ -121,4 +161,51 @@
       }
     }
   }
+</div>
+
+<div class="print-area matriz-print-area">
+  <div class="l-head">
+    <div class="l-logo">FICH</div>
+    <div class="l-nombres">
+      <div class="l-institucion">UNIDAD DE POSTGRADO CHACO</div>
+      <div class="l-facultad">Facultad Integral del Chaco — UAGRM</div>
+    </div>
+  </div>
+  <div class="l-titulo">
+    <h2>MATRIZ DE DOCUMENTACIÓN</h2>
+    <div class="l-contexto">{{ contextoPrint() }}</div>
+    <div class="l-fecha">Fecha: {{ fechaImpresion() }}</div>
+  </div>
+  @for (grupo of grupos(); track grupo.id_modalidad) {
+    <div class="dm-grupo">
+      <div class="dm-grupo-head">{{ grupo.nombre }} · {{ grupo.postulantes.length }} alumno{{ grupo.postulantes.length !== 1 ? 's' : '' }}</div>
+      <table class="dm-tabla">
+        <thead>
+          <tr>
+            <th class="dm-col-n">#</th>
+            <th class="dm-col-alumno">Alumno</th>
+            <th class="dm-col-estado">Estado</th>
+            @for (req of grupo.requisitos; track req.id) {
+              <th class="dm-col-doc">{{ req.nombre }}</th>
+            }
+            <th class="dm-col-prog">Prog</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of alumnosOrdenados(grupo); track p.id_detalle_programa_alumno; let i = $index) {
+            <tr>
+              <td class="dm-col-n">{{ i + 1 }}</td>
+              <td class="dm-col-alumno">{{ nombrePostulante(p) }}</td>
+              <td class="dm-col-estado">{{ estadoLabel(p.estado) }}</td>
+              @for (req of grupo.requisitos; track req.id) {
+                <td class="dm-col-doc">{{ cellSimbolo(getCeldaEstado(p, req.id)) }}</td>
+              }
+              <td class="dm-col-prog">{{ p.docs_completados }}/{{ p.docs_total }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  <div class="l-footer">Total: {{ total() }} postulante{{ total() !== 1 ? 's' : '' }}</div>
 </div>

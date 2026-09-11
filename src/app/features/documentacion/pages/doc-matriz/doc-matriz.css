@@ -6,7 +6,8 @@
 
 /* ─── Header ─── */
 
-.header-section { margin-bottom: 20px; }
+.header-section { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.header-section-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .header-left { display: flex; align-items: center; gap: 12px; }
 .back-btn { margin-right: 2px; }
 
@@ -125,6 +126,42 @@
 }
 .clear-filter:hover { background: var(--fich-border-light); color: var(--fich-text); }
 .clear-filter mat-icon { font-size: 14px; width: 14px; height: 14px; }
+
+.filter-extra { align-items: center; padding-bottom: 4px; }
+
+.filter-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fich-text-muted);
+}
+.filter-group-label mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+.filter-group-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--fich-border);
+  margin: 0 4px;
+}
+
+.stat-chip.chip-modalidad {
+  background: var(--fich-feature-edicion-light, #eef2ff);
+  color: var(--fich-feature-edicion, #4f46e5);
+}
+.stat-chip.chip-modalidad:hover,
+.stat-chip.chip-modalidad.active { box-shadow: 0 0 0 2px var(--fich-feature-edicion, #4f46e5); }
+
+.stat-chip.chip-carrera { background: var(--fich-feature-carreras-light, #fff1f2); color: #be123c; }
+.stat-chip.chip-carrera:hover,
+.stat-chip.chip-carrera.active { box-shadow: 0 0 0 2px #be123c; }
+
+.stat-chip.chip-sin-carrera { background: #f1f5f9; color: #64748b; }
+.stat-chip.chip-sin-carrera:hover,
+.stat-chip.chip-sin-carrera.active { box-shadow: 0 0 0 2px #64748b; }
 
 /* ─── Modalidad Sections ─── */
 
@@ -280,6 +317,13 @@
 .col-estado { width: 12%; }
 .col-doc { text-align: center; }
 .col-progreso { width: 14%; }
+.col-num {
+  width: 42px;
+  text-align: center;
+  color: var(--fich-text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ─── Alumno cell ─── */
 
@@ -419,4 +463,123 @@
   white-space: nowrap;
   min-width: 30px;
   text-align: right;
+}
+
+/* ===== Impresión: matriz de documentación ===== */
+.matriz-print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: Letter landscape;
+    margin: 12mm;
+  }
+
+  .matriz-print-area {
+    display: block !important;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #111827;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .l-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 3px double #1e3a8a;
+  }
+
+  .l-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3a8a, #15803d);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    flex: 0 0 auto;
+  }
+
+  .l-nombres { display: flex; flex-direction: column; }
+
+  .l-institucion {
+    font-size: 13pt;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+
+  .l-facultad {
+    font-size: 8.5pt;
+    color: #374151;
+  }
+
+  .l-titulo { margin-bottom: 12px; }
+
+  .l-titulo h2 {
+    margin: 0 0 4px;
+    font-size: 12pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #1e3a8a;
+  }
+
+  .l-contexto {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #111827;
+  }
+
+  .l-fecha {
+    font-size: 8pt;
+    color: #374151;
+  }
+
+  .dm-grupo { margin-bottom: 14px; break-inside: avoid; }
+
+  .dm-grupo-head {
+    font-size: 10pt;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin-bottom: 4px;
+  }
+
+  .dm-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+
+  .dm-tabla th {
+    text-align: left;
+    padding: 5px 8px;
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .dm-tabla td {
+    padding: 4px 8px;
+    border-top: 1px solid #cbd5e1;
+  }
+
+  .dm-tabla tbody tr:nth-child(even) td { background: #f1f5f9; }
+
+  .dm-col-n { width: 28px; text-align: center; }
+  .dm-col-doc { text-align: center; }
+  .dm-col-prog { width: 44px; text-align: center; }
+
+  .l-footer {
+    margin-top: 10px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #111827;
+  }
 }

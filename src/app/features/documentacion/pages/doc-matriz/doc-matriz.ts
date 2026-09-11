@@ -19,6 +19,8 @@ import { NavigationBackService } from '../../../../core/navigation/navigation-ba
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
+import { EdicionService } from '../../../edicion/services/edicion.service';
+import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 
 export interface GrupoModalidad {
   id_modalidad: number;
@@ -26,6 +28,8 @@ export interface GrupoModalidad {
   requisitos: RequisitoColumn[];
   postulantes: PostulanteResponse[];
 }
+
+const SIN_CARRERA = '__sin_carrera__';
 
 const CARTAS: Record<number, string> = {
   6: 'Incorporación',
@@ -57,6 +61,7 @@ export class DocMatrizComponent implements OnInit {
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
+  private edicionService = inject(EdicionService);
 
   idEdicion = 0;
 
@@ -65,12 +70,51 @@ export class DocMatrizComponent implements OnInit {
   grupos = signal<GrupoModalidad[]>([]);
   isLoading = signal(true);
   filtroEstado = signal('');
+  filtroModalidad = signal<number | ''>('');
+  filtroCarrera = signal<string>('');
   sortsModalidad = signal<Record<number, SortDir>>({});
+  edicionData = signal<ProgramaVersionEdicion | null>(null);
 
   total = computed(() => this.postulantes().length);
   countSinAvance = computed(() => this.allPostulantes().filter(p => p.docs_completados === 0).length);
   countEnRevision = computed(() => this.allPostulantes().filter(p => p.docs_completados > 0 && p.docs_completados < p.docs_total).length);
   countAprobados = computed(() => this.allPostulantes().filter(p => p.docs_completados === p.docs_total && p.docs_total > 0).length);
+
+  modalidadesDisponibles = computed(() => {
+    const seen = new Set<number>();
+    const counts = new Map<number, number>();
+    for (const p of this.allPostulantes()) {
+      if (seen.has(p.id_modalidad_academica)) {
+        counts.set(p.id_modalidad_academica, counts.get(p.id_modalidad_academica)! + 1);
+      } else {
+        seen.add(p.id_modalidad_academica);
+        counts.set(p.id_modalidad_academica, 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .map(([id, count]) => ({ id, nombre: this.allPostulantes().find(p => p.id_modalidad_academica === id)?.nombre_modalidad || `Modalidad ${id}`, count }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  });
+
+  carrerasDisponibles = computed(() => {
+    const counts = new Map<string, number>();
+    let sinCarrera = 0;
+    for (const p of this.allPostulantes()) {
+      if (p.id_carrera && p.carrera) {
+        counts.set(p.carrera, (counts.get(p.carrera) || 0) + 1);
+      } else {
+        sinCarrera++;
+      }
+    }
+    return {
+      carreras: Array.from(counts.entries())
+        .map(([nombre, count]) => ({ nombre, count }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+      sinCarrera,
+    };
+  });
+
+  tieneFiltros = computed(() => !!this.filtroEstado() || this.filtroModalidad() !== '' || this.filtroCarrera() !== '');
 
   ngOnInit(): void {
     this.idEdicion = Number(this.route.snapshot.paramMap.get('idEdicion'));
@@ -89,6 +133,13 @@ export class DocMatrizComponent implements OnInit {
         this.isLoading.set(false);
         this.snackbar.open('Error al cargar postulantes', 'Cerrar', { duration: 3000 });
       },
+    });
+
+    this.edicionService.getById(this.idEdicion).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: ed => this.edicionData.set(ed),
+      error: () => {},
     });
   }
 
@@ -128,20 +179,24 @@ export class DocMatrizComponent implements OnInit {
 
   aplicarFiltro(): void {
     const filtro = this.filtroEstado();
+    const modalidad = this.filtroModalidad();
+    const carreraId = this.filtroCarrera();
     const all = this.allPostulantes();
-    let filtered: PostulanteResponse[];
 
-    if (!filtro) {
-      filtered = all;
-    } else if (filtro === 'sin_avance') {
-      filtered = all.filter(p => p.docs_completados === 0);
-    } else if (filtro === 'en_revision') {
-      filtered = all.filter(p => p.docs_completados > 0 && p.docs_completados < p.docs_total);
-    } else if (filtro === 'aprobados') {
-      filtered = all.filter(p => p.docs_completados === p.docs_total && p.docs_total > 0);
-    } else {
-      filtered = all;
-    }
+    let filtered: PostulanteResponse[] = all.filter(p => {
+      if (filtro === 'sin_avance' && p.docs_completados !== 0) return false;
+      if (filtro === 'en_revision' && !(p.docs_completados > 0 && p.docs_completados < p.docs_total)) return false;
+      if (filtro === 'aprobados' && !(p.docs_completados === p.docs_total && p.docs_total > 0)) return false;
+      if (modalidad !== '' && p.id_modalidad_academica !== modalidad) return false;
+      if (carreraId !== '') {
+        if (carreraId === SIN_CARRERA) {
+          if (p.id_carrera && p.carrera) return false;
+        } else if (p.carrera !== carreraId) {
+          return false;
+        }
+      }
+      return true;
+    });
 
     this.postulantes.set(filtered);
     this.agruparPorModalidad(filtered);
@@ -149,6 +204,23 @@ export class DocMatrizComponent implements OnInit {
 
   onFiltroEstado(value: string): void {
     this.filtroEstado.set(value);
+    this.aplicarFiltro();
+  }
+
+  onFiltroModalidad(id: number | ''): void {
+    this.filtroModalidad.set(this.filtroModalidad() === id ? '' : id);
+    this.aplicarFiltro();
+  }
+
+  onFiltroCarrera(nombre: string): void {
+    this.filtroCarrera.set(this.filtroCarrera() === nombre ? '' : nombre);
+    this.aplicarFiltro();
+  }
+
+  limpiarFiltros(): void {
+    this.filtroEstado.set('');
+    this.filtroModalidad.set('');
+    this.filtroCarrera.set('');
     this.aplicarFiltro();
   }
 
@@ -265,6 +337,34 @@ export class DocMatrizComponent implements OnInit {
     );
     this.postulantes.set(current);
     this.agruparPorModalidad(current);
+  }
+
+  sinCarreraConst = SIN_CARRERA;
+
+  cellSimbolo(estado: string): string {
+    const map: Record<string, string> = {
+      pendiente: '○',
+      entregado: '◫',
+      aceptado: '✓',
+      rechazado: '✗',
+      sin_doc: '·',
+    };
+    return map[estado] || '·';
+  }
+
+  contextoPrint(): string {
+    const ed = this.edicionData();
+    const pv = ed?.programa_version;
+    const programa = pv?.programa?.nombre_programa || 'Programa';
+    return `${programa} · V${pv?.version ?? '?'} · E${ed?.edicion ?? '?'} · ${ed?.anio ?? '?'}-S${ed?.semestre ?? '?'}`;
+  }
+
+  fechaImpresion(): string {
+    return new Date().toLocaleDateString('es-BO');
+  }
+
+  imprimirMatriz(): void {
+    window.print();
   }
 
   volver(): void {

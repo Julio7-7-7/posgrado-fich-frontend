@@ -12,6 +12,8 @@ export interface InscripcionEdicionItem {
   alumno: AlumnoBasico;
   estado: string;
   modalidad: string;
+  id_carrera: number | null;
+  carrera: string | null;
   descuento_aplicado: number;
   tipo_descuento: string | null;
   modulo_inicio: number;
