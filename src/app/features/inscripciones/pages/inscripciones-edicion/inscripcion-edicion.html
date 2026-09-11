@@ -41,11 +41,35 @@
         <span>{{ countPorEstado()[estado.codigo] || 0 }} {{ estado.label }}</span>
       </div>
     }
-    @if (filtroEstado() || busqueda()) {
+    @if (tieneFiltros()) {
       <button class="clear-filter" (click)="limpiarFiltros()">
         <mat-icon>close</mat-icon>
         Limpiar
       </button>
+    }
+  </div>
+
+  <div class="stats-row filter-extra">
+    <span class="filter-group-label"><mat-icon>groups</mat-icon> Modalidad</span>
+    @for (mod of modalidadesDisponibles(); track mod.nombre) {
+      <div class="stat-chip chip-modalidad" [class.active]="filtroModalidad() === mod.nombre"
+           (click)="onFiltroModalidad(mod.nombre)">
+        <span>{{ mod.count }} {{ mod.nombre }}</span>
+      </div>
+    }
+    <span class="filter-group-sep"></span>
+    <span class="filter-group-label"><mat-icon>school</mat-icon> Carrera</span>
+    @for (car of carrerasDisponibles().carreras; track car.nombre) {
+      <div class="stat-chip chip-carrera" [class.active]="filtroCarrera() === car.nombre"
+           (click)="onFiltroCarrera(car.nombre)">
+        <span>{{ car.count }} {{ car.nombre }}</span>
+      </div>
+    }
+    @if (carrerasDisponibles().sinCarrera > 0) {
+      <div class="stat-chip chip-sin-carrera" [class.active]="filtroCarrera() === SIN_CARRERA"
+           (click)="onFiltroCarrera(SIN_CARRERA)">
+        <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
+      </div>
     }
   </div>
 
@@ -75,10 +99,12 @@
         <table class="inscripciones-table">
           <thead>
             <tr>
+              <th class="col-num">#</th>
               <th class="col-alumno"><button class="sort-btn" [class.active]="sortKey() === 'alumno'" (click)="onSort('alumno')">Alumno <mat-icon>{{ sortIcon('alumno') }}</mat-icon></button></th>
               <th class="col-ci"><button class="sort-btn" [class.active]="sortKey() === 'ci'" (click)="onSort('ci')">CI <mat-icon>{{ sortIcon('ci') }}</mat-icon></button></th>
               <th class="col-estado"><button class="sort-btn" [class.active]="sortKey() === 'estado'" (click)="onSort('estado')">Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></button></th>
               <th class="col-modalidad"><button class="sort-btn" [class.active]="sortKey() === 'modalidad'" (click)="onSort('modalidad')">Modalidad <mat-icon>{{ sortIcon('modalidad') }}</mat-icon></button></th>
+              <th class="col-carrera"><button class="sort-btn" [class.active]="sortKey() === 'carrera'" (click)="onSort('carrera')">Carrera <mat-icon>{{ sortIcon('carrera') }}</mat-icon></button></th>
               <th class="col-docs"><button class="sort-btn" [class.active]="sortKey() === 'docs'" (click)="onSort('docs')">Documentos <mat-icon>{{ sortIcon('docs') }}</mat-icon></button></th>
               <th class="col-modulo"><button class="sort-btn" [class.active]="sortKey() === 'modulo'" (click)="onSort('modulo')">Mód. Inicio <mat-icon>{{ sortIcon('modulo') }}</mat-icon></button></th>
               <th class="col-descuento"><button class="sort-btn" [class.active]="sortKey() === 'descuento'" (click)="onSort('descuento')">Descuento <mat-icon>{{ sortIcon('descuento') }}</mat-icon></button></th>
@@ -88,6 +114,7 @@
           <tbody>
             @for (item of paginatedItems(); track item.id_detalle_programa_alumno) {
               <tr class="table-row" (click)="verTranscript(item)">
+                <td class="col-num">{{ startIndex() + $index }}</td>
                 <td class="col-alumno">
                   <div class="alumno-cell">
                     <div class="avatar-sm">{{ iniciales(item) }}</div>
@@ -107,6 +134,7 @@
                   </span>
                 </td>
                 <td class="col-modalidad">{{ item.modalidad }}</td>
+                <td class="col-carrera">{{ item.carrera || '—' }}</td>
                 <td class="col-docs">
                   <span class="docs-badge" [class.complete]="item.docs_completados === item.docs_total && item.docs_total > 0">
                     {{ item.docs_completados }}/{{ item.docs_total }}
@@ -185,6 +213,8 @@
           <th>Nombre</th>
           <th>CI</th>
           <th>Registro</th>
+          <th>Modalidad</th>
+          <th>Carrera</th>
         </tr>
       </thead>
       <tbody>
@@ -195,6 +225,8 @@
             <td>{{ item.alumno.nombre }}</td>
             <td>{{ item.alumno.ci || '—' }}</td>
             <td>{{ item.alumno.numero_registro || '—' }}</td>
+            <td>{{ item.modalidad }}</td>
+            <td>{{ item.carrera || '—' }}</td>
           </tr>
         }
       </tbody>

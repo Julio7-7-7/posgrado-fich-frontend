@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
@@ -9,6 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { LOGO_UPGC } from '../../../../core/utils/imagenes';
 
 export interface RotuloDialogData {
   items: InscripcionEdicionItem[];
@@ -32,12 +33,13 @@ const POR_PAGINA = 6;
   templateUrl: './rotulo-dialog.html',
   styleUrl: './rotulo-dialog.css',
 })
-export class RotuloDialogComponent {
+export class RotuloDialogComponent implements AfterViewInit, OnDestroy {
   private dialogRef = inject(MatDialogRef<RotuloDialogComponent>);
   readonly data: RotuloDialogData = inject(MAT_DIALOG_DATA);
 
   nombreCompleto = nombreCompleto;
   inicialesNombre = inicialesNombre;
+  readonly logoUpgc = LOGO_UPGC;
 
   busqueda = signal('');
   selectedIds = signal<number[]>([]);
@@ -72,6 +74,14 @@ export class RotuloDialogComponent {
     }
     return out;
   });
+
+  ngAfterViewInit(): void {
+    document.body.classList.add('rotulo-dialog-open');
+  }
+
+  ngOnDestroy(): void {
+    document.body.classList.remove('rotulo-dialog-open');
+  }
 
   toggle(id: number): void {
     if (this.selectedIds().includes(id)) {

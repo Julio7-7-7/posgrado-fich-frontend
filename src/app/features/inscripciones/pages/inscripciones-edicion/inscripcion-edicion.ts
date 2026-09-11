@@ -57,11 +57,15 @@ export class InscripcionesEdicionComponent implements OnInit {
   isLoading = signal(true);
 
   filtroEstado = signal<string>('');
+  filtroModalidad = signal<string>('');
+  filtroCarrera = signal<string>('');
   busqueda = signal('');
   sortKey = signal<string>('alumno');
   sortDir = signal<SortDir>('asc');
 
-  sortableKeys = ['alumno', 'ci', 'estado', 'modalidad', 'docs', 'modulo', 'descuento'];
+  SIN_CARRERA = '__sin_carrera__';
+
+  sortableKeys = ['alumno', 'ci', 'estado', 'modalidad', 'carrera', 'docs', 'modulo', 'descuento'];
 
   estados = [
     { codigo: 'postulante', label: 'postulantes' },
@@ -95,6 +99,33 @@ export class InscripcionesEdicionComponent implements OnInit {
     }
     return counts;
   });
+
+  modalidadesDisponibles = computed(() => {
+    const counts: Record<string, number> = {};
+    for (const item of this.allItems()) {
+      const key = item.modalidad;
+      counts[key] = (counts[key] || 0) + 1;
+    }
+    return Object.entries(counts).map(([nombre, count]) => ({ nombre, count }));
+  });
+
+  carrerasDisponibles = computed(() => {
+    const counts: Record<string, number> = {};
+    let sinCarrera = 0;
+    for (const item of this.allItems()) {
+      if (item.id_carrera && item.carrera) {
+        counts[item.carrera] = (counts[item.carrera] || 0) + 1;
+      } else {
+        sinCarrera += 1;
+      }
+    }
+    return {
+      carreras: Object.entries(counts).map(([nombre, count]) => ({ nombre, count })),
+      sinCarrera,
+    };
+  });
+
+  tieneFiltros = computed(() => !!this.filtroEstado() || !!this.busqueda() || !!this.filtroModalidad() || !!this.filtroCarrera());
 
   idEdicion = 0;
 
@@ -138,6 +169,7 @@ export class InscripcionesEdicionComponent implements OnInit {
       ci: i => i.alumno.ci || '',
       estado: i => i.estado,
       modalidad: i => i.modalidad,
+      carrera: i => i.carrera || '',
       docs: i => (i.docs_total > 0 ? i.docs_completados / i.docs_total : -1),
       modulo: i => i.modulo_inicio,
       descuento: i => i.descuento_aplicado,
@@ -163,8 +195,16 @@ export class InscripcionesEdicionComponent implements OnInit {
   aplicarFiltros(): void {
     let result = this.allItems();
     const estado = this.filtroEstado();
+    const modalidad = this.filtroModalidad();
+    const carrera = this.filtroCarrera();
     const busqueda = this.busqueda().trim().toLowerCase();
     if (estado) result = result.filter(i => i.estado === estado);
+    if (modalidad) result = result.filter(i => i.modalidad === modalidad);
+    if (carrera) {
+      result = result.filter(i => carrera === this.SIN_CARRERA
+        ? !(i.id_carrera && i.carrera)
+        : i.carrera === carrera);
+    }
     if (busqueda) {
       result = result.filter(i =>
         i.alumno.nombre.toLowerCase().includes(busqueda) ||
@@ -187,8 +227,20 @@ export class InscripcionesEdicionComponent implements OnInit {
     this.aplicarFiltros();
   }
 
+  onFiltroModalidad(value: string): void {
+    this.filtroModalidad.set(this.filtroModalidad() === value ? '' : value);
+    this.aplicarFiltros();
+  }
+
+  onFiltroCarrera(value: string): void {
+    this.filtroCarrera.set(this.filtroCarrera() === value ? '' : value);
+    this.aplicarFiltros();
+  }
+
   limpiarFiltros(): void {
     this.filtroEstado.set('');
+    this.filtroModalidad.set('');
+    this.filtroCarrera.set('');
     this.busqueda.set('');
     this.aplicarFiltros();
   }

@@ -73,12 +73,22 @@
         <input matInput type="text" [(ngModel)]="form.numero_registro" name="numero_registro">
       </mat-form-field>
       <mat-form-field appearance="outline" class="half">
+        <mat-label>Pasaporte</mat-label>
+        <input matInput type="text" [(ngModel)]="form.pasaporte" name="pasaporte">
+      </mat-form-field>
+    </div>
+    <div class="field-row">
+      <mat-form-field appearance="outline" class="half">
         <mat-label>Fecha de nacimiento</mat-label>
         <input matInput [matDatepicker]="dnPicker" [(ngModel)]="form.fecha_nacimiento" name="fecha_nacimiento">
         <mat-datepicker-toggle matIconSuffix [for]="dnPicker"></mat-datepicker-toggle>
         <mat-datepicker #dnPicker></mat-datepicker>
       </mat-form-field>
     </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Dirección</mat-label>
+      <input matInput type="text" [(ngModel)]="form.direccion" name="direccion">
+    </mat-form-field>
   }
 
   @if (tieneDocente) {
