@@ -18,16 +18,21 @@ import { ProgramaService } from '../../../programa/services/programa.service';
 import { ProgramaVersionService } from '../../../programa-version/services/programa-version.service';
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { DetalleService } from '../../../detalle-programa-modulo/services/detalle.service';
-import { CarreraService } from '../../../carreras/services/carrera.service';
+import { InscripcionEdicionService } from '../../../inscripciones/services/inscripcion-edicion.service';
 import { InformeNotasService } from '../../services/informe-notas.service';
 import { Programa } from '../../../programa/models/programa.model';
 import { ProgramaVersion } from '../../../programa-version/models/programa-version.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { DetalleProgramaModulo } from '../../../detalle-programa-modulo/models/detalle.model';
-import { Carrera } from '../../../carreras/models/carrera.model';
 import { InformeNotas } from '../../models/informe-notas.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { AuthService } from '../../../../core/services/auth.service';
+
+interface CarreraOption {
+  id_carrera: number;
+  nombre: string;
+  sigla?: string | null;
+}
 
 @Component({
   selector: 'app-informe-notas',
@@ -49,7 +54,7 @@ export class InformeNotasComponent implements OnInit {
   private versionService = inject(ProgramaVersionService);
   private edicionService = inject(EdicionService);
   private detalleService = inject(DetalleService);
-  private carreraService = inject(CarreraService);
+  private inscripcionService = inject(InscripcionEdicionService);
   private informeService = inject(InformeNotasService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
@@ -64,7 +69,7 @@ export class InformeNotasComponent implements OnInit {
   ediciones = signal<ProgramaVersionEdicion[]>([]);
   modulos = signal<DetalleProgramaModulo[]>([]);
   seleccionModulos = signal<number[]>([]);
-  carreras = signal<Carrera[]>([]);
+  carreras = signal<CarreraOption[]>([]);
 
   selPrograma = signal<number | null>(null);
   selVersion = signal<number | null>(null);
@@ -114,10 +119,6 @@ export class InformeNotasComponent implements OnInit {
     const moduloParam = this.route.snapshot.queryParamMap.get('modulo');
     this.edicionParam = edicionParam ? Number(edicionParam) : null;
     this.moduloParam = moduloParam ? Number(moduloParam) : null;
-
-    this.carreraService.getAll(true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: c => this.carreras.set(c),
-    });
 
     this.programaService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: p => { this.programas.set(p.filter(x => x.estado === 'activo')); this.cargarVersionesYEdiciones(); },
@@ -174,11 +175,34 @@ export class InformeNotasComponent implements OnInit {
     this.modulos.set([]);
     this.seleccionModulos.set([]);
     this.informes.set([]);
+    this.carreras.set([]);
+  }
+
+  private cargarCarrerasEdicion(id: number): void {
+    this.carreras.set([]);
+    this.filtroCarrera.set(null);
+    this.inscripcionService.getPorEdicion(id, 1, 500).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: data => {
+        const seen = new Map<number, string>();
+        for (const item of data.items ?? []) {
+          if (item.id_carrera && item.carrera && !seen.has(item.id_carrera)) {
+            seen.set(item.id_carrera, item.carrera);
+          }
+        }
+        this.carreras.set(
+          Array.from(seen.entries())
+            .map(([id_carrera, nombre]) => ({ id_carrera, nombre }))
+            .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+        );
+      },
+      error: () => {},
+    });
   }
 
   onEdicionChange(id: number): void {
     this.selEdicion.set(id);
     if (!id) { this.resetEdicionDependencias(); return; }
+    this.cargarCarrerasEdicion(id);
     this.cargandoModulos.set(true);
     this.modulos.set([]);
     this.seleccionModulos.set([]);

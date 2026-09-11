@@ -101,6 +101,39 @@
 .stat-chip.chip-retirado:hover,
 .stat-chip.chip-retirado.active { background: #e5e7eb; box-shadow: 0 0 0 2px var(--fich-text-faint); }
 
+.filter-extra { align-items: center; padding-bottom: 4px; }
+
+.filter-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fich-text-muted);
+}
+.filter-group-label mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+.filter-group-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--fich-border);
+  margin: 0 4px;
+}
+
+.stat-chip.chip-modalidad { background: var(--fich-feature-edicion-light, #eef2ff); color: var(--fich-feature-edicion, #4f46e5); }
+.stat-chip.chip-modalidad:hover,
+.stat-chip.chip-modalidad.active { box-shadow: 0 0 0 2px var(--fich-feature-edicion, #4f46e5); }
+
+.stat-chip.chip-carrera { background: var(--fich-feature-carreras-light, #fff1f2); color: #be123c; }
+.stat-chip.chip-carrera:hover,
+.stat-chip.chip-carrera.active { box-shadow: 0 0 0 2px #be123c; }
+
+.stat-chip.chip-sin-carrera { background: #f1f5f9; color: #64748b; }
+.stat-chip.chip-sin-carrera:hover,
+.stat-chip.chip-sin-carrera.active { box-shadow: 0 0 0 2px #64748b; }
+
 .clear-filter {
   display: inline-flex;
   align-items: center;
@@ -332,6 +365,22 @@
   text-align: center;
 }
 
+.col-num {
+  width: 42px;
+  text-align: center;
+  color: var(--fich-text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-carrera {
+  color: var(--fich-text-secondary);
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Docs badge */
 
 .docs-badge {
@@ -454,6 +503,7 @@
 
   .inscripciones-table .col-ci,
   .inscripciones-table .col-modalidad,
+  .inscripciones-table .col-carrera,
   .inscripciones-table .col-modulo,
   .inscripciones-table .col-descuento,
   .inscripciones-table .col-acciones {

@@ -25,6 +25,8 @@ export interface PostulanteResponse {
   id_detalle_programa_alumno: number;
   id_modalidad_academica: number;
   nombre_modalidad: string;
+  id_carrera: number | null;
+  carrera: string | null;
   estado: string;
   fecha_inscripcion: string | null;
   descuento_aplicado: number;
