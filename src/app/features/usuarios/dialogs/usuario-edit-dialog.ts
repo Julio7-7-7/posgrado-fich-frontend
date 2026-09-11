@@ -52,6 +52,8 @@ export class UsuarioEditDialog {
     apellido: '',
     celular: '',
     genero: '',
+    pasaporte: '',
+    direccion: '',
     numero_registro: '',
     fecha_nacimiento: null as Date | null,
     cargo: '',
@@ -85,6 +87,8 @@ export class UsuarioEditDialog {
     this.form.apellido = u.apellido ?? '';
     this.form.celular = u.celular ?? '';
     this.form.genero = u.genero ?? '';
+    this.form.pasaporte = u.pasaporte ?? '';
+    this.form.direccion = u.direccion ?? '';
     this.form.numero_registro = u.numero_registro ?? '';
     this.form.fecha_nacimiento = u.fecha_nacimiento
       ? new Date(`${u.fecha_nacimiento.slice(0, 10)}T00:00:00`)
@@ -116,6 +120,8 @@ export class UsuarioEditDialog {
     if (this.tieneAlumno) {
       payload.numero_registro = this.form.numero_registro.trim() || null;
       payload.fecha_nacimiento = this.fechaNacimientoIso();
+      payload.pasaporte = this.form.pasaporte.trim() || null;
+      payload.direccion = this.form.direccion.trim() || null;
     }
     if (this.tieneAlumno || this.tieneDocente) {
       payload.genero = this.form.genero || null;

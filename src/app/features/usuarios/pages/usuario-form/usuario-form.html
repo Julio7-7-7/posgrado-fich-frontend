@@ -156,6 +156,16 @@
                 </mat-select>
               </mat-form-field>
             </div>
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="half">
+                <mat-label>Pasaporte</mat-label>
+                <input matInput [(ngModel)]="pasaporte" placeholder="Opcional si no tiene CI">
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="half">
+                <mat-label>Dirección</mat-label>
+                <input matInput [(ngModel)]="direccion" placeholder="Opcional">
+              </mat-form-field>
+            </div>
           }
 
           @if (tipo() === 'docente') {
@@ -191,6 +201,14 @@
                 <input matInput [(ngModel)]="titulo" placeholder="Ej: Ingeniero en Sistemas">
               </mat-form-field>
             </div>
+          }
+
+          @if (tipo() === 'administrativo') {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Cargo</mat-label>
+              <input matInput [(ngModel)]="cargo" placeholder="Ej: Secretario, Auxiliar contable...">
+              <mat-hint>Opcional: el acceso se define por el rol en el siguiente paso</mat-hint>
+            </mat-form-field>
           }
         </div>
       }
