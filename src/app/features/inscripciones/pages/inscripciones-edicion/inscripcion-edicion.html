@@ -76,7 +76,7 @@
   <div class="filters-bar">
     <mat-form-field appearance="outline" class="search-field">
       <mat-icon matPrefix>search</mat-icon>
-      <input matInput placeholder="Buscar por nombre, apellido, CI o correo..."
+      <input matInput placeholder="Buscar por nombre, apellido, CI, correo o teléfono..."
              [value]="busqueda()"
              (input)="onBusqueda($any($event.target).value)" />
     </mat-form-field>
@@ -102,6 +102,7 @@
               <th class="col-num">#</th>
               <th class="col-alumno"><button class="sort-btn" [class.active]="sortKey() === 'alumno'" (click)="onSort('alumno')">Alumno <mat-icon>{{ sortIcon('alumno') }}</mat-icon></button></th>
               <th class="col-ci"><button class="sort-btn" [class.active]="sortKey() === 'ci'" (click)="onSort('ci')">CI <mat-icon>{{ sortIcon('ci') }}</mat-icon></button></th>
+              <th class="col-celular">Celular</th>
               <th class="col-estado"><button class="sort-btn" [class.active]="sortKey() === 'estado'" (click)="onSort('estado')">Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></button></th>
               <th class="col-modalidad"><button class="sort-btn" [class.active]="sortKey() === 'modalidad'" (click)="onSort('modalidad')">Modalidad <mat-icon>{{ sortIcon('modalidad') }}</mat-icon></button></th>
               <th class="col-carrera"><button class="sort-btn" [class.active]="sortKey() === 'carrera'" (click)="onSort('carrera')">Carrera <mat-icon>{{ sortIcon('carrera') }}</mat-icon></button></th>
@@ -128,6 +129,7 @@
                   </div>
                 </td>
                 <td class="col-ci">{{ item.alumno.ci || '—' }}</td>
+                <td class="col-celular">{{ item.alumno.celular || '—' }}</td>
                 <td class="col-estado">
                   <span class="estado-pill" [class]="estadoClass(item.estado)">
                     {{ estadoLabel(item.estado) }}
@@ -212,6 +214,7 @@
           <th>Apellido</th>
           <th>Nombre</th>
           <th>CI</th>
+          <th>Celular</th>
           <th>Registro</th>
           <th>Modalidad</th>
           <th>Carrera</th>
@@ -224,6 +227,7 @@
             <td>{{ item.alumno.apellido }}</td>
             <td>{{ item.alumno.nombre }}</td>
             <td>{{ item.alumno.ci || '—' }}</td>
+            <td>{{ item.alumno.celular || '—' }}</td>
             <td>{{ item.alumno.numero_registro || '—' }}</td>
             <td>{{ item.modalidad }}</td>
             <td>{{ item.carrera || '—' }}</td>
