@@ -5,6 +5,7 @@ export interface AlumnoBasico {
   ci: string | null;
   numero_registro: string | null;
   correo: string | null;
+  celular: string | null;
 }
 
 export interface InscripcionEdicionItem {

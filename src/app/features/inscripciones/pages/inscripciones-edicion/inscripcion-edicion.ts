@@ -210,7 +210,8 @@ export class InscripcionesEdicionComponent implements OnInit {
         i.alumno.nombre.toLowerCase().includes(busqueda) ||
         i.alumno.apellido.toLowerCase().includes(busqueda) ||
         (i.alumno.ci || '').toLowerCase().includes(busqueda) ||
-        (i.alumno.correo || '').toLowerCase().includes(busqueda)
+        (i.alumno.correo || '').toLowerCase().includes(busqueda) ||
+        (i.alumno.celular || '').toLowerCase().includes(busqueda)
       );
     }
     this.items.set(result);
