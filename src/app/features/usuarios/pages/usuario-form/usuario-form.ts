@@ -71,6 +71,9 @@ export class UsuarioFormComponent implements OnInit {
   apellido = '';
   ci = '';
   celular = '';
+  pasaporte = '';
+  direccion = '';
+  cargo = '';
   numeroRegistro = '';
 
   fechaNacimiento: Date | null = null;
@@ -216,11 +219,15 @@ export class UsuarioFormComponent implements OnInit {
       data.fecha_nacimiento = this.formatearFecha(this.fechaNacimiento);
       data.genero = this.genero || null;
       data.numero_registro = this.numeroRegistro.trim() || null;
+      data.pasaporte = this.pasaporte.trim() || null;
+      data.direccion = this.direccion.trim() || null;
     } else if (t === 'docente') {
       data.genero = this.genero || null;
       data.extension = this.extension || null;
       data.grado = this.grado || null;
       data.titulo = this.titulo.trim() || null;
+    } else {
+      data.cargo = this.cargo.trim() || null;
     }
 
     this.guardando.set(true);

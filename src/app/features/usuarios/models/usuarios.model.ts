@@ -20,6 +20,8 @@ export interface UserAdminResponse {
   numero_registro?: string | null;
   fecha_nacimiento?: string | null;
   genero?: string | null;
+  pasaporte?: string | null;
+  direccion?: string | null;
   cargo?: string | null;
   extension?: string | null;
   grado?: string | null;
@@ -34,6 +36,8 @@ export interface UserAdminCreate {
   nombre: string;
   apellido: string;
   celular?: string | null;
+  pasaporte?: string | null;
+  direccion?: string | null;
   cargo?: string | null;
   numero_registro?: string | null;
   fecha_nacimiento?: string | null;
@@ -50,6 +54,8 @@ export interface UserAdminUpdate {
   nombre?: string | null;
   apellido?: string | null;
   celular?: string | null;
+  pasaporte?: string | null;
+  direccion?: string | null;
   numero_registro?: string | null;
   fecha_nacimiento?: string | null;
   genero?: string | null;
