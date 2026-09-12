@@ -155,6 +155,12 @@
                 </td>
                 <td class="col-acciones">
                   <div class="acciones-cell">
+                    @if (puedeCorregir(item)) {
+                      <button mat-icon-button class="action-btn edit-btn"
+                              (click)="$event.stopPropagation(); editarInscripcion(item)" matTooltip="Corregir inscripción (modalidad, beca, carrera) — hasta el primer pago">
+                        <mat-icon>edit_note</mat-icon>
+                      </button>
+                    }
                     <button mat-icon-button class="action-btn transcript-btn"
                             (click)="$event.stopPropagation(); verTranscript(item)" matTooltip="Ver transcript del alumno">
                       <mat-icon>school</mat-icon>

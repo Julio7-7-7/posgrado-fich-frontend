@@ -152,6 +152,8 @@ export interface HistorialMovimiento {
     modulo_inicio: number;
   };
   motivo: string;
+  cambios?: { campo: string; antes: string | number; despues: string | number }[] | null;
+  usuario?: string | null;
   fecha: string;
 }
 

@@ -37,6 +37,19 @@ export class InscripcionEdicionService extends ApiService {
     return this.http.get<DetalleProgramaAlumno>(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}`);
   }
 
+  actualizarInscripcion(idDetalle: number, data: {
+    id_modalidad_academica?: number;
+    id_carrera?: number | null;
+    id_tipo_descuento?: number | null;
+    modulo_inicio?: number;
+    estado?: string;
+    motivo?: string | null;
+  }): Observable<DetalleProgramaAlumno> {
+    return this.http.patch<DetalleProgramaAlumno>(
+      `${this.baseUrl}/detalle-programa-alumno/${idDetalle}`, data
+    );
+  }
+
   getSolicitudes(tipo?: string, estado?: string): Observable<SolicitudConDetalle[]> {
     let url = `${this.baseUrl}/solicitud/`;
     const params: string[] = [];

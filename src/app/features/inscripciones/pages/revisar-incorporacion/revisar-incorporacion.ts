@@ -527,6 +527,7 @@ this.service.quitarDocumentoSolicitud(sol.id_solicitud!, doc.id_solicitud_docume
       case 'migracion': return 'Migración';
       case 'transferencia': return 'Transferencia';
       case 'retiro': return 'Retiro';
+      case 'modificacion': return 'Modificación';
       default: return tipo;
     }
   }
