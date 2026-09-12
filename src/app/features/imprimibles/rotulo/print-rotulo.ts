@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
-import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
-import { LOGO_UPGC } from '../../../../core/utils/imagenes';
+import { InscripcionEdicionItem } from '../../inscripciones/models/inscripcion-edicion.model';
+import { nombreCompleto, inicialesNombre } from '../../../core/utils/nombre-utils';
+import { LOGO_UPGC } from '../../../core/utils/imagenes';
 
 const POR_PAGINA = 6;
 

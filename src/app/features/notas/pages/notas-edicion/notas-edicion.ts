@@ -14,7 +14,7 @@ import { maxTextWidth } from '../../../../core/utils/measure-text';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
-import { PrintPlanillaComponent } from '../../imprimibles/planilla-notas/print-planilla';
+import { PrintPlanillaComponent } from '../../../imprimibles/planilla-notas/print-planilla';
 
 @Component({
   selector: 'app-notas-edicion',

@@ -534,7 +534,7 @@
 
 /* ===== Impresión: lista de inscritos =====
    El documento (encabezado, @page vertical) vive en
-   features/inscripciones/imprimibles/lista-inscritos/print-lista.css */
+   features/imprimibles/lista-inscritos/print-lista.css */
 .lista-print-area {
   display: none;
 }

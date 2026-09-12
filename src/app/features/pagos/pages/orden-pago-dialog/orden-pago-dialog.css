@@ -592,7 +592,7 @@ h2[mat-dialog-title] {
 /* ===== Impresión =====
    El documento imprimible de la Orden de Pago (orientación vertical,
    media hoja carta, 2 por hoja) es un componente feature-based:
-   features/pagos/imprimibles/orden-pago/. Acá solo se oculta el área
+   features/imprimibles/orden-pago/. Acá solo se oculta el área
    en pantalla; la visibilidad al imprimir la maneja la regla global
    de styles.css (.print-area). */
 

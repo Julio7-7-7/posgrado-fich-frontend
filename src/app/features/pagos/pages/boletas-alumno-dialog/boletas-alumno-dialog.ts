@@ -18,7 +18,7 @@ import { PersonaService } from '../../../persona/services/persona.service';
 import { TransaccionTranscript } from '../../models/pago.model';
 import { OrdenPagoResponse } from '../../models/orden-pago.model';
 import { AnularBoletaDialog } from '../anular-boleta-dialog/anular-boleta-dialog';
-import { PrintBoletaComponent } from '../../imprimibles/boleta-alumno/print-boleta';
+import { PrintBoletaComponent } from '../../../imprimibles/boleta-alumno/print-boleta';
 
 interface BoletasDialogData {
   idAlumno: number;

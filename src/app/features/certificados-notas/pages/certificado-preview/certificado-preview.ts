@@ -11,7 +11,7 @@ import { NavigationBackService } from '../../../../core/navigation/navigation-ba
 import { CertificadoNotas, CertificadoDatos } from '../../models/certificado.model';
 import { InformeNotasService } from '../../../informes-notas/services/informe-notas.service';
 import { CertificadoNotasInfo } from '../../../informes-notas/models/informe-notas.model';
-import { PrintCertificadoComponent } from '../../imprimibles/certificado-notas/print-certificado';
+import { PrintCertificadoComponent } from '../../../imprimibles/certificado-notas/print-certificado';
 
 @Component({
   selector: 'app-certificado-preview',

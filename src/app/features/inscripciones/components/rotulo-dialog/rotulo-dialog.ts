@@ -9,7 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
-import { PrintRotuloComponent } from '../../imprimibles/rotulo/print-rotulo';
+import { PrintRotuloComponent } from '../../../imprimibles/rotulo/print-rotulo';
 
 export interface RotuloDialogData {
   items: InscripcionEdicionItem[];

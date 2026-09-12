@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
-import { CertificadoNotas } from '../../models/certificado.model';
-import { CertificadoNotasInfo } from '../../../informes-notas/models/informe-notas.model';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { CertificadoNotas } from '../../certificados-notas/models/certificado.model';
+import { CertificadoNotasInfo } from '../../informes-notas/models/informe-notas.model';
+import { nombreCompleto } from '../../../core/utils/nombre-utils';
 
 /* Documento imprimible del Certificado de Notas.
-   Feature-based: vive en features/certificados-notas/imprimibles/certificado-notas
+   Feature-based: vive en features/imprimibles/certificado-notas
    con sus propios estilos (sin @page propio: hereda el landscape global).
    Usado en individual (?id=) y en tanda (?informe=) desde certificado-preview. */
 @Component({

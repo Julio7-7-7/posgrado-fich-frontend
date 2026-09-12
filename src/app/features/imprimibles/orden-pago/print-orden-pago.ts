@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
-import { OrdenPagoResponse } from '../../models/orden-pago.model';
-import { LOGO_UAGRM, LOGO_UPGC } from '../../../../core/utils/imagenes';
+import { OrdenPagoResponse } from '../../pagos/models/orden-pago.model';
+import { LOGO_UAGRM, LOGO_UPGC } from '../../../core/utils/imagenes';
 
 /* Documento imprimible de la Orden de Pago.
-   Feature-based: vive en features/pagos/imprimibles/orden-pago con sus
+   Feature-based: vive en features/imprimibles/orden-pago con sus
    propias reglas @page (vertical, media hoja carta). Compartido entre
    el diálogo de administración y el del estudiante. */
 @Component({

@@ -515,7 +515,7 @@
 
 /* ===== Impresión: planilla de calificaciones =====
    El documento (encabezado, .np-*, leyenda) vive en
-   features/notas/imprimibles/planilla-notas/print-planilla.css */
+   features/imprimibles/planilla-notas/print-planilla.css */
 .notas-print-area {
   display: none;
 }

@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
-import { TransaccionTranscript } from '../../models/pago.model';
-import { OrdenPagoResponse } from '../../models/orden-pago.model';
+import { TransaccionTranscript } from '../../pagos/models/pago.model';
+import { OrdenPagoResponse } from '../../pagos/models/orden-pago.model';
 
 export interface BoletasInformeData {
   numero: string;

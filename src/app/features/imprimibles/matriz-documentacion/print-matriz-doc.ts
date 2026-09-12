@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
-import { PostulanteResponse } from '../../models/documentacion.model';
-import { GrupoModalidad } from '../../pages/doc-matriz/doc-matriz';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { PostulanteResponse } from '../../documentacion/models/documentacion.model';
+import { GrupoModalidad } from '../../documentacion/pages/doc-matriz/doc-matriz';
+import { nombreCompleto } from '../../../core/utils/nombre-utils';
 
 @Component({
   selector: 'app-print-matriz-doc',
