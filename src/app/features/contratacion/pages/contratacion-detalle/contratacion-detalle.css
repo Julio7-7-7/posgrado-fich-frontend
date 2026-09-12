@@ -771,6 +771,24 @@
   color: var(--fich-text-muted);
 }
 
+.doc-revisado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--fich-feature-contratacion);
+  background: var(--fich-feature-contratacion-light);
+  padding: 2px 9px;
+  border-radius: var(--fich-radius-full);
+}
+
+.doc-revisado mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
 .doc-filename {
   font-size: 0.78rem;
   color: var(--fich-text-faint);

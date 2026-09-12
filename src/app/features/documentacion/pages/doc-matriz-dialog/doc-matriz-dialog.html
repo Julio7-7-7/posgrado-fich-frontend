@@ -31,14 +31,63 @@
   </div>
 </div>
 
-<div class="dialog-progress">
-  <div class="progress-info">
-    <span class="progress-label">Documentación: {{ p.docs_completados }}/{{ p.docs_total }} aprobados</span>
-    <span class="progress-pct">{{ progresoPct }}%</span>
-  </div>
-  <div class="progress-bar">
-    <div class="progress-fill" [style.width.%]="progresoPct"
-         [class.complete]="progresoPct === 100"></div>
+<div class="datos-card">
+  <div class="datos-grid">
+    @if (p.nombre_modalidad) {
+      <div class="dato-item">
+        <mat-icon>school</mat-icon>
+        <div class="dato-copy">
+          <span class="dato-label">Modalidad</span>
+          <span class="dato-val">{{ p.nombre_modalidad }}</span>
+        </div>
+      </div>
+    }
+    @if (p.carrera) {
+      <div class="dato-item">
+        <mat-icon>account_balance</mat-icon>
+        <div class="dato-copy">
+          <span class="dato-label">Carrera</span>
+          <span class="dato-val">{{ p.carrera }}</span>
+        </div>
+      </div>
+    }
+    @if (p.fecha_inscripcion) {
+      <div class="dato-item">
+        <mat-icon>calendar_today</mat-icon>
+        <div class="dato-copy">
+          <span class="dato-label">Inscripción</span>
+          <span class="dato-val">{{ p.fecha_inscripcion }}</span>
+        </div>
+      </div>
+    }
+    @if (p.descuento_aplicado > 0) {
+      <div class="dato-item">
+        <mat-icon>percent</mat-icon>
+        <div class="dato-copy">
+          <span class="dato-label">Descuento</span>
+          <span class="dato-val">{{ p.descuento_aplicado }}%</span>
+        </div>
+      </div>
+    } @else {
+      <div class="dato-item">
+        <mat-icon>percent</mat-icon>
+        <div class="dato-copy">
+          <span class="dato-label">Descuento</span>
+          <span class="dato-val">Sin beca</span>
+        </div>
+      </div>
+    }
+    <div class="dato-item dato-progreso">
+      <mat-icon>task_alt</mat-icon>
+      <div class="dato-copy">
+        <span class="dato-label">Documentación {{ p.docs_completados }}/{{ p.docs_total }}</span>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="progresoPct"
+               [class.complete]="progresoPct === 100"></div>
+        </div>
+      </div>
+      <span class="progress-pct">{{ progresoPct }}%</span>
+    </div>
   </div>
 </div>
 
@@ -49,17 +98,20 @@
          [class.doc-rechazado]="doc?.estado === 'rechazado'"
          [class.doc-entregado]="doc?.estado === 'entregado'">
       <div class="doc-main">
-        <div class="doc-status">
-          <mat-icon class="status-icon" [class]="'icon-' + (doc?.estado || 'pendiente')">
-            {{ cellIcon(doc?.estado || 'pendiente') }}
-          </mat-icon>
+        <div class="status-bubble" [class]="'bubble-' + (doc?.estado || 'pendiente')">
+          <mat-icon>{{ cellIcon(doc?.estado || 'pendiente') }}</mat-icon>
         </div>
         <div class="doc-info">
           <span class="doc-name">{{ req.nombre }}</span>
           @if (doc?.fecha_entrega || doc?.fecha_revision) {
             <span class="doc-dates">
-              @if (doc!.fecha_entrega) { Entregado: {{ doc!.fecha_entrega }} }
-              @if (doc!.fecha_revision) { · Revisado: {{ doc!.fecha_revision }} }
+              @if (doc!.fecha_entrega) { <span class="date-item"><mat-icon>upload_file</mat-icon> {{ doc!.fecha_entrega }}</span> }
+              @if (doc!.fecha_revision) {
+                <span class="date-item"><mat-icon>task_alt</mat-icon> {{ doc!.fecha_revision }}</span>
+              }
+              @if (doc!.revisado_por) {
+                <span class="date-item"><mat-icon>person</mat-icon> {{ doc!.revisado_por }}</span>
+              }
             </span>
           }
           @if (doc?.observaciones) {
@@ -81,11 +133,12 @@
           </button>
         }
         @if (doc && canApprove(doc) && canAprobar) {
-          <mat-checkbox class="select-checkbox"
-                        [checked]="estaSeleccionado(doc)"
-                        (change)="toggleSeleccion(doc)">
+          <button mat-stroked-button class="action-btn select-btn"
+                  [class.selected]="estaSeleccionado(doc)"
+                  (click)="toggleSeleccion(doc)">
+            <mat-icon>{{ estaSeleccionado(doc) ? 'check_circle' : 'check_circle_outline' }}</mat-icon>
             Seleccionar
-          </mat-checkbox>
+          </button>
           <button mat-stroked-button class="action-btn reject-btn" (click)="startReject(doc)">
             <mat-icon>close</mat-icon> Rechazar
           </button>

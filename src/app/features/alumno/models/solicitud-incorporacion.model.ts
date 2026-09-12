@@ -58,6 +58,9 @@ export interface SolicitudConDetalle {
   dpa_estado: string | null;
   dpa_modulo_inicio: number | null;
   dpa_id_modulo_inicio: number | null;
+  revisado_por_id_usuario?: number | null;
+  revisado_por?: string | null;
+  fecha_revision?: string | null;
   created_at: string;
   documentos: DocumentoSolicitud[];
   incorporacion: SolicitudIncorporacion | null;

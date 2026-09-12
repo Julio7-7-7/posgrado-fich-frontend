@@ -207,7 +207,9 @@ export class PagosEdicionComponent implements OnInit {
   abrirOrden(a: AlumnoPagosMatrix, event: MouseEvent): void {
     event.stopPropagation();
     const dialogRef = this.dialog.open(OrdenPagoDialog, {
-      width: '560px',
+      width: '860px',
+      maxHeight: '94vh',
+      panelClass: 'orden-dialog-panel',
       data: {
         alumno: a,
         modulos: this.modulos(),
@@ -226,7 +228,8 @@ export class PagosEdicionComponent implements OnInit {
     event.stopPropagation();
     if (!a.alumno) return;
     const dialogRef = this.dialog.open(BoletasAlumnoDialog, {
-      width: '560px',
+      width: '760px',
+      maxHeight: '94vh',
       data: {
         idAlumno: a.alumno.id_alumno,
         idDetalleProgramaAlumno: a.id_detalle_programa_alumno,

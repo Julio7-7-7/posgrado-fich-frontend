@@ -576,6 +576,15 @@
       @if (sol.estado === 'rechazado') {
         <span class="rejected-label"><mat-icon>block</mat-icon> Solicitud rechazada</span>
       }
+      @if (sol.revisado_por && sol.estado !== 'pendiente') {
+        <span class="revisado-label">
+          <mat-icon>how_to_reg</mat-icon>
+          Revisada por {{ sol.revisado_por }}
+          @if (sol.fecha_revision) {
+            · {{ sol.fecha_revision.slice(0, 10) }}
+          }
+        </span>
+      }
     </div>
   }
 </div>

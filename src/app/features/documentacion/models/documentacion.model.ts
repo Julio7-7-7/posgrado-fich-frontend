@@ -11,6 +11,8 @@ export interface ControlDocumentacionResponse {
   url_documento: string | null;
   fecha_entrega: string | null;
   fecha_revision: string | null;
+  revisado_por_id_usuario?: number | null;
+  revisado_por?: string | null;
   observaciones: string | null;
   requisito_nombre?: string;
 }

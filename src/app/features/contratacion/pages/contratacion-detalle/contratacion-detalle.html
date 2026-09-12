@@ -254,6 +254,12 @@
                         @if (subido) {
                           <div class="doc-meta">
                             <span class="doc-fecha">Registrado el {{ (doc.created_at | date:'dd/MM/yyyy') || '—' }}</span>
+                            @if (doc.revisado_por) {
+                              <span class="doc-revisado">
+                                <mat-icon>how_to_reg</mat-icon> Revisado por {{ doc.revisado_por }}
+                                @if (doc.fecha_revision) { · {{ doc.fecha_revision }} }
+                              </span>
+                            }
                             <div class="doc-actions">
                               <a [href]="urlPdf(doc.url_documento)" target="_blank" class="doc-link" matTooltip="Ver PDF">
                                 <mat-icon>picture_as_pdf</mat-icon> Ver PDF
