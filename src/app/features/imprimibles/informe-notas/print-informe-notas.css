@@ -1,0 +1,708 @@
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: none;
+  position: relative;
+}
+
+.doc-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 55%, #15803d 100%);
+}
+
+.doc-org {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.doc-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.doc-org-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.doc-org-text .unidad {
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #1e3a8a;
+  text-transform: uppercase;
+}
+
+.doc-org-text .facultad {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+}
+
+.doc-org-text .fich-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #3b82f6;
+}
+
+.doc-titulo {
+  text-align: right;
+  align-self: center;
+}
+
+.doc-titulo h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1e3a8a;
+}
+
+.doc-titulo h2 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--fich-feature-pagos);
+}
+
+.doc-metadata {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #b45309;
+}
+
+/* ===== Faja de identificación (sin cajas por dato) ===== */
+.doc-ident-faja {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  background: #f8fafc;
+  border: 1px solid #dbe1ea;
+  border-left: 4px solid #1e3a8a;
+  border-radius: 10px;
+  padding: 9px 14px;
+}
+
+.doc-ident-faja-sec {
+  margin-top: 6px;
+  border-left-color: #94a3b8;
+  background: #fcfdfe;
+  font-size: 0.76rem;
+  color: #475569;
+}
+
+.doc-ident-faja-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.doc-ident-faja-main .if-value {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e3a8a;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.if-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.ident-faja-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.if-value {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+.if-value strong {
+  color: #1e3a8a;
+}
+
+.if-sep {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.if-sec-item {
+  font-size: 0.76rem;
+  color: #475569;
+}
+
+/* ===== Resumen ===== */
+.doc-resumen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.resumen-card {
+  border-radius: 12px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.rc-num {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
+}
+
+.rc-num.ok { color: #15803d; }
+.rc-num.bad { color: #b91c1c; }
+.rc-num.ele { color: #1e3a8a; }
+
+.rc-label {
+  font-size: 0.7rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ===== Hojas por carrera ===== */
+.career-sheet {
+  margin-top: 26px;
+}
+
+.modalidad-sheet {
+  margin-top: 8px;
+}
+
+.career-sheet .sheet-head,
+.modalidad-sheet > .sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: linear-gradient(90deg, #eef2ff 0%, #f8fafc 70%, transparent);
+  border: 1px solid #dbe1ea;
+  border-left: 5px solid #1e3a8a;
+  border-radius: 12px;
+  position: relative;
+}
+
+.modalidad-sheet > .sheet-head {
+  border-left-color: #334155;
+  background: linear-gradient(90deg, #eef2f7 0%, #f8fafc 60%, transparent);
+}
+
+.modalidad-sheet > .sheet-head.ec {
+  border-left-color: #047857;
+  background: linear-gradient(90deg, #f0fdf4 0%, #f8fafc 60%, transparent);
+}
+
+.career-sheet .sheet-head::after,
+.modalidad-sheet > .sheet-head::after {
+  content: 'FICH';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #cbd5e1;
+}
+
+.career-sheet .sheet-num,
+.modalidad-sheet > .sheet-head .sheet-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #1e3a8a;
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.modalidad-sheet > .sheet-head.ec .sheet-num {
+  background: #047857;
+}
+
+.modalidad-sheet > .sheet-head:not(.ec) .sheet-num {
+  background: #334155;
+}
+
+.sheet-num mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+}
+
+.sheet-title h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sheet-sub {
+  font-size: 0.76rem;
+  color: #64748b;
+}
+
+.carrera-head {
+  margin-top: 14px;
+}
+
+/* Cabecera completa repetida por sección (visible solo al imprimir) */
+.print-section-header {
+  display: none;
+}
+
+/* Mensaje cuando una sección del final no tiene alumnos que cumplan (solo pantalla) */
+.no-cumplen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+/* ===== Tablas ===== */
+.matriz-scroll {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8rem;
+  margin-top: 10px;
+  border: 1px solid #dbe1ea;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.doc-table th,
+.doc-table td {
+  border-right: 1px solid #edf0f5;
+  border-bottom: 1px solid #e8ecf2;
+  padding: 7px 9px;
+  text-align: left;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.doc-table th:last-child,
+.doc-table td:last-child {
+  border-right: none;
+}
+
+.doc-table thead th {
+  background: linear-gradient(180deg, #1e3a8a, #1e3a8a);
+  color: white;
+  font-weight: 700;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid #17266b;
+}
+
+.doc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.doc-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.doc-table tbody tr:hover td {
+  background: #eef2ff;
+}
+
+.matriz .head-a th {
+  text-align: center;
+  background: #1e3a8a;
+}
+
+.matriz .head-b th {
+  font-weight: 600;
+  font-size: 0.68rem;
+  text-transform: none;
+  letter-spacing: 0;
+  background: #eef2ff;
+  color: #1e3a8a;
+}
+
+.col-alumno { min-width: 200px; }
+.col-ci { min-width: 90px; white-space: nowrap; text-align: center !important; }
+.th-n { width: 34px; text-align: center !important; }
+.col-sigla { text-align: center; min-width: 52px; }
+.col-mod { text-align: center; width: 100px; }
+.col-prom { width: 62px; text-align: center !important; font-weight: 700; background: #eef2ff !important; }
+.col-estado { width: 130px; text-align: center !important; }
+
+.nota-cell {
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nota-cell.sin-nota {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.nota-cell.nota-reprobada {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+tr.reprobado td {
+  background: #fef2f2 !important;
+}
+
+tr.row-retirado td {
+  background: #f1f5f9 !important;
+  color: #64748b;
+  font-style: italic;
+}
+
+tr.row-retirado .nota-cell {
+  color: #94a3b8;
+}
+
+.retirado-tag {
+  display: inline-block;
+  margin-right: 6px;
+  background: #e2e8f0;
+  color: #475569;
+  border-radius: 10px;
+  padding: 0 7px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.03em;
+  vertical-align: middle;
+}
+
+/* ===== Chips de Estado del alumno ===== */
+.est-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  max-width: 172px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.est-chip.est-completo {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.est-chip.est-pendiente {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.est-chip.est-reprobado {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.est-chip.est-pagos {
+  background: #e0f2fe;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.est-chip.est-previo {
+  background: #ede9fe;
+  color: #6d28d9;
+  border: 1px solid #ddd6fe;
+}
+
+.est-chip.est-retirado {
+  background: #f1f5f9;
+  color: #64748b;
+  border: 1px solid #e2e8f0;
+}
+
+.est-chip.est-otro {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+}
+
+.sheet-leyenda {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.sheet-leyenda h4 {
+  margin: 0 0 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+.leyenda-lista {
+  margin: 0;
+  padding-left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.leyenda-lista li {
+  margin: 0;
+}
+
+.sheet-leyenda strong {
+  color: #334155;
+}
+
+/* ===== Acento del documento oficial (verde) ===== */
+.print-area.official {
+  border-color: #a7f3d0;
+}
+
+.print-area.official .sheet-head {
+  border-left-color: #15803d;
+  background: linear-gradient(90deg, #f0fdf4 0%, #f8fafc 70%, transparent);
+}
+
+.print-area.official .sheet-head::after {
+  color: #bbf7d0;
+}
+
+.print-area.official .matriz .col-prom {
+  background: #dcfce7 !important;
+  color: #15803d;
+}
+
+/* ===== Certificados ===== */
+.cert-seccion {
+  margin-top: 26px;
+}
+
+.cert-hint {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.col-acciones {
+  min-width: 180px;
+  text-align: center !important;
+}
+
+.cert-acciones {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.cert-acciones button {
+  min-width: 0;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0 8px;
+}
+
+.cert-acciones .mat-mdc-button-base {
+  height: 30px;
+}
+
+.cert-acciones mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
+.cert-batch {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ===== Pie de documento ===== */
+.doc-footer {
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 2px solid #1e3a8a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.foot-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.foot-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+}
+
+.foot-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.74rem;
+}
+
+.foot-text strong {
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.foot-text span {
+  color: #64748b;
+}
+
+.foot-gen {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #64748b;
+  text-align: right;
+}
+
+@media print {
+  @page {
+    size: Letter landscape;
+    margin: 0;
+  }
+
+  .career-sheet {
+    break-before: page;
+  }
+
+  .career-sheet.first {
+    break-before: auto;
+  }
+
+  .screen-top {
+    display: none !important;
+  }
+
+  .print-section-header {
+    display: block;
+  }
+
+  .no-cumplen {
+    display: none !important;
+  }
+
+  .cert-seccion {
+    break-before: page;
+  }
+
+  .cert-acciones,
+  .cert-batch {
+    display: none !important;
+  }
+
+  .doc-footer {
+    break-inside: avoid;
+  }
+
+  .carrera-head {
+    margin-top: 4px;
+  }
+
+  .modalidad-sheet {
+    margin-top: 0;
+  }
+
+  .matriz-scroll {
+    overflow: visible;
+    break-inside: auto;
+  }
+
+  .doc-table thead {
+    display: table-header-group;
+  }
+
+  .doc-table tr {
+    break-inside: avoid;
+  }
+}
