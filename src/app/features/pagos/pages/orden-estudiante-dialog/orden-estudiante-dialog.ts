@@ -8,7 +8,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OrdenPagoService } from '../../services/orden-pago.service';
 import { OrdenPagoResponse } from '../../models/orden-pago.model';
-import { PrintOrdenPagoComponent } from '../../imprimibles/orden-pago/print-orden-pago';
+import { PrintOrdenPagoComponent } from '../../../imprimibles/orden-pago/print-orden-pago';
 
 export interface OrdenEstudianteData {
   idDetalleProgramaAlumno: number;

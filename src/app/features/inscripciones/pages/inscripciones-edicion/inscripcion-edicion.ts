@@ -22,7 +22,7 @@ import { NavigationBackService } from '../../../../core/navigation/navigation-ba
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
-import { PrintListaComponent } from '../../imprimibles/lista-inscritos/print-lista';
+import { PrintListaComponent } from '../../../imprimibles/lista-inscritos/print-lista';
 
 @Component({
   selector: 'app-inscripciones-edicion',

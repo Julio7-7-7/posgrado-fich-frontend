@@ -21,7 +21,7 @@ import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
-import { PrintMatrizDocComponent } from '../../imprimibles/matriz-documentacion/print-matriz-doc';
+import { PrintMatrizDocComponent } from '../../../imprimibles/matriz-documentacion/print-matriz-doc';
 
 export interface GrupoModalidad {
   id_modalidad: number;

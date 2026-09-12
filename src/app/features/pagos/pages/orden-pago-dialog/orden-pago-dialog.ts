@@ -16,7 +16,7 @@ import { OrdenPagoService } from '../../services/orden-pago.service';
 import { AlumnoPagosMatrix, ModuloPagosInfo } from '../../models/pago.model';
 import { OrdenPagoItem, OrdenPagoResponse } from '../../models/orden-pago.model';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
-import { PrintOrdenPagoComponent } from '../../imprimibles/orden-pago/print-orden-pago';
+import { PrintOrdenPagoComponent } from '../../../imprimibles/orden-pago/print-orden-pago';
 
 export interface OrdenPagoDialogData {
   alumno: AlumnoPagosMatrix;

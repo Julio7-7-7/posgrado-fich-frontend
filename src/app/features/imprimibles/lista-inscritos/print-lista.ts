@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
+import { InscripcionEdicionItem } from '../../inscripciones/models/inscripcion-edicion.model';
 
 @Component({
   selector: 'app-print-lista',

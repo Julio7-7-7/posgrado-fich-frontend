@@ -467,7 +467,7 @@
 
 /* ===== Impresión: matriz de documentación =====
    El documento (encabezado, @page landscape) vive en
-   features/documentacion/imprimibles/matriz-documentacion/print-matriz-doc.css */
+   features/imprimibles/matriz-documentacion/print-matriz-doc.css */
 .matriz-print-area {
   display: none;
 }

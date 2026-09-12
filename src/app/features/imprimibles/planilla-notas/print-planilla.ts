@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
-import { AlumnoNotas, NotaResponse, ModuloNotaResumen } from '../../models/nota.model';
+import { EdicionContextoComponent } from '../../../shared/components/edicion-contexto/edicion-contexto';
+import { AlumnoNotas, NotaResponse, ModuloNotaResumen } from '../../notas/models/nota.model';
 
 @Component({
   selector: 'app-print-planilla',
