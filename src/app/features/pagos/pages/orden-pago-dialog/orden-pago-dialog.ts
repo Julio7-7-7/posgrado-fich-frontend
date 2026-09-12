@@ -16,7 +16,7 @@ import { OrdenPagoService } from '../../services/orden-pago.service';
 import { AlumnoPagosMatrix, ModuloPagosInfo } from '../../models/pago.model';
 import { OrdenPagoItem, OrdenPagoResponse } from '../../models/orden-pago.model';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
-import { LOGO_UAGRM, LOGO_UPGC } from '../../../../core/utils/imagenes';
+import { PrintOrdenPagoComponent } from '../../imprimibles/orden-pago/print-orden-pago';
 
 export interface OrdenPagoDialogData {
   alumno: AlumnoPagosMatrix;
@@ -49,7 +49,7 @@ const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
     MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatDatepickerModule,
-    MatSnackBarModule, UploadBoxComponent,
+    MatSnackBarModule, UploadBoxComponent, PrintOrdenPagoComponent,
   ],
   templateUrl: './orden-pago-dialog.html',
   styleUrl: './orden-pago-dialog.css',
@@ -283,32 +283,6 @@ export class OrdenPagoDialog {
 
   imprimir(): void {
     window.print();
-  }
-
-  readonly LOGO_UAGRM = LOGO_UAGRM;
-  readonly LOGO_UPGC = LOGO_UPGC;
-
-  alumnoNombre(ord: OrdenPagoResponse): string {
-    if (!ord.alumno) return '—';
-    return [ord.alumno.apellido, ord.alumno.nombre].filter(Boolean).join(' ');
-  }
-
-  registroOci(ord: OrdenPagoResponse): string {
-    if (!ord.alumno) return '—';
-    return ord.alumno.numero_registro || ord.alumno.ci || '—';
-  }
-
-  conceptoResumen(ord: OrdenPagoResponse): string {
-    if (!ord.items || ord.items.length === 0) return '—';
-    return ord.items.map(i => `${i.concepto}: Bs ${this.fmt(i.monto)}`).join(' · ');
-  }
-
-  fechaPorExtenso(iso: string): string {
-    if (!iso) return '—';
-    const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
-    const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
-      'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    return `${d.getDate()} del mes ${meses[d.getMonth()]} del año ${d.getFullYear()}`;
   }
 
   fmt(n: number): string {
