@@ -1,0 +1,111 @@
+/* ─── Lista de inscritos ───
+   Imprimible feature-based. Sobrescribe el @page landscape global con su
+   orientación vertical (Letter portrait, margen 12mm): como styles.css se
+   inyecta antes que el CSS del componente, la regla @page de aquí gana.
+   viewEncapsulation: None para que @page y el documento sean globales. */
+
+@page {
+  size: Letter portrait;
+  margin: 12mm;
+}
+
+app-print-lista {
+  display: block;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #111827;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+app-print-lista .l-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 3px double #1e3a8a;
+}
+
+app-print-lista .l-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3a8a, #15803d);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  flex: 0 0 auto;
+}
+
+app-print-lista .l-text { display: flex; flex-direction: column; }
+
+app-print-lista .l-institucion {
+  font-size: 13pt;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+app-print-lista .l-facultad {
+  font-size: 8.5pt;
+  color: #374151;
+}
+
+app-print-lista .l-titulo { margin-bottom: 12px; }
+
+app-print-lista .l-titulo h2 {
+  margin: 0 0 4px;
+  font-size: 12pt;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1e3a8a;
+}
+
+app-print-lista .l-contexto {
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: #111827;
+}
+
+app-print-lista .l-fecha {
+  font-size: 8pt;
+  color: #374151;
+}
+
+app-print-lista .l-tabla-wrap { border: 1px solid #1e3a8a; }
+
+app-print-lista .l-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+}
+
+app-print-lista .l-tabla th {
+  text-align: left;
+  padding: 5px 8px;
+  background: #1e3a8a;
+  color: #fff;
+  font-weight: 700;
+}
+
+app-print-lista .l-tabla td {
+  padding: 4px 8px;
+  border-top: 1px solid #cbd5e1;
+}
+
+app-print-lista .l-tabla tbody tr:nth-child(even) td { background: #f1f5f9; }
+
+app-print-lista .l-col-n {
+  width: 28px;
+  text-align: center;
+}
+
+app-print-lista .l-footer {
+  margin-top: 10px;
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: #111827;
+}

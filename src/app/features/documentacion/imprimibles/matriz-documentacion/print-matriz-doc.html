@@ -1,0 +1,44 @@
+<div class="l-head">
+  <div class="l-logo">FICH</div>
+  <div class="l-nombres">
+    <div class="l-institucion">UNIDAD DE POSTGRADO CHACO</div>
+    <div class="l-facultad">Facultad Integral del Chaco — UAGRM</div>
+  </div>
+</div>
+<div class="l-titulo">
+  <h2>MATRIZ DE DOCUMENTACIÓN</h2>
+  <div class="l-contexto">{{ contexto() }}</div>
+  <div class="l-fecha">Fecha: {{ fecha() }}</div>
+</div>
+@for (grupo of grupos(); track grupo.id_modalidad) {
+  <div class="dm-grupo">
+    <div class="dm-grupo-head">{{ grupo.nombre }} · {{ grupo.postulantes.length }} alumno{{ grupo.postulantes.length !== 1 ? 's' : '' }}</div>
+    <table class="dm-tabla">
+      <thead>
+        <tr>
+          <th class="dm-col-n">#</th>
+          <th class="dm-col-alumno">Alumno</th>
+          <th class="dm-col-estado">Estado</th>
+          @for (req of grupo.requisitos; track req.id) {
+            <th class="dm-col-doc">{{ req.nombre }}</th>
+          }
+          <th class="dm-col-prog">Prog</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of grupo.postulantes; track p.id_detalle_programa_alumno; let i = $index) {
+          <tr>
+            <td class="dm-col-n">{{ i + 1 }}</td>
+            <td class="dm-col-alumno">{{ nombrePostulante(p) }}</td>
+            <td class="dm-col-estado">{{ estadoLabel(p.estado) }}</td>
+            @for (req of grupo.requisitos; track req.id) {
+              <td class="dm-col-doc">{{ cellSimbolo(getCeldaEstado(p, req.id)) }}</td>
+            }
+            <td class="dm-col-prog">{{ p.docs_completados }}/{{ p.docs_total }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+<div class="l-footer">Total: {{ total() }} postulante{{ total() !== 1 ? 's' : '' }}</div>

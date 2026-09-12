@@ -212,111 +212,11 @@
   }
 
   <div class="print-area notas-print-area">
-    <div class="print-head">
-      <div class="print-logo">FICH</div>
-      <div class="print-head-txt">
-        <div class="print-institucion">Unidad de Postgrado Chaco</div>
-        <div class="print-sub">Facultad Integral del Chaco</div>
-      </div>
-    </div>
-    <div class="print-titulo">Planilla de Calificaciones</div>
-    <div class="print-numero">
-      <app-edicion-contexto [idEdicion]="idEdicion" />
-      <span class="np-meta">{{ modulos().length }} módulos · {{ activos().length }} alumnos — {{ retirados().length }} retirado(s)</span>
-    </div>
-    <div class="np-leyenda">
-      <span class="np-chip np-chip-ok">✓ módulo pagado</span>
-      <span class="np-chip np-chip-no">✗ módulo sin pagar</span>
-    </div>
-    <table class="print-tabla np-tabla">
-      <thead>
-        <tr>
-          <th rowspan="2" class="np-alumno">Alumno</th>
-          @for (m of modulos(); track m.id_detalle_programa_modulo) {
-            <th class="np-mod" [matTooltip]="'Módulo ' + m.orden + ' — ' + m.nombre">M{{ m.orden }}</th>
-          }
-          <th rowspan="2" class="np-prom">Prom</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (a of activos(); track a.id_detalle_programa_alumno) {
-          <tr class="np-fila-nota">
-            <td rowspan="2" class="np-alumno">
-              <div class="np-alumno-id">
-                <span class="np-alumno-avatar">{{ inicialesAlumno(a) }}</span>
-                <div class="np-alumno-txt">
-                  <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
-                  <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
-                </div>
-              </div>
-            </td>
-            @for (m of modulos(); track m.id_detalle_programa_modulo) {
-              <td class="np-nota">{{ notaValor(a, m.id_detalle_programa_modulo) ?? '—' }}</td>
-            }
-            <td rowspan="2" class="np-prom">{{ promedioValor(a) ?? '—' }}</td>
-          </tr>
-          <tr class="np-fila-pago">
-            @for (m of modulos(); track m.id_detalle_programa_modulo) {
-              <td class="np-pago">
-                @if (pagoModulo(a, m.id_detalle_programa_modulo)) {
-                  <span class="np-pago-ok">✓</span>
-                } @else {
-                  <span class="np-pago-no">✗</span>
-                }
-              </td>
-            }
-          </tr>
-        }
-      </tbody>
-    </table>
-
-    @if (retirados().length > 0) {
-      <div class="print-sec-titulo">Alumnos retirados ({{ retirados().length }})</div>
-      <table class="print-tabla np-tabla">
-        <thead>
-          <tr>
-            <th rowspan="2" class="np-alumno">Alumno</th>
-            @for (m of modulos(); track m.id_detalle_programa_modulo) {
-              <th class="np-mod" [matTooltip]="'Módulo ' + m.orden + ' — ' + m.nombre">M{{ m.orden }}</th>
-            }
-            <th rowspan="2" class="np-prom">Prom</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (a of retirados(); track a.id_detalle_programa_alumno) {
-            <tr class="np-fila-nota np-fila-retirado">
-              <td rowspan="2" class="np-alumno">
-                <div class="np-alumno-id">
-                  <span class="np-alumno-avatar">{{ inicialesAlumno(a) }}</span>
-                  <div class="np-alumno-txt">
-                    <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
-                    <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
-                  </div>
-                </div>
-              </td>
-              @for (m of modulos(); track m.id_detalle_programa_modulo) {
-                <td class="np-nota">{{ notaValor(a, m.id_detalle_programa_modulo) ?? '—' }}</td>
-              }
-              <td rowspan="2" class="np-prom">{{ promedioValor(a) ?? '—' }}</td>
-            </tr>
-            <tr class="np-fila-pago np-fila-retirado">
-              @for (m of modulos(); track m.id_detalle_programa_modulo) {
-                <td class="np-pago">
-                  @if (pagoModulo(a, m.id_detalle_programa_modulo)) {
-                    <span class="np-pago-ok">✓</span>
-                  } @else {
-                    <span class="np-pago-no">✗</span>
-                  }
-                </td>
-              }
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-
-    <div class="np-footer">
-      <span>Generado el {{ fechaHoy() }}</span>
-    </div>
+    <app-print-planilla
+      [idEdicion]="idEdicion"
+      [modulos]="modulos()"
+      [activos]="activos()"
+      [retirados]="retirados()"
+      [fecha]="fechaHoy()" />
   </div>
 </div>

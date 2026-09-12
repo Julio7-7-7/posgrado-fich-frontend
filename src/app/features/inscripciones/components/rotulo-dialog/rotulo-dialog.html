@@ -68,23 +68,5 @@
 </div>
 
 <div class="print-area rotulos-print-area">
-  @for (pagina of paginas(); track $index; let i = $index) {
-    <div class="rotulo-pagina" [class.primera]="i === 0">
-      @for (item of pagina; track item.id_detalle_programa_alumno) {
-        <div class="rotulo">
-          <div class="rotulo-izq">
-            <img [src]="logoUpgc" class="rotulo-logo-img" alt="Unidad de Postgrado Chaco">
-          </div>
-          <div class="rotulo-centro">
-            <div class="rotulo-unidad">Unidad de Postgrado Chaco</div>
-            <div class="rotulo-nombre">{{ nombreCompleto(item.alumno) }}</div>
-            <div class="rotulo-meta">{{ contexto() }}</div>
-          </div>
-          <div class="rotulo-der">
-            <div class="rotulo-avatar">{{ inicialesNombre(item.alumno) }}</div>
-          </div>
-        </div>
-      }
-    </div>
-  }
+  <app-print-rotulo [items]="itemsSeleccionados()" [contexto]="contexto()" />
 </div>

@@ -1,0 +1,117 @@
+/* ─── Matriz de documentación ───
+   Imprimible feature-based. Hereda el @page landscape global (margen 12mm
+   propio); la regla @page de aquí sobrescribe el landscape por defecto de
+   styles.css porque este CSS se inyecta después. viewEncapsulation: None
+   para que @page y el documento sean globales. */
+
+@page {
+  size: Letter landscape;
+  margin: 12mm;
+}
+
+app-print-matriz-doc {
+  display: block;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #111827;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+app-print-matriz-doc .l-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 3px double #1e3a8a;
+}
+
+app-print-matriz-doc .l-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3a8a, #15803d);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  flex: 0 0 auto;
+}
+
+app-print-matriz-doc .l-nombres { display: flex; flex-direction: column; }
+
+app-print-matriz-doc .l-institucion {
+  font-size: 13pt;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+app-print-matriz-doc .l-facultad {
+  font-size: 8.5pt;
+  color: #374151;
+}
+
+app-print-matriz-doc .l-titulo { margin-bottom: 12px; }
+
+app-print-matriz-doc .l-titulo h2 {
+  margin: 0 0 4px;
+  font-size: 12pt;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1e3a8a;
+}
+
+app-print-matriz-doc .l-contexto {
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: #111827;
+}
+
+app-print-matriz-doc .l-fecha {
+  font-size: 8pt;
+  color: #374151;
+}
+
+app-print-matriz-doc .dm-grupo { margin-bottom: 14px; break-inside: avoid; }
+
+app-print-matriz-doc .dm-grupo-head {
+  font-size: 10pt;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 4px;
+}
+
+app-print-matriz-doc .dm-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+}
+
+app-print-matriz-doc .dm-tabla th {
+  text-align: left;
+  padding: 5px 8px;
+  background: #1e3a8a;
+  color: #fff;
+  font-weight: 700;
+}
+
+app-print-matriz-doc .dm-tabla td {
+  padding: 4px 8px;
+  border-top: 1px solid #cbd5e1;
+}
+
+app-print-matriz-doc .dm-tabla tbody tr:nth-child(even) td { background: #f1f5f9; }
+
+app-print-matriz-doc .dm-col-n { width: 28px; text-align: center; }
+app-print-matriz-doc .dm-col-doc { text-align: center; }
+app-print-matriz-doc .dm-col-prog { width: 44px; text-align: center; }
+
+app-print-matriz-doc .l-footer {
+  margin-top: 10px;
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: #111827;
+}
