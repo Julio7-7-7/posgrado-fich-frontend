@@ -53,6 +53,8 @@ export interface TransaccionTranscript {
   anulado_fecha: string | null;
   anulado_por: string | null;
   creado_por: string | null;
+  cobrado_por_id_usuario: number | null;
+  cobrado_por: string | null;
   asignaciones: {
     id_pago: number;
     id_detalle_programa_modulo: number | null;

@@ -40,8 +40,8 @@ h2[mat-dialog-title] mat-icon {
 }
 
 mat-dialog-content {
-  min-width: 520px;
-  max-height: 60vh;
+  min-width: 680px;
+  max-height: 64vh;
   overflow-y: auto;
 }
 
@@ -69,7 +69,7 @@ mat-dialog-content {
 .boleta {
   border: 1px solid var(--fich-border-light);
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 18px 20px;
   background: linear-gradient(180deg, #fbfefc, var(--fich-bg-subtle));
 }
 
@@ -233,6 +233,11 @@ mat-dialog-content {
 
 .meta-item.anulacion {
   color: var(--fich-est-truncado);
+}
+
+.meta-item.cobrado {
+  color: var(--fich-feature-pagos);
+  font-weight: 700;
 }
 
 .motivo {

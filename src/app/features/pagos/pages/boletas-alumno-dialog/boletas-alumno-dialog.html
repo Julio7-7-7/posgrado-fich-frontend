@@ -138,6 +138,11 @@
                 <mat-icon>person</mat-icon> {{ t.creado_por }}
               </span>
             }
+            @if (t.estado === 'confirmado' && t.cobrado_por) {
+              <span class="meta-item cobrado" [matTooltip]="'Cobrado por ' + t.cobrado_por" [matTooltipPosition]="'above'">
+                <mat-icon>payments</mat-icon> Cobrado por {{ t.cobrado_por }}
+              </span>
+            }
             @if (t.estado === 'anulado') {
               <span class="meta-item anulacion" [matTooltip]="t.motivo_anulacion || ''">
                 <mat-icon>block</mat-icon>

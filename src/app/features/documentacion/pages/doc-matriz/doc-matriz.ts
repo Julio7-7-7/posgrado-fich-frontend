@@ -370,4 +370,9 @@ export class DocMatrizComponent implements OnInit {
   volver(): void {
     this.navBack.retornar(['/documentacion']);
   }
+
+  irAAprobacion(): void {
+    this.navBack.setReturn(this.router.url);
+    this.router.navigate(['/documentacion', this.idEdicion, 'aprobar']);
+  }
 }
