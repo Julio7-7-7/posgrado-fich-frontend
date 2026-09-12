@@ -69,6 +69,8 @@ export class TranscriptComponent implements OnInit {
     return t.inscripciones[t.inscripciones.length - 1];
   });
 
+  activoId = computed<number | null>(() => this.lastInscripcion()?.id_detalle_programa_alumno ?? null);
+
   tieneTrayectoria = computed(() => {
     const t = this.transcript();
     return t !== null && t.inscripciones.length > 1;
@@ -427,8 +429,13 @@ export class TranscriptComponent implements OnInit {
       incorporacion: 'Incorporación',
       transferencia: 'Transferencia',
       retiro: 'Retiro',
+      modificacion: 'Modificación',
     };
     return labels[tipo] || tipo;
+  }
+
+  esModificacion(tr: HistorialMovimiento): boolean {
+    return tr.tipo_movimiento === 'modificacion';
   }
 
   movimientoSelf(tr: HistorialMovimiento): boolean {

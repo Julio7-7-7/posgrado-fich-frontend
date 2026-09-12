@@ -1,0 +1,124 @@
+<div class="editar-dialog">
+  <div class="dialog-header">
+    <div class="dialog-title">
+      <mat-icon>edit_note</mat-icon>
+      <div>
+        <h2>Corregir inscripción</h2>
+        <p>{{ data.item.alumno.apellido }} {{ data.item.alumno.nombre }} &middot; {{ data.item.alumno.ci }}</p>
+      </div>
+    </div>
+    <button mat-icon-button (click)="cerrar()" matTooltip="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="dialog-nota">
+    <mat-icon>history</mat-icon>
+    <span>
+      La corrección queda <strong>registrada en el historial</strong> con tu usuario,
+      la fecha y un motivo, como respaldo documental.
+    </span>
+  </div>
+
+  @if (isLoading()) {
+    <div class="dialog-loading">
+      <mat-spinner diameter="32"></mat-spinner>
+      <span>Cargando inscripci&oacute;n...</span>
+    </div>
+  } @else if (detalle(); as d) {
+    <div class="dialog-actual">
+      <span class="act-label">Situaci&oacute;n actual</span>
+      <div class="act-chips">
+        <span class="act-chip"><mat-icon>school</mat-icon>{{ d.modalidad_academica.nombre_modalidad }}</span>
+        <span class="act-chip"><mat-icon>workspace_premium</mat-icon>{{ d.tipo_descuento ? d.tipo_descuento.nombre + ' (' + d.tipo_descuento.porcentaje + '%)' : 'Sin beca' }}</span>
+        <span class="act-chip"><mat-icon>start</mat-icon>M&oacute;dulo {{ form.modulo_inicio }}</span>
+        <span class="act-chip"><mat-icon>flag</mat-icon>{{ data.item.carrera || 'Sin carrera' }}</span>
+      </div>
+    </div>
+
+    <div class="dialog-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Modalidad acad&eacute;mica</mat-label>
+        <mat-icon matPrefix>school</mat-icon>
+        <mat-select [(ngModel)]="form.id_modalidad_academica" name="modalidad">
+          @for (m of modalidades(); track m.id_modalidad_academica) {
+            <mat-option [value]="m.id_modalidad_academica">{{ m.nombre_modalidad }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Carrera</mat-label>
+        <mat-icon matPrefix>account_balance</mat-icon>
+        <mat-select [(ngModel)]="form.id_carrera" name="carrera">
+          <mat-option [value]="null">Sin carrera</mat-option>
+          @for (c of carreras(); track c.id_carrera) {
+            <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Beca / descuento</mat-label>
+        <mat-icon matPrefix>card_giftcard</mat-icon>
+        <mat-select [(ngModel)]="form.id_tipo_descuento" name="descuento">
+          <mat-option [value]="null">Sin beca</mat-option>
+          @for (t of descuentos(); track t.id_tipo_descuento) {
+            <mat-option [value]="t.id_tipo_descuento">{{ t.nombre }} ({{ t.porcentaje }}%)</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col-small">
+        <mat-label>M&oacute;dulo de inicio</mat-label>
+        <mat-icon matPrefix>start</mat-icon>
+        <input matInput type="number" min="1" [(ngModel)]="form.modulo_inicio" name="modulo_inicio" />
+      </mat-form-field>
+
+      @if (estadoOptions().length > 0) {
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <mat-icon matPrefix>flag</mat-icon>
+          <mat-select [(ngModel)]="form.estado" name="estado">
+            @for (e of estadoOptions(); track e.codigo) {
+              <mat-option [value]="e.codigo">{{ e.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline" class="col-full">
+        <mat-label>Motivo de la correcci&oacute;n (obligatorio)</mat-label>
+        <mat-icon matPrefix>description</mat-icon>
+        <textarea matInput rows="2" required [(ngModel)]="form.motivo" name="motivo"
+                  placeholder="P. ej.: el alumno eligió la beca equivocada al inscribirse y lo vio al recibir su primera boleta"></textarea>
+        @if (form.motivo.trim().length === 0) {
+          <mat-hint class="motivo-requerido">El motivo queda registrado con tu usuario para auditor&iacute;a.</mat-hint>
+        }
+      </mat-form-field>
+    </div>
+
+    <p class="dialog-hint">
+      Se puede corregir en estado <strong>postulante, observado o inscrito</strong>, siempre que la inscripci&oacute;n
+      no tenga pagos confirmados. El <strong>motivo es obligatorio</strong> y queda en el historial con tu usuario.
+      Si la beca o la modalidad cambian, se recalculan requisitos y descuento autom&aacute;ticamente.
+    </p>
+
+    <div class="dialog-actions">
+      <button mat-stroked-button (click)="cerrar()">Cancelar</button>
+      <button mat-flat-button class="btn-guardar" [disabled]="!puedeGuardar() || guardando()" (click)="guardar()">
+        @if (guardando()) {
+          <ng-container>
+            <mat-spinner diameter="16"></mat-spinner>
+            Guardando...
+          </ng-container>
+        } @else {
+          <ng-container>
+            <mat-icon>save</mat-icon>
+            Guardar correcci&oacute;n
+          </ng-container>
+        }
+      </button>
+    </div>
+  }
+</div>

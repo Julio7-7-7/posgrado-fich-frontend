@@ -16,132 +16,8 @@
       <mat-spinner diameter="40"></mat-spinner>
       <span>Cargando transcript...</span>
     </div>
-    } @else if (transcript(); as t) {
+  } @else if (transcript(); as t) {
     @let sit = situacion();
-
-    @if (t.inscripciones.length > 1) {
-      <div class="inscripcion-selector">
-        <mat-icon>swap_horiz</mat-icon>
-        <span class="selector-label">Ver inscripci&oacute;n:</span>
-        <mat-select [value]="selectedDpaId() ?? t.inscripciones[t.inscripciones.length - 1].id_detalle_programa_alumno"
-                    (selectionChange)="seleccionarInscripcion($event.value)"
-                    class="selector-inline">
-          @for (ins of t.inscripciones; track ins.id_detalle_programa_alumno) {
-            <mat-option [value]="ins.id_detalle_programa_alumno">
-              {{ ins.programa_nombre }} &middot; Ed. {{ ins.edicion_numero }} ({{ semestreLabel(ins.edicion_semestre) }} {{ ins.edicion_anio }}) &mdash; {{ estadoLabel(ins.estado) }}
-            </mat-option>
-          }
-        </mat-select>
-      </div>
-    }
-
-    <!-- ═══════════ HERO: panel del recorrido ═══════════ -->
-    <div class="hero-card">
-      <div class="hero-top">
-        <div class="hero-avatar">{{ inicialesTer(t.alumno_apellido, t.alumno_nombre) }}</div>
-        <div class="hero-info">
-          <h2>{{ formatearNombre(t.alumno_nombre, t.alumno_apellido) }}</h2>
-          <span class="ci-label">{{ t.alumno_ci || 'Sin CI' }}</span>
-        </div>
-        @if (lastInscripcion(); as insTop) {
-          <div class="hero-tags">
-            <span class="hero-edicion"><mat-icon>calendar_today</mat-icon> Ed. {{ insTop.edicion_numero }} &middot; {{ semestreLabel(insTop.edicion_semestre) }} {{ insTop.edicion_anio }}</span>
-            <span class="estado-pill" [class]="estadoClass(insTop.estado)">{{ estadoLabel(insTop.estado) }}</span>
-          </div>
-        }
-      </div>
-
-      @if (lastInscripcion(); as ins) {
-        <div class="hero-body">
-          <div class="hero-donut">
-            <span class="donut-label">Promedio</span>
-            @if (promedioInscripcion(); as prom) {
-              <div class="donut" [class]="notaClass(prom)" [style.background]="promRingBg(prom)">
-                <span class="donut-num">{{ round(prom) }}</span>
-              </div>
-              <span class="prom-clasif" [class]="notaClass(prom)">{{ promClasifLabel(prom) }}</span>
-            } @else {
-              <div class="donut donut-vacia"><span class="donut-num">&mdash;</span></div>
-              <span class="prom-clasif prom-clasif-vacia">Sin notas</span>
-            }
-          </div>
-
-          <div class="hero-ruta">
-            <div class="ruta-header">
-              <span class="ruta-label">Recorrido</span>
-              @if (tieneTrayectoria()) {
-                <span class="ruta-ediciones">
-                  @for (insE of t.inscripciones; track insE.id_detalle_programa_alumno; let last = $last) {
-                    <span class="ed-pill" [class.ed-actual]="last"
-                          [matTooltip]="'Ed. ' + insE.edicion_numero + ' · ' + semestreLabel(insE.edicion_semestre) + ' ' + insE.edicion_anio + ' — ' + estadoLabel(insE.estado)">
-                      Ed. {{ insE.edicion_numero }}
-                    </span>
-                    @if (last) {
-                      <mat-icon class="ed-arrow ed-arrow-down" matTooltip="Edición actual">south</mat-icon>
-                    } @else {
-                      <mat-icon class="ed-arrow">arrow_forward</mat-icon>
-                    }
-                  }
-                </span>
-              }
-            </div>
-            <div class="ruta-stage">
-              <div class="ruta-track">
-                <div class="ruta-fill" [style.width]="rutaFillPct(ins) + '%'"></div>
-              </div>
-              <div class="ruta-nodos" [style.gridTemplateColumns]="rutaCols(ins.modulos.length)">
-                @for (mod of ins.modulos; track mod.id_detalle_programa_modulo) {
-                  @let hcl = hitoClass(mod, ins);
-                  <div class="hito" [class]="hcl"
-                       [matTooltip]="cellTooltip(mod, ins)" matTooltipPosition="above">
-                    <span class="hito-num">{{ mod.modulo_orden }}</span>
-                    @if (mod.es_migrada && !aprobado(mod)) {
-                      <span class="hito-migdot" matTooltip="Migrado de Ed. {{ mod.edicion_origen_numero }}"></span>
-                    }
-                    @if (hcl === 'hito-curso') {
-                      <span class="hito-marker" matTooltip="Módulo en curso">Estás acá</span>
-                    }
-                  </div>
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="stats-head">
-          <span class="stats-label">Resumen</span>
-        </div>
-        <div class="hero-stats">
-          @for (s of stats(); track s.label) {
-            <div class="stat-tile" [class]="s.clase">
-              <span class="stat-icon"><mat-icon>{{ s.icono }}</mat-icon></span>
-              <div class="stat-texto">
-                <span class="stat-valor">{{ s.valor }}</span>
-                <span class="stat-label">{{ s.label }}</span>
-              </div>
-            </div>
-          }
-        </div>
-
-        <div class="hero-caption">
-          <mat-icon>{{ sit.icono }}</mat-icon>
-          <span class="hero-caption-text">
-            @for (p of sit.partes; track $index) {
-              <span [class.cap-num]="p.hi">{{ p.t }}</span>
-            }
-          </span>
-        </div>
-      } @else {
-        <div class="hero-caption hero-caption-solo">
-          <mat-icon>school</mat-icon>
-          <span class="hero-caption-text">
-            @for (p of sit.partes; track $index) {
-              <span [class.cap-num]="p.hi">{{ p.t }}</span>
-            }
-          </span>
-        </div>
-      }
-    </div>
 
     @if (t.inscripciones.length === 0) {
       <div class="empty-state">
@@ -150,28 +26,119 @@
         <p>Este alumno no tiene inscripciones registradas</p>
       </div>
     } @else {
-
-      <!-- ═══════════ TABLERO: los 6 módulos ═══════════ -->
       @if (lastInscripcion(); as ins) {
-        <div class="tablero">
-          <div class="tablero-header">
-            <div class="tablero-title">
-              <mat-icon>grid_view</mat-icon>
-              <div>
-                <h3>M&oacute;dulos del programa</h3>
-                <p>{{ ins.programa_nombre }} &middot; Ed. {{ ins.edicion_numero }} ({{ semestreLabel(ins.edicion_semestre) }} {{ ins.edicion_anio }})</p>
+        <!-- ═══════════ 1 · SITUACIÓN ═══════════ -->
+        <section class="card-block">
+          <div class="sec-head">
+            <span class="section-kicker">1 · Situaci&oacute;n</span>
+            <span class="section-guide">{{ ins.programa_nombre }} &middot; Ed. {{ ins.edicion_numero }} ({{ semestreLabel(ins.edicion_semestre) }} {{ ins.edicion_anio }})</span>
+            @if (promedioInscripcion(); as prom) {
+              <span class="promedio-general">
+                <mat-icon>bar_chart</mat-icon> Promedio: <b>{{ round(prom) }} · {{ promClasifLabel(prom) }}</b>
+              </span>
+            }
+            <span class="estado-pill" [class]="estadoClass(ins.estado)">{{ estadoLabel(ins.estado) }}</span>
+          </div>
+
+          <div class="situ-cuerpo">
+            <div class="hero-donut">
+              <span class="donut-label">Promedio</span>
+              @if (promedioInscripcion(); as prom) {
+                <div class="donut" [class]="notaClass(prom)" [style.background]="promRingBg(prom)">
+                  <span class="donut-num">{{ round(prom) }}</span>
+                </div>
+                <span class="prom-clasif" [class]="notaClass(prom)">{{ promClasifLabel(prom) }}</span>
+              } @else {
+                <div class="donut donut-vacia"><span class="donut-num">&mdash;</span></div>
+                <span class="prom-clasif prom-clasif-vacia">Sin notas</span>
+              }
+            </div>
+
+            <div class="situ-info">
+              <div class="hero-caption hero-caption-solo">
+                <mat-icon>{{ sit.icono }}</mat-icon>
+                <span class="hero-caption-text">
+                  @for (p of sit.partes; track $index) {
+                    <span [class.cap-num]="p.hi">{{ p.t }}</span>
+                  }
+                </span>
+              </div>
+
+              <div class="hero-top">
+                <div class="hero-avatar">{{ inicialesTer(t.alumno_apellido, t.alumno_nombre) }}</div>
+                <div class="hero-info">
+                  <h2>{{ formatearNombre(t.alumno_nombre, t.alumno_apellido) }}</h2>
+                  <span class="ci-label">{{ t.alumno_ci || 'Sin CI' }}</span>
+                </div>
               </div>
             </div>
-            <div class="tablero-right">
-              @if (migradasInfo(); as mig) {
-                <span class="tablero-chip mig-chip"
-                      [matTooltip]="'Módulos aprobados en la Ed. ' + mig.de + ' que se suman a esta edición'">
-                  <mat-icon>swap_horiz</mat-icon>
-                  {{ mig.cuantas }} migrado{{ mig.cuantas === 1 ? '' : 's' }} de Ed. {{ mig.de }}
-                </span>
-              }
-              <span class="prog-label">{{ progLabel(ins) }}</span>
+          </div>
+        </section>
+
+        <!-- ═══════════ 2 · TRAYECTORIA ═══════════ -->
+        @if (t.inscripciones.length > 1) {
+          <section class="card-block">
+            <div class="sec-head">
+              <span class="section-kicker">2 · Trayectoria</span>
+              <span class="section-guide">Ediciones en orden; toc&aacute; una para verla en detalle</span>
             </div>
+            <div class="tray-chips">
+              @for (insT of t.inscripciones; track insT.id_detalle_programa_alumno; let last = $last) {
+                <button type="button" class="tray-chip"
+                        [class.active]="
+                          (selectedDpaId() ?? null) === insT.id_detalle_programa_alumno ||
+                          (selectedDpaId() === null && last)"
+                        (click)="seleccionarInscripcion(insT.id_detalle_programa_alumno)"
+                        [matTooltip]="'Ver la ' + insT.programa_nombre + ' · Ed. ' + insT.edicion_numero">
+                  <span class="tray-ed">Ed. {{ insT.edicion_numero }}</span>
+                  <span class="tray-periodo">{{ semestreLabel(insT.edicion_semestre) }} {{ insT.edicion_anio }}</span>
+                  <span class="tray-estado">{{ estadoLabel(insT.estado) }}</span>
+                </button>
+                @if (!last) {
+                  <mat-icon class="tray-sep">arrow_forward</mat-icon>
+                }
+              }
+            </div>
+          </section>
+        }
+
+        <!-- ═══════════ 3 · RESULTADOS ═══════════ -->
+        <section class="card-block">
+          <div class="sec-head">
+            <span class="section-kicker">3 · Resultados</span>
+            <span class="section-guide">Resumen de la edici&oacute;n seleccionada</span>
+          </div>
+          <div class="hero-stats">
+            @for (s of stats(); track s.label) {
+              <div class="stat-tile" [class]="s.clase">
+                <span class="stat-icon"><mat-icon>{{ s.icono }}</mat-icon></span>
+                <div class="stat-texto">
+                  <span class="stat-valor">{{ s.valor }}</span>
+                  <span class="stat-label">{{ s.label }}</span>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="prog-row">
+            <div class="prog-track">
+              <div class="prog-fill" [style.width]="progPct(ins) + '%'"></div>
+            </div>
+            <span class="prog-label">{{ progLabel(ins) }}</span>
+          </div>
+        </section>
+
+        <!-- ═══════════ 4 · MÓDULOS ═══════════ -->
+        <section class="card-block">
+          <div class="sec-head">
+            <span class="section-kicker">4 · M&oacute;dulos</span>
+            <span class="section-guide">{{ ins.programa_nombre }} &middot; Ed. {{ ins.edicion_numero }}</span>
+            @if (migradasInfo(); as mig) {
+              <span class="tablero-chip mig-chip"
+                    [matTooltip]="'Módulos aprobados en la Ed. ' + mig.de + ' que se suman a esta edición'">
+                <mat-icon>swap_horiz</mat-icon>
+                {{ mig.cuantas }} migrado{{ mig.cuantas === 1 ? '' : 's' }} de Ed. {{ mig.de }}
+              </span>
+            }
           </div>
 
           <div class="mod-grid">
@@ -198,43 +165,40 @@
             }
           </div>
 
-          <div class="prog-row">
-            <div class="prog-track">
-              <div class="prog-fill" [style.width]="progPct(ins) + '%'"></div>
-            </div>
-            <span class="prog-label">{{ progLabel(ins) }}</span>
+          <div class="leyenda">
+            <span class="ley-key"><span class="key-dot key-ok"></span> Aprobado</span>
+            <span class="ley-key"><span class="key-dot key-mig"></span> Migrado de otra edici&oacute;n</span>
+            <span class="ley-key"><span class="key-dot key-curso"></span> En curso</span>
+            <span class="ley-key"><span class="key-dot key-pend"></span> Pendiente</span>
+            <span class="ley-key"><span class="key-dot key-salt"></span> No cursado (incorporaci&oacute;n)</span>
+            <span class="ley-key"><span class="key-dot key-repro"></span> Reprobado</span>
           </div>
-        </div>
+        </section>
       }
-    }
 
-    @if (movimientosFiltrados().length > 0) {
-      <div class="movimientos-card">
-        <div class="movimientos-header">
-          <mat-icon>swap_horiz</mat-icon>
-          <h3>Historial de Movimientos</h3>
-        </div>
-        <div class="movimientos-timeline">
-          @for (tr of movimientosFiltrados(); track tr.id_historial) {
-            <div class="movimiento-item">
-              <div class="movimiento-fecha">{{ tr.fecha | date:'dd/MM/yyyy HH:mm' }}</div>
-              <div class="movimiento-tipo-badge" [class]="'tipo-' + tr.tipo_movimiento">
-                {{ tipoMovimientoLabel(tr.tipo_movimiento) }}
-              </div>
-              @if (movimientoSelf(tr)) {
-                <div class="movimiento-edicion solo">
-                  <span class="ed-label">Edición</span>
-                  <span class="ed-nombre">{{ tr.origen.programa_nombre }}</span>
-                  <span class="ed-info">Ed. {{ tr.origen.edicion_numero }} &middot; {{ semestreLabel(tr.origen.semestre) }} {{ tr.origen.anio }}</span>
-                  @if (tr.origen.modulo_inicio > 0) {
-                    <span class="ed-modulo">Módulo de inicio: {{ tr.origen.modulo_inicio }}</span>
+      <!-- ═══════════ 5 · HISTORIAL ═══════════ -->
+      @if (movimientosFiltrados().length > 0) {
+        <section class="card-block movimientos-card">
+          <div class="sec-head">
+            <span class="section-kicker">5 · Historial</span>
+            <span class="section-guide">Movimientos de la inscripci&oacute;n</span>
+          </div>
+          <div class="movimientos-timeline">
+            @for (tr of movimientosFiltrados(); track tr.id_historial) {
+              <div class="movimiento-item">
+                <div class="movimiento-fecha">
+                  {{ tr.fecha | date:'dd/MM/yyyy HH:mm' }}
+                  @if (tr.usuario) {
+                    <span class="mov-usuario">por {{ tr.usuario }}</span>
                   }
-                  <span class="ed-estado" [class]="estadoClass(tr.origen.estado)">{{ estadoLabel(tr.origen.estado) }}</span>
                 </div>
-              } @else {
-                <div class="movimiento-flow">
-                  <div class="movimiento-edicion origen">
-                    <span class="ed-label">Origen</span>
+                <div class="movimiento-tipo-badge" [class]="'tipo-' + tr.tipo_movimiento">
+                  {{ tipoMovimientoLabel(tr.tipo_movimiento) }}
+                </div>
+
+                @if (movimientoSelf(tr)) {
+                  <div class="movimiento-edicion solo">
+                    <span class="ed-label">Edici&oacute;n</span>
                     <span class="ed-nombre">{{ tr.origen.programa_nombre }}</span>
                     <span class="ed-info">Ed. {{ tr.origen.edicion_numero }} &middot; {{ semestreLabel(tr.origen.semestre) }} {{ tr.origen.anio }}</span>
                     @if (tr.origen.modulo_inicio > 0) {
@@ -242,112 +206,168 @@
                     }
                     <span class="ed-estado" [class]="estadoClass(tr.origen.estado)">{{ estadoLabel(tr.origen.estado) }}</span>
                   </div>
-                  <mat-icon class="movimiento-arrow">arrow_forward</mat-icon>
-                  <div class="movimiento-edicion destino">
-                    <span class="ed-label">Destino</span>
-                    <span class="ed-nombre">{{ tr.destino.programa_nombre }}</span>
-                    <span class="ed-info">Ed. {{ tr.destino.edicion_numero }} &middot; {{ semestreLabel(tr.destino.semestre) }} {{ tr.destino.anio }}</span>
-                    @if (tr.destino.modulo_inicio > 0) {
-                      <span class="ed-modulo">Módulo de inicio: {{ tr.destino.modulo_inicio }}</span>
-                    }
-                    <span class="ed-estado" [class]="estadoClass(tr.destino.estado)">{{ estadoLabel(tr.destino.estado) }}</span>
+                } @else {
+                  <div class="movimiento-flow">
+                    <div class="movimiento-edicion origen">
+                      <span class="ed-label">Origen</span>
+                      <span class="ed-nombre">{{ tr.origen.programa_nombre }}</span>
+                      <span class="ed-info">Ed. {{ tr.origen.edicion_numero }} &middot; {{ semestreLabel(tr.origen.semestre) }} {{ tr.origen.anio }}</span>
+                      @if (tr.origen.modulo_inicio > 0) {
+                        <span class="ed-modulo">Módulo de inicio: {{ tr.origen.modulo_inicio }}</span>
+                      }
+                      <span class="ed-estado" [class]="estadoClass(tr.origen.estado)">{{ estadoLabel(tr.origen.estado) }}</span>
+                    </div>
+                    <mat-icon class="movimiento-arrow">arrow_forward</mat-icon>
+                    <div class="movimiento-edicion destino">
+                      <span class="ed-label">Destino</span>
+                      <span class="ed-nombre">{{ tr.destino.programa_nombre }}</span>
+                      <span class="ed-info">Ed. {{ tr.destino.edicion_numero }} &middot; {{ semestreLabel(tr.destino.semestre) }} {{ tr.destino.anio }}</span>
+                      @if (tr.destino.modulo_inicio > 0) {
+                        <span class="ed-modulo">Módulo de inicio: {{ tr.destino.modulo_inicio }}</span>
+                      }
+                      <span class="ed-estado" [class]="estadoClass(tr.destino.estado)">{{ estadoLabel(tr.destino.estado) }}</span>
+                    </div>
                   </div>
-                </div>
-              }
-              <div class="movimiento-motivo">
-                <mat-icon>description</mat-icon>
-                <span>{{ tr.motivo }}</span>
-              </div>
-              @if (tr.id_solicitud) {
-                <div class="movimiento-solicitud">
-                  <mat-icon>receipt_long</mat-icon>
-                  <span>Solicitud #{{ tr.id_solicitud }}</span>
-                </div>
-              }
-            </div>
-          }
-        </div>
-      </div>
-    }
+                }
 
-    @if (pagosInscripcion(); as pagos) {
-      <div class="pagos-card">
-        <div class="pagos-header">
-          <mat-icon>payments</mat-icon>
-          <h3>Pagos</h3>
-          <span class="pagos-sub">{{ pagos.programa_nombre }} · Ed. {{ pagos.edicion_numero }} ({{ semestreLabel(pagos.edicion_semestre) }} {{ pagos.edicion_anio }})</span>
-        </div>
-
-        @if (pagos.transacciones.length === 0) {
-          <div class="pagos-vacio">
-            <mat-icon>receipt_long</mat-icon>
-            Sin pagos registrados
-          </div>
-        } @else {
-          <div class="pagos-trans-list">
-            @for (trx of pagos.transacciones; track trx.id_transaccion) {
-              <div class="pago-trans" [class.anulado]="trx.estado === 'anulado'">
-                <div class="pago-trans-head">
-                  <span class="pago-trans-fecha">{{ fechaPago(trx.fecha_pago) }}</span>
-                  <span class="pago-trans-monto">{{ fmt(trx.monto_total) }} Bs</span>
-                  <span class="pago-trans-pill" [class.confirmado]="trx.estado === 'confirmado'"
-                        [class.anulado]="trx.estado === 'anulado'">
-                    {{ trx.estado === 'confirmado' ? 'Confirmado' : 'Anulado' }}
-                  </span>
-                </div>
-
-                <div class="pago-asig">
-                  @for (asig of trx.asignaciones; track asig.id_pago) {
-                    <div class="pago-asig-row">
-                      <span class="pago-asig-label">{{ asig.concepto }}</span>
-                      <span class="pago-asig-monto">{{ fmt(asig.monto) }} Bs</span>
+                @if (esModificacion(tr) && tr.cambios?.length) {
+                  <div class="mov-diff">
+                    <div class="mov-diff-titulo">
+                      <mat-icon>edit_note</mat-icon>
+                      Cambios aplicados
+                      @if (tr.motivo) {
+                        <span class="mov-usuario">motivo: {{ tr.motivo }}</span>
+                      }
+                    </div>
+                    <table class="mov-diff-tabla">
+                      <thead>
+                        <tr>
+                          <th>Campo</th>
+                          <th>Antes</th>
+                          <th>Despu&eacute;s</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (c of tr.cambios; track c.campo) {
+                          <tr>
+                            <td class="diff-campo">{{ c.campo }}</td>
+                            <td class="diff-antes">{{ c.antes }}</td>
+                            <td class="diff-despues">{{ c.despues }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  @if (tr.motivo) {
+                    <div class="movimiento-motivo">
+                      <mat-icon>description</mat-icon>
+                      <span>{{ tr.motivo }}</span>
                     </div>
                   }
-                </div>
-
-                @if (trx.estado === 'anulado') {
-                  <div class="pago-anulado-note">
-                    <mat-icon>block</mat-icon>
-                    @if (trx.motivo_anulacion) {
-                      <span>Anulada: {{ trx.motivo_anulacion }}</span>
-                    } @else {
-                      <span>Anulada</span>
-                    }
-                    @if (trx.anulado_fecha) {
-                      · {{ fechaPago(trx.anulado_fecha.split('T')[0]) }}
-                    }
+                }
+                @if (tr.id_solicitud) {
+                  <div class="movimiento-solicitud">
+                    <mat-icon>receipt_long</mat-icon>
+                    <span>Solicitud #{{ tr.id_solicitud }}</span>
                   </div>
                 }
               </div>
             }
           </div>
-        }
+        </section>
+      }
 
-        @if (pagos.financiero; as fin) {
-          <div class="pagos-financiero">
-            <div class="fin-row">
-              <span class="fin-label">Total del programa</span>
-              <span class="fin-valor">{{ fmt(fin.total_esperado) }} Bs</span>
-            </div>
-            <div class="fin-row">
-              <span class="fin-label">Ya pagado</span>
-              <span class="fin-valor fin-pagado">{{ fmt(fin.total_pagado) }} Bs</span>
-            </div>
-            @if (fin.saldo > 0) {
-              <div class="fin-row fin-pendiente">
-                <span class="fin-label">Saldo pendiente</span>
-                <span class="fin-valor">{{ fmt(fin.saldo) }} Bs</span>
-              </div>
-            }
-            @if (fin.saldo < 0) {
-              <div class="fin-row fin-a-favor">
-                <span class="fin-label">Saldo a favor</span>
-                <span class="fin-valor">{{ fmt(-fin.saldo) }} Bs</span>
-              </div>
+      <!-- ═══════════ 6 · PAGOS ═══════════ -->
+      @if (pagosInscripcion(); as pagos) {
+        <section class="card-block pagos-card">
+          <div class="sec-head">
+            <span class="section-kicker">6 · Pagos</span>
+            <span class="section-guide">{{ pagos.programa_nombre }} &middot; Ed. {{ pagos.edicion_numero }} ({{ semestreLabel(pagos.edicion_semestre) }} {{ pagos.edicion_anio }})</span>
+            @if (pagos.financiero; as finChip) {
+              @if (finChip.beca_activa) {
+                <span class="beca-chip"><mat-icon>card_giftcard</mat-icon>{{ finChip.beca_motivo || 'Beca activa' }} ({{ finChip.descuento_aplicado }}%)</span>
+              }
             }
           </div>
-        }
-      </div>
+
+          @if (pagos.transacciones.length === 0) {
+            <div class="pagos-vacio">
+              <mat-icon>receipt_long</mat-icon>
+              Sin pagos registrados
+            </div>
+          } @else {
+            <div class="pagos-trans-list">
+              @for (trx of pagos.transacciones; track trx.id_transaccion) {
+                <div class="pago-trans" [class.anulado]="trx.estado === 'anulado'">
+                  <div class="pago-trans-head">
+                    <span class="pago-trans-fecha">{{ fechaPago(trx.fecha_pago) }}</span>
+                    <span class="pago-trans-monto">{{ fmt(trx.monto_total) }} Bs</span>
+                    <span class="pago-trans-pill" [class.confirmado]="trx.estado === 'confirmado'"
+                          [class.anulado]="trx.estado === 'anulado'">
+                      {{ trx.estado === 'confirmado' ? 'Confirmado' : 'Anulado' }}
+                    </span>
+                  </div>
+
+                  <div class="pago-asig">
+                    @for (asig of trx.asignaciones; track asig.id_pago) {
+                      <div class="pago-asig-row">
+                        <span class="pago-asig-label">{{ asig.concepto }}</span>
+                        <span class="pago-asig-monto">{{ fmt(asig.monto) }} Bs</span>
+                      </div>
+                    }
+                  </div>
+
+                  @if (trx.estado === 'confirmado' && trx.cobrado_por) {
+                    <div class="pago-cobrado-note">
+                      <mat-icon>payments</mat-icon>
+                      <span>Cobrado por {{ trx.cobrado_por }}</span>
+                    </div>
+                  }
+                  @if (trx.estado === 'anulado') {
+                    <div class="pago-anulado-note">
+                      <mat-icon>block</mat-icon>
+                      @if (trx.motivo_anulacion) {
+                        <span>Anulada: {{ trx.motivo_anulacion }}</span>
+                      } @else {
+                        <span>Anulada</span>
+                      }
+                      @if (trx.anulado_fecha) {
+                        &middot; {{ fechaPago(trx.anulado_fecha.split('T')[0]) }}
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (pagos.financiero; as fin) {
+            <div class="pagos-financiero">
+              <div class="fin-row">
+                <span class="fin-label">Total del programa</span>
+                <span class="fin-valor">{{ fmt(fin.total_esperado) }} Bs</span>
+              </div>
+              <div class="fin-row">
+                <span class="fin-label">Ya pagado</span>
+                <span class="fin-valor fin-pagado">{{ fmt(fin.total_pagado) }} Bs</span>
+              </div>
+              @if (fin.saldo > 0) {
+                <div class="fin-row fin-pendiente">
+                  <span class="fin-label">Saldo pendiente</span>
+                  <span class="fin-valor">{{ fmt(fin.saldo) }} Bs</span>
+                </div>
+              }
+              @if (fin.saldo < 0) {
+                <div class="fin-row fin-a-favor">
+                  <span class="fin-label">Saldo a favor</span>
+                  <span class="fin-valor">{{ fmt(-fin.saldo) }} Bs</span>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      }
     }
   }
 </div>

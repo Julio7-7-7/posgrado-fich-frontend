@@ -13,6 +13,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { InscripcionEdicionService } from '../../services/inscripcion-edicion.service';
 import { RotuloDialogComponent } from '../../components/rotulo-dialog/rotulo-dialog';
+import { EditarInscripcionDialogComponent } from '../../components/editar-inscripcion-dialog/editar-inscripcion-dialog';
 import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -46,6 +47,7 @@ export class InscripcionesEdicionComponent implements OnInit {
   private dialog = inject(MatDialog);
 
   puedeInscribir = computed(() => this.auth.hasPermiso('alumnos.crear'));
+  puedeEditarInscripcion = computed(() => this.auth.hasPermiso('alumnos.editar'));
   esEnCurso = computed(() => this.edicionData()?.estado === 'en_curso');
 
   nombreCompleto = nombreCompleto;
@@ -317,6 +319,23 @@ export class InscripcionesEdicionComponent implements OnInit {
   verTranscript(item: InscripcionEdicionItem): void {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/transcript', item.alumno.id_alumno], { queryParams: { idDpa: item.id_detalle_programa_alumno } });
+  }
+
+  puedeCorregir(item: InscripcionEdicionItem): boolean {
+    return this.puedeEditarInscripcion() && (
+      item.estado === 'postulante' || item.estado === 'observado' || item.estado === 'inscrito'
+    );
+  }
+
+  editarInscripcion(item: InscripcionEdicionItem): void {
+    const ref = this.dialog.open(EditarInscripcionDialogComponent, {
+      data: { item },
+      width: '660px',
+      autoFocus: false,
+    });
+    ref.afterClosed().subscribe(ok => {
+      if (ok) this.cargarDatos();
+    });
   }
 
   contextoPrint(): string {

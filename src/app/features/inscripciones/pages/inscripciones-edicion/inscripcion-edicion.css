@@ -360,6 +360,10 @@
   color: var(--fich-primary, var(--fich-primary-hover));
 }
 
+.edit-btn {
+  color: var(--fich-feature-inscripciones, #4f46e5);
+}
+
 .col-acciones {
   width: 80px;
   text-align: center;
