@@ -8,15 +8,15 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CertificadoService } from '../../services/certificado.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
-import { CertificadoNotas, CertificadoDatos, CertificadoModulo } from '../../models/certificado.model';
+import { CertificadoNotas, CertificadoDatos } from '../../models/certificado.model';
 import { InformeNotasService } from '../../../informes-notas/services/informe-notas.service';
 import { CertificadoNotasInfo } from '../../../informes-notas/models/informe-notas.model';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { PrintCertificadoComponent } from '../../imprimibles/certificado-notas/print-certificado';
 
 @Component({
   selector: 'app-certificado-preview',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSnackBarModule],
+  imports: [CommonModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSnackBarModule, PrintCertificadoComponent],
   templateUrl: './certificado-preview.html',
   styleUrl: './certificado-preview.css',
 })
@@ -28,8 +28,6 @@ export class CertificadoPreviewComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
   private navBack = inject(NavigationBackService);
-
-  nombreCompleto = nombreCompleto;
 
   cert = signal<CertificadoNotas | null>(null);
   tandas = signal<CertificadoNotasInfo[]>([]);
@@ -97,35 +95,10 @@ export class CertificadoPreviewComponent implements OnInit {
     window.print();
   }
 
-  clasificarLabel(c: CertificadoModulo): string {
-    if (c.nota === null) return 'Sin nota';
-    return c.aprobada ? 'Aprobado' : 'Reprobado';
-  }
-
-  codigoDisplay(c: { codigo?: string | null }): string {
-    return c.codigo || 'S/N';
-  }
-
-  firmante(c: { emitido_por_nombre?: string | null } | null | undefined): string | null {
-    return c?.emitido_por_nombre ?? null;
-  }
-
-  promedioLabel(p: number | null): string {
-    if (p === null) return '—';
-    return String(p);
-  }
-
   fmtDia(iso: string | null): string {
     if (!iso) return '—';
     const d = new Date(iso + 'T00:00:00');
     return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
-  }
-
-  fmtMesLargo(iso: string | null): string {
-    if (!iso) return '—';
-    const d = new Date(iso + 'T00:00:00');
-    const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-    return `${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}`;
   }
 
   private ahoraDisplay(): string {

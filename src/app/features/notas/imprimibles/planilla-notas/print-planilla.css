@@ -1,0 +1,263 @@
+/* ─── Planilla de calificaciones ───
+   Imprimible feature-based. Hereda el @page landscape global de styles.css
+   (margen 0) con su propio padding. Lleva consigo las clases .print-* que
+   usaba de styles.css (head/logo/titulo/numero/tabla/sec-titulo). */
+
+app-print-planilla {
+  display: block;
+}
+
+app-print-planilla .breadcrumb-contexto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+app-print-planilla .np-meta {
+  color: #64748b;
+}
+
+app-print-planilla .np-leyenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 10px;
+  flex-wrap: wrap;
+}
+
+app-print-planilla .np-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid transparent;
+}
+
+app-print-planilla .np-chip-ok {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+app-print-planilla .np-chip-no {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+app-print-planilla .print-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 3px double var(--fich-feature-pagos);
+  margin-bottom: 18px;
+}
+
+app-print-planilla .print-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3a8a, #15803d);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  flex: 0 0 auto;
+}
+
+app-print-planilla .print-head-txt {
+  display: flex;
+  flex-direction: column;
+}
+
+app-print-planilla .print-institucion {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #1e3a8a;
+}
+
+app-print-planilla .print-sub {
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+app-print-planilla .print-titulo {
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  color: #1e3a8a;
+  margin: 4px 0 2px;
+}
+
+app-print-planilla .print-numero {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #64748b;
+  margin-bottom: 18px;
+}
+
+app-print-planilla .print-numero app-edicion-contexto {
+  justify-content: center;
+}
+
+app-print-planilla .print-sec-titulo {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #1e3a8a;
+  margin: 16px 0 8px;
+}
+
+@media print {
+  app-print-planilla .print-tabla {
+    table-layout: fixed;
+    font-size: 0.78rem;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  app-print-planilla .np-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+
+  app-print-planilla .np-tabla th,
+  app-print-planilla .np-tabla td {
+    border: 1px solid #cbd5e1;
+    padding: 4px 6px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  app-print-planilla .np-tabla thead th {
+    background: #1e3a8a;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  app-print-planilla .np-alumno,
+  app-print-planilla .np-prom {
+    background: #f8fafc;
+  }
+
+  app-print-planilla .np-alumno {
+    width: 14%;
+    text-align: left !important;
+  }
+
+  app-print-planilla .np-alumno-id {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  app-print-planilla .np-alumno-avatar {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.02em;
+  }
+
+  app-print-planilla .np-alumno-txt {
+    min-width: 0;
+  }
+
+  app-print-planilla .np-alumno-nombre {
+    font-weight: 700;
+    color: #0f172a;
+    overflow-wrap: anywhere;
+  }
+
+  app-print-planilla .np-alumno-ci {
+    font-size: 0.68rem;
+    color: #64748b;
+  }
+
+  app-print-planilla .np-nota {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  app-print-planilla .np-pago {
+    font-size: 0.85rem;
+    line-height: 1;
+  }
+
+  app-print-planilla .np-pago-ok {
+    color: #047857;
+    font-weight: 800;
+  }
+
+  app-print-planilla .np-pago-no {
+    color: #b91c1c;
+    font-weight: 800;
+  }
+
+  app-print-planilla .np-fila-pago td {
+    background: #fdfdfe;
+    border-bottom: 2px solid #94a3b8;
+  }
+
+  app-print-planilla .np-tabla tbody tr:nth-child(4n + 3) td,
+  app-print-planilla .np-tabla tbody tr:nth-child(4n + 4) td {
+    background: #eef2ff;
+  }
+
+  app-print-planilla .np-tabla tbody tr:nth-child(4n + 3) .np-pago-ok,
+  app-print-planilla .np-tabla tbody tr:nth-child(4n + 3) .np-pago-no,
+  app-print-planilla .np-tabla tbody tr:nth-child(4n + 4) .np-pago-ok,
+  app-print-planilla .np-tabla tbody tr:nth-child(4n + 4) .np-pago-no {
+    font-weight: 800;
+  }
+
+  app-print-planilla .np-prom {
+    width: 6%;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  app-print-planilla .np-fila-retirado .np-alumno-nombre {
+    color: #64748b;
+  }
+
+  app-print-planilla .np-fila-retirado .np-alumno-avatar {
+    background: #cbd5e1;
+    color: #475569;
+  }
+
+  app-print-planilla .np-fila-retirado .np-nota {
+    color: #94a3b8;
+  }
+
+  app-print-planilla .np-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 22px;
+    padding-top: 8px;
+    border-top: 2px solid #1e3a8a;
+    font-size: 0.7rem;
+    color: #64748b;
+  }
+}

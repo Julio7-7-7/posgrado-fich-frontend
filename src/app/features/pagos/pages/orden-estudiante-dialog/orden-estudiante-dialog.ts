@@ -239,6 +239,9 @@ export interface OrdenEstudianteData {
       border: 1px solid var(--fich-border); border-radius: 10px;
       overflow: hidden; background: #fff;
     }
+    .print-resumen.resumen-export {
+      display: flex; justify-content: flex-end; margin: 12px 0 8px;
+    }
     .print-resumen-head {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 14px; font-size: 0.78rem; font-weight: 700;

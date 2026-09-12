@@ -202,95 +202,12 @@
 
 <div class="print-area" id="informe-pago-print">
   @if (informe(); as inf) {
-    <div class="print-doc-ltr">
-      <div class="print-head">
-        <div class="print-logo">FICH</div>
-        <div class="print-head-txt">
-          <div class="print-institucion">Facultad Integral del Chaco — FICH</div>
-          <div class="print-sub">Unidad de Postgrado Chaco</div>
-        </div>
-      </div>
-      <div class="print-titulo">INFORME ECONÓMICO DEL ESTUDIANTE</div>
-      <div class="print-numero">{{ data.nombre }} · {{ data.edicion }}</div>
-
-      <div class="print-datos">
-        <div class="print-dato">
-          <span class="print-campo">Estudiante</span>
-          <span class="print-valor">{{ data.nombre }}</span>
-        </div>
-        <div class="print-dato">
-          <span class="print-campo">Inscripción</span>
-          <span class="print-valor">{{ data.edicion }}</span>
-        </div>
-        <div class="print-dato">
-          <span class="print-campo">Beca</span>
-          <span class="print-valor">{{ inf.beca }}</span>
-        </div>
-        <div class="print-dato">
-          <span class="print-campo">Fecha de emisión</span>
-          <span class="print-valor">{{ inf.numero }}</span>
-        </div>
-      </div>
-
-      <div class="print-sec-titulo">Órdenes emitidas</div>
-      <table class="print-tabla">
-        <thead>
-          <tr>
-            <th>Orden</th>
-            <th>Emisión</th>
-            <th class="print-col-monto">Total (Bs)</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (o of inf.ordenes; track o.id_orden_pago) {
-            <tr>
-              <td>{{ o.numero }}</td>
-              <td>{{ fecha(o.fecha_emision) }}</td>
-              <td class="print-col-monto">{{ fmt(o.monto_total) }}</td>
-              <td>{{ o.estado === 'emitida' ? 'Pendiente de cobro' : o.estado === 'pagada' ? 'Pagada' : 'Anulada' }}</td>
-            </tr>
-          }
-          @if (inf.ordenes.length === 0) {
-            <tr><td colspan="4" class="print-vacio">Sin órdenes emitidas.</td></tr>
-          }
-        </tbody>
-      </table>
-
-      <div class="print-sec-titulo">Pagos registrados</div>
-      <table class="print-tabla">
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Orden</th>
-            <th>Código de boleta</th>
-            <th class="print-col-monto">Monto (Bs)</th>
-            <th>Estado</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (t of transacciones(); track t.id_transaccion) {
-            <tr>
-              <td>{{ fecha(t.fecha_pago) }}</td>
-              <td>{{ t.orden_numero || '—' }}</td>
-              <td>{{ t.codigo_boleta || '—' }}</td>
-              <td class="print-col-monto">{{ fmt(t.monto_total) }}</td>
-              <td>{{ t.estado === 'confirmado' ? 'Confirmado' : 'Anulado' }}</td>
-            </tr>
-          }
-          @if (transacciones().length === 0) {
-            <tr><td colspan="5" class="print-vacio">Sin pagos registrados.</td></tr>
-          }
-        </tbody>
-      </table>
-
-      <div class="print-resumen">
-        <div class="pr-item"><span>Total confirmado</span><b>{{ fmt(totalPagado()) }} Bs</b></div>
-      </div>
-
-      <div class="print-footer">
-        <div class="print-firma">{{ usuarioSesion() || 'Firma del responsable' }}</div>
-      </div>
-    </div>
+    <app-print-boleta
+      [informe]="inf"
+      [transacciones]="transacciones()"
+      [nombre]="data.nombre"
+      [edicion]="data.edicion"
+      [totalPagado]="totalPagado()"
+      [firmante]="usuarioSesion()" />
   }
 </div>

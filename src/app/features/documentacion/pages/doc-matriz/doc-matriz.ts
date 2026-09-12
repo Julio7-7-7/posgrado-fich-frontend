@@ -21,6 +21,7 @@ import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
+import { PrintMatrizDocComponent } from '../../imprimibles/matriz-documentacion/print-matriz-doc';
 
 export interface GrupoModalidad {
   id_modalidad: number;
@@ -49,6 +50,7 @@ function esCarta(requisitoNombre: string): boolean {
     MatIconModule, MatButtonModule, MatTooltipModule,
     MatProgressSpinnerModule, MatProgressBarModule,
     MatSnackBarModule, MatDialogModule, EdicionContextoComponent,
+    PrintMatrizDocComponent,
   ],
   templateUrl: './doc-matriz.html',
   styleUrl: './doc-matriz.css',
@@ -76,6 +78,9 @@ export class DocMatrizComponent implements OnInit {
   edicionData = signal<ProgramaVersionEdicion | null>(null);
 
   total = computed(() => this.postulantes().length);
+  gruposImpresion = computed(() =>
+    this.grupos().map(g => ({ ...g, postulantes: this.alumnosOrdenados(g) })),
+  );
   countSinAvance = computed(() => this.allPostulantes().filter(p => p.docs_completados === 0).length);
   countEnRevision = computed(() => this.allPostulantes().filter(p => p.docs_completados > 0 && p.docs_completados < p.docs_total).length);
   countAprobados = computed(() => this.allPostulantes().filter(p => p.docs_completados === p.docs_total && p.docs_total > 0).length);

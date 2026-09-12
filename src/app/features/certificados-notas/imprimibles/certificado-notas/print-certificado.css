@@ -1,0 +1,429 @@
+/* ─── Documento del Certificado de Notas ───
+   Imprimible feature-based del certificado (individual y tanda).
+   viewEncapsulation: None para que el layout del documento (que también
+   se previsualiza en pantalla) sea global y se pueda fragmentar al imprimir.
+   Sin @page propio: el certificado hereda el landscape global de styles.css. */
+
+app-print-certificado {
+  display: block;
+}
+
+/* ===== Encabezado ===== */
+app-print-certificado .doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 18px;
+  position: relative;
+}
+
+app-print-certificado .doc-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 55%, #15803d 100%);
+}
+
+app-print-certificado .doc-org {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+app-print-certificado .doc-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+app-print-certificado .doc-org-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+app-print-certificado .doc-org-text .facultad {
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #1e3a8a;
+  text-transform: uppercase;
+}
+
+app-print-certificado .doc-org-text .fich-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #3b82f6;
+}
+
+app-print-certificado .doc-org-text .unidad {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+}
+
+app-print-certificado .doc-titulo {
+  text-align: right;
+  align-self: center;
+}
+
+app-print-certificado .doc-titulo h1 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1e3a8a;
+}
+
+app-print-certificado .doc-titulo .codigo {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--fich-feature-certificados-notas);
+  letter-spacing: 0.04em;
+}
+
+/* ===== Tira de identificación ===== */
+app-print-certificado .doc-ident {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1.5fr 0.5fr 0.9fr 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+app-print-certificado .ident-cell {
+  border: 1px solid #dbe1ea;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+app-print-certificado .ident-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+app-print-certificado .ident-value {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+/* ===== Bloque del alumno ===== */
+app-print-certificado .alumno-block {
+  margin-top: 22px;
+  text-align: center;
+}
+
+app-print-certificado .certifica {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+app-print-certificado .alumno-nombre {
+  margin: 14px 0 4px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+app-print-certificado .alumno-ci {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+app-print-certificado .alumno-texto {
+  margin: 12px auto 0;
+  max-width: 640px;
+  font-size: 0.86rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+/* ===== Tabla de módulos ===== */
+app-print-certificado .doc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8rem;
+  margin-top: 18px;
+  border: 1px solid #dbe1ea;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+app-print-certificado .doc-table th,
+app-print-certificado .doc-table td {
+  border-right: 1px solid #edf0f5;
+  border-bottom: 1px solid #e8ecf2;
+  padding: 8px 11px;
+  text-align: left;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+app-print-certificado .doc-table th:last-child,
+app-print-certificado .doc-table td:last-child {
+  border-right: none;
+}
+
+app-print-certificado .doc-table thead th {
+  background: linear-gradient(180deg, #1e3a8a, #1e3a8a);
+  color: white;
+  font-weight: 700;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid #17266b;
+}
+
+app-print-certificado .doc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+app-print-certificado .doc-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+app-print-certificado .th-n {
+  width: 34px;
+  text-align: center !important;
+}
+
+app-print-certificado .th-sigla {
+  width: 100px;
+  text-align: center !important;
+}
+
+app-print-certificado .th-nota {
+  width: 76px;
+  text-align: center !important;
+}
+
+app-print-certificado .th-estado {
+  width: 120px;
+}
+
+app-print-certificado .nota-val {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+app-print-certificado .nota-val.reprobado {
+  color: #b91c1c;
+}
+
+app-print-certificado .estado-texto {
+  font-weight: 700;
+  font-size: 0.7rem;
+  padding: 2px 9px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+app-print-certificado .estado-texto.ok {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #86efac;
+}
+
+app-print-certificado .estado-texto.bad {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+/* ===== Promedio ===== */
+app-print-certificado .promedio-bar {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--fich-feature-certificados-notas-light);
+  border: 1px solid #f3e2bd;
+  border-radius: 12px;
+}
+
+app-print-certificado .promedio-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+app-print-certificado .promedio-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--fich-feature-certificados-notas);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Fechas ===== */
+app-print-certificado .fechas-block {
+  margin-top: 16px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+app-print-certificado .fecha-item {
+  flex: 1;
+  min-width: 220px;
+  border: 1px solid #dbe1ea;
+  border-radius: 10px;
+  padding: 9px 13px;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+app-print-certificado .fecha-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+app-print-certificado .fecha-val {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* ===== Firmas ===== */
+app-print-certificado .firmas {
+  margin-top: 40px;
+  display: flex;
+  justify-content: space-around;
+  gap: 40px;
+  padding: 0 20px;
+}
+
+app-print-certificado .firma-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 220px;
+}
+
+app-print-certificado .firma-linea {
+  width: 100%;
+  border-top: 1.5px solid #334155;
+  margin-bottom: 2px;
+}
+
+app-print-certificado .firma-texto {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+app-print-certificado .firma-cargo {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+/* ===== Pie ===== */
+app-print-certificado .doc-footer {
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 2px solid #1e3a8a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+app-print-certificado .foot-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+app-print-certificado .foot-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-weight: 800;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+}
+
+app-print-certificado .foot-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.74rem;
+}
+
+app-print-certificado .foot-text strong {
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+app-print-certificado .foot-text span {
+  color: #64748b;
+}
+
+app-print-certificado .foot-gen {
+  margin: 0;
+  font-size: 0.72rem;
+  color: #64748b;
+  text-align: right;
+}
+
+/* ===== Impresión ===== */
+@media print {
+  app-print-certificado .doc-footer,
+  app-print-certificado .firmas,
+  app-print-certificado .promedio-bar,
+  app-print-certificado .fechas-block,
+  app-print-certificado .doc-table {
+    break-inside: avoid;
+  }
+
+  app-print-certificado .doc-table tr {
+    break-inside: avoid;
+  }
+}
