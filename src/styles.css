@@ -894,147 +894,17 @@ h1, h2, h3, h4, h5, h6 {
   transform: rotate(180deg);
 }
 
-/* ─── Impresión: documentos de orden de pago ───
-   Deben vivir aquí (global) porque las reglas `@media print` con selectores
-   tipo `body *` se rompen bajo la encapsulación de Angular y no ocultan
-   la UI del dialog (se imprimían los botones). */
+/* ─── Impresión: regla global de visibilidad ───
+   Método global: al imprimir se oculta todo (`body *`) y solo se muestra
+   el área de impresión (.print-area). Debe vivir aquí (global) porque las
+   reglas `@media print` con selectores tipo `body *` se rompen bajo la
+   encapsulación de Angular.
+   El documento de la Orden de Pago (vertical, media hoja carta) vive en
+   su imprimible: features/pagos/imprimibles/orden-pago/. */
 @media print {
   @page {
     size: Letter landscape;
     margin: 0;
-  }
-
-  /* Órdenes de pago: impresión en sentido vertical, media hoja carta
-     (entran dos órdenes por hoja). Cambia solo los documentos .print-doc. */
-  @page orden {
-    size: Letter portrait;
-    margin: 0;
-  }
-
-  body .print-doc {
-    page: orden;
-    width: 100%;
-    height: 137mm;
-    box-sizing: border-box;
-    margin: 1.5mm auto;
-    padding: 6mm 8mm;
-    border: 1px solid #000;
-    color: #000;
-    font-family: Arial, sans-serif;
-    font-size: 12.5px;
-    line-height: 1.5;
-    overflow: hidden;
-  }
-
-  body .print-doc .op-encabezado {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 4mm;
-  }
-
-  body .print-doc .op-logo {
-    width: 32mm;
-    max-height: 20mm;
-    object-fit: contain;
-    flex: 0 0 auto;
-  }
-
-  body .print-doc .op-titulo {
-    flex: 1;
-    text-align: center;
-    padding: 0 4mm;
-  }
-
-  body .print-doc .op-titulo p {
-    margin: 1mm 0 0;
-    font-size: 11px;
-    color: #000;
-  }
-
-  body .print-doc .op-titulo p:first-child {
-    margin-top: 0;
-  }
-
-  body .print-doc .op-titulo h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: bold;
-  }
-
-  body .print-doc .op-subtitle {
-    font-weight: bold;
-    font-size: 12px !important;
-  }
-
-  body .print-doc .op-separador {
-    border: none;
-    border-top: 1px solid #000;
-    margin: 3mm 0 5mm;
-  }
-
-  body .print-doc .op-datos {
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  body .print-doc .op-fila {
-    display: flex;
-    margin-bottom: 2mm;
-  }
-
-  body .print-doc .op-etiqueta {
-    width: 42mm;
-    font-weight: bold;
-    flex: 0 0 auto;
-  }
-
-  body .print-doc .op-valor {
-    flex: 1;
-  }
-
-  body .print-doc .op-total {
-    margin-top: 3mm;
-    padding-top: 3mm;
-    border-top: 1px solid #000;
-    text-align: right;
-    font-size: 18px;
-    font-weight: bold;
-  }
-
-  body .print-doc .op-imagen {
-    text-align: center;
-    margin-top: 3mm;
-  }
-
-  body .print-doc .op-imagen img {
-    max-width: 60mm;
-    max-height: 20mm;
-    object-fit: contain;
-  }
-
-  body .print-doc .op-mensaje {
-    margin: 4mm 0 0;
-    font-size: 11px;
-    line-height: 1.45;
-    text-align: center;
-  }
-
-  body .print-doc .print-footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 40px;
-    margin-top: 8mm;
-  }
-
-  body .print-doc .print-firma {
-    width: auto;
-    flex: 1;
-    border-top: 1px solid #000;
-    padding-top: 7px;
-    text-align: center;
-    font-size: 10.5px;
-    color: #334155;
   }
 
   body * {

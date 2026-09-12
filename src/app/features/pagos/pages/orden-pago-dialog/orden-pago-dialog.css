@@ -590,10 +590,11 @@ h2[mat-dialog-title] {
 }
 
 /* ===== Impresión =====
-   Los estilos de impresión de la Orden de Pago (orientación vertical,
-   media hoja carta, 2 por hoja) viven en styles.css (global) para que
-   el diálogo de administración y el del estudiante compartan el mismo
-   documento. Aquí solo se oculta el área en pantalla. */
+   El documento imprimible de la Orden de Pago (orientación vertical,
+   media hoja carta, 2 por hoja) es un componente feature-based:
+   features/pagos/imprimibles/orden-pago/. Acá solo se oculta el área
+   en pantalla; la visibilidad al imprimir la maneja la regla global
+   de styles.css (.print-area). */
 
 .print-area {
   display: none;

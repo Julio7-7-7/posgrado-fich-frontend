@@ -1,0 +1,141 @@
+/* ─── Impresión: documento de la Orden de Pago ───
+   Imprimible de la orden: vertical, media hoja carta (dos por hoja).
+   Toda la hoja y el layout viven acá (a diferencia de antes, cuando
+   compartían styles.css con otros imprimibles). viewEncapsulation: None
+   permite que @page orden y page: orden funcionen desde este archivo. */
+@media print {
+  @page orden {
+    size: Letter portrait;
+    margin: 0;
+  }
+
+  app-print-orden {
+    display: block;
+  }
+
+  app-print-orden .print-doc {
+    page: orden;
+    width: 100%;
+    height: 137mm;
+    box-sizing: border-box;
+    margin: 1.5mm auto;
+    padding: 6mm 8mm;
+    border: 1px solid #000;
+    color: #000;
+    font-family: Arial, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.5;
+    overflow: hidden;
+  }
+
+  app-print-orden .op-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4mm;
+  }
+
+  app-print-orden .op-logo {
+    width: 32mm;
+    max-height: 20mm;
+    object-fit: contain;
+    flex: 0 0 auto;
+  }
+
+  app-print-orden .op-titulo {
+    flex: 1;
+    text-align: center;
+    padding: 0 4mm;
+  }
+
+  app-print-orden .op-titulo p {
+    margin: 1mm 0 0;
+    font-size: 11px;
+    color: #000;
+  }
+
+  app-print-orden .op-titulo p:first-child {
+    margin-top: 0;
+  }
+
+  app-print-orden .op-titulo h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  app-print-orden .op-subtitle {
+    font-weight: bold;
+    font-size: 12px !important;
+  }
+
+  app-print-orden .op-separador {
+    border: none;
+    border-top: 1px solid #000;
+    margin: 3mm 0 5mm;
+  }
+
+  app-print-orden .op-datos {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  app-print-orden .op-fila {
+    display: flex;
+    margin-bottom: 2mm;
+  }
+
+  app-print-orden .op-etiqueta {
+    width: 42mm;
+    font-weight: bold;
+    flex: 0 0 auto;
+  }
+
+  app-print-orden .op-valor {
+    flex: 1;
+  }
+
+  app-print-orden .op-total {
+    margin-top: 3mm;
+    padding-top: 3mm;
+    border-top: 1px solid #000;
+    text-align: right;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  app-print-orden .op-imagen {
+    text-align: center;
+    margin-top: 3mm;
+  }
+
+  app-print-orden .op-imagen img {
+    max-width: 60mm;
+    max-height: 20mm;
+    object-fit: contain;
+  }
+
+  app-print-orden .op-mensaje {
+    margin: 4mm 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  app-print-orden .print-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-top: 8mm;
+  }
+
+  app-print-orden .print-firma {
+    width: auto;
+    flex: 1;
+    border-top: 1px solid #000;
+    padding-top: 7px;
+    text-align: center;
+    font-size: 10.5px;
+    color: #334155;
+  }
+}
