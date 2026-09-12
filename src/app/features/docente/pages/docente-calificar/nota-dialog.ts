@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { NotaService } from '../../../notas/services/nota.service';
 import { DocenteModuloDetalle, NotaResponse } from '../../../notas/models/nota.model';
 import { clasificarNota } from '../../../../core/utils/nota-utils';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 
 export type AlumnoCalificar = DocenteModuloDetalle['alumnos'][number];
 
@@ -75,9 +75,8 @@ export class NotaDialog {
     const lista = this.data.alumnos ?? [];
     if (!q) return lista;
     return lista.filter(a => {
-      const nombre = `${a.alumno?.nombre ?? ''} ${a.alumno?.apellido ?? ''}`.toLowerCase();
       const ci = (a.alumno?.ci ?? '').toLowerCase();
-      return nombre.includes(q) || ci.includes(q);
+      return coincideNombre(a.alumno ?? null, this.busqueda) || ci.includes(q);
     });
   }
 

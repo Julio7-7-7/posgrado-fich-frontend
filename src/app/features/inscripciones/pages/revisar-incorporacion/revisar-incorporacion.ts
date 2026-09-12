@@ -372,7 +372,7 @@ export class RevisarIncorporacionComponent implements OnInit {
 
   get nombreCompleto(): string {
     const sol = this.solicitud();
-    return sol ? `${sol.alumno_nombre || ''} ${sol.alumno_apellido || ''}`.trim() : '';
+    return sol ? `${sol.alumno_apellido || ''} ${sol.alumno_nombre || ''}`.replace(/\s+/g, ' ').trim() : '';
   }
 
   get iniciales(): string {

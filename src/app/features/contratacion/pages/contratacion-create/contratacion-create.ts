@@ -24,7 +24,7 @@ import { DetalleProgramaModulo } from '../../../detalle-programa-modulo/models/d
 import { Docente } from '../../../docente/models/docente.model';
 import { Programa } from '../../../programa/models/programa.model';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 
 @Component({
   selector: 'app-contratacion-create',
@@ -144,11 +144,7 @@ export class ContratacionCreateComponent implements OnInit {
     const all = this.docentes();
     if (!q) return all.slice(0, 5);
     return all.filter(d =>
-      d.nombre.toLowerCase().includes(q) ||
-      d.apellido.toLowerCase().includes(q) ||
-      d.ci.includes(q) ||
-      `${d.nombre} ${d.apellido}`.toLowerCase().includes(q) ||
-      `${d.apellido} ${d.nombre}`.toLowerCase().includes(q)
+      coincideNombre(d, q) || d.ci.includes(q)
     );
   }
 
