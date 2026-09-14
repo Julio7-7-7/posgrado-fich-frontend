@@ -251,6 +251,8 @@ body {
   --fich-feature-carreras-light: #fff1f2;
   --fich-feature-backups: #6d28d9;
   --fich-feature-backups-light: #f5f3ff;
+  --fich-feature-administrativos: #4338ca;
+  --fich-feature-administrativos-light: #eef2ff;
 }
 
 /* ─────────────────────────────────────────────
@@ -422,5 +424,7 @@ body {
     --fich-feature-carreras-light: color-mix(in srgb, var(--fich-feature-carreras) 16%, var(--fich-bg-card));
     --fich-feature-backups: #a78bfa;
     --fich-feature-backups-light: color-mix(in srgb, var(--fich-feature-backups) 16%, var(--fich-bg-card));
+    --fich-feature-administrativos: #a5b4fc;
+    --fich-feature-administrativos-light: color-mix(in srgb, var(--fich-feature-administrativos) 16%, var(--fich-bg-card));
   }
 }
