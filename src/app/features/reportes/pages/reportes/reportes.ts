@@ -19,7 +19,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule, provideNativeDateAdapter } from '@angular/material/core';
+import { MatNativeDateModule } from '@angular/material/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Chart, registerables } from 'chart.js';
@@ -65,7 +65,7 @@ const ESTADO_POB_COLORS: Record<string, string> = {
     MatDatepickerModule, MatNativeDateModule,
     MatTabsModule, MatProgressSpinnerModule,
   ],
-  providers: [provideNativeDateAdapter()],
+  providers: [],
   templateUrl: './reportes.html',
   styleUrl: './reportes.css',
 })

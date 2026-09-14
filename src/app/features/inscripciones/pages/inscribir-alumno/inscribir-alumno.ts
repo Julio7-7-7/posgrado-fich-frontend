@@ -11,7 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
+
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -44,18 +44,6 @@ function normalizar(v: string): string {
     MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatDatepickerModule, MatDividerModule,
     MatTooltipModule, MatProgressSpinnerModule, MatSnackBarModule,
-  ],
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
-    provideNativeDateAdapter({
-      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
-      display: {
-        dateInput: 'DD/MM/YYYY',
-        monthYearLabel: 'MMM YYYY',
-        dateA11yLabel: 'DD/MM/YYYY',
-        monthYearA11yLabel: 'MMMM YYYY',
-      },
-    }),
   ],
   templateUrl: './inscribir-alumno.html',
   styleUrl: './inscribir-alumno.css',

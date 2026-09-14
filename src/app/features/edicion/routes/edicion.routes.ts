@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { RedirectExplorerComponent } from '../../../shared/components/redirect-explorer/redirect-explorer';
+import { CARGA_HISTORICA_ROUTES } from '../../carga-historica/routes/carga-historica.routes';
 
 export const EDICION_ROUTES: Routes = [
   {
@@ -31,4 +32,5 @@ export const EDICION_ROUTES: Routes = [
     loadComponent: () =>
       import('../pages/edicion-postulantes/edicion-postulantes').then(m => m.EdicionPostulantesComponent),
   },
+  ...CARGA_HISTORICA_ROUTES,
 ];
