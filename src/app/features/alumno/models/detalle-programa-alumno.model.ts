@@ -33,11 +33,14 @@ export interface DetalleProgramaAlumno {
   id_programa_version_edicion: number;
   id_alumno: number;
   id_modalidad_academica: number;
+  id_carrera?: number | null;
   id_tipo_descuento: number | null;
   descuento_aplicado: number;
   estado: EstadoDetalleAlumno;
   modulo_inicio: number;
   es_incorporacion: boolean;
+  numero_titulo_provision: string | null;
+  numero_formulario_descuento: string | null;
   fecha_inscripcion: string | null;
   alumno: Alumno;
   modalidad_academica: ModalidadAcademica;
@@ -54,5 +57,7 @@ export interface AutoInscribirRequest {
   id_tipo_descuento?: number | null;
   id_carrera?: number | null;
   numero_registro?: string | null;
+  numero_titulo_provision?: string | null;
+  numero_formulario_descuento?: string | null;
   modulo_inicio?: number;
 }

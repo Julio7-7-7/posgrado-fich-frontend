@@ -63,10 +63,12 @@ export class EditarInscripcionDialogComponent implements OnInit {
     id_tipo_descuento: null as number | null,
     modulo_inicio: 1,
     estado: '',
+    numero_titulo_provision: '',
+    numero_formulario_descuento: '',
     motivo: '',
   };
 
-  origen = { id_modalidad_academica: 0, id_carrera: null as number | null, id_tipo_descuento: null as number | null, modulo_inicio: 1, estado: '' };
+  origen = { id_modalidad_academica: 0, id_carrera: null as number | null, id_tipo_descuento: null as number | null, modulo_inicio: 1, estado: '', numero_titulo_provision: '', numero_formulario_descuento: '' };
 
   estadoOptions = computed<CampoEstado[]>(() => {
     const d = this.detalle();
@@ -98,7 +100,9 @@ export class EditarInscripcionDialogComponent implements OnInit {
       (this.form.id_carrera ?? null) !== o.id_carrera ||
       (this.form.id_tipo_descuento ?? null) !== o.id_tipo_descuento ||
       this.form.modulo_inicio !== o.modulo_inicio ||
-      (!!this.form.estado && this.form.estado !== o.estado)
+      (!!this.form.estado && this.form.estado !== o.estado) ||
+      (this.form.numero_titulo_provision ?? '').trim() !== o.numero_titulo_provision ||
+      (this.form.numero_formulario_descuento ?? '').trim() !== o.numero_formulario_descuento
     );
   }
 
@@ -112,12 +116,16 @@ export class EditarInscripcionDialogComponent implements OnInit {
         this.form.id_tipo_descuento = d.id_tipo_descuento ?? null;
         this.form.modulo_inicio = d.modulo_inicio || 1;
         this.form.estado = d.estado;
+        this.form.numero_titulo_provision = d.numero_titulo_provision ?? '';
+        this.form.numero_formulario_descuento = d.numero_formulario_descuento ?? '';
         this.origen = {
           id_modalidad_academica: d.id_modalidad_academica,
           id_carrera: idCarrera,
           id_tipo_descuento: d.id_tipo_descuento ?? null,
           modulo_inicio: d.modulo_inicio || 1,
           estado: d.estado,
+          numero_titulo_provision: d.numero_titulo_provision ?? '',
+          numero_formulario_descuento: d.numero_formulario_descuento ?? '',
         };
         this.isLoading.set(false);
       },
@@ -167,6 +175,12 @@ export class EditarInscripcionDialogComponent implements OnInit {
     }
     if (!!this.form.estado && this.form.estado !== this.origen.estado) {
       payload['estado'] = this.form.estado;
+    }
+    if ((this.form.numero_titulo_provision ?? '').trim() !== this.origen.numero_titulo_provision) {
+      payload['numero_titulo_provision'] = this.form.numero_titulo_provision.trim() || null;
+    }
+    if ((this.form.numero_formulario_descuento ?? '').trim() !== this.origen.numero_formulario_descuento) {
+      payload['numero_formulario_descuento'] = this.form.numero_formulario_descuento.trim() || null;
     }
 
     this.service.actualizarInscripcion(this.data.item.id_detalle_programa_alumno, payload).subscribe({

@@ -107,6 +107,17 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Extensión (CI)</mat-label>
+              <mat-select [(ngModel)]="extension" name="extension">
+                <mat-option value="">Ninguna</mat-option>
+                @for (ext of extensiones; track ext) {
+                  <mat-option [value]="ext">{{ ext }}</mat-option>
+                }
+              </mat-select>
+              <mat-icon matPrefix>pin</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full-width">
               <mat-label>Pasaporte</mat-label>
               <input matInput type="text" [(ngModel)]="pasaporte" name="pasaporte"
                      placeholder="Solo si no tenés CI">

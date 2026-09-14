@@ -15,26 +15,30 @@
     <thead>
       <tr>
         <th class="l-col-n">#</th>
-        <th>Apellido</th>
-        <th>Nombre</th>
-        <th>CI</th>
-        <th>Celular</th>
-        <th>Registro</th>
-        <th>Modalidad</th>
-        <th>Carrera</th>
+        <th>Nombres</th>
+        <th>Apellidos</th>
+        <th>C.I.</th>
+        <th>Exp</th>
+        <th>N° Registro</th>
+        <th>N° Form. Descuento</th>
+        <th>% Descuento</th>
+        <th>Correo Electrónico</th>
+        <th>N° Celular</th>
       </tr>
     </thead>
     <tbody>
       @for (item of items(); track item.id_detalle_programa_alumno; let i = $index) {
         <tr>
           <td class="l-col-n">{{ i + 1 }}</td>
-          <td>{{ item.alumno.apellido }}</td>
           <td>{{ item.alumno.nombre }}</td>
+          <td>{{ item.alumno.apellido }}</td>
           <td>{{ item.alumno.ci || '—' }}</td>
+          <td>{{ item.alumno.extension || '—' }}</td>
+          <td>{{ numeroRegistro(item) }}</td>
+          <td>{{ item.numero_formulario_descuento || '—' }}</td>
+          <td>{{ formatoDescuento(item) }}</td>
+          <td>{{ item.alumno.correo || '—' }}</td>
           <td>{{ item.alumno.celular || '—' }}</td>
-          <td>{{ item.alumno.numero_registro || '—' }}</td>
-          <td>{{ item.modalidad }}</td>
-          <td>{{ item.carrera || '—' }}</td>
         </tr>
       }
     </tbody>
