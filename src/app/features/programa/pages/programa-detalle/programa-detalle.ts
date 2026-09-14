@@ -65,6 +65,10 @@ export class ProgramaDetalleComponent implements OnInit {
     return this.auth.hasPermiso('programas.editar');
   }
 
+  get canCargarHistorico(): boolean {
+    return this.auth.hasPermiso('carga_historica');
+  }
+
   programa = signal<Programa | null>(null);
   versiones = signal<ProgramaVersion[]>([]);
   edicionesMap = signal<Record<number, ProgramaVersionEdicion[]>>({});
@@ -274,6 +278,12 @@ export class ProgramaDetalleComponent implements OnInit {
     this.navBack.setReturn(this.router.url);
     const programaId = this.programa()?.id_programa;
     this.router.navigate(['/programas', programaId, 'versiones', versionId, 'ediciones', edicionId, 'historial']);
+  }
+
+  cargarHistorico(versionId: number, edicionId: number): void {
+    this.navBack.setReturn(this.router.url);
+    const programaId = this.programa()?.id_programa;
+    this.router.navigate(['/programas', programaId, 'versiones', versionId, 'ediciones', edicionId, 'carga']);
   }
 
   nuevaEdicion(versionId: number): void {

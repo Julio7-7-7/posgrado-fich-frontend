@@ -44,7 +44,7 @@
           }
         </div>
         <p class="hero-tipo">{{ programa.tipo_programa.nombre }}</p>
-        <p class="hero-created">Alta: {{ programa.created_at ? (programa.created_at | date: 'd MMM yyyy') : '—' }}</p>
+        <p class="hero-created">Alta: {{ programa.created_at ? (programa.created_at | date: 'dd/MM/yyyy') : '—' }}</p>
       </div>
       <div class="hero-stats">
         <span class="count-chip">
@@ -150,8 +150,8 @@
                         <span class="edicion-modalidad">{{ modalidadLabel(edicion.modalidad) }}</span>
                         <span class="edicion-dot">·</span>
                         <span class="edicion-fechas">
-                          {{ edicion.fecha_inicio ? (edicion.fecha_inicio | date: 'd MMM yyyy') : '—' }}
-                          – {{ edicion.fecha_fin ? (edicion.fecha_fin | date: 'd MMM yyyy') : '—' }}
+                          {{ edicion.fecha_inicio ? (edicion.fecha_inicio | date: 'dd/MM/yyyy') : '—' }}
+                          – {{ edicion.fecha_fin ? (edicion.fecha_fin | date: 'dd/MM/yyyy') : '—' }}
                         </span>
                         @if (edicion.cupo_maximo != null) {
                           <span class="edicion-dot">·</span>
@@ -184,6 +184,12 @@
                         <button mat-icon-button matTooltip="Módulos" (click)="irAModulos(version.id_programa_version, edicion.id_programa_version_edicion)">
                           <mat-icon>menu_book</mat-icon>
                         </button>
+                        @if (edicion.es_historico && canCargarHistorico) {
+                          <button mat-icon-button matTooltip="Cargar datos históricos" class="carga-btn"
+                                  (click)="cargarHistorico(version.id_programa_version, edicion.id_programa_version_edicion)">
+                            <mat-icon>history_edu</mat-icon>
+                          </button>
+                        }
                       }
                       @if (!canEditar) {
                         <button mat-icon-button matTooltip="Módulos" (click)="irAModulos(version.id_programa_version, edicion.id_programa_version_edicion)">

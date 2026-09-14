@@ -671,7 +671,7 @@
 
 .edicion-row:hover .edicion-acciones,
 .edicion-row:focus-within .edicion-acciones {
-  max-width: 150px;
+  max-width: 200px;
   opacity: 1;
   transform: translateX(0);
   pointer-events: auto;

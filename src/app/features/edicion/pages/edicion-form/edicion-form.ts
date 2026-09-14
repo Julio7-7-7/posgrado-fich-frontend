@@ -13,31 +13,20 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
+import { MatCheckboxModule, MatCheckboxChange } from '@angular/material/checkbox';
+
 import { EdicionService } from '../../services/edicion.service';
 import { ProgramaVersionService } from '../../../programa-version/services/programa-version.service';
 import { ProgramaVersionEdicion, ProgramaVersionEdicionCreate, ModalidadType } from '../../models/edicion.model';
 import { ModuloService } from '../../../modulo/services/modulo.service';
 import { Modulo } from '../../../modulo/models/modulo.model';
 import { EdicionSolapadaDialogComponent } from '../../components/edicion-solapada-dialog/edicion-solapada-dialog';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { aFechaString, aDate } from '../../../../core/utils/date-utils';
 
 @Component({
   selector: 'app-edicion-form',
   standalone: true,
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
-    provideNativeDateAdapter({
-      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
-      display: {
-        dateInput: 'DD/MM/YYYY',
-        monthYearLabel: 'MMM YYYY',
-        dateA11yLabel: 'DD/MM/YYYY',
-        monthYearA11yLabel: 'MMMM YYYY',
-      },
-    }),
-  ],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -80,10 +69,17 @@ export class EdicionFormComponent implements OnInit {
   tipoNombre = signal('');
   edicionesVersion = signal<ProgramaVersionEdicion[]>([]);
   esHistorico = signal(false);
+  esHistoricoBloqueado = signal(false);
   modulosActivos = signal<Modulo[]>([]);
 
   semestreOptions = [1, 2];
-  anioOptions = Array.from({ length: 11 }, (_, i) => new Date().getFullYear() - 3 + i);
+  anioOptions = computed(() => {
+    const hoy = new Date().getFullYear();
+    if (this.esHistorico()) {
+      return Array.from({ length: 38 }, (_, i) => hoy - 30 + i);
+    }
+    return Array.from({ length: 11 }, (_, i) => hoy - 3 + i);
+  });
 
   semestreSugerido = computed(() => {
     const ediciones = this.edicionesVersion().sort(
@@ -117,6 +113,7 @@ export class EdicionFormComponent implements OnInit {
   });
 
   private edicionesSolapadas = computed(() => {
+    if (this.esHistorico()) return [] as ProgramaVersionEdicion[];
     const inicio = this.form.get('fecha_inicio')?.value;
     const fin = this.form.get('fecha_fin')?.value;
     if (!inicio) return [] as ProgramaVersionEdicion[];
@@ -214,6 +211,9 @@ export class EdicionFormComponent implements OnInit {
     this.edicionService.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.form.patchValue(data);
+        if (data.es_historico) {
+          this.esHistoricoBloqueado.set(true);
+        }
         this.fechaInicioValor.set(aDate(data.fecha_inicio));
         this.cargandoDatos.set(false);
       },
@@ -353,6 +353,26 @@ export class EdicionFormComponent implements OnInit {
 
   irAModulos(): void {
     this.router.navigate(['/programas', this.idPrograma(), 'versiones', this.idVersion(), 'modulos', 'nuevo']);
+  }
+
+  confirmarHistorico(event: MatCheckboxChange): void {
+    if (event.checked) {
+      const ref = this.dialog.open(ConfirmDialogComponent, {
+        width: '560px',
+        data: {
+          titulo: 'Marcar edición como histórica',
+          mensaje: this.idEditando
+            ? 'Al marcar esta edición como histórica no se podrá desmarcar. La edición quedará finalizada automáticamente sin validaciones de fecha. ¿Continuar?'
+            : 'Una edición marcada como histórica queda finalizada automáticamente, sin validaciones de fecha y no será ofertable normalmente. ¿Continuar?',
+          color: 'warn',
+        },
+      });
+      ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((confirmado: boolean) => {
+        if (!confirmado) {
+          this.form.get('es_historico')?.setValue(false);
+        }
+      });
+    }
   }
 
   volverALista(): void {

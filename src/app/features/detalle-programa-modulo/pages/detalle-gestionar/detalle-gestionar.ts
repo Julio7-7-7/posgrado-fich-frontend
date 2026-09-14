@@ -16,7 +16,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
+
 import { DetalleService } from '../../services/detalle.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { HorarioService } from '../../../horario/services/horario.service';
@@ -37,18 +37,6 @@ type PendingAction = PendingCreate | PendingUpdate | PendingDelete | PendingReac
 @Component({
   selector: 'app-detalle-gestionar',
   standalone: true,
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
-    provideNativeDateAdapter({
-      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
-      display: {
-        dateInput: 'DD/MM/YYYY',
-        monthYearLabel: 'MMM YYYY',
-        dateA11yLabel: 'DD/MM/YYYY',
-        monthYearA11yLabel: 'MMMM YYYY',
-      },
-    }),
-  ],
   imports: [
     CommonModule, ReactiveFormsModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
