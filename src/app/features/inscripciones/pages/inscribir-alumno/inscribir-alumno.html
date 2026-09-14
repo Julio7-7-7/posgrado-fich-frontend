@@ -212,7 +212,7 @@
                        (input)="formAlumno.update(f => ({...f, ci: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
-                <mat-label>Extensión (CI)</mat-label>
+                <mat-label>Expedido (CI)</mat-label>
                 <mat-select [value]="formAlumno().extension"
                             (selectionChange)="formAlumno.update(f => ({...f, extension: $event.value}))">
                   <mat-option value="">Ninguna</mat-option>
