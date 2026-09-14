@@ -1,8 +1,20 @@
 /* ─── Rótulos de identificación 5×20 cm ───
-   Imprimible feature-based. Hereda el @page landscape global de styles.css.
-   El mecanismo de visibilidad (body.rotulo-dialog-open, .rotulos-print-area)
-   sigue viviendo en styles.css. viewEncapsulation: None para que las medidas
-   en mm/cm del documento (incluidas al imprimir) sean globales. */
+   Imprimible feature-based con @page PROPIO (named page "rotulo", apaisada,
+   margen 0): no depende del @page global de styles.css. El mecanismo de
+   visibilidad (body.rotulo-dialog-open, .rotulos-print-area) sigue viviendo
+   en styles.css. viewEncapsulation: None para que las medidas en mm/cm del
+   documento (incluidas al imprimir) sean globales. */
+
+@media print {
+  @page rotulo {
+    size: Letter landscape;
+    margin: 0;
+  }
+
+  app-print-rotulo {
+    page: rotulo;
+  }
+}
 
 app-print-rotulo {
   display: block;

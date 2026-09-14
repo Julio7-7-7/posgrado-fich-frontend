@@ -1,8 +1,20 @@
 /* ─── Documento del Certificado de Notas ───
    Imprimible feature-based del certificado (individual y tanda).
-   viewEncapsulation: None para que el layout del documento (que también
-   se previsualiza en pantalla) sea global y se pueda fragmentar al imprimir.
-   Sin @page propio: el certificado hereda el landscape global de styles.css. */
+   Declara su @page PROPIO (named page "certificado", apaisada): no
+   depende del @page global de styles.css. viewEncapsulation: None para
+   que el layout del documento (que también se previsualiza en pantalla)
+   sea global y se pueda fragmentar al imprimir. */
+
+@media print {
+  @page certificado {
+    size: Letter landscape;
+    margin: 0;
+  }
+
+  app-print-certificado {
+    page: certificado;
+  }
+}
 
 app-print-certificado {
   display: block;

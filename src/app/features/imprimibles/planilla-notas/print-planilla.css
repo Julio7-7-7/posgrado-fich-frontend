@@ -1,7 +1,19 @@
 /* ─── Planilla de calificaciones ───
-   Imprimible feature-based. Hereda el @page landscape global de styles.css
-   (margen 0) con su propio padding. Lleva consigo las clases .print-* que
-   usaba de styles.css (head/logo/titulo/numero/tabla/sec-titulo). */
+   Imprimible feature-based con @page PROPIO (named page "planilla",
+   apaisada, margen 0) y su propio padding. No depende del @page global
+   de styles.css. Lleva consigo las clases .print-* que usaba de
+   styles.css (head/logo/titulo/numero/tabla/sec-titulo). */
+
+@media print {
+  @page planilla {
+    size: Letter landscape;
+    margin: 0;
+  }
+
+  app-print-planilla {
+    page: planilla;
+  }
+}
 
 app-print-planilla {
   display: block;

@@ -899,14 +899,12 @@ h1, h2, h3, h4, h5, h6 {
    el área de impresión (.print-area). Debe vivir aquí (global) porque las
    reglas `@media print` con selectores tipo `body *` se rompen bajo la
    encapsulación de Angular.
-   El documento de la Orden de Pago (vertical, media hoja carta) vive en
-   su imprimible: features/pagos/imprimibles/orden-pago/. */
+   LA ORIENTACIÓN YA NO VIVE ACÁ: cada documento imprimible declara su
+   @page PROPIO con nombre (named page: orden, boleta, planilla, rotulo,
+   certificado, lista, matriz, informe) y lo asigna con `page:` a su
+   elemento raíz. No hay @page global por defecto — si un imprimible no
+   declara nada, el navegador imprime carta vertical. */
 @media print {
-  @page {
-    size: Letter landscape;
-    margin: 0;
-  }
-
   body * {
     visibility: hidden !important;
   }
@@ -923,6 +921,7 @@ h1, h2, h3, h4, h5, h6 {
     top: 0 !important;
     right: auto !important;
     bottom: auto !important;
+    width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #fff !important;

@@ -1,8 +1,21 @@
 /* ─── Impresión: documento de la Orden de Pago ───
-   Imprimible de la orden: vertical, media hoja carta (dos por hoja).
-   Toda la hoja y el layout viven acá (a diferencia de antes, cuando
-   compartían styles.css con otros imprimibles). viewEncapsulation: None
-   permite que @page orden y page: orden funcionen desde este archivo. */
+   VERTICAL, tarjeta de ancho completo en la MITAD SUPERIOR de la carta.
+   Alto 115mm. Encabezado bien compacto (poco margen vertical) → datos
+   del estudiante en grid 2x2 → tabla de conceptos (Concepto | Cant. |
+   Precio | Subtotal) con colgroup de anchos FIJOS, así el header y las
+   filas siempre comparten los mismos límites de columna → total verde
+   MUY ajustado, número arriba y literal abajo → firma con línea
+   ajustada al nombre → pasos enumerados en una sola línea con flechas.
+
+   viewEncapsulation: None para que @page orden y page: orden funcionen.
+
+   IMPORTANTE: el ancho completo en impresión depende de la regla global
+   de styles.css que fuerza `.print-area { width: 100% }`.
+
+   IMPORTANTE (no es CSS): el pie "localhost:4200 ... 1/1" lo agrega el
+   navegador. Se quita en el diálogo de imprimir → "Más opciones de
+   configuración" → apagar "Encabezados y pies de página".
+*/
 @media print {
   @page orden {
     size: Letter portrait;
@@ -16,126 +29,279 @@
   app-print-orden .print-doc {
     page: orden;
     width: 100%;
-    height: 137mm;
+    height: 120mm;
     box-sizing: border-box;
-    margin: 1.5mm auto;
-    padding: 6mm 8mm;
-    border: 1px solid #000;
+    padding: 3mm 6mm 3mm;
+    border: 1.5px solid #000;
     color: #000;
     font-family: Arial, sans-serif;
-    font-size: 12.5px;
-    line-height: 1.5;
+    font-size: 9px;
     overflow: hidden;
+    break-inside: avoid;
+    display: flex;
+    flex-direction: column;
   }
 
+  /* ── Encabezado: márgenes mínimos entre líneas ── */
   app-print-orden .op-encabezado {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 4mm;
+    gap: 3mm;
+    margin-bottom: 1mm;
   }
 
   app-print-orden .op-logo {
-    width: 32mm;
-    max-height: 20mm;
     object-fit: contain;
     flex: 0 0 auto;
+  }
+
+  app-print-orden .op-logo-fich {
+    width: 14mm;
+    max-height: 14mm;
+  }
+
+  app-print-orden .op-logo-upgc {
+    width: 16mm;
+    max-height: 16mm;
   }
 
   app-print-orden .op-titulo {
     flex: 1;
     text-align: center;
-    padding: 0 4mm;
+    padding: 0 1mm;
   }
 
-  app-print-orden .op-titulo p {
-    margin: 1mm 0 0;
-    font-size: 11px;
-    color: #000;
-  }
-
-  app-print-orden .op-titulo p:first-child {
-    margin-top: 0;
-  }
-
-  app-print-orden .op-titulo h2 {
+  app-print-orden .op-titulo h1 {
     margin: 0;
-    font-size: 18px;
-    font-weight: bold;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.1;
   }
 
   app-print-orden .op-subtitle {
+    margin: 0.4mm 0 0;
     font-weight: bold;
-    font-size: 12px !important;
+    font-size: 14.5px;
+    color: #1e3a8a;
+    line-height: 1;
   }
 
   app-print-orden .op-separador {
     border: none;
-    border-top: 1px solid #000;
-    margin: 3mm 0 5mm;
+    border-top: 1.5px solid #1e3a8a;
+    margin: 0 0 1mm;
   }
 
+  /* ── Datos del estudiante: grid 2 columnas x 2 filas ── */
   app-print-orden .op-datos {
-    font-size: 13px;
-    line-height: 1.5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.4mm 5mm;
+    margin-bottom: 1.8mm;
   }
 
   app-print-orden .op-fila {
     display: flex;
-    margin-bottom: 2mm;
+    align-items: baseline;
+    gap: 2mm;
+    min-width: 0;
   }
 
   app-print-orden .op-etiqueta {
-    width: 42mm;
-    font-weight: bold;
-    flex: 0 0 auto;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   app-print-orden .op-valor {
-    flex: 1;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  app-print-orden .op-total {
-    margin-top: 3mm;
-    padding-top: 3mm;
-    border-top: 1px solid #000;
+  /* ── Tabla de conceptos: anchos fijos por colgroup, así el header y
+     las filas SIEMPRE comparten los mismos límites de columna ── */
+  app-print-orden .op-conceptos {
+    margin: 0 0 1.8mm;
+  }
+
+  app-print-orden .op-tabla {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 10.5px;
+  }
+
+  app-print-orden .op-col-concepto {
+    width: auto;
+  }
+
+  app-print-orden .op-col-cant {
+    width: 12mm;
+  }
+
+  app-print-orden .op-col-precio {
+    width: 22mm;
+  }
+
+  app-print-orden .op-col-subtotal {
+    width: 24mm;
+  }
+
+  app-print-orden .op-tabla thead th {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #1e3a8a;
+    border-bottom: 1.5px solid #1e3a8a;
+    padding: 0 0 0.6mm;
+  }
+
+  app-print-orden .op-th-concepto,
+  app-print-orden .op-td-concepto {
+    text-align: left;
+  }
+
+  app-print-orden .op-th-cant,
+  app-print-orden .op-td-cant {
+    text-align: center;
+  }
+
+  app-print-orden .op-th-precio,
+  app-print-orden .op-td-precio,
+  app-print-orden .op-th-subtotal,
+  app-print-orden .op-td-subtotal {
     text-align: right;
-    font-size: 18px;
-    font-weight: bold;
   }
 
-  app-print-orden .op-imagen {
-    text-align: center;
-    margin-top: 3mm;
+  app-print-orden .op-tabla tbody td {
+    padding: 0.7mm 0;
+    border-bottom: 1px dotted #cbd5e1;
+    vertical-align: top;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  app-print-orden .op-imagen img {
-    max-width: 60mm;
-    max-height: 20mm;
-    object-fit: contain;
+  app-print-orden .op-tabla tbody tr:last-child td {
+    border-bottom: none;
   }
 
-  app-print-orden .op-mensaje {
-    margin: 4mm 0 0;
-    font-size: 11px;
-    line-height: 1.45;
-    text-align: center;
+  app-print-orden .op-td-concepto {
+    font-weight: 600;
   }
 
-  app-print-orden .print-footer {
+  app-print-orden .op-td-precio {
+    color: #475569;
+  }
+
+  app-print-orden .op-td-subtotal {
+    font-weight: 700;
+  }
+
+  /* ── Total: caja bien ajustada, número arriba, literal abajo ── */
+  app-print-orden .op-total {
     display: flex;
     justify-content: space-between;
-    gap: 40px;
-    margin-top: 8mm;
+    align-items: center;
+    gap: 3mm;
+    margin: 0.8mm 0 0;
+    padding: 1.2mm 3mm;
+    background: #e7f6ec;
+    border: 2px solid #15803d;
+    border-radius: 2px;
+  }
+
+  app-print-orden .op-total-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #14532d;
+    white-space: nowrap;
+  }
+
+  app-print-orden .op-total-monto {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    color: #14532d;
+  }
+
+  app-print-orden .op-total-numero {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  app-print-orden .op-total-literal {
+    margin-top: 0.3mm;
+    font-size: 8px;
+    font-weight: 600;
+    font-style: italic;
+    text-transform: capitalize;
+  }
+
+  /* ── Footer ── */
+  app-print-orden .print-footer {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    padding-top: 6mm;
   }
 
   app-print-orden .print-firma {
-    width: auto;
-    flex: 1;
-    border-top: 1px solid #000;
-    padding-top: 7px;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6mm;
+    margin-bottom: 3mm;
+    padding-top: 1.1mm;
     text-align: center;
-    font-size: 10.5px;
+    font-size: 7.5px;
     color: #334155;
+  }
+
+  app-print-orden .print-firma::before {
+    content: '';
+    display: block;
+    width: 100%;
+    min-width: 40mm;
+    border-top: 1px solid #000;
+    margin-bottom: 0.6mm;
+  }
+
+  app-print-orden .print-firmante {
+    font-weight: 700;
+    font-size: 8.5px;
+    color: #000;
+  }
+
+  /* ── Instrucciones ── */
+  app-print-orden .op-mensaje {
+    font-size: 8.5px;
+    line-height: 1.35;
+  }
+
+  app-print-orden .op-mensaje-titulo {
+    margin: 0 0 0.8mm;
+    font-weight: bold;
+    font-size: 11px;
+  }
+
+  app-print-orden .op-pasos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.8mm 2mm;
+    margin: 0;
+  }
+
+  app-print-orden .op-paso-flecha {
+    font-weight: 700;
+    color: #1e3a8a;
   }
 }
