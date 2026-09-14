@@ -213,6 +213,7 @@ export class UsuarioFormComponent implements OnInit {
       nombre: this.nombre.trim(),
       apellido: this.apellido.trim(),
       celular: this.celular.trim() || null,
+      extension: this.extension || null,
     };
 
     if (t === 'alumno') {
@@ -223,7 +224,6 @@ export class UsuarioFormComponent implements OnInit {
       data.direccion = this.direccion.trim() || null;
     } else if (t === 'docente') {
       data.genero = this.genero || null;
-      data.extension = this.extension || null;
       data.grado = this.grado || null;
       data.titulo = this.titulo.trim() || null;
     } else {
