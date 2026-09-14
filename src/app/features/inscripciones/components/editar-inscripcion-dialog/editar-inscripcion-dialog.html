@@ -106,7 +106,7 @@
 
     <div class="dialog-actions">
       <button mat-stroked-button (click)="cerrar()">Cancelar</button>
-      <button mat-flat-button class="btn-guardar" [disabled]="!puedeGuardar() || guardando()" (click)="guardar()">
+      <button mat-flat-button class="btn-guardar" [disabled]="!puedeGuardar || guardando()" (click)="guardar()">
         @if (guardando()) {
           <ng-container>
             <mat-spinner diameter="16"></mat-spinner>

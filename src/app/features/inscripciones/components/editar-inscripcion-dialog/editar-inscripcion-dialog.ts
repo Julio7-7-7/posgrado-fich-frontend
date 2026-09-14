@@ -89,7 +89,7 @@ export class EditarInscripcionDialogComponent implements OnInit {
     }
   });
 
-  puedeGuardar = computed(() => {
+  get puedeGuardar(): boolean {
     const motivoOk = (this.form.motivo ?? '').trim().length > 0;
     if (!motivoOk) return false;
     const o = this.origen;
@@ -100,7 +100,7 @@ export class EditarInscripcionDialogComponent implements OnInit {
       this.form.modulo_inicio !== o.modulo_inicio ||
       (!!this.form.estado && this.form.estado !== o.estado)
     );
-  });
+  }
 
   ngOnInit(): void {
     this.service.getDetalle(this.data.item.id_detalle_programa_alumno).subscribe({
@@ -150,7 +150,7 @@ export class EditarInscripcionDialogComponent implements OnInit {
   }
 
   guardar(): void {
-    if (!this.puedeGuardar() || this.guardando()) return;
+    if (!this.puedeGuardar || this.guardando()) return;
     this.guardando.set(true);
     const payload: Record<string, unknown> = { motivo: this.form.motivo?.trim() || null };
     if (this.form.id_modalidad_academica !== this.origen.id_modalidad_academica) {
