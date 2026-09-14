@@ -4,7 +4,7 @@ export interface AlumnoBasico {
   apellido: string;
   ci: string | null;
   numero_registro: string | null;
-  extension: string | null;
+  expedido: string | null;
   correo: string | null;
   celular: string | null;
 }

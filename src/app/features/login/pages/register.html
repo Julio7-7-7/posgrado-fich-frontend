@@ -108,9 +108,9 @@
 
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Expedido (CI)</mat-label>
-              <mat-select [(ngModel)]="extension" name="extension">
+              <mat-select [(ngModel)]="expedido" name="expedido">
                 <mat-option value="">Ninguna</mat-option>
-                @for (ext of extensiones; track ext) {
+                @for (ext of expedidos; track ext) {
                   <mat-option [value]="ext">{{ ext }}</mat-option>
                 }
               </mat-select>

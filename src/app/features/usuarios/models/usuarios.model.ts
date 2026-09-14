@@ -23,7 +23,7 @@ export interface UserAdminResponse {
   pasaporte?: string | null;
   direccion?: string | null;
   cargo?: string | null;
-  extension?: string | null;
+  expedido?: string | null;
   grado?: string | null;
   titulo?: string | null;
 }
@@ -42,7 +42,7 @@ export interface UserAdminCreate {
   numero_registro?: string | null;
   fecha_nacimiento?: string | null;
   genero?: string | null;
-  extension?: string | null;
+  expedido?: string | null;
   grado?: string | null;
   titulo?: string | null;
 }
@@ -60,7 +60,7 @@ export interface UserAdminUpdate {
   fecha_nacimiento?: string | null;
   genero?: string | null;
   cargo?: string | null;
-  extension?: string | null;
+  expedido?: string | null;
   grado?: string | null;
   titulo?: string | null;
 }

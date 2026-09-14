@@ -90,7 +90,7 @@ export class InscribirAlumnoComponent implements OnInit {
       nombre: '',
       apellido: '',
       pasaporte: '',
-      extension: '',
+      expedido: '',
       celular: '',
       genero: '',
       fecha_nacimiento: null as Date | null,
@@ -98,7 +98,7 @@ export class InscribirAlumnoComponent implements OnInit {
     };
   }
 
-  readonly extensiones = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
 
   modalidades = signal<ModalidadAcademica[]>([]);
   tiposDescuento = signal<TipoDescuento[]>([]);
@@ -361,7 +361,7 @@ export class InscribirAlumnoComponent implements OnInit {
         nombre: parts[0] || '',
         apellido: parts.slice(1).join(' ') || '',
         pasaporte: '',
-        extension: '',
+        expedido: '',
         celular: '',
         genero: '',
         fecha_nacimiento: null,
@@ -385,7 +385,7 @@ export class InscribirAlumnoComponent implements OnInit {
       nombre: f.nombre,
       apellido: f.apellido,
       pasaporte: f.pasaporte.trim() || undefined,
-      extension: f.extension || undefined,
+      expedido: f.expedido || undefined,
       celular: f.celular || undefined,
       genero: f.genero || undefined,
       fecha_nacimiento: this.fechaNacimientoIso(),

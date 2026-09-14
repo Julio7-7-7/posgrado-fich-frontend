@@ -68,7 +68,7 @@ export class DetalleProgramaAlumnoService extends ApiService {
     nombre: string;
     apellido: string;
     pasaporte?: string;
-    extension?: string;
+    expedido?: string;
     celular?: string;
     fecha_nacimiento?: string | null;
     genero?: string;

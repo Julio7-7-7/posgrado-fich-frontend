@@ -42,7 +42,7 @@ export class RegisterComponent implements OnInit {
   password = '';
   confirmPassword = '';
   ci = '';
-  extension = '';
+  expedido = '';
   pasaporte = '';
   nombre = '';
   apellido = '';
@@ -54,7 +54,7 @@ export class RegisterComponent implements OnInit {
   honeypot = '';
 
   generos = ['masculino', 'femenino'];
-  extensiones = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
 
   showPassword = false;
   showConfirmPassword = false;
@@ -145,7 +145,7 @@ export class RegisterComponent implements OnInit {
       email: this.email,
       password: this.password,
       ci: this.ci.trim() || null,
-      extension: this.extension || null,
+      expedido: this.expedido || null,
       pasaporte: this.pasaporte.trim() || null,
       nombre: this.nombre.trim(),
       apellido: this.apellido.trim(),

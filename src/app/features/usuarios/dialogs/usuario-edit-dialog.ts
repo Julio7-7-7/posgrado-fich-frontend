@@ -45,13 +45,13 @@ export class UsuarioEditDialog {
     numero_registro: '',
     fecha_nacimiento: null as Date | null,
     cargo: '',
-    extension: '',
+    expedido: '',
     grado: '',
     titulo: '',
   };
 
   readonly generos = ['masculino', 'femenino'];
-  readonly extensiones = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
   readonly grados = ['Dr.', 'MSc.', 'Mg.', 'Esp.', 'Ing.', 'Lic.', 'Otro'];
 
   tieneAlumno = false;
@@ -82,7 +82,7 @@ export class UsuarioEditDialog {
       ? new Date(`${u.fecha_nacimiento.slice(0, 10)}T00:00:00`)
       : null;
     this.form.cargo = u.cargo ?? '';
-    this.form.extension = u.extension ?? '';
+    this.form.expedido = u.expedido ?? '';
     this.form.grado = u.grado ?? '';
     this.form.titulo = u.titulo ?? '';
   }
@@ -115,7 +115,7 @@ export class UsuarioEditDialog {
       payload.genero = this.form.genero || null;
     }
     if (this.tieneDocente) {
-      payload.extension = this.form.extension || null;
+      payload.expedido = this.form.expedido || null;
       payload.grado = this.form.grado || null;
       payload.titulo = this.form.titulo.trim() || null;
     }
