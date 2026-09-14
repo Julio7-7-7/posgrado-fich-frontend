@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
+
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../../../core/services/auth.service';
 import { OrdenPagoService } from '../../services/orden-pago.service';
@@ -32,18 +32,6 @@ const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 @Component({
   selector: 'app-orden-pago-dialog',
   standalone: true,
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
-    provideNativeDateAdapter({
-      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
-      display: {
-        dateInput: 'DD/MM/YYYY',
-        monthYearLabel: 'MMM YYYY',
-        dateA11yLabel: 'DD/MM/YYYY',
-        monthYearA11yLabel: 'MMMM YYYY',
-      },
-    }),
-  ],
   imports: [
     CommonModule, FormsModule,
     MatDialogModule, MatFormFieldModule, MatInputModule,

@@ -759,7 +759,7 @@ export class InscripcionDetailComponent implements OnInit {
     const matriculaPendiente = pagos.financiero ? pagos.financiero.matricula.saldo > 0 : false;
 
     const modulosTranscript = notas?.modulos || [];
-    const precioPorModulo = modulosTranscript.length > 0 ? precio / modulosTranscript.length : precio;
+    const precioPorModulo = modulosTranscript.length > 0 ? Math.round(precio / modulosTranscript.length) : precio;
     const cuotasPendientes = pagos.financiero ? Math.ceil(pagos.financiero.cuotas.saldo / (precioPorModulo || 1)) : 0;
 
     const modulosPendientes = modulosTranscript.slice(0, cuotasPendientes).map(m => ({

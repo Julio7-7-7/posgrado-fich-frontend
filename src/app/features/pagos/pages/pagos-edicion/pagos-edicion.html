@@ -39,7 +39,7 @@
     } @else {
       <div class="matriz-meta-row">
         <span class="matriz-meta">
-          {{ modulos().length }} cuotas · {{ activos().length }} alumnos · Matrícula {{ fmt(matriculaEdicion()) }} Bs
+          {{ modulos().length }} cuotas · {{ activos().length }} alumnos · Matrícula {{ fmt(matriculaEdicion()) }} Bs · Precio {{ fmt(precioEdicion()) }} Bs
         </span>
       </div>
 
@@ -110,7 +110,7 @@
                 <td class="col-beca">
                   <span class="beca-pill" [class.perdida]="a.beca_motivo || !a.beca_activa"
                         [matTooltip]="a.beca_motivo || ''" [matTooltipPosition]="'above'">
-                    {{ becaLabel(a) }}
+                    {{ becaPctLabel(a) }}
                   </span>
                 </td>
                 @for (m of modulos(); track m.id_detalle_programa_modulo) {
