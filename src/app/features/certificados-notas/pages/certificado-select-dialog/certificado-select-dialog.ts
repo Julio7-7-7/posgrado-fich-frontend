@@ -12,6 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { CertificadoService } from '../../services/certificado.service';
+import { coincideNombre } from '../../../../core/utils/nombre-utils';
 import {
   CertificadoElegibleAlumno,
   CertificadoSelGrupo,
@@ -64,8 +65,7 @@ export class CertificadoSelectDialogComponent implements OnInit {
     return this.grupos().map(g => ({
       ...g,
       alumnos: g.alumnos.filter(a =>
-        `${a.apellido} ${a.nombre}`.toLowerCase().includes(q) ||
-        (a.ci ?? '').toLowerCase().includes(q)),
+        coincideNombre(a, q) || (a.ci ?? '').toLowerCase().includes(q)),
     })).filter(g => g.alumnos.length > 0);
   });
 

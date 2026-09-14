@@ -14,6 +14,7 @@ import { maxTextWidth } from '../../../../core/utils/measure-text';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
+import { PrintPlanillaComponent } from '../../../imprimibles/planilla-notas/print-planilla';
 
 @Component({
   selector: 'app-notas-edicion',
@@ -23,6 +24,7 @@ import { EdicionContextoComponent } from '../../../../shared/components/edicion-
     MatIconModule, MatButtonModule, MatTooltipModule,
     MatProgressSpinnerModule, MatSnackBarModule,
     EdicionContextoComponent,
+    PrintPlanillaComponent,
   ],
   templateUrl: './notas-edicion.html',
   styleUrl: './notas-edicion.css',
@@ -155,7 +157,7 @@ export class NotasEdicionComponent implements OnInit {
   cellTooltip(a: AlumnoNotas, idDpm: number): string {
     const nota = this.notaDe(a, idDpm);
     if (!nota) return 'Sin nota';
-    const fecha = nota.fecha ? new Date(nota.fecha).toLocaleDateString('es-AR') : '';
+    const fecha = nota.fecha ? new Date(nota.fecha).toLocaleDateString('es-BO') : '';
     return `Nota ${this.displayNota(nota.nota)} — ${nota.calificacion}${fecha ? ` (${fecha})` : ''}`;
   }
 
@@ -221,7 +223,7 @@ export class NotasEdicionComponent implements OnInit {
   }
 
   fechaHoy(): string {
-    return new Date().toLocaleDateString('es-AR');
+    return new Date().toLocaleDateString('es-BO');
   }
 
   imprimir(): void {

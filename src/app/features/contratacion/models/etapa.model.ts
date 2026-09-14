@@ -35,6 +35,9 @@ export interface ControlDocContratacion {
   notas: string | null;
   requisito_nombre: string;
   etapa_nombre: string;
+  revisado_por?: string | null;
+  revisado_por_id_usuario?: number | null;
+  fecha_revision?: string | null;
   created_at: string;
   updated_at: string;
 }

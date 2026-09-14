@@ -60,7 +60,7 @@
             <mat-label>Año</mat-label>
             <mat-select formControlName="anio">
               <mat-option [value]="null">Auto</mat-option>
-              @for (a of anioOptions; track a) {
+              @for (a of anioOptions(); track a) {
                 <mat-option [value]="a">{{ a }}</mat-option>
               }
             </mat-select>
@@ -69,7 +69,7 @@
         </div>
 
         <div class="checkbox-row">
-          <mat-checkbox formControlName="es_historico" color="primary">
+          <mat-checkbox formControlName="es_historico" color="primary" [disabled]="esHistoricoBloqueado()" (change)="confirmarHistorico($event)">
             Es histórico — datos migrados, sin validaciones de fecha
           </mat-checkbox>
         </div>

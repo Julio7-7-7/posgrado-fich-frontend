@@ -95,47 +95,89 @@
 .estado-finalizado { background: var(--fich-primary-lighter); color: var(--fich-primary-dark); }
 .estado-retirado { background: var(--fich-est-truncado-border); color: var(--fich-danger); }
 
-/* ─── Progress ─── */
+/* ─── Datos del alumno (tarjeta) ─── */
 
-.dialog-progress {
-  padding: 12px 24px 0;
+.datos-card {
+  margin: 12px 24px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--fich-border-light);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--fich-feature-documentacion-light), var(--fich-bg-card));
 }
 
-.progress-info {
+.datos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 16px;
+}
+
+.dato-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.progress-label {
+.dato-item > mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--fich-feature-documentacion);
+  flex-shrink: 0;
+}
+
+.dato-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+}
+
+.dato-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fich-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dato-val {
   font-size: 0.82rem;
   font-weight: 600;
-  color: var(--fich-text-secondary);
+  color: var(--fich-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.progress-pct {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--fich-primary);
-}
-
-.progress-bar {
-  height: 6px;
+.dato-progreso .progress-bar {
+  height: 5px;
   background: var(--fich-bg-subtle);
   border-radius: 4px;
   overflow: hidden;
+  min-width: 110px;
 }
 
-.progress-fill {
+.dato-progreso .progress-fill {
   height: 100%;
   background: linear-gradient(90deg, #0f766e, #14b8a6);
   border-radius: 4px;
   transition: width 0.3s;
 }
 
-.progress-fill.complete {
+.dato-progreso .progress-fill.complete {
   background: var(--fich-success);
+}
+
+.progress-pct {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fich-primary);
+  flex-shrink: 0;
 }
 
 /* ─── Content ─── */
@@ -172,6 +214,42 @@
   flex-shrink: 0;
 }
 
+.status-bubble {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.status-bubble mat-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.bubble-aceptado {
+  background: var(--fich-success-lighter);
+  color: var(--fich-success);
+}
+
+.bubble-rechazado {
+  background: var(--fich-est-truncado-bg);
+  color: var(--fich-danger);
+}
+
+.bubble-entregado {
+  background: var(--fich-warning-lighter);
+  color: #92400e;
+}
+
+.bubble-pendiente {
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-faint);
+}
+
 .status-icon {
   font-size: 22px;
   width: 22px;
@@ -198,8 +276,24 @@
 }
 
 .doc-dates {
-  font-size: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.74rem;
   color: var(--fich-text-muted);
+  margin-top: 2px;
+}
+
+.date-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.date-item mat-icon {
+  font-size: 13px;
+  width: 13px;
+  height: 13px;
 }
 
 .doc-rechazo {
@@ -295,16 +389,14 @@
   background: var(--fich-est-truncado-bg) !important;
 }
 
-.select-checkbox {
-  --mdc-checkbox-unselected-icon-color: var(--fich-text-muted);
-  --mdc-checkbox-selected-icon-color: var(--fich-success);
-  --mdc-checkbox-selected-checkmark-color: #fff;
-  margin-right: 4px;
+.select-btn.selected {
+  background: var(--fich-success-light) !important;
+  border-color: var(--fich-est-en-curso-border) !important;
+  color: #166534 !important;
 }
 
-.select-checkbox .mdc-form-field > label {
-  font-size: 0.8rem;
-  color: var(--fich-text-secondary);
+.select-btn mat-icon {
+  margin-right: 2px;
 }
 
 /* ─── Selección masiva ─── */

@@ -1,0 +1,42 @@
+.editar-dialog { padding: 20px 22px 18px; min-width: 560px; max-width: 620px; }
+
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.dialog-title { display: flex; gap: 10px; align-items: flex-start; }
+.dialog-title mat-icon { color: var(--fich-feature-inscripciones); font-size: 24px; width: 24px; height: 24px; margin-top: 2px; }
+.dialog-title h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--fich-text-secondary); }
+.dialog-title p { margin: 3px 0 0; font-size: 12.5px; color: var(--fich-text-faint); }
+
+.dialog-nota {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 13px; border-radius: 12px; margin-bottom: 14px;
+  background: var(--fich-primary-lighter);
+  border: 1px solid var(--fich-border-light);
+  font-size: 12px; line-height: 1.5; color: var(--fich-text-muted);
+}
+.dialog-nota mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--fich-feature-inscripciones); flex-shrink: 0; margin-top: 1px; }
+
+.dialog-loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px 0; color: var(--fich-text-muted); font-size: 13px; }
+
+.dialog-actual { margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: var(--fich-bg-subtle); border: 1px solid var(--fich-border-light); }
+.act-label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--fich-text-faint); margin-bottom: 8px; }
+.act-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.act-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 600; color: var(--fich-text-muted);
+  background: var(--fich-bg-card); border: 1px solid var(--fich-border);
+  padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+}
+.act-chip mat-icon { font-size: 14px; width: 14px; height: 14px; color: var(--fich-text-faint); }
+
+.dialog-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-bottom: 8px; }
+.col-small { min-width: 0; }
+.col-full { grid-column: 1 / -1; }
+
+.dialog-hint { margin: 4px 0 0; font-size: 11.5px; color: var(--fich-text-faint); line-height: 1.5; }
+
+.motivo-requerido { font-size: 11px; color: var(--fich-danger); }
+
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.btn-guardar { background: var(--fich-feature-inscripciones); color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+.btn-guardar mat-spinner { margin-right: 6px; }
+.btn-guardar[disabled] { opacity: .6; }

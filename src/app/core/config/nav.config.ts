@@ -1,4 +1,4 @@
-export type NavModule = 'inicio' | 'programas' | 'docentes' | 'docente' | 'estudiantes' | 'notas' | 'pagos' | 'reportes' | 'sistema' | 'oferta';
+export type NavModule = 'inicio' | 'programas' | 'docentes' | 'docente' | 'estudiantes' | 'notas' | 'pagos' | 'reportes' | 'sistema' | 'administrativos' | 'oferta';
 
 export interface NavItem {
   path: string;
@@ -259,6 +259,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         permiso: 'usuarios.gestionar',
         kind: 'component',
         load: () => import('../../features/usuarios/pages/usuarios-list/usuarios-list').then(m => m.UsuariosListComponent),
+      },
+      {
+        path: '/administrativos',
+        label: 'Administrativos',
+        icon: 'badge',
+        feature: 'administrativos',
+        permiso: 'administrativos.ver',
+        kind: 'children',
+        load: () => import('../../features/administrativos/routes/administrativo.routes').then(m => m.ADMINISTRATIVO_ROUTES),
       },
       {
         path: '/personas',

@@ -5,7 +5,6 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angu
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -31,7 +30,7 @@ export interface DocMatrizDialogData {
   standalone: true,
   imports: [
     CommonModule, FormsModule, MatDialogModule,
-    MatIconModule, MatButtonModule, MatTooltipModule, MatCheckboxModule,
+    MatIconModule, MatButtonModule, MatTooltipModule,
     MatSnackBarModule, MatFormFieldModule, MatInputModule,
   ],
   templateUrl: './doc-matriz-dialog.html',
@@ -211,11 +210,15 @@ export class DocMatrizDialogComponent {
     this.service.aprobarTodos(this.p.id_detalle_programa_alumno, ids)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (respuesta: ControlDocumentacionResponse[]) => {
           const aprobadosIds = new Set(aprobables.map(d => d.id_control_documentacion));
           for (const d of this.p.control_documentacion) {
             if (aprobadosIds.has(d.id_control_documentacion)) {
               d.estado = 'aceptado';
+              const r = respuesta.find(x => x.id_control_documentacion === d.id_control_documentacion);
+              d.revisado_por = r?.revisado_por ?? d.revisado_por;
+              d.revisado_por_id_usuario = r?.revisado_por_id_usuario ?? d.revisado_por_id_usuario;
+              d.fecha_revision = r?.fecha_revision ?? d.fecha_revision;
             }
           }
           this.seleccionados.set(new Set());
@@ -238,8 +241,11 @@ export class DocMatrizDialogComponent {
     this.service.updateControlDocumentacion(doc.id_control_documentacion, { estado: 'aceptado' })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (r: ControlDocumentacionResponse) => {
           doc.estado = 'aceptado';
+          doc.revisado_por = r?.revisado_por ?? doc.revisado_por;
+          doc.revisado_por_id_usuario = r?.revisado_por_id_usuario ?? doc.revisado_por_id_usuario;
+          doc.fecha_revision = r?.fecha_revision ?? doc.fecha_revision;
           this.recalcProgress();
           this.cdr.detectChanges();
           this.snackbar.open('Documento aprobado', 'Cerrar', { duration: 1500 });
@@ -279,9 +285,12 @@ export class DocMatrizDialogComponent {
       estado: 'rechazado',
       observaciones: obs,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (r: ControlDocumentacionResponse) => {
         doc.estado = 'rechazado';
         doc.observaciones = obs;
+        doc.revisado_por = r?.revisado_por ?? doc.revisado_por;
+        doc.revisado_por_id_usuario = r?.revisado_por_id_usuario ?? doc.revisado_por_id_usuario;
+        doc.fecha_revision = r?.fecha_revision ?? doc.fecha_revision;
         this.observaciones.update(m => ({ ...m, [doc.id_control_documentacion]: obs }));
         this.rejectingDocId.set(null);
         this.recalcProgress();

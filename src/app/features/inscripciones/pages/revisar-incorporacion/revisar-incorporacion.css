@@ -948,6 +948,22 @@
   color: var(--fich-danger);
 }
 
+.revisado-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+}
+
+.revisado-label mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  color: var(--fich-feature-solicitudes);
+}
+
 .readonly-label {
   display: inline-flex;
   align-items: center;

@@ -23,7 +23,7 @@ import { ContratacionDocente } from '../../models/contratacion.model';
 import { ProgramaService } from '../../../programa/services/programa.service';
 import { Programa } from '../../../programa/models/programa.model';
 import { AuthService } from '../../../../core/services/auth.service';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 
 @Component({
   selector: 'app-contratacion-list',
@@ -71,9 +71,9 @@ export class ContratacionListComponent implements OnInit {
     const filtrados = this.listaTotal().filter(c => {
       if (progId && c.id_programa !== progId) return false;
       if (busqueda) {
-        const nombre = `${c.docente.nombre} ${c.docente.apellido}`.toLowerCase();
+        const nombre = coincideNombre(c.docente, busqueda);
         const ci = c.docente.ci.toLowerCase();
-        if (!nombre.includes(busqueda) && !ci.includes(busqueda)) return false;
+        if (!nombre && !ci.includes(busqueda)) return false;
       }
       return true;
     });

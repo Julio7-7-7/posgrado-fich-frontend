@@ -9,14 +9,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
+
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../../../core/services/auth.service';
 import { OrdenPagoService } from '../../services/orden-pago.service';
 import { AlumnoPagosMatrix, ModuloPagosInfo } from '../../models/pago.model';
 import { OrdenPagoItem, OrdenPagoResponse } from '../../models/orden-pago.model';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
-import { LOGO_UAGRM, LOGO_UPGC } from '../../../../core/utils/imagenes';
+import { PrintOrdenPagoComponent } from '../../../imprimibles/orden-pago/print-orden-pago';
 
 export interface OrdenPagoDialogData {
   alumno: AlumnoPagosMatrix;
@@ -32,24 +32,12 @@ const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 @Component({
   selector: 'app-orden-pago-dialog',
   standalone: true,
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
-    provideNativeDateAdapter({
-      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
-      display: {
-        dateInput: 'DD/MM/YYYY',
-        monthYearLabel: 'MMM YYYY',
-        dateA11yLabel: 'DD/MM/YYYY',
-        monthYearA11yLabel: 'MMMM YYYY',
-      },
-    }),
-  ],
   imports: [
     CommonModule, FormsModule,
     MatDialogModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatDatepickerModule,
-    MatSnackBarModule, UploadBoxComponent,
+    MatSnackBarModule, UploadBoxComponent, PrintOrdenPagoComponent,
   ],
   templateUrl: './orden-pago-dialog.html',
   styleUrl: './orden-pago-dialog.css',
@@ -283,32 +271,6 @@ export class OrdenPagoDialog {
 
   imprimir(): void {
     window.print();
-  }
-
-  readonly LOGO_UAGRM = LOGO_UAGRM;
-  readonly LOGO_UPGC = LOGO_UPGC;
-
-  alumnoNombre(ord: OrdenPagoResponse): string {
-    if (!ord.alumno) return '—';
-    return [ord.alumno.apellido, ord.alumno.nombre].filter(Boolean).join(' ');
-  }
-
-  registroOci(ord: OrdenPagoResponse): string {
-    if (!ord.alumno) return '—';
-    return ord.alumno.numero_registro || ord.alumno.ci || '—';
-  }
-
-  conceptoResumen(ord: OrdenPagoResponse): string {
-    if (!ord.items || ord.items.length === 0) return '—';
-    return ord.items.map(i => `${i.concepto}: Bs ${this.fmt(i.monto)}`).join(' · ');
-  }
-
-  fechaPorExtenso(iso: string): string {
-    if (!iso) return '—';
-    const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
-    const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
-      'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    return `${d.getDate()} del mes ${meses[d.getMonth()]} del año ${d.getFullYear()}`;
   }
 
   fmt(n: number): string {

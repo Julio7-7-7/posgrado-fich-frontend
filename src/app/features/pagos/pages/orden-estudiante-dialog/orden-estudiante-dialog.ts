@@ -8,7 +8,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { OrdenPagoService } from '../../services/orden-pago.service';
 import { OrdenPagoResponse } from '../../models/orden-pago.model';
-import { LOGO_UAGRM, LOGO_UPGC } from '../../../../core/utils/imagenes';
+import { PrintOrdenPagoComponent } from '../../../imprimibles/orden-pago/print-orden-pago';
 
 export interface OrdenEstudianteData {
   idDetalleProgramaAlumno: number;
@@ -28,6 +28,7 @@ export interface OrdenEstudianteData {
   imports: [
     CommonModule, MatDialogModule, MatButtonModule,
     MatIconModule, MatTooltipModule, MatSnackBarModule, MatProgressSpinnerModule,
+    PrintOrdenPagoComponent,
   ],
   template: `
     <div class="dialog-header">
@@ -189,57 +190,7 @@ export interface OrdenEstudianteData {
 
     @if (ordenActiva(); as ord) {
       <div class="print-area">
-        <div class="print-doc">
-          <div class="op-encabezado">
-            <img [src]="LOGO_UAGRM" class="op-logo op-logo-izq" alt="UAGRM">
-            <div class="op-titulo">
-              <p>Universidad Autónoma Gabriel René Moreno</p>
-              <p>Facultad Integral del Chaco</p>
-              <h2>Unidad de Postgrado Chaco</h2>
-              <p class="op-subtitle">Orden de Pago · {{ ord.numero }}</p>
-            </div>
-            <img [src]="LOGO_UPGC" class="op-logo op-logo-der" alt="Unidad de Postgrado Chaco">
-          </div>
-
-          <hr class="op-separador">
-
-          <div class="op-datos">
-            <div class="op-fila">
-              <span class="op-etiqueta">Alumno:</span>
-              <span class="op-valor">{{ alumnoNombre(ord) }}</span>
-            </div>
-            <div class="op-fila">
-              <span class="op-etiqueta">Registro o C.I.:</span>
-              <span class="op-valor">{{ registroOci(ord) }}</span>
-            </div>
-            <div class="op-fila">
-              <span class="op-etiqueta">Fecha:</span>
-              <span class="op-valor">{{ fechaPorExtenso(ord.fecha_emision) }}</span>
-            </div>
-            <div class="op-fila">
-              <span class="op-etiqueta">Concepto:</span>
-              <span class="op-valor">{{ conceptoResumen(ord) }}</span>
-            </div>
-          </div>
-
-          <div class="op-total">
-            Total: Bs {{ fmt(ord.monto_total) }}
-          </div>
-
-          <div class="op-imagen">
-            <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco">
-          </div>
-
-          <p class="op-mensaje">
-            Esta orden de pago debe ser presentada en Caja de la FICH, luego el <b>RECIBO DE PAGO</b>
-            entregar en la UPG para su respectivo control y archivo.
-          </p>
-
-          <div class="print-footer">
-            <div class="print-firma">Firma y sello de caja</div>
-            <div class="print-firma">Firma del alumno</div>
-          </div>
-        </div>
+        <app-print-orden [orden]="ord" [nombreFallback]="data.alumnoNombre" />
       </div>
     }
   `,
@@ -287,6 +238,9 @@ export interface OrdenEstudianteData {
     .resumen-export {
       border: 1px solid var(--fich-border); border-radius: 10px;
       overflow: hidden; background: #fff;
+    }
+    .print-resumen.resumen-export {
+      display: flex; justify-content: flex-end; margin: 12px 0 8px;
     }
     .print-resumen-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -489,32 +443,6 @@ export class OrdenEstudianteDialogComponent implements OnInit {
 
   imprimir(): void {
     window.print();
-  }
-
-  readonly LOGO_UAGRM = LOGO_UAGRM;
-  readonly LOGO_UPGC = LOGO_UPGC;
-
-  alumnoNombre(ord: OrdenPagoResponse): string {
-    if (ord.alumno) return [ord.alumno.apellido, ord.alumno.nombre].filter(Boolean).join(' ');
-    return this.data.alumnoNombre;
-  }
-
-  registroOci(ord: OrdenPagoResponse): string {
-    if (!ord.alumno) return '—';
-    return ord.alumno.numero_registro || ord.alumno.ci || '—';
-  }
-
-  conceptoResumen(ord: OrdenPagoResponse): string {
-    if (!ord.items || ord.items.length === 0) return '—';
-    return ord.items.map(i => `${i.concepto}: Bs ${this.fmt(i.monto)}`).join(' · ');
-  }
-
-  fechaPorExtenso(iso: string): string {
-    if (!iso) return '—';
-    const d = new Date(`${iso.slice(0, 10)}T00:00:00`);
-    const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
-      'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    return `${d.getDate()} del mes ${meses[d.getMonth()]} del año ${d.getFullYear()}`;
   }
 
   cerrar(): void {

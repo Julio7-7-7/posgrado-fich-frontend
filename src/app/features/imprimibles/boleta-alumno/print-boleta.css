@@ -1,0 +1,206 @@
+/* ─── Informe económico del estudiante (boleta) ───
+   Imprimible feature-based con @page PROPIO (named page "boleta", carta
+   vertical). No depende del @page global de styles.css: cada documento
+   imprime en su orientación declarada. viewEncapsulation: None para que
+   el documento sea global y fragmentable. */
+
+@media print {
+  @page boleta {
+    size: Letter portrait;
+    margin: 0;
+  }
+
+  app-print-boleta {
+    page: boleta;
+  }
+
+  app-print-boleta .print-area .print-doc {
+    box-sizing: border-box;
+  }
+}
+
+app-print-boleta {
+  display: block;
+}
+
+app-print-boleta .print-doc {
+  width: 100%;
+  padding: 36px 40px;
+  font-family: inherit;
+  color: #0f172a;
+}
+
+app-print-boleta .print-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 3px double #15803d;
+  margin-bottom: 18px;
+}
+
+app-print-boleta .print-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e3a8a, #15803d);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+}
+
+app-print-boleta .print-head-txt {
+  display: flex;
+  flex-direction: column;
+}
+
+app-print-boleta .print-institucion {
+  font-weight: 800;
+  font-size: 1rem;
+  color: #1e3a8a;
+}
+
+app-print-boleta .print-sub {
+  font-size: 0.78rem;
+  color: #475569;
+}
+
+app-print-boleta .print-titulo {
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  color: #1e3a8a;
+  margin: 4px 0 2px;
+}
+
+app-print-boleta .print-numero {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #64748b;
+  margin-bottom: 18px;
+}
+
+app-print-boleta .print-datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  background: #fafbfc;
+}
+
+app-print-boleta .print-dato {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+app-print-boleta .print-campo {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+app-print-boleta .print-valor {
+  font-size: 0.86rem;
+  color: #0f172a;
+}
+
+app-print-boleta .print-sec-titulo {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #1e3a8a;
+  margin: 16px 0 8px;
+}
+
+app-print-boleta .print-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+app-print-boleta .print-tabla thead th {
+  background: #1e3a8a;
+  color: #fff;
+  text-align: left;
+  padding: 7px 10px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+app-print-boleta .print-tabla tbody td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+app-print-boleta .print-tabla tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+app-print-boleta .print-col-monto {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+app-print-boleta .print-vacio {
+  color: #94a3b8;
+  text-align: center;
+}
+
+app-print-boleta .print-resumen {
+  display: flex;
+  justify-content: flex-end;
+  margin: 12px 0 8px;
+}
+
+app-print-boleta .pr-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid #15803d;
+  border-radius: 10px;
+  padding: 8px 16px;
+  background: #f0fdf4;
+}
+
+app-print-boleta .pr-item span {
+  font-size: 0.76rem;
+  color: #166534;
+  font-weight: 600;
+}
+
+app-print-boleta .pr-item b {
+  font-size: 1rem;
+  color: #15803d;
+  font-variant-numeric: tabular-nums;
+}
+
+app-print-boleta .print-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 48px;
+  padding-top: 8px;
+}
+
+app-print-boleta .print-firma {
+  width: 46%;
+  border-top: 1px solid #0f172a;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 0.74rem;
+  color: #475569;
+  font-weight: 700;
+}

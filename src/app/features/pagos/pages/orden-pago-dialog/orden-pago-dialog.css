@@ -38,20 +38,20 @@ h2[mat-dialog-title] {
 }
 
 .orden-content {
-  min-width: 500px;
+  min-width: 620px;
 }
 
 .orden-canvas {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .orden-block {
   background: #fff;
   border: 1px solid var(--fich-border-strong);
   border-radius: 14px;
-  padding: 16px;
+  padding: 20px;
 }
 
 .orden-block.danger {
@@ -61,25 +61,35 @@ h2[mat-dialog-title] {
 
 .block-head {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 7px;
-  font-size: 0.72rem;
+  gap: 3px;
+  font-size: 0.84rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--fich-text-secondary);
-  margin-bottom: 14px;
+  letter-spacing: 0.09em;
+  color: var(--fich-text);
+  text-align: center;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fich-border-light);
 }
 
 .block-head mat-icon {
-  font-size: 17px;
-  width: 17px;
-  height: 17px;
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
   color: var(--fich-feature-pagos);
+  background: var(--fich-success-light);
+  border-radius: 50%;
+  padding: 6px;
+  box-sizing: content-box;
+  margin-bottom: 2px;
 }
 
 .orden-block.danger .block-head mat-icon {
   color: var(--fich-danger);
+  background: var(--fich-est-truncado-bg);
 }
 
 .full-width {
@@ -112,8 +122,8 @@ h2[mat-dialog-title] {
 .fin-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
+  gap: 5px;
+  padding: 16px 18px;
   border-radius: 14px;
   border: 1px solid var(--fich-border-light);
   background: var(--fich-bg-subtle);
@@ -397,9 +407,10 @@ h2[mat-dialog-title] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 0;
+  gap: 12px;
+  padding: 9px 0;
   border-bottom: 1px solid var(--fich-border-light);
-  font-size: 0.84rem;
+  font-size: 0.9rem;
 }
 
 .preview-row:last-of-type { border-bottom: none; }
@@ -544,10 +555,16 @@ h2[mat-dialog-title] {
 }
 
 .orden-items {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: 10px;
   background: #fff;
   border: 1px solid var(--fich-border-light);
+}
+
+:host-context(.orden-dialog-panel) .mat-mdc-dialog-content {
+  max-height: calc(94vh - 140px);
+  padding: 8px 24px;
+  overscroll-behavior: contain;
 }
 
 .upload-section {
@@ -574,10 +591,11 @@ h2[mat-dialog-title] {
 }
 
 /* ===== Impresión =====
-   Los estilos de impresión de la Orden de Pago (orientación vertical,
-   media hoja carta, 2 por hoja) viven en styles.css (global) para que
-   el diálogo de administración y el del estudiante compartan el mismo
-   documento. Aquí solo se oculta el área en pantalla. */
+   El documento imprimible de la Orden de Pago (orientación vertical,
+   media hoja carta, 2 por hoja) es un componente feature-based:
+   features/imprimibles/orden-pago/. Acá solo se oculta el área
+   en pantalla; la visibilidad al imprimir la maneja la regla global
+   de styles.css (.print-area). */
 
 .print-area {
   display: none;

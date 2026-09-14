@@ -8,8 +8,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
-import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
-import { LOGO_UPGC } from '../../../../core/utils/imagenes';
+import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { PrintRotuloComponent } from '../../../imprimibles/rotulo/print-rotulo';
 
 export interface RotuloDialogData {
   items: InscripcionEdicionItem[];
@@ -20,8 +20,6 @@ export interface RotuloDialogData {
   semestre: number;
 }
 
-const POR_PAGINA = 6;
-
 @Component({
   selector: 'app-rotulo-dialog',
   standalone: true,
@@ -29,6 +27,7 @@ const POR_PAGINA = 6;
     CommonModule, FormsModule,
     MatDialogModule, MatIconModule, MatButtonModule, MatCheckboxModule,
     MatFormFieldModule, MatInputModule,
+    PrintRotuloComponent,
   ],
   templateUrl: './rotulo-dialog.html',
   styleUrl: './rotulo-dialog.css',
@@ -38,8 +37,6 @@ export class RotuloDialogComponent implements AfterViewInit, OnDestroy {
   readonly data: RotuloDialogData = inject(MAT_DIALOG_DATA);
 
   nombreCompleto = nombreCompleto;
-  inicialesNombre = inicialesNombre;
-  readonly logoUpgc = LOGO_UPGC;
 
   busqueda = signal('');
   selectedIds = signal<number[]>([]);
@@ -65,15 +62,6 @@ export class RotuloDialogComponent implements AfterViewInit, OnDestroy {
   itemsSeleccionados = computed(() =>
     this.data.items.filter(i => this.selectedIds().includes(i.id_detalle_programa_alumno))
   );
-
-  paginas = computed(() => {
-    const out: InscripcionEdicionItem[][] = [];
-    const sel = this.itemsSeleccionados();
-    for (let i = 0; i < sel.length; i += POR_PAGINA) {
-      out.push(sel.slice(i, i + POR_PAGINA));
-    }
-    return out;
-  });
 
   ngAfterViewInit(): void {
     document.body.classList.add('rotulo-dialog-open');

@@ -1,0 +1,43 @@
+<div class="l-head">
+  <div class="l-logo">FICH</div>
+  <div class="l-text">
+    <div class="l-institucion">UNIDAD DE POSTGRADO CHACO</div>
+    <div class="l-facultad">Facultad Integral del Chaco — UAGRM</div>
+  </div>
+</div>
+<div class="l-titulo">
+  <h2>LISTA DE INSCRITOS</h2>
+  <div class="l-contexto">{{ contexto() }}</div>
+  <div class="l-fecha">Fecha: {{ fecha() }}</div>
+</div>
+<div class="l-tabla-wrap">
+  <table class="l-tabla">
+    <thead>
+      <tr>
+        <th class="l-col-n">#</th>
+        <th>Apellido</th>
+        <th>Nombre</th>
+        <th>CI</th>
+        <th>Celular</th>
+        <th>Registro</th>
+        <th>Modalidad</th>
+        <th>Carrera</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.id_detalle_programa_alumno; let i = $index) {
+        <tr>
+          <td class="l-col-n">{{ i + 1 }}</td>
+          <td>{{ item.alumno.apellido }}</td>
+          <td>{{ item.alumno.nombre }}</td>
+          <td>{{ item.alumno.ci || '—' }}</td>
+          <td>{{ item.alumno.celular || '—' }}</td>
+          <td>{{ item.alumno.numero_registro || '—' }}</td>
+          <td>{{ item.modalidad }}</td>
+          <td>{{ item.carrera || '—' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<div class="l-footer">Total de inscritos: {{ items().length }}</div>

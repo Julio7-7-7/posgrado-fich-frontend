@@ -104,7 +104,7 @@
                     <div class="doc-info">
                       <span class="doc-name">{{ doc.nombre_requisito }}</span>
                       @if (doc.fecha_entrega) {
-                        <span class="doc-date">{{ doc.fecha_entrega | date:'dd/MM/yy HH:mm' }}</span>
+                        <span class="doc-date">{{ doc.fecha_entrega | date:'dd/MM/yyyy HH:mm' }}</span>
                       }
                     </div>
                     @if (doc.url_documento) {
@@ -575,6 +575,15 @@
       }
       @if (sol.estado === 'rechazado') {
         <span class="rejected-label"><mat-icon>block</mat-icon> Solicitud rechazada</span>
+      }
+      @if (sol.revisado_por && sol.estado !== 'pendiente') {
+        <span class="revisado-label">
+          <mat-icon>how_to_reg</mat-icon>
+          Revisada por {{ sol.revisado_por }}
+          @if (sol.fecha_revision) {
+            · {{ sol.fecha_revision.slice(0, 10) }}
+          }
+        </span>
       }
     </div>
   }

@@ -1,0 +1,240 @@
+<div class="page-container">
+  <div class="header-section">
+    <div class="header-left">
+      <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a la matriz">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1><mat-icon>approval</mat-icon> Aprobación de Documentación</h1>
+        <p class="subtitle">Revisá requisito por requisito y aprobá de una sola vez los que selecciones</p>
+      </div>
+    </div>
+    <div class="header-section-actions">
+      <span class="edicion-chip">Edición #{{ idEdicion }}</span>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <span>Cargando postulantes...</span>
+    </div>
+  } @else {
+    @if (postulantes().length === 0) {
+      <div class="empty-state">
+        <mat-icon>approval</mat-icon>
+        <h4>No hay postulantes en esta edición</h4>
+        <p>Los alumnos se inscriben desde el portal de oferta académica</p>
+      </div>
+    } @else {
+      <div class="stats-row">
+        <div class="stat-chip sin-avance" (click)="filtroEstado.set('sin_avance')"
+             [class.active]="filtroEstado() === 'sin_avance'">
+          <mat-icon>radio_button_unchecked</mat-icon>
+          <span>{{ countSinAvance() }} sin avance</span>
+        </div>
+        <div class="stat-chip en-revision" (click)="filtroEstado.set('en_revision')"
+             [class.active]="filtroEstado() === 'en_revision'">
+          <mat-icon>schedule</mat-icon>
+          <span>{{ countEnRevision() }} en revisión</span>
+        </div>
+        <div class="stat-chip aprobados" (click)="filtroEstado.set('aprobados')"
+             [class.active]="filtroEstado() === 'aprobados'">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ countAprobados() }} aprobados</span>
+        </div>
+        @if (tieneFiltros()) {
+          <button class="clear-filter" (click)="limpiarFiltros()">
+            <mat-icon>close</mat-icon>
+            Limpiar
+          </button>
+        }
+        <div class="search-box">
+          <mat-icon>search</mat-icon>
+          <input [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)"
+                 placeholder="Buscar alumno o CI..." />
+        </div>
+      </div>
+
+      @if (modalidadesDisponibles().length > 1 || carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
+        <div class="stats-row filter-extra">
+          @if (modalidadesDisponibles().length > 1) {
+            <span class="filter-group-label"><mat-icon>school</mat-icon> Modalidad</span>
+            @for (mod of modalidadesDisponibles(); track mod.id) {
+              <div class="stat-chip chip-modalidad" (click)="filtroModalidad.set(filtroModalidad() === mod.id ? null : mod.id)"
+                   [class.active]="filtroModalidad() === mod.id">
+                <span>{{ mod.count }} {{ mod.nombre }}</span>
+              </div>
+            }
+          }
+          @if (carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
+            <span class="filter-group-sep"></span>
+            <span class="filter-group-label"><mat-icon>account_balance</mat-icon> Carrera</span>
+            @for (car of carrerasDisponibles().carreras; track car.nombre) {
+              <div class="stat-chip chip-carrera" (click)="filtroCarrera.set(filtroCarrera() === car.nombre ? null : car.nombre)"
+                   [class.active]="filtroCarrera() === car.nombre">
+                <span>{{ car.count }} {{ car.nombre }}</span>
+              </div>
+            }
+            @if (carrerasDisponibles().sinCarrera > 0) {
+              <div class="stat-chip chip-sin-carrera" (click)="filtroCarrera.set(filtroCarrera() === sinCarreraConst ? null : sinCarreraConst)"
+                   [class.active]="filtroCarrera() === sinCarreraConst">
+                <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
+              </div>
+            }
+          }
+        </div>
+      }
+
+      @for (grupo of grupos(); track grupo.id_modalidad) {
+        <div class="modalidad-section">
+          <div class="section-header">
+            <div class="section-icon" [attr.data-modalidad]="grupo.id_modalidad">
+              <mat-icon>school</mat-icon>
+            </div>
+            <div class="section-text">
+              <h3>{{ grupo.nombre }}</h3>
+              <span class="section-count">{{ grupo.postulantes.length }} alumno{{ grupo.postulantes.length !== 1 ? 's' : '' }}</span>
+            </div>
+          </div>
+
+          @for (p of grupo.postulantes; track p.id_detalle_programa_alumno) {
+            <div class="alumno-card" [class.aprobando]="aprobandoDpa() === p.id_detalle_programa_alumno">
+              <div class="alumno-head">
+                <div class="avatar-sm">{{ iniciales(p) }}</div>
+                <div class="alumno-text">
+                  <span class="alumno-nombre">{{ nombrePostulante(p) }}</span>
+                  <span class="alumno-meta">
+                    <span>CI: {{ p.alumno?.ci || '—' }}</span>
+                    @if (p.carrera) { <span>· {{ p.carrera }}</span> }
+                  </span>
+                </div>
+                <span class="estado-pill" [class]="estadoClass(p.estado)">{{ estadoLabel(p.estado) }}</span>
+                <div class="progress-cell">
+                  <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="progresoPct(p)"
+                         [class.complete]="progresoPct(p) === 100"></div>
+                  </div>
+                  <span class="progress-label">{{ p.docs_completados }}/{{ p.docs_total }}</span>
+                </div>
+                @if (canAprobar && p.control_documentacion.some(d => d.estado === 'pendiente' || d.estado === 'entregado')) {
+                  <button mat-flat-button color="primary" class="aprobar-dpa-btn"
+                          (click)="aprobarDpa(p)" [disabled]="aprobandoDpa() !== null">
+                    <mat-icon>{{ aprobandoDpa() === p.id_detalle_programa_alumno ? 'hourglass_top' : 'done_all' }}</mat-icon>
+                    Aprobar todo
+                  </button>
+                }
+              </div>
+
+              <div class="alumno-docs">
+                @for (d of p.control_documentacion; track d.id_control_documentacion) {
+                  <div class="doc-row" [class.doc-aceptado]="d.estado === 'aceptado'"
+                       [class.doc-rechazado]="d.estado === 'rechazado'"
+                       [class.doc-entregado]="d.estado === 'entregado'"
+                       [class.doc-seleccionado]="estaSeleccionado(p.id_detalle_programa_alumno, d)">
+                    <div class="doc-main">
+                      <div class="status-bubble" [class]="'bubble-' + d.estado">
+                        <mat-icon>{{ cellIcon(d.estado) }}</mat-icon>
+                      </div>
+                      <div class="doc-info">
+                        <span class="doc-name">
+                          {{ d.requisito_nombre || ('Requisito #' + d.id_requisito) }}
+                          @if (!d.obligatorio) {
+                            <span class="opcional-tag">opcional</span>
+                          }
+                        </span>
+                        <span class="doc-dates">
+                          @if (d.fecha_entrega) {
+                            <span class="date-item"><mat-icon>upload_file</mat-icon> {{ d.fecha_entrega }}</span>
+                          }
+                          @if (d.fecha_revision) {
+                            <span class="date-item"><mat-icon>task_alt</mat-icon> {{ d.fecha_revision }}</span>
+                          }
+                          @if (d.revisado_por) {
+                            <span class="date-item"><mat-icon>person</mat-icon> {{ d.revisado_por }}</span>
+                          }
+                          @if (d.estado === 'aceptado' && esAprobacionManual(d)) {
+                            <span class="manual-badge">sin archivo</span>
+                          }
+                        </span>
+                        @if (d.observaciones) {
+                          <div class="doc-rechazo">
+                            <mat-icon>info_outline</mat-icon>
+                            <span>{{ d.observaciones }}</span>
+                          </div>
+                        }
+                      </div>
+                      <span class="doc-badge" [class]="'badge-' + d.estado">{{ badgeLabel(d.estado) }}</span>
+                    </div>
+
+                    <div class="doc-actions">
+                      @if (d.url_documento) {
+                        <button mat-stroked-button class="action-btn" (click)="verDocumento(d.url_documento!)">
+                          <mat-icon>visibility</mat-icon> Ver
+                        </button>
+                      }
+                      @if (puedeAprobarDoc(d)) {
+                        <button mat-stroked-button class="action-btn select-btn"
+                                [class.selected]="estaSeleccionado(p.id_detalle_programa_alumno, d)"
+                                (click)="toggleSeleccion(p.id_detalle_programa_alumno, d)">
+                          <mat-icon>{{ estaSeleccionado(p.id_detalle_programa_alumno, d) ? 'check_circle' : 'check_circle_outline' }}</mat-icon>
+                          Seleccionar
+                        </button>
+                        <button mat-stroked-button class="action-btn reject-btn" (click)="comenzarRechazo(p.id_detalle_programa_alumno, d)">
+                          <mat-icon>close</mat-icon> Rechazar
+                        </button>
+                      }
+                      @if (d.estado === 'rechazado' && canAprobar) {
+                        <button mat-flat-button color="primary" class="action-btn" (click)="aprobarDoc(p.id_detalle_programa_alumno, d)">
+                          <mat-icon>check</mat-icon> Aprobar
+                        </button>
+                      }
+                      @if (d.estado === 'aceptado') {
+                        <span class="approved-label">
+                          <mat-icon>verified</mat-icon> Aprobado
+                        </span>
+                      }
+                    </div>
+
+                    @if (rejectingKey() === keyOf(p.id_detalle_programa_alumno, d)) {
+                      <div class="reject-form">
+                        <mat-form-field appearance="outline" class="reject-field">
+                          <mat-label>Motivo del rechazo</mat-label>
+                          <textarea matInput rows="2"
+                                    [ngModel]="motivoDe(p.id_detalle_programa_alumno, d)"
+                                    (ngModelChange)="setMotivo(p.id_detalle_programa_alumno, d, $event)"
+                                    placeholder="Ej: No se lee claramente la firma..."></textarea>
+                        </mat-form-field>
+                        <div class="reject-actions">
+                          <button mat-button (click)="cancelarRechazo()">Cancelar</button>
+                          <button mat-flat-button color="warn" (click)="confirmarRechazo(p.id_detalle_programa_alumno, d)">
+                            <mat-icon>close</mat-icon> Rechazar
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+</div>
+
+@if (canAprobar && seleccionadosCount > 0 && !isLoading()) {
+  <div class="seleccion-bar">
+    <span class="seleccion-info">
+      <mat-icon>check_circle_outline</mat-icon>
+      {{ seleccionadosCount }} documento{{ seleccionadosCount === 1 ? '' : 's' }} seleccionado{{ seleccionadosCount === 1 ? '' : 's' }}
+    </span>
+    <button mat-flat-button color="primary"
+            (click)="confirmarAprobarSeleccionados()"
+            [disabled]="aprobandoSeleccion()">
+      <mat-icon>{{ aprobandoSeleccion() ? 'hourglass_top' : 'checklist' }}</mat-icon>
+      {{ aprobandoSeleccion() ? 'Aprobando...' : 'Aprobar seleccionados (' + seleccionadosCount + ')' }}
+    </button>
+  </div>
+}

@@ -8,7 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
+
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { UserAdminResponse, UserAdminUpdate } from '../models/usuarios.model';
 import { UsuariosService } from '../services/usuarios.service';
@@ -20,18 +20,6 @@ export interface UsuarioEditData {
 @Component({
   selector: 'app-usuario-edit-dialog',
   standalone: true,
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
-    provideNativeDateAdapter({
-      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
-      display: {
-        dateInput: 'DD/MM/YYYY',
-        monthYearLabel: 'MMM YYYY',
-        dateA11yLabel: 'DD/MM/YYYY',
-        monthYearA11yLabel: 'MMMM YYYY',
-      },
-    }),
-  ],
   imports: [
     CommonModule, FormsModule,
     MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule,

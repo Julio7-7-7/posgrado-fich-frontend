@@ -55,6 +55,7 @@ export class PagosEdicionComponent implements OnInit {
   nombreDir = signal<SortDir>('asc');
 
   matriculaEdicion = computed(() => this.data()?.matricula ?? 0);
+  precioEdicion = computed(() => this.data()?.precio ?? 0);
 
   modulos = computed(() => {
     const mods = this.data()?.modulos ?? [];
@@ -178,7 +179,7 @@ export class PagosEdicionComponent implements OnInit {
       `Pagado ${this.fmt(pagado)} de ${this.fmt(esperado)} Bs (${pct}%)`,
     ];
     for (const p of pagos) {
-      const fecha = p.fecha_pago ? new Date(p.fecha_pago).toLocaleDateString('es-AR') : '—';
+      const fecha = p.fecha_pago ? new Date(p.fecha_pago).toLocaleDateString('es-BO') : '—';
       let linea = `• ${this.fmt(p.monto)} Bs — ${fecha}`;
       if (p.estado !== 'confirmado') linea += ` (${p.estado})`;
       if (p.origen) linea += ` · desde Ed. ${p.origen.edicion} ${p.origen.anio}/${p.origen.semestre}`;
@@ -207,7 +208,11 @@ export class PagosEdicionComponent implements OnInit {
   abrirOrden(a: AlumnoPagosMatrix, event: MouseEvent): void {
     event.stopPropagation();
     const dialogRef = this.dialog.open(OrdenPagoDialog, {
-      width: '560px',
+      width: 'max-content',
+      height: 'max-content',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '94vh',
+      panelClass: 'orden-dialog-panel',
       data: {
         alumno: a,
         modulos: this.modulos(),
@@ -226,7 +231,8 @@ export class PagosEdicionComponent implements OnInit {
     event.stopPropagation();
     if (!a.alumno) return;
     const dialogRef = this.dialog.open(BoletasAlumnoDialog, {
-      width: '560px',
+      width: '760px',
+      maxHeight: '94vh',
       data: {
         idAlumno: a.alumno.id_alumno,
         idDetalleProgramaAlumno: a.id_detalle_programa_alumno,
@@ -357,6 +363,11 @@ export class PagosEdicionComponent implements OnInit {
     if (a.beca_activa) return tipo || '—';
     if (a.beca_motivo) return tipo || '—';
     return '—';
+  }
+
+  becaPctLabel(a: AlumnoPagosMatrix): string {
+    if (!a.beca_activa && !a.beca_motivo) return '—';
+    return a.descuento_aplicado > 0 ? `${a.descuento_aplicado}%` : '—';
   }
 
   informeTotales(): { esperado: number; pagado: number; deuda: number } {

@@ -1,0 +1,511 @@
+<div class="page-container">
+
+  <div class="header-section">
+    <div class="header-left">
+      <button mat-icon-button (click)="volverAEdicion()" class="back-btn" matTooltip="Volver a programas">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1><mat-icon>history_edu</mat-icon> Carga de Datos Históricos</h1>
+        <p class="subtitle">Registro guiado de una edición histórica: módulos, docentes y estudiantes con notas y pagos</p>
+      </div>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Cargando datos de la edición...</p>
+    </div>
+  } @else {
+    <div class="edicion-banner">
+      <div class="edicion-banner-content">
+        <mat-icon>school</mat-icon>
+        <div>
+          <strong>{{ nombrePrograma }}</strong>
+          <span class="edicion-meta">Edición {{ gestion }} · Sem. {{ edicion()?.semestre }} · {{ edicion()?.modalidad }}</span>
+        </div>
+        <span class="estado-pill historico">
+          <span class="pill-dot"></span>
+          Histórica
+        </span>
+      </div>
+    </div>
+
+    <nav class="seccion-nav">
+      <button class="seccion-nav-item" (click)="scrollToSeccion('seccion-modulos')">
+        <span class="seccion-nav-num" [class.done]="paso1Done()">
+          @if (paso1Done()) { <mat-icon>check</mat-icon> } @else { <span>1</span> }
+        </span>
+        <span class="seccion-nav-label">
+          Módulos
+          <span class="seccion-nav-pct">{{ paso1Pct() }}%</span>
+        </span>
+      </button>
+      <span class="seccion-nav-line"></span>
+      <button class="seccion-nav-item" (click)="scrollToSeccion('seccion-docentes')">
+        <span class="seccion-nav-num" [class.done]="paso2Done()">
+          @if (paso2Done()) { <mat-icon>check</mat-icon> } @else { <span>2</span> }
+        </span>
+        <span class="seccion-nav-label">
+          Docentes
+          <span class="seccion-nav-pct">{{ paso2Pct() }}%</span>
+        </span>
+      </button>
+      <span class="seccion-nav-line"></span>
+      <button class="seccion-nav-item" (click)="scrollToSeccion('seccion-estudiantes')">
+        <span class="seccion-nav-num" [class.done]="paso3Done()">
+          @if (paso3Done()) { <mat-icon>check</mat-icon> } @else { <span>3</span> }
+        </span>
+        <span class="seccion-nav-label">
+          Estudiantes
+          <span class="seccion-nav-pct">{{ paso3Pct() }}%</span>
+        </span>
+      </button>
+    </nav>
+
+    @if (paso3Done()) {
+      <div class="completo-banner">
+        <mat-icon>check_circle</mat-icon>
+        <span>La carga de esta edición histórica está completa.</span>
+      </div>
+    }
+
+    <!-- ETAPA 1: Módulos -->
+    <section id="seccion-modulos" class="wp-etapa">
+      <header class="wp-etapa-header">
+        <span class="wp-etapa-line"></span>
+        <span class="wp-etapa-num">1</span>
+        <h2>Módulos de la edición</h2>
+        <span class="wp-etapa-pct">{{ paso1Pct() }}%</span>
+        <span class="wp-etapa-line"></span>
+      </header>
+      <p class="wp-etapa-sub">La edición histórica queda finalizada y sus módulos sellados. Confirmá que el listado es correcto.</p>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="paso1Pct()"></div>
+      </div>
+        <div class="modulo-table">
+          <div class="modulo-row header">
+            <span>#</span>
+            <span>Sigla</span>
+            <span>Módulo</span>
+            <span>Estado</span>
+          </div>
+          @for (dpm of modulos(); track dpm.id_detalle_programa_modulo) {
+            <div class="modulo-row">
+              <span class="th-num">{{ dpm.orden }}</span>
+              <span class="sigla">{{ dpm.modulo.sigla }}</span>
+              <span class="modulo-nombre">{{ dpm.modulo.nombre_modulo }}</span>
+              <span class="estado-pill small" [class.finalizado]="dpm.estado === 'finalizado'">
+                <span class="pill-dot"></span>
+                {{ dpm.estado === 'finalizado' ? 'Finalizado' : dpm.estado }}
+              </span>
+            </div>
+          }
+        </div>
+        <div class="step-actions">
+          <button mat-stroked-button (click)="scrollToSeccion('seccion-docentes')">
+            Ir a Docentes <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+    </section>
+
+    <!-- ETAPA 2: Docentes -->
+    <section id="seccion-docentes" class="wp-etapa">
+      <header class="wp-etapa-header">
+        <span class="wp-etapa-line"></span>
+        <span class="wp-etapa-num">2</span>
+        <h2>Docentes por módulo</h2>
+        <span class="wp-etapa-pct">{{ paso2Pct() }}%</span>
+        <span class="wp-etapa-line"></span>
+      </header>
+      <p class="wp-etapa-sub">Asigná el docente de cada módulo y confirmá. Cada uno se guarda por separado y podés reemplazarlo cuando quieras; los que quedan pendientes no bloquean el resto de la carga.</p>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="paso2Pct()"></div>
+      </div>
+
+        @for (dpm of modulos(); track dpm.id_detalle_programa_modulo) {
+          <div class="docente-card" [class.resuelto]="contratacionActiva(dpm)">
+            <div class="docente-card-head">
+              <span class="th-num">{{ dpm.orden }}</span>
+              <span class="sigla">{{ dpm.modulo.sigla }}</span>
+              <span class="modulo-nombre">{{ dpm.modulo.nombre_modulo }}</span>
+            </div>
+            @if (contratacionActiva(dpm)) {
+              <div class="docente-asignado">
+                <mat-icon>check_circle</mat-icon>
+                <span>{{ docenteDe(dpm) }}</span>
+                <button mat-stroked-button color="primary" class="mini"
+                        [disabled]="guardandoDocente() === dpm.id_detalle_programa_modulo"
+                        (click)="cambiarDocente(dpm)">
+                  @if (guardandoDocente() === dpm.id_detalle_programa_modulo) {
+                    <mat-spinner diameter="16"></mat-spinner>
+                  } @else {
+                    <mat-icon>swap_horiz</mat-icon>
+                  }
+                  Cambiar
+                </button>
+              </div>
+            } @else {
+              <div class="docente-form">
+                <mat-form-field appearance="outline" class="docente-select">
+                  <mat-label>Docente</mat-label>
+                  <mat-select [value]="docenteSeleccion()[dpm.id_detalle_programa_modulo] ?? null"
+                              (selectionChange)="seleccionarDocente(dpm.id_detalle_programa_modulo, $event.value)">
+                    <mat-option [value]="null">— Seleccionar —</mat-option>
+                    @for (doc of docentes(); track doc.id_docente) {
+                      <mat-option [value]="doc.id_docente">{{ doc.nombre }} {{ doc.apellido }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="monto-input">
+                  <mat-label>Monto (Bs)</mat-label>
+                  <input matInput type="number" min="0"
+                         [value]="montoDocente()[dpm.id_detalle_programa_modulo] ?? null"
+                         (input)="setMontoDocente(dpm.id_detalle_programa_modulo, $any($event.target).value ? +$any($event.target).value : null)">
+                </mat-form-field>
+                <button mat-flat-button color="primary"
+                        [disabled]="guardandoDocente() === dpm.id_detalle_programa_modulo"
+                        (click)="asignarDocente(dpm)">
+                  @if (guardandoDocente() === dpm.id_detalle_programa_modulo) {
+                    <mat-spinner diameter="18"></mat-spinner>
+                  } @else {
+                    <mat-icon>person_add</mat-icon>
+                  }
+                  Asignar
+                </button>
+            </div>
+            }
+          </div>
+        }
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="scrollToSeccion('seccion-modulos')"><mat-icon>arrow_upward</mat-icon> Módulos</button>
+          <button mat-stroked-button color="primary" (click)="scrollToSeccion('seccion-estudiantes')">
+            Ir a Estudiantes <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+    </section>
+
+    <!-- ETAPA 3: Estudiantes -->
+    <section id="seccion-estudiantes" class="wp-etapa">
+      <header class="wp-etapa-header">
+        <span class="wp-etapa-line"></span>
+        <span class="wp-etapa-num">3</span>
+        <h2>Estudiantes de la edición</h2>
+        <span class="wp-etapa-pct">{{ paso3Pct() }}%</span>
+        <span class="wp-etapa-line"></span>
+      </header>
+      <p class="wp-etapa-sub">Ingresá estudiante por estudiante: datos personales, notas por módulo y pagos. Cada estudiante queda completo cuando tiene notas en todos los módulos y el saldo saldado.</p>
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="paso3Pct()"></div>
+      </div>
+
+        <div class="buscador-existente">
+          <div class="buscador-head">
+            <mat-icon>manage_search</mat-icon>
+            <div>
+              <h3>Buscar alumno existente</h3>
+              <p>Encontrá un alumno ya registrado (CI, nombre o correo) para vincularlo a esta edición en lugar de crearlo desde cero.</p>
+            </div>
+          </div>
+          <mat-form-field appearance="outline" class="buscador-field">
+            <mat-label>Buscar por CI, nombre o correo</mat-label>
+            <input matInput placeholder="Ej: 5554001 o Maria Choque"
+                   [value]="busquedaAlumno()"
+                   (input)="onBuscarAlumno($any($event.target).value)">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          @if (buscandoAlumnos()) {
+            <div class="buscador-hint"><mat-spinner diameter="16"></mat-spinner> Buscando…</div>
+          } @else if (resultadosAlumnos().length > 0) {
+            <div class="resultados-alumnos">
+              @for (p of resultadosAlumnos(); track p.id_usuario) {
+                @if (p.alumno; as al) {
+                  <div class="resultado-alumno">
+                    <span class="resultado-avatar">{{ inicialesNombre(al) }}</span>
+                    <div class="resultado-info">
+                      <strong>{{ nombreCompleto(al) }}</strong>
+                      <span>CI {{ al.ci ?? '—' }} · {{ al.correo || p.email }}</span>
+                    </div>
+                    <button mat-stroked-button color="primary" class="mini"
+                            [disabled]="alumnoYaCargado(p)"
+                            (click)="vincularAlumnoExistente(p)">
+                      <mat-icon>link</mat-icon>
+                      {{ alumnoYaCargado(p) ? 'Ya cargado' : 'Vincular' }}
+                    </button>
+                  </div>
+                }
+              }
+            </div>
+          } @else if (busquedaAlumno().trim().length >= 3) {
+            <div class="buscador-hint">Sin resultados</div>
+          }
+        </div>
+
+        <div class="estudiantes-toolbar">
+          <span class="contador">{{ alumnos().length }} estudiantes · {{ alumnos().filter(a => alumnoCompleto(a)).length }} completos</span>
+          <button mat-stroked-button color="primary" (click)="toggleNuevo()">
+            <mat-icon>{{ nuevoVisible() ? 'close' : 'person_add' }}</mat-icon>
+            {{ nuevoVisible() ? 'Cancelar' : 'Nuevo estudiante' }}
+          </button>
+        </div>
+
+        @if (nuevoVisible()) {
+          <div class="nuevo-form" [formGroup]="nuevoForm">
+            @if (alumnoVinculado(); as vinculado) {
+              <div class="vinculo-badge">
+                <mat-icon>check_circle</mat-icon>
+                <span>
+                  Se vinculará al alumno existente <strong>{{ nombreCompleto(vinculado) }}</strong>
+                  (CI {{ vinculado.ci ?? '—' }}) — revisá modalidad y fecha antes de cargar.
+                </span>
+                <button mat-icon-button matTooltip="Quitar vínculo"
+                        (click)="alumnoVinculado.set(null)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            }
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>CI</mat-label>
+                <input matInput formControlName="ci" placeholder="Ej: 55540001">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Pasaporte</mat-label>
+                <input matInput formControlName="pasaporte">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Nombre *</mat-label>
+                <input matInput formControlName="nombre">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Apellido *</mat-label>
+                <input matInput formControlName="apellido">
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="span-2">
+                <mat-label>Correo *</mat-label>
+                <input matInput formControlName="correo" placeholder="correo@ejemplo.com">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Celular</mat-label>
+                <input matInput formControlName="celular">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha de nacimiento</mat-label>
+                <input matInput [matDatepicker]="dpNac" formControlName="fecha_nacimiento">
+                <mat-datepicker-toggle matSuffix [for]="dpNac"></mat-datepicker-toggle>
+                <mat-datepicker #dpNac></mat-datepicker>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Género</mat-label>
+                <mat-select formControlName="genero">
+                  <mat-option [value]="null">—</mat-option>
+                  <mat-option value="masculino">Masculino</mat-option>
+                  <mat-option value="femenino">Femenino</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Modalidad de ingreso *</mat-label>
+                <mat-select formControlName="id_modalidad_academica">
+                  <mat-option [value]="null">—</mat-option>
+                  @for (m of modalidades(); track m.id_modalidad_academica) {
+                    <mat-option [value]="m.id_modalidad_academica">{{ m.nombre_modalidad }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              @if (esEducacionContinua()) {
+                <mat-form-field appearance="outline" class="span-2">
+                  <mat-label>Carrera de origen *</mat-label>
+                  <mat-select formControlName="id_carrera">
+                    <mat-option [value]="null">—</mat-option>
+                    @for (c of carreras(); track c.id_carrera) {
+                      <mat-option [value]="c.id_carrera">
+                        {{ c.nombre }} @if (c.sigla) { ({{ c.sigla }}) }
+                      </mat-option>
+                    }
+                  </mat-select>
+                  <mat-hint>Obligatoria para la modalidad Educación Continua</mat-hint>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="span-2">
+                  <mat-label>Número de registro *</mat-label>
+                  <input matInput formControlName="numero_registro" placeholder="Ej: REG-2025-001">
+                  <mat-hint>Obligatorio para la modalidad Educación Continua</mat-hint>
+                </mat-form-field>
+              }
+              <mat-form-field appearance="outline">
+                <mat-label>Fecha de inscripción</mat-label>
+                <input matInput [matDatepicker]="dpIns" formControlName="fecha_inscripcion"
+                       placeholder="DD/MM/AAAA" inputmode="numeric"
+                       (input)="autoSlashFecha($any($event.target))">
+                <mat-datepicker-toggle matSuffix [for]="dpIns"></mat-datepicker-toggle>
+                <mat-datepicker #dpIns [startAt]="fechaInicioEdicion()"></mat-datepicker>
+              </mat-form-field>
+            </div>
+            <div class="step-actions">
+              <button mat-flat-button color="primary" [disabled]="creandoAlumno()" (click)="crearEstudiante()">
+                @if (creandoAlumno()) {
+                  <mat-spinner diameter="18"></mat-spinner>
+                } @else {
+                  <mat-icon>person_add</mat-icon>
+                }
+                Cargar estudiante
+              </button>
+            </div>
+          </div>
+        }
+
+        <div class="estudiantes-list">
+          @for (a of alumnos(); track a.id_detalle_programa_alumno) {
+            <div class="estudiante-card" [class.expandido]="expandido() === a.id_detalle_programa_alumno">
+              <button class="estudiante-row" (click)="toggleExpandir(a.id_detalle_programa_alumno)">
+                <span class="estudiante-avatar">{{ a.alumno ? (a.alumno.nombre[0] + a.alumno.apellido[0]) : '?' }}</span>
+                <span class="estudiante-nombre">{{ nombreAlumno(a) }}</span>
+                <span class="estudiante-ci">{{ a.alumno?.ci ?? '—' }}</span>
+                <span class="estado-pill small" [class.finalizado]="alumnoCompleto(a)">
+                  <span class="pill-dot"></span>
+                  {{ alumnoCompleto(a) ? 'Completo' : 'Pendiente' }}
+                </span>
+                <mat-icon class="chevron">{{ expandido() === a.id_detalle_programa_alumno ? 'expand_less' : 'expand_more' }}</mat-icon>
+              </button>
+
+              @if (expandido() === a.id_detalle_programa_alumno) {
+                <div class="estudiante-detalle">
+                  <mat-datepicker #dpFechaPago></mat-datepicker>
+                  <div class="detalle-seccion">
+                    <h3><mat-icon>edit_note</mat-icon> Notas por módulo</h3>
+                    <div class="detalle-tabla">
+                      <div class="detalle-row header">
+                        <span>Módulo</span>
+                        <span>Nota</span>
+                        <span>Clasificación</span>
+                        <span></span>
+                      </div>
+                      @for (dpm of modulos(); track dpm.id_detalle_programa_modulo) {
+                        @if (notaDe(a, dpm); as n) {
+                          <div class="detalle-row">
+                            <span class="modulo-cell">{{ dpm.orden }} · {{ dpm.modulo.sigla }}</span>
+                            <input class="nota-input" type="number" min="0" max="100"
+                                   [value]="notaValor()[dpm.id_detalle_programa_modulo] ?? n.nota ?? null"
+                                   (input)="setNotaValor(dpm.id_detalle_programa_modulo, $any($event.target).value !== '' ? +$any($event.target).value : null)">
+                            <span>{{ n.nota != null ? n.nota.toLocaleString('es-BO') : '—' }}</span>
+                            <button mat-flat-button color="primary" class="mini"
+                                    [disabled]="guardandoNota() === dpm.id_detalle_programa_modulo"
+                                    (click)="guardarNota(a, dpm)">
+                              @if (guardandoNota() === dpm.id_detalle_programa_modulo) {
+                                <mat-spinner diameter="16"></mat-spinner>
+                              } @else {
+                                <mat-icon>save</mat-icon>
+                              }
+                              {{ n.id ? 'Actualizar' : 'Guardar' }}
+                            </button>
+                          </div>
+                        }
+                      }
+                    </div>
+                    <div class="fecha-nota">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Fecha de la nota</mat-label>
+                        <input matInput [matDatepicker]="dpFechaNota"
+                               [value]="toDate(fechaNota())"
+                               (dateChange)="fechaNota.set(fechaToIso($event.value))">
+                        <mat-datepicker-toggle matSuffix [for]="dpFechaNota"></mat-datepicker-toggle>
+                        <mat-datepicker #dpFechaNota></mat-datepicker>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="detalle-seccion">
+                    <h3><mat-icon>payments</mat-icon> Pagos</h3>
+                    <p class="saldo-line">Saldo pendiente: <strong>{{ fmtBs(a.saldo_pendiente) }}</strong></p>
+                    <div class="detalle-tabla">
+                      <div class="detalle-row header">
+                        <span>Concepto</span>
+                        <span>Monto (Bs)</span>
+                        <span>Fecha</span>
+                        <span></span>
+                      </div>
+
+                      <div class="detalle-row">
+                        <span class="modulo-cell">Matrícula</span>
+                        <input class="nota-input" type="number" min="0"
+                               [value]="pagoMonto()['matricula'] ?? edicion()?.matricula ?? null"
+                               (input)="setPagoMonto('matricula', $any($event.target).value !== '' ? +$any($event.target).value : null)">
+                        <input class="nota-input date" [matDatepicker]="dpFechaPago"
+[value]="toDate(pagoFecha()['matricula'])"
+                                (dateChange)="setPagoFecha('matricula', fechaToIso($event.value))">
+                        <mat-datepicker-toggle matSuffix [for]="dpFechaPago"></mat-datepicker-toggle>
+                        <button mat-flat-button color="primary" class="mini"
+                                [disabled]="guardandoPago() === a.id_detalle_programa_alumno"
+                                (click)="registrarPago(a, 'matricula')">
+                          @if (guardandoPago() === a.id_detalle_programa_alumno) {
+                            <mat-spinner diameter="16"></mat-spinner>
+                          } @else {
+                            <mat-icon>add</mat-icon>
+                          }
+                          Registrar
+                        </button>
+                      </div>
+
+                      @for (dpm of modulos(); track dpm.id_detalle_programa_modulo) {
+                        <div class="detalle-row" [class.pagado]="a.pagos_modulos?.[dpm.id_detalle_programa_modulo]">
+                          <span class="modulo-cell">
+                            {{ dpm.orden }} · {{ dpm.modulo.sigla }}
+                            @if (a.pagos_modulos?.[dpm.id_detalle_programa_modulo]) {
+                              <mat-icon class="pagado-icon">check_circle</mat-icon>
+                            }
+                          </span>
+                          <input class="nota-input" type="number" min="0"
+                                 [value]="pagoMonto()[dpm.id_detalle_programa_modulo] ?? cuotaSugerida(dpm) ?? null"
+                                 (input)="setPagoMonto(dpm.id_detalle_programa_modulo, $any($event.target).value !== '' ? +$any($event.target).value : null)">
+                          <input class="nota-input date" [matDatepicker]="dpFechaPago"
+[value]="toDate(pagoFecha()[dpm.id_detalle_programa_modulo])"
+                                  (dateChange)="setPagoFecha(dpm.id_detalle_programa_modulo, fechaToIso($event.value))">
+                          <mat-datepicker-toggle matSuffix [for]="dpFechaPago"></mat-datepicker-toggle>
+                          <button mat-flat-button color="primary" class="mini"
+                                  [disabled]="guardandoPago() === a.id_detalle_programa_alumno || a.pagos_modulos?.[dpm.id_detalle_programa_modulo]"
+                                  (click)="registrarPago(a, claveModulo(dpm.id_detalle_programa_modulo))">
+                            @if (guardandoPago() === a.id_detalle_programa_alumno) {
+                              <mat-spinner diameter="16"></mat-spinner>
+                            } @else {
+                              <mat-icon>add</mat-icon>
+                            }
+                            Registrar
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        @if (alumnos().length === 0) {
+          <div class="empty-state">
+            <mat-icon>group</mat-icon>
+            <p>Todavía no hay estudiantes cargados. Buscá uno existente o usá "Nuevo estudiante".</p>
+          </div>
+        }
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="scrollToSeccion('seccion-docentes')"><mat-icon>arrow_upward</mat-icon> Docentes</button>
+          @if (paso3Done()) {
+            <button mat-flat-button color="primary" (click)="volverAEdicion()">
+              Finalizar <mat-icon>check</mat-icon>
+            </button>
+          } @else {
+            <button mat-flat-button color="primary" disabled
+                    matTooltip="Completá todos los estudiantes (notas y pagos) para finalizar">
+              Finalizar <mat-icon>check</mat-icon>
+            </button>
+            <span class="finalizar-hint">
+              {{ paso3Pct() }}% completado — faltan {{ alumnos().length - alumnos().filter(a => alumnoCompleto(a)).length }} estudiante(s)
+            </span>
+          }
+        </div>
+    </section>
+  }
+</div>

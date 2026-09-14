@@ -11,7 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { provideNativeDateAdapter, MAT_DATE_LOCALE } from '@angular/material/core';
+
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -28,7 +28,7 @@ import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.m
 import { TipoDescuento } from '../../../alumno/models/tipo-descuento.model';
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 
 const ITEMS_POR_PAGINA = 10;
 
@@ -44,18 +44,6 @@ function normalizar(v: string): string {
     MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatDatepickerModule, MatDividerModule,
     MatTooltipModule, MatProgressSpinnerModule, MatSnackBarModule,
-  ],
-  providers: [
-    { provide: MAT_DATE_LOCALE, useValue: 'es-BO' },
-    provideNativeDateAdapter({
-      parse: { dateInput: ['DD/MM/YYYY', 'D/M/YYYY'] },
-      display: {
-        dateInput: 'DD/MM/YYYY',
-        monthYearLabel: 'MMM YYYY',
-        dateA11yLabel: 'DD/MM/YYYY',
-        monthYearA11yLabel: 'MMMM YYYY',
-      },
-    }),
   ],
   templateUrl: './inscribir-alumno.html',
   styleUrl: './inscribir-alumno.css',
@@ -146,12 +134,9 @@ export class InscribirAlumnoComponent implements OnInit {
         const a = p.alumno;
         if (!a) return false;
         return (
-          normalizar(a.nombre).includes(q) ||
-          normalizar(a.apellido).includes(q) ||
+          coincideNombre(a, q) ||
           normalizar(a.ci || '').includes(q) ||
-          normalizar(p.email).includes(q) ||
-          normalizar(`${a.nombre} ${a.apellido}`).includes(q) ||
-          normalizar(`${a.apellido} ${a.nombre}`).includes(q)
+          normalizar(p.email).includes(q)
         );
       });
     }
@@ -501,9 +486,9 @@ export class InscribirAlumnoComponent implements OnInit {
   getNombreAlumno(): string {
     const a = this.alumnoSeleccionado();
     if (!a) return '';
-    if (a.alumno) return `${a.alumno.nombre} ${a.alumno.apellido}`;
-    if (a.docente) return `${a.docente.nombre} ${a.docente.apellido}`;
-    if (a.administrativo) return `${a.administrativo.nombre} ${a.administrativo.apellido}`;
+    if (a.alumno) return nombreCompleto(a.alumno);
+    if (a.docente) return nombreCompleto(a.docente);
+    if (a.administrativo) return nombreCompleto(a.administrativo);
     return a.email || '';
   }
 

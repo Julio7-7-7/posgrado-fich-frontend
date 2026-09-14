@@ -102,7 +102,11 @@ export class PagosAdminComponent implements OnInit {
 
   abrirOrdenBusqueda(r: BusquedaPagosItem): void {
     const dialogRef = this.dialog.open(OrdenPagoDialog, {
-      width: '560px',
+      width: 'max-content',
+      height: 'max-content',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '94vh',
+      panelClass: 'orden-dialog-panel',
       data: {
         alumno: r,
         modulos: r.modulos,
