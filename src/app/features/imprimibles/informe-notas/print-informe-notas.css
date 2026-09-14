@@ -647,9 +647,14 @@ tr.row-retirado .nota-cell {
 }
 
 @media print {
-  @page {
+  @page informe {
     size: Letter landscape;
     margin: 0;
+  }
+
+  app-print-informe-notas {
+    display: block;
+    page: informe;
   }
 
   .career-sheet {

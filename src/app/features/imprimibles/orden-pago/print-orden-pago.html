@@ -1,14 +1,13 @@
 @if (orden(); as ord) {
   <div class="print-doc">
     <div class="op-encabezado">
-      <img [src]="LOGO_UAGRM" class="op-logo op-logo-izq" alt="UAGRM">
+      <img [src]="LOGO_FICH" class="op-logo op-logo-fich" alt="FICH">
       <div class="op-titulo">
-        <p>Universidad Autónoma Gabriel René Moreno</p>
-        <p>Facultad Integral del Chaco</p>
-        <h2>Unidad de Postgrado Chaco</h2>
-        <p class="op-subtitle">Orden de Pago · {{ ord.numero }}</p>
+        <h1>Universidad Autónoma Gabriel René Moreno <br>
+        Unidad de Postgrado Chaco </h1>
+        <h2 class="op-subtitle">Orden de Pago · {{ ord.numero }}</h2>
       </div>
-      <img [src]="LOGO_UPGC" class="op-logo op-logo-der" alt="Unidad de Postgrado Chaco">
+      <img [src]="LOGO_UPGC" class="op-logo op-logo-upgc" alt="Unidad de Postgrado Chaco">
     </div>
 
     <hr class="op-separador">
@@ -24,30 +23,76 @@
       </div>
       <div class="op-fila">
         <span class="op-etiqueta">Fecha:</span>
-        <span class="op-valor">{{ fechaPorExtenso() }}</span>
+        <span class="op-valor">{{ fechaCorta() }}</span>
       </div>
       <div class="op-fila">
-        <span class="op-etiqueta">Concepto:</span>
-        <span class="op-valor">{{ conceptoResumen() }}</span>
+        <span class="op-etiqueta">Emitida por:</span>
+        <span class="op-valor">{{ emitidaPor() }}</span>
       </div>
+    </div>
+    <br>
+
+    <div class="op-conceptos">
+      <table class="op-tabla">
+        <colgroup>
+          <col class="op-col-concepto">
+          <col class="op-col-cant">
+          <col class="op-col-precio">
+          <col class="op-col-subtotal">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="op-th-concepto">Concepto</th>
+            <th class="op-th-cant">Cant.</th>
+            <th class="op-th-precio">Precio</th>
+            <th class="op-th-subtotal">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of filasResumen(); track fila.concepto) {
+            <tr>
+              <td class="op-td-concepto">{{ fila.concepto }}</td>
+              <td class="op-td-cant">{{ fila.cantidad }}</td>
+              <td class="op-td-precio">Bs {{ fmt(fila.precioUnitario) }}</td>
+              <td class="op-td-subtotal">Bs {{ fmt(fila.subtotal) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
 
     <div class="op-total">
-      Total: Bs {{ fmt(ord.monto_total) }}
+      <span class="op-total-label">Total a pagar</span>
+      <span class="op-total-monto">
+        <span class="op-total-numero">Bs {{ totalNumero() }}</span>
+        <span class="op-total-literal">{{ totalLiteral() }}</span>
+      </span>
     </div>
 
-    <div class="op-imagen">
-      <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco">
-    </div>
-
-    <p class="op-mensaje">
-      Esta orden de pago debe ser presentada en Caja de la FICH, luego el <b>RECIBO DE PAGO</b>
-      entregar en la UPG para su respectivo control y archivo.
-    </p>
+    <br>
+    <br>
+    <br>
+    <br>
+    
 
     <div class="print-footer">
-      <div class="print-firma">Firma y sello de caja</div>
-      <div class="print-firma">Firma del alumno</div>
+      <div class="print-firma">
+        <span class="print-firmante">{{ alumnoNombre() }}</span>
+        <span>Firma del estudiante</span>
+      </div>
+
+      <div class="op-mensaje">
+        <p class="op-mensaje-titulo">Pasos a seguir:</p>
+        <p class="op-pasos">
+          <span><b>1)</b> Presente esta orden en <b>Caja de la FICH</b> (lunes a viernes, 8:30 a 14:00) y pague</span>
+          <span class="op-paso-flecha">→</span>
+          <span><b>2)</b> Con el <b>recibo</b>, saque una <b>fotocopia</b></span>
+          <span class="op-paso-flecha">→</span>
+          <span><b>3)</b> Traiga <b>original y copia</b> a la Unidad de Postgrado Chaco</span>
+          <span class="op-paso-flecha">→</span>
+          <span><b>4)</b> Legalizamos su copia y se la devolvemos como <b>comprobante de pago</b></span>
+        </p>
+      </div>
     </div>
   </div>
 }

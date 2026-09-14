@@ -1,12 +1,18 @@
 /* ─── Lista de inscritos ───
-   Imprimible feature-based. Sobrescribe el @page landscape global con su
-   orientación vertical (Letter portrait, margen 12mm): como styles.css se
-   inyecta antes que el CSS del componente, la regla @page de aquí gana.
-   viewEncapsulation: None para que @page y el documento sean globales. */
+   Imprimible feature-based con @page PROPIO (named page "lista", vertical,
+   margen 12mm). No depende del @page global de styles.css: cada documento
+   imprime en su orientación declarada. viewEncapsulation: None para que
+   @page y el documento sean globales. */
 
-@page {
-  size: Letter portrait;
-  margin: 12mm;
+@media print {
+  @page lista {
+    size: Letter portrait;
+    margin: 12mm;
+  }
+
+  app-print-lista {
+    page: lista;
+  }
 }
 
 app-print-lista {
