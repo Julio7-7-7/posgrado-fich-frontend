@@ -787,5 +787,5 @@
 .acciones-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 10px;
 }

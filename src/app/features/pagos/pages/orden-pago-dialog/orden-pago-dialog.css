@@ -562,6 +562,7 @@ h2[mat-dialog-title] {
 }
 
 :host-context(.orden-dialog-panel) .mat-mdc-dialog-content {
+  max-height: calc(94vh - 140px);
   padding: 8px 24px;
   overscroll-behavior: contain;
 }
