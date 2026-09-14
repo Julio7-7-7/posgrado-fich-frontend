@@ -1,5 +1,5 @@
 export type GeneroDocente = 'masculino' | 'femenino';
-export type ExtensionDocente = 'LP' | 'CB' | 'SC' | 'CH' | 'OR' | 'PT' | 'TRJ' | 'BN' | 'PD';
+export type ExpedidoDocente = 'LP' | 'CB' | 'SC' | 'CH' | 'OR' | 'PT' | 'TRJ' | 'BN' | 'PD';
 export type GradoDocente = 'Dr.' | 'MSc.' | 'Mg.' | 'Esp.' | 'Ing.' | 'Lic.' | 'Otro';
 export type EstadoDocente = 'activo' | 'inactivo';
 
@@ -9,7 +9,7 @@ export interface Docente {
   nombre: string;
   apellido: string;
   genero: GeneroDocente | null;
-  extension: ExtensionDocente | null;
+  expedido: ExpedidoDocente | null;
   grado: GradoDocente | null;
   titulo: string | null;
   correo: string;
@@ -28,7 +28,7 @@ export interface DocenteCreate {
   nombre: string;
   apellido: string;
   genero: GeneroDocente | null;
-  extension: ExtensionDocente | null;
+  expedido: ExpedidoDocente | null;
   grado: GradoDocente | null;
   titulo: string | null;
   correo: string;

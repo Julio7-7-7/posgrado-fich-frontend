@@ -5,7 +5,7 @@ export interface Alumno {
   ci: string | null;
   pasaporte: string | null;
   numero_registro?: string | null;
-  extension?: string | null;
+  expedido?: string | null;
   nombre: string;
   apellido: string;
   fecha_nacimiento: string | null;
@@ -21,7 +21,7 @@ export interface AlumnoUpdate {
   ci?: string | null;
   pasaporte?: string | null;
   numero_registro?: string | null;
-  extension?: string | null;
+  expedido?: string | null;
   nombre?: string;
   apellido?: string;
   fecha_nacimiento?: string | null;

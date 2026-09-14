@@ -116,9 +116,9 @@
 
             <mat-form-field appearance="outline">
               <mat-label>Expedido (CI)</mat-label>
-              <mat-select formControlName="extension">
+              <mat-select formControlName="expedido">
                 <mat-option [value]="null">Ninguna</mat-option>
-                @for (ext of extensiones; track ext) {
+                @for (ext of expedidos; track ext) {
                   <mat-option [value]="ext">{{ ext }}</mat-option>
                 }
               </mat-select>

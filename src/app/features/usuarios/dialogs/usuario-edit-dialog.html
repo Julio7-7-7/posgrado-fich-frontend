@@ -99,8 +99,8 @@
     <div class="field-row">
       <mat-form-field appearance="outline" class="half">
         <mat-label>Expedido</mat-label>
-        <mat-select [(ngModel)]="form.extension" name="extension">
-          @for (e of extensiones; track e) {
+        <mat-select [(ngModel)]="form.expedido" name="expedido">
+          @for (e of expedidos; track e) {
             <mat-option [value]="e">{{ e }}</mat-option>
           }
         </mat-select>

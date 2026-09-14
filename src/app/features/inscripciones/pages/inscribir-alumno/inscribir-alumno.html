@@ -213,10 +213,10 @@
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Expedido (CI)</mat-label>
-                <mat-select [value]="formAlumno().extension"
-                            (selectionChange)="formAlumno.update(f => ({...f, extension: $event.value}))">
+                <mat-select [value]="formAlumno().expedido"
+                            (selectionChange)="formAlumno.update(f => ({...f, expedido: $event.value}))">
                   <mat-option value="">Ninguna</mat-option>
-                  @for (ext of extensiones; track ext) {
+                  @for (ext of expedidos; track ext) {
                     <mat-option [value]="ext">{{ ext }}</mat-option>
                   }
                 </mat-select>
@@ -375,8 +375,8 @@
             <span class="resumen-label">CI</span>
             <span class="resumen-value">
               {{ getCiAlumno() || '—' }}
-              @if (alumnoSeleccionado()?.alumno?.extension || formAlumno().extension) {
-                <span class="ci-extension">({{ alumnoSeleccionado()?.alumno?.extension || formAlumno().extension }})</span>
+              @if (alumnoSeleccionado()?.alumno?.expedido || formAlumno().expedido) {
+                <span class="ci-expedido">({{ alumnoSeleccionado()?.alumno?.expedido || formAlumno().expedido }})</span>
               }
             </span>
           </div>

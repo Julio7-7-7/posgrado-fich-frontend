@@ -45,7 +45,7 @@ export interface RegistroRequest {
   email: string;
   password: string;
   ci?: string | null;
-  extension?: string | null;
+  expedido?: string | null;
   pasaporte?: string | null;
   numero_registro?: string | null;
   nombre?: string;
