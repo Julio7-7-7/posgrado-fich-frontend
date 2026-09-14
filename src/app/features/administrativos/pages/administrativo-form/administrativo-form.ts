@@ -81,9 +81,12 @@ export class AdministrativoFormComponent implements OnInit {
 
   private busqueda$ = new Subject<string>();
 
+  readonly extensiones = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+
   constructor() {
     this.form = this.fb.group({
       ci: ['', [Validators.required, Validators.minLength(5)]],
+      extension: [null],
       nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       apellido: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       celular: [null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],
@@ -219,12 +222,14 @@ export class AdministrativoFormComponent implements OnInit {
     this.persona.set(p);
     this.form.patchValue({
       ci: p.ci ?? '',
+      extension: p.extension ?? null,
       nombre: p.nombre ?? '',
       apellido: p.apellido ?? '',
       celular: p.celular ?? null,
       correo: p.email,
     });
     this.form.get('ci')?.disable();
+    this.form.get('extension')?.disable();
     this.form.get('nombre')?.disable();
     this.form.get('apellido')?.disable();
     this.form.get('correo')?.disable();
@@ -234,6 +239,7 @@ export class AdministrativoFormComponent implements OnInit {
     this.persona.set(null);
     this.limpiarBusqueda();
     this.form.get('ci')?.enable();
+    this.form.get('extension')?.enable();
     this.form.get('nombre')?.enable();
     this.form.get('apellido')?.enable();
     this.form.get('correo')?.enable();
@@ -249,6 +255,7 @@ export class AdministrativoFormComponent implements OnInit {
       next: (data) => {
         this.form.patchValue({
           ci: data.ci,
+          extension: data.extension ?? null,
           nombre: data.nombre,
           apellido: data.apellido,
           celular: data.celular,

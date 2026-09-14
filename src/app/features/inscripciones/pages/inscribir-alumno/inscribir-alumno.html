@@ -212,6 +212,16 @@
                        (input)="formAlumno.update(f => ({...f, ci: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
+                <mat-label>Extensión (CI)</mat-label>
+                <mat-select [value]="formAlumno().extension"
+                            (selectionChange)="formAlumno.update(f => ({...f, extension: $event.value}))">
+                  <mat-option value="">Ninguna</mat-option>
+                  @for (ext of extensiones; track ext) {
+                    <mat-option [value]="ext">{{ ext }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
                 <mat-label>Pasaporte</mat-label>
                 <input matInput [value]="formAlumno().pasaporte"
                        placeholder="Opcional si tenés CI"
@@ -324,6 +334,16 @@
               <mat-hint>Obligatorio para la modalidad Educación Continua</mat-hint>
             </mat-form-field>
           }
+
+          @if (esProfesionales()) {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>N° de Título de Provisión Nacional</mat-label>
+              <input matInput type="text" [value]="numeroTituloProvision()"
+                     (input)="numeroTituloProvision.set($any($event.target).value)"
+                     placeholder="Ej: TIT-2025-00456">
+              <mat-hint>Obligatorio para la modalidad Profesionales</mat-hint>
+            </mat-form-field>
+          }
         </div>
 
         <div class="form-actions">
@@ -353,7 +373,12 @@
           </div>
           <div class="resumen-row">
             <span class="resumen-label">CI</span>
-            <span class="resumen-value">{{ getCiAlumno() || '—' }}</span>
+            <span class="resumen-value">
+              {{ getCiAlumno() || '—' }}
+              @if (alumnoSeleccionado()?.alumno?.extension || formAlumno().extension) {
+                <span class="ci-extension">({{ alumnoSeleccionado()?.alumno?.extension || formAlumno().extension }})</span>
+              }
+            </span>
           </div>
           @if (alumnoSeleccionado()?.alumno?.genero) {
             <div class="resumen-row">
@@ -401,6 +426,12 @@
             <div class="resumen-row">
               <span class="resumen-label">N° de registro</span>
               <span class="resumen-value">{{ numeroRegistro().trim() }}</span>
+            </div>
+          }
+          @if (esProfesionales() && numeroTituloProvision().trim()) {
+            <div class="resumen-row">
+              <span class="resumen-label">N° de título de provisión</span>
+              <span class="resumen-value">{{ numeroTituloProvision().trim() }}</span>
             </div>
           }
           <div class="resumen-row">

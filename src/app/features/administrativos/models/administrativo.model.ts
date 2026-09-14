@@ -3,6 +3,7 @@ export type EstadoAdministrativo = 'activo' | 'inactivo';
 export interface Administrativo {
   id_administrativo: number;
   ci: string;
+  extension: string | null;
   nombre: string;
   apellido: string;
   cargo: string | null;
@@ -19,6 +20,7 @@ export interface Administrativo {
 
 export interface AdministrativoCreate {
   ci: string;
+  extension?: string | null;
   nombre: string;
   apellido: string;
   correo: string;
@@ -33,6 +35,7 @@ export interface PersonaAdministrativoBuscar {
   id_usuario: number;
   email: string;
   ci: string | null;
+  extension: string | null;
   nombre: string | null;
   apellido: string | null;
   celular: string | null;
