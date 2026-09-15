@@ -69,7 +69,7 @@ export class InscripcionesEdicionComponent implements OnInit {
 
   SIN_CARRERA = '__sin_carrera__';
 
-  sortableKeys = ['alumno', 'ci', 'estado', 'modalidad', 'carrera', 'docs', 'modulo', 'descuento'];
+  sortableKeys = ['alumno', 'ci', 'registro', 'descuento', 'modalidad', 'carrera', 'modulo', 'docs', 'estado'];
 
   estados = [
     { codigo: 'postulante', label: 'postulantes' },
@@ -171,6 +171,7 @@ export class InscripcionesEdicionComponent implements OnInit {
     const accessors: Record<string, (i: InscripcionEdicionItem) => unknown> = {
       alumno: i => `${i.alumno.apellido} ${i.alumno.nombre}`,
       ci: i => i.alumno.ci || '',
+      registro: i => this.numeroRegistro(i),
       estado: i => i.estado,
       modalidad: i => i.modalidad,
       carrera: i => i.carrera || '',
@@ -273,6 +274,19 @@ export class InscripcionesEdicionComponent implements OnInit {
 
   iniciales(item: InscripcionEdicionItem): string {
     return (item.alumno.nombre[0] + item.alumno.apellido[0]).toUpperCase();
+  }
+
+  ciConExpedido(item: InscripcionEdicionItem): string {
+    if (!item.alumno.ci) return '—';
+    if (!item.alumno.expedido) return item.alumno.ci;
+    return `${item.alumno.ci}-${item.alumno.expedido}`;
+  }
+
+  numeroRegistro(item: InscripcionEdicionItem): string {
+    if (item.modalidad.trim().toLowerCase() === 'profesionales') {
+      return item.numero_titulo_provision || '—';
+    }
+    return item.alumno.numero_registro || '—';
   }
 
   estadoClass(estado: string): string {
