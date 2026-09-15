@@ -1,47 +1,57 @@
-<div class="l-head">
-  <div class="l-logo">FICH</div>
-  <div class="l-text">
-    <div class="l-institucion">UNIDAD DE POSTGRADO CHACO</div>
-    <div class="l-facultad">Facultad Integral del Chaco — UAGRM</div>
+@if (items(); as lista) {
+  <div class="print-doc">
+    <div class="l-encabezado">
+      <img [src]="LOGO_FICH" class="l-logo l-logo-fich" alt="FICH">
+      <div class="l-titulo">
+        <h1>Universidad Autónoma Gabriel René Moreno <br>
+        Unidad de Postgrado Chaco </h1>
+        <h2 class="l-subtitle">Lista de Inscritos</h2>
+      </div>
+      <img [src]="LOGO_UPGC" class="l-logo l-logo-upgc" alt="Unidad de Postgrado Chaco">
+    </div>
+
+    <hr class="l-separador">
+
+    <div class="l-meta">
+      <span class="l-contexto">{{ contexto() }}</span>
+      <span class="l-fecha">Fecha: {{ fecha() }}</span>
+    </div>
+
+    <div class="l-tabla-wrap">
+      <table class="l-tabla">
+        <thead>
+          <tr>
+            <th class="l-col-n">#</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>C.I.</th>
+            <th>Exp</th>
+            <th>N° Registro</th>
+            <th>N° Form. Descuento</th>
+            <th>% Descuento</th>
+            <th>Correo Electrónico</th>
+            <th>N° Celular</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id_detalle_programa_alumno; let i = $index) {
+            <tr>
+              <td class="l-col-n">{{ i + 1 }}</td>
+              <td>{{ item.alumno.nombre }}</td>
+              <td>{{ item.alumno.apellido }}</td>
+              <td>{{ item.alumno.ci || '—' }}</td>
+              <td>{{ item.alumno.expedido || '—' }}</td>
+              <td>{{ numeroRegistro(item) }}</td>
+              <td>{{ item.numero_formulario_descuento || '—' }}</td>
+              <td class="l-col-desc">{{ formatoDescuento(item) }}</td>
+              <td>{{ item.alumno.correo || '—' }}</td>
+              <td>{{ item.alumno.celular || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="l-footer">Total de inscritos: {{ items().length }}</div>
   </div>
-</div>
-<div class="l-titulo">
-  <h2>LISTA DE INSCRITOS</h2>
-  <div class="l-contexto">{{ contexto() }}</div>
-  <div class="l-fecha">Fecha: {{ fecha() }}</div>
-</div>
-<div class="l-tabla-wrap">
-  <table class="l-tabla">
-    <thead>
-      <tr>
-        <th class="l-col-n">#</th>
-        <th>Nombres</th>
-        <th>Apellidos</th>
-        <th>C.I.</th>
-        <th>Exp</th>
-        <th>N° Registro</th>
-        <th>N° Form. Descuento</th>
-        <th>% Descuento</th>
-        <th>Correo Electrónico</th>
-        <th>N° Celular</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (item of items(); track item.id_detalle_programa_alumno; let i = $index) {
-        <tr>
-          <td class="l-col-n">{{ i + 1 }}</td>
-          <td>{{ item.alumno.nombre }}</td>
-          <td>{{ item.alumno.apellido }}</td>
-          <td>{{ item.alumno.ci || '—' }}</td>
-          <td>{{ item.alumno.expedido || '—' }}</td>
-          <td>{{ numeroRegistro(item) }}</td>
-          <td>{{ item.numero_formulario_descuento || '—' }}</td>
-          <td>{{ formatoDescuento(item) }}</td>
-          <td>{{ item.alumno.correo || '—' }}</td>
-          <td>{{ item.alumno.celular || '—' }}</td>
-        </tr>
-      }
-    </tbody>
-  </table>
-</div>
-<div class="l-footer">Total de inscritos: {{ items().length }}</div>
+}
