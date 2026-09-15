@@ -75,7 +75,7 @@ export class DocenteFormComponent implements OnInit {
       nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       apellido: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       genero: [null],
-      extension: [null],
+      expedido: [null],
       grado: [null],
       titulo: [null, [Validators.maxLength(100)]],
       celular: [null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],

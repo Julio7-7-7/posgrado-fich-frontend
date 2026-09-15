@@ -115,6 +115,17 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
+              <mat-label>Expedido (CI)</mat-label>
+              <mat-select formControlName="expedido">
+                <mat-option [value]="null">Ninguna</mat-option>
+                @for (ext of expedidos; track ext) {
+                  <mat-option [value]="ext">{{ ext }}</mat-option>
+                }
+              </mat-select>
+              <mat-icon matPrefix>{{ esVinculacion() ? 'lock' : 'pin' }}</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
               <mat-label>Cargo</mat-label>
               <input matInput formControlName="cargo" placeholder="Ej: Secretario, Auxiliar contable..." maxlength="50">
               <mat-icon matPrefix>badge</mat-icon>

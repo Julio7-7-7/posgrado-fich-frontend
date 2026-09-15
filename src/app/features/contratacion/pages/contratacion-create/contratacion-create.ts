@@ -203,7 +203,7 @@ export class ContratacionCreateComponent implements OnInit {
   seleccionarDocente(d: Docente | null): void {
     if (!d) return;
     this.selectedDocente.set(d);
-    this.docenteControl.setValue(`${d.nombre} ${d.apellido} — ${d.ci} ${d.extension}`);
+    this.docenteControl.setValue(`${d.nombre} ${d.apellido} — ${d.ci} ${d.expedido}`);
     this.form.patchValue({ id_docente: d.id_docente });
   }
 

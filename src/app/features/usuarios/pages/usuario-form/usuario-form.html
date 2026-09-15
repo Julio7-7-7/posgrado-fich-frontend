@@ -122,6 +122,15 @@
               <mat-hint>Será la contraseña inicial de acceso</mat-hint>
             </mat-form-field>
             <mat-form-field appearance="outline" class="half">
+              <mat-label>Expedido (CI)</mat-label>
+              <mat-select [(ngModel)]="expedido">
+                <mat-option value="">Ninguna</mat-option>
+                @for (e of expedidos; track e) {
+                  <mat-option [value]="e">{{ e }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="half">
               <mat-label>Celular</mat-label>
               <input matInput [(ngModel)]="celular" placeholder="Opcional">
             </mat-form-field>
@@ -179,16 +188,6 @@
                 </mat-select>
               </mat-form-field>
               <mat-form-field appearance="outline" class="half">
-                <mat-label>Extensión</mat-label>
-                <mat-select [(ngModel)]="extension">
-                  @for (e of extensiones; track e) {
-                    <mat-option [value]="e">{{ e }}</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            </div>
-            <div class="form-row">
-              <mat-form-field appearance="outline" class="half">
                 <mat-label>Grado</mat-label>
                 <mat-select [(ngModel)]="grado">
                   @for (g of grados; track g) {
@@ -196,6 +195,8 @@
                   }
                 </mat-select>
               </mat-form-field>
+            </div>
+            <div class="form-row">
               <mat-form-field appearance="outline" class="half">
                 <mat-label>Título</mat-label>
                 <input matInput [(ngModel)]="titulo" placeholder="Ej: Ingeniero en Sistemas">

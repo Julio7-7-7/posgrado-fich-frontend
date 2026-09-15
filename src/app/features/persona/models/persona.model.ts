@@ -7,6 +7,7 @@ export interface RolInfo {
 export interface AlumnoInfo {
   id_alumno: number;
   ci: string | null;
+  expedido: string | null;
   pasaporte: string | null;
   numero_registro: string | null;
   nombre: string;
@@ -26,7 +27,7 @@ export interface DocenteInfo {
   correo: string;
   genero: string | null;
   celular: string | null;
-  extension: string | null;
+  expedido: string | null;
   grado: string | null;
   titulo: string | null;
   estado: string;
@@ -35,6 +36,7 @@ export interface DocenteInfo {
 export interface AdministrativoInfo {
   id_administrativo: number;
   ci: string;
+  expedido: string | null;
   nombre: string;
   apellido: string;
   correo: string | null;

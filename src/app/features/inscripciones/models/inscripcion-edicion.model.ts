@@ -4,6 +4,7 @@ export interface AlumnoBasico {
   apellido: string;
   ci: string | null;
   numero_registro: string | null;
+  expedido: string | null;
   correo: string | null;
   celular: string | null;
 }
@@ -19,6 +20,8 @@ export interface InscripcionEdicionItem {
   tipo_descuento: string | null;
   modulo_inicio: number;
   es_incorporacion: boolean;
+  numero_titulo_provision: string | null;
+  numero_formulario_descuento: string | null;
   fecha_inscripcion: string | null;
   docs_completados: number;
   docs_total: number;

@@ -101,14 +101,16 @@
             <tr>
               <th class="col-num">#</th>
               <th class="col-alumno"><button class="sort-btn" [class.active]="sortKey() === 'alumno'" (click)="onSort('alumno')">Alumno <mat-icon>{{ sortIcon('alumno') }}</mat-icon></button></th>
-              <th class="col-ci"><button class="sort-btn" [class.active]="sortKey() === 'ci'" (click)="onSort('ci')">CI <mat-icon>{{ sortIcon('ci') }}</mat-icon></button></th>
-              <th class="col-celular">Celular</th>
-              <th class="col-estado"><button class="sort-btn" [class.active]="sortKey() === 'estado'" (click)="onSort('estado')">Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></button></th>
+              <th class="col-ci"><button class="sort-btn" [class.active]="sortKey() === 'ci'" (click)="onSort('ci')">C.I. <mat-icon>{{ sortIcon('ci') }}</mat-icon></button></th>
+              <th class="col-registro"><button class="sort-btn" [class.active]="sortKey() === 'registro'" (click)="onSort('registro')">N° Registro <mat-icon>{{ sortIcon('registro') }}</mat-icon></button></th>
+              <th class="col-form">N° Form. Descuento</th>
+              <th class="col-descuento"><button class="sort-btn" [class.active]="sortKey() === 'descuento'" (click)="onSort('descuento')">% Descuento <mat-icon>{{ sortIcon('descuento') }}</mat-icon></button></th>
+              <th class="col-celular">N° Celular</th>
               <th class="col-modalidad"><button class="sort-btn" [class.active]="sortKey() === 'modalidad'" (click)="onSort('modalidad')">Modalidad <mat-icon>{{ sortIcon('modalidad') }}</mat-icon></button></th>
               <th class="col-carrera"><button class="sort-btn" [class.active]="sortKey() === 'carrera'" (click)="onSort('carrera')">Carrera <mat-icon>{{ sortIcon('carrera') }}</mat-icon></button></th>
-              <th class="col-docs"><button class="sort-btn" [class.active]="sortKey() === 'docs'" (click)="onSort('docs')">Documentos <mat-icon>{{ sortIcon('docs') }}</mat-icon></button></th>
               <th class="col-modulo"><button class="sort-btn" [class.active]="sortKey() === 'modulo'" (click)="onSort('modulo')">Mód. Inicio <mat-icon>{{ sortIcon('modulo') }}</mat-icon></button></th>
-              <th class="col-descuento"><button class="sort-btn" [class.active]="sortKey() === 'descuento'" (click)="onSort('descuento')">Descuento <mat-icon>{{ sortIcon('descuento') }}</mat-icon></button></th>
+              <th class="col-docs"><button class="sort-btn" [class.active]="sortKey() === 'docs'" (click)="onSort('docs')">Documentos <mat-icon>{{ sortIcon('docs') }}</mat-icon></button></th>
+              <th class="col-estado"><button class="sort-btn" [class.active]="sortKey() === 'estado'" (click)="onSort('estado')">Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></button></th>
               <th class="col-acciones">Acciones</th>
             </tr>
           </thead>
@@ -128,30 +130,29 @@
                     </div>
                   </div>
                 </td>
-                <td class="col-ci">{{ item.alumno.ci || '—' }}</td>
-                <td class="col-celular">{{ item.alumno.celular || '—' }}</td>
-                <td class="col-estado">
-                  <span class="estado-pill" [class]="estadoClass(item.estado)">
-                    {{ estadoLabel(item.estado) }}
-                  </span>
+                <td class="col-ci">{{ ciConExpedido(item) }}</td>
+                <td class="col-registro">{{ numeroRegistro(item) }}</td>
+                <td class="col-form">{{ item.numero_formulario_descuento || '—' }}</td>
+                <td class="col-descuento">
+                  @if (item.descuento_aplicado > 0) {
+                    <span class="descuento-badge">{{ item.descuento_aplicado }}%</span>
+                  } @else {
+                    <span class="no-descuento">—</span>
+                  }
                 </td>
+                <td class="col-celular">{{ item.alumno.celular || '—' }}</td>
                 <td class="col-modalidad">{{ item.modalidad }}</td>
                 <td class="col-carrera">{{ item.carrera || '—' }}</td>
+                <td class="col-modulo">{{ item.modulo_inicio }}</td>
                 <td class="col-docs">
                   <span class="docs-badge" [class.complete]="item.docs_completados === item.docs_total && item.docs_total > 0">
                     {{ item.docs_completados }}/{{ item.docs_total }}
                   </span>
                 </td>
-                <td class="col-modulo">{{ item.modulo_inicio }}</td>
-                <td class="col-descuento">
-                  @if (item.descuento_aplicado > 0) {
-                    <span class="descuento-badge">{{ item.descuento_aplicado }}%</span>
-                    @if (item.tipo_descuento) {
-                      <span class="descuento-name">{{ item.tipo_descuento }}</span>
-                    }
-                  } @else {
-                    <span class="no-descuento">—</span>
-                  }
+                <td class="col-estado">
+                  <span class="estado-pill" [class]="estadoClass(item.estado)">
+                    {{ estadoLabel(item.estado) }}
+                  </span>
                 </td>
                 <td class="col-acciones">
                   <div class="acciones-cell">

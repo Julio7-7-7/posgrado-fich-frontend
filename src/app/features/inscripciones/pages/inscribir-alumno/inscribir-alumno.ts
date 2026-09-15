@@ -90,12 +90,15 @@ export class InscribirAlumnoComponent implements OnInit {
       nombre: '',
       apellido: '',
       pasaporte: '',
+      expedido: '',
       celular: '',
       genero: '',
       fecha_nacimiento: null as Date | null,
       direccion: '',
     };
   }
+
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
 
   modalidades = signal<ModalidadAcademica[]>([]);
   tiposDescuento = signal<TipoDescuento[]>([]);
@@ -104,6 +107,7 @@ export class InscribirAlumnoComponent implements OnInit {
   selectedDescuento = signal<number | null>(null);
   selectedCarrera = signal<number | null>(null);
   numeroRegistro = signal('');
+  numeroTituloProvision = signal('');
 
   inscribiendo = signal(false);
   resultadoInscripcion = signal<any>(null);
@@ -171,10 +175,15 @@ export class InscribirAlumnoComponent implements OnInit {
     this.modalidadSeleccionada()?.nombre_modalidad.trim().toLowerCase() === 'educación continua'
   );
 
+  esProfesionales = computed(() =>
+    this.modalidadSeleccionada()?.nombre_modalidad.trim().toLowerCase() === 'profesionales'
+  );
+
   pasaPaso2 = computed(() => {
     if (!this.selectedModalidad()) return false;
     if (this.esEducacionContinua() && !this.selectedCarrera()) return false;
     if (this.esEducacionContinua() && !this.numeroRegistro().trim()) return false;
+    if (this.esProfesionales() && !this.numeroTituloProvision().trim()) return false;
     return true;
   });
 
@@ -338,6 +347,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedDescuento.set(null);
     this.selectedCarrera.set(null);
     this.numeroRegistro.set(persona.alumno?.numero_registro || '');
+    this.numeroTituloProvision.set('');
   }
 
   abrirCrearAlumno() {
@@ -351,6 +361,7 @@ export class InscribirAlumnoComponent implements OnInit {
         nombre: parts[0] || '',
         apellido: parts.slice(1).join(' ') || '',
         pasaporte: '',
+        expedido: '',
         celular: '',
         genero: '',
         fecha_nacimiento: null,
@@ -374,6 +385,7 @@ export class InscribirAlumnoComponent implements OnInit {
       nombre: f.nombre,
       apellido: f.apellido,
       pasaporte: f.pasaporte.trim() || undefined,
+      expedido: f.expedido || undefined,
       celular: f.celular || undefined,
       genero: f.genero || undefined,
       fecha_nacimiento: this.fechaNacimientoIso(),
@@ -413,6 +425,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedDescuento.set(null);
     this.selectedCarrera.set(null);
     this.numeroRegistro.set('');
+    this.numeroTituloProvision.set('');
   }
 
   inscribir() {
@@ -444,6 +457,10 @@ export class InscribirAlumnoComponent implements OnInit {
     if (this.esEducacionContinua()) {
       data.id_carrera = this.selectedCarrera();
       data.numero_registro = this.numeroRegistro().trim() || null;
+    }
+    if (this.esProfesionales()) {
+      data.numero_registro = this.numeroRegistro().trim() || null;
+      data.numero_titulo_provision = this.numeroTituloProvision().trim() || null;
     }
 
     this.detalleService.inscribirAdmin(data).pipe(
@@ -477,6 +494,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedDescuento.set(null);
     this.selectedCarrera.set(null);
     this.numeroRegistro.set('');
+    this.numeroTituloProvision.set('');
     this.resultadoInscripcion.set(null);
     this.formAlumno.set(this.formAlumnoVacio());
     this.onBusqueda('');

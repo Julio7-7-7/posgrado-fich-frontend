@@ -1,13 +1,27 @@
 /* ─── Lista de inscritos ───
-   Imprimible feature-based con @page PROPIO (named page "lista", vertical,
-   margen 12mm). No depende del @page global de styles.css: cada documento
-   imprime en su orientación declarada. viewEncapsulation: None para que
-   @page y el documento sean globales. */
+   Imprimible feature-based con @page PROPIO (named page "lista",
+   HORIZONTAL, margen 10mm). No depende del @page global de styles.css:
+   cada documento imprime en su orientación declarada.
+   10 columnas: # · Nombres · Apellidos · C.I. · Exp · N° Registro ·
+   N° Form. Descuento · % Descuento · Correo Electrónico · N° Celular.
+
+   table-layout: auto (no fixed) para que cada columna se ajuste a su
+   contenido más ancho, en vez de repartir el ancho total fijo entre
+   columnas — así "Exp" o "#" quedan angostas y "Correo Electrónico" o
+   "Nombres" toman el espacio que necesitan. Por eso ya no hay colgroup
+   con anchos en mm ni white-space: nowrap/ellipsis (esas reglas cortan
+   texto, algo que no queremos con auto-ajuste).
+
+   IMPORTANTE: para que este @page landscape se respete, el componente
+   DEBE tener `encapsulation: ViewEncapsulation.None` en el TS. Sin eso,
+   Angular scopea el CSS y el navegador ignora el @page, quedando en
+   portrait sin importar lo que diga acá.
+*/
 
 @media print {
   @page lista {
-    size: Letter portrait;
-    margin: 12mm;
+    size: Letter landscape;
+    margin: 10mm;
   }
 
   app-print-lista {
@@ -17,101 +31,127 @@
 
 app-print-lista {
   display: block;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family: Arial, sans-serif;
   color: #111827;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-app-print-lista .l-head {
+/* ── Encabezado: logos laterales + título centrado ── */
+app-print-lista .l-encabezado {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-  border-bottom: 3px double #1e3a8a;
+  gap: 4mm;
+  margin-bottom: 1.4mm;
 }
 
 app-print-lista .l-logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #1e3a8a, #15803d);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.02em;
+  object-fit: contain;
   flex: 0 0 auto;
 }
 
-app-print-lista .l-text { display: flex; flex-direction: column; }
-
-app-print-lista .l-institucion {
-  font-size: 13pt;
-  font-weight: 800;
-  color: #1e3a8a;
+app-print-lista .l-logo-fich {
+  width: 16mm;
+  max-height: 16mm;
 }
 
-app-print-lista .l-facultad {
-  font-size: 8.5pt;
-  color: #374151;
+app-print-lista .l-logo-upgc {
+  width: 18mm;
+  max-height: 18mm;
 }
 
-app-print-lista .l-titulo { margin-bottom: 12px; }
+app-print-lista .l-titulo {
+  flex: 1;
+  text-align: center;
+  padding: 0 2mm;
+}
 
-app-print-lista .l-titulo h2 {
-  margin: 0 0 4px;
-  font-size: 12pt;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+app-print-lista .l-titulo h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+app-print-lista .l-subtitle {
+  margin: 0.6mm 0 0;
+  font-weight: bold;
+  font-size: 15px;
   color: #1e3a8a;
+  line-height: 1;
+}
+
+app-print-lista .l-separador {
+  border: none;
+  border-top: 1.5px solid #1e3a8a;
+  margin: 0 0 2mm;
+}
+
+/* ── Contexto + fecha ── */
+app-print-lista .l-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6mm;
+  margin-bottom: 2mm;
 }
 
 app-print-lista .l-contexto {
-  font-size: 9.5pt;
+  font-size: 10pt;
   font-weight: 600;
   color: #111827;
 }
 
 app-print-lista .l-fecha {
-  font-size: 8pt;
+  font-size: 9pt;
   color: #374151;
+  white-space: nowrap;
 }
 
+/* ── Tabla: auto-ajuste al contenido ── */
 app-print-lista .l-tabla-wrap { border: 1px solid #1e3a8a; }
 
 app-print-lista .l-tabla {
   width: 100%;
+  table-layout: auto;
   border-collapse: collapse;
   font-size: 8.5pt;
 }
 
 app-print-lista .l-tabla th {
   text-align: left;
-  padding: 5px 8px;
+  padding: 4px 6px;
   background: #1e3a8a;
   color: #fff;
   font-weight: 700;
+  font-size: 8pt;
+  line-height: 1.1;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
 }
 
+app-print-lista .l-tabla th:last-child { border-right: none; }
+
 app-print-lista .l-tabla td {
-  padding: 4px 8px;
+  padding: 3px 6px;
   border-top: 1px solid #cbd5e1;
+  white-space: nowrap;
 }
 
 app-print-lista .l-tabla tbody tr:nth-child(even) td { background: #f1f5f9; }
 
 app-print-lista .l-col-n {
-  width: 28px;
+  text-align: center;
+}
+
+app-print-lista .l-col-desc {
   text-align: center;
 }
 
 app-print-lista .l-footer {
   margin-top: 10px;
-  font-size: 8.5pt;
+  font-size: 9pt;
   font-weight: 600;
   color: #111827;
 }

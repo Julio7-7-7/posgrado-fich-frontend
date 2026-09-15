@@ -74,7 +74,7 @@ export class DocenteListComponent implements OnInit {
     return this.listaActivos().slice(start, start + this.pageSize());
   });
 
-  columnas: string[] = ['id', 'nombre', 'ci', 'extension', 'correo', 'grado', 'titulo', 'estado', 'acciones'];
+  columnas: string[] = ['id', 'nombre', 'ci', 'expedido', 'correo', 'grado', 'titulo', 'estado', 'acciones'];
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -99,7 +99,7 @@ export class DocenteListComponent implements OnInit {
     switch (col) {
       case 'nombre': return `${d.apellido} ${d.nombre}`;
       case 'id': return d.id_docente;
-      case 'ci': return `${d.ci} ${d.extension ?? ''}`;
+      case 'ci': return `${d.ci} ${d.expedido ?? ''}`;
       case 'correo': return d.correo;
       case 'grado': return d.grado;
       case 'titulo': return d.titulo;

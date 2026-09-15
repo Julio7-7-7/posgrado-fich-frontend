@@ -78,12 +78,12 @@ export class UsuarioFormComponent implements OnInit {
 
   fechaNacimiento: Date | null = null;
   genero = '';
-  extension = '';
+  expedido = '';
   grado = '';
   titulo = '';
 
   readonly generos = ['masculino', 'femenino'];
-  readonly extensiones = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
   readonly grados = ['Dr.', 'MSc.', 'Mg.', 'Esp.', 'Ing.', 'Lic.', 'Otro'];
 
   roles = signal<RolResponse[]>([]);
@@ -213,6 +213,7 @@ export class UsuarioFormComponent implements OnInit {
       nombre: this.nombre.trim(),
       apellido: this.apellido.trim(),
       celular: this.celular.trim() || null,
+      expedido: this.expedido || null,
     };
 
     if (t === 'alumno') {
@@ -223,7 +224,6 @@ export class UsuarioFormComponent implements OnInit {
       data.direccion = this.direccion.trim() || null;
     } else if (t === 'docente') {
       data.genero = this.genero || null;
-      data.extension = this.extension || null;
       data.grado = this.grado || null;
       data.titulo = this.titulo.trim() || null;
     } else {

@@ -87,6 +87,20 @@
         </mat-form-field>
       }
 
+      <mat-form-field appearance="outline">
+        <mat-label>N° de Título de Provisión Nacional</mat-label>
+        <mat-icon matPrefix>workspace_premium</mat-icon>
+        <input matInput type="text" [(ngModel)]="form.numero_titulo_provision" name="numero_titulo_provision"
+               placeholder="Obligatorio si la modalidad es Profesionales" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>N° de Formulario de Descuento</mat-label>
+        <mat-icon matPrefix>confirmation_number</mat-icon>
+        <input matInput type="text" [(ngModel)]="form.numero_formulario_descuento" name="numero_formulario_descuento"
+               placeholder="Opcional" />
+      </mat-form-field>
+
       <mat-form-field appearance="outline" class="col-full">
         <mat-label>Motivo de la correcci&oacute;n (obligatorio)</mat-label>
         <mat-icon matPrefix>description</mat-icon>
