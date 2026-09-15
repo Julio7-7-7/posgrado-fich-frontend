@@ -56,6 +56,7 @@ export class ProgramaFormComponent implements OnInit {
 
   constructor() {
     this.form = this.fb.group({
+      codigo: ['', [Validators.required, Validators.maxLength(20)]],
       nombre_programa: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
       id_tipo_programa: [null, Validators.required],
       estado: ['activo', Validators.required],
@@ -83,8 +84,8 @@ export class ProgramaFormComponent implements OnInit {
 
   private cargarDatosParaEditar(programa: Programa) {
     this.cargandoDatos.set(true);
-    const { nombre_programa, id_tipo_programa, estado, foto } = programa;
-    this.form.patchValue({ nombre_programa, id_tipo_programa, estado });
+    const { codigo, nombre_programa, id_tipo_programa, estado, foto } = programa;
+    this.form.patchValue({ codigo, nombre_programa, id_tipo_programa, estado });
 
     if (foto) {
       this.fotoPreview.set(mediaUrl(foto));

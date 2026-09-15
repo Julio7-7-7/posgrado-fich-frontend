@@ -25,6 +25,15 @@
 
     <div class="form-row">
       <mat-form-field appearance="outline">
+        <mat-label>Código del Programa</mat-label>
+        <input matInput formControlName="codigo" placeholder="Ej: 1234" />
+        <mat-icon matPrefix>pin</mat-icon>
+        @if (form.get('codigo')?.hasError('required')) {
+          <mat-error>El código es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-row-nombre">
         <mat-label>Tipo de Programa</mat-label>
         <mat-select formControlName="id_tipo_programa">
           @for (tipo of tiposPrograma(); track tipo.id_tipo_programa) {
@@ -38,16 +47,16 @@
           <mat-error>Seleccione un tipo</mat-error>
         }
       </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-label>Estado del Registro</mat-label>
-        <mat-select formControlName="estado">
-          <mat-option value="activo">Activo</mat-option>
-          <mat-option value="inactivo">Inactivo</mat-option>
-        </mat-select>
-        <mat-icon matPrefix>toggle_on</mat-icon>
-      </mat-form-field>
     </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Estado del Registro</mat-label>
+      <mat-select formControlName="estado">
+        <mat-option value="activo">Activo</mat-option>
+        <mat-option value="inactivo">Inactivo</mat-option>
+      </mat-select>
+      <mat-icon matPrefix>toggle_on</mat-icon>
+    </mat-form-field>
 
     <div class="foto-section">
       <label class="foto-label">Foto del Programa</label>

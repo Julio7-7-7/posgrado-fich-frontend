@@ -39,6 +39,8 @@ export class CarreraFormComponent implements OnInit {
   ngOnInit(): void {
     this.form = this.fb.group({
       nombre: [this.data?.nombre ?? '', [Validators.required, Validators.minLength(3)]],
+      codigo: [this.data?.codigo ?? '', [Validators.required, Validators.maxLength(20)]],
+      plan: [this.data?.plan ?? '', [Validators.required, Validators.maxLength(20)]],
       sigla: [this.data?.sigla ?? ''],
       descripcion: [this.data?.descripcion ?? ''],
     });
@@ -50,6 +52,8 @@ export class CarreraFormComponent implements OnInit {
 
     const payload = {
       nombre: this.form.value.nombre,
+      codigo: this.form.value.codigo?.trim() || null,
+      plan: this.form.value.plan?.trim() || null,
       sigla: this.form.value.sigla?.trim() || null,
       descripcion: this.form.value.descripcion?.trim() || null,
     };
