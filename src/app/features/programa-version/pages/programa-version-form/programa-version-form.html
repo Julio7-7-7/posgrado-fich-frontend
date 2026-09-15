@@ -14,6 +14,22 @@
 
 <mat-dialog-content>
   <form [formGroup]="form" (ngSubmit)="guardar()">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Código de la Versión</mat-label>
+      <input
+        matInput
+        formControlName="codigo_version"
+        [placeholder]="codigoPrograma() ? 'Código del programa ' + codigoPrograma() + '-' : 'Ej: 5'"
+      />
+      <mat-icon matPrefix>tag</mat-icon>
+      @if (form.get('codigo_version')?.hasError('required')) {
+        <mat-error>El código de la versión es obligatorio</mat-error>
+      }
+      @if (codigoPrograma()) {
+        <mat-hint>El código compuesto quedará {{ codigoPrograma() }}-{{ form.get('codigo_version')?.value || '…' }}</mat-hint>
+      }
+    </mat-form-field>
+
     @if (idEditando) {
       <p class="info-text">Editando la descripción de la versión. El número de versión no se puede modificar.</p>
     } @else {

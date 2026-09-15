@@ -42,6 +42,9 @@
             <div class="entity-info">
               <div class="entity-name">
                 {{ c.nombre }}
+                @if (c.codigo) {
+                  <span class="codigo-plan-chip">{{ c.codigo }}{{ c.plan ? '-' + c.plan : '' }}</span>
+                }
                 @if (c.sigla) {
                   <span class="sigla-chip">{{ c.sigla }}</span>
                 }
@@ -85,6 +88,9 @@
                 <div class="entity-info">
                   <div class="entity-name">
                     {{ c.nombre }}
+                    @if (c.codigo) {
+                      <span class="codigo-plan-chip">{{ c.codigo }}{{ c.plan ? '-' + c.plan : '' }}</span>
+                    }
                     @if (c.sigla) {
                       <span class="sigla-chip">{{ c.sigla }}</span>
                     }

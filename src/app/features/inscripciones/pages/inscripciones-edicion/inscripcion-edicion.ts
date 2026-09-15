@@ -354,11 +354,16 @@ export class InscripcionesEdicionComponent implements OnInit {
     });
   }
 
-  contextoPrint(): string {
+  contextoPrint(): { programa: string; version: number; codigo: string | null; edicion: number; semestre: string } {
     const ed = this.edicionData();
     const pv = ed?.programa_version;
-    const programa = pv?.programa?.nombre_programa || 'Programa';
-    return `${programa} · V${pv?.version ?? '?'} · E${ed?.edicion ?? '?'} · ${ed?.anio ?? '?'}-S${ed?.semestre ?? '?'}`;
+    return {
+      programa: pv?.programa?.nombre_programa || 'Programa',
+      version: pv?.version ?? 0,
+      codigo: pv?.codigo_compuesto ?? pv?.programa?.codigo ?? null,
+      edicion: ed?.edicion ?? 0,
+      semestre: ed ? `${ed.semestre}-${ed.anio}` : '',
+    };
   }
 
   fechaImpresion(): string {

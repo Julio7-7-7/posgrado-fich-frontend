@@ -88,6 +88,17 @@
   flex-shrink: 0;
 }
 
+.codigo-plan-chip {
+  background: var(--fich-feature-carreras);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
 .entity-meta {
   font-size: 0.78rem;
   color: var(--fich-text-x-faint);

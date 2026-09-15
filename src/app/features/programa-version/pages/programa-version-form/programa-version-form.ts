@@ -56,6 +56,7 @@ export class ProgramaVersionFormComponent implements OnInit {
   loading = signal(false);
   cargandoDatos = signal(false);
   nombrePrograma = signal('');
+  codigoPrograma = signal('');
 
   fotoPreview = signal<string | null>(null);
   fotoBase64 = signal<string | null>(null);
@@ -64,6 +65,7 @@ export class ProgramaVersionFormComponent implements OnInit {
 
   constructor() {
     this.form = this.fb.group({
+      codigo_version: ['', [Validators.required, Validators.maxLength(20)]],
       descripcion: ['', [Validators.maxLength(500)]],
     });
   }
@@ -83,6 +85,7 @@ export class ProgramaVersionFormComponent implements OnInit {
     this.programaService.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.nombrePrograma.set(data.nombre_programa);
+        this.codigoPrograma.set(data.codigo ?? '');
       },
       error: () => {
         this.snackbar.open('No se pudo cargar el programa', 'Cerrar', { duration: 4000 });
@@ -93,7 +96,10 @@ export class ProgramaVersionFormComponent implements OnInit {
 
   private cargarDatosParaEditar(version: ProgramaVersion) {
     this.cargandoDatos.set(true);
-    this.form.patchValue({ descripcion: version.descripcion });
+    this.form.patchValue({
+      codigo_version: version.codigo_version,
+      descripcion: version.descripcion,
+    });
 
     if (version.foto) {
       this.fotoPreview.set(mediaUrl(version.foto));
@@ -138,6 +144,7 @@ export class ProgramaVersionFormComponent implements OnInit {
     const raw = this.form.value;
     const datos: ProgramaVersionCreate = {
       id_programa: this.idPrograma(),
+      codigo_version: (raw.codigo_version || '').trim(),
       descripcion: raw.descripcion || null,
     };
 

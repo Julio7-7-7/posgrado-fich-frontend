@@ -11,12 +11,13 @@ import { EdicionService } from '../../../features/edicion/services/edicion.servi
 })
 export class EdicionContextoComponent implements OnInit {
   @Input({ required: true }) idEdicion = 0;
+  @Input() layout: 'inline' | 'stacked' = 'inline';
 
   private edicionService = inject(EdicionService);
 
   cargando = signal(true);
   error = signal(false);
-  datos = signal<{ programa: string; version: number; edicion: number; anio: number | null; semestre: number | null; estado: string } | null>(null);
+  datos = signal<{ programa: string; version: number; codigo: string | null; codigoCompuesto: string | null; edicion: number; anio: number | null; semestre: number | null; estado: string } | null>(null);
 
   contexto = computed(() => this.datos());
 
@@ -32,6 +33,8 @@ export class EdicionContextoComponent implements OnInit {
         this.datos.set({
           programa: pv?.programa?.nombre_programa ?? 'Programa',
           version: pv?.version ?? 0,
+          codigo: pv?.programa?.codigo ?? null,
+          codigoCompuesto: pv?.codigo_compuesto ?? null,
           edicion: ed.edicion,
           anio: ed.anio ?? null,
           semestre: ed.semestre ?? null,
