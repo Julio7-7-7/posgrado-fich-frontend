@@ -5,9 +5,8 @@
         <mat-icon>arrow_back</mat-icon>
       </button>
       <div>
-        <app-edicion-contexto [idEdicion]="idEdicion" />
-        <h1><mat-icon>how_to_reg</mat-icon> Inscripciones por Edición</h1>
-        <p class="subtitle">Alumnos inscritos en esta edición del programa</p>
+        <h1><mat-icon>how_to_reg</mat-icon> Inscripciones de esta edición</h1>
+        <app-edicion-contexto [idEdicion]="idEdicion" layout="stacked" />
       </div>
     </div>
     <div class="header-right">
@@ -201,5 +200,13 @@
 </div>
 
 <div class="print-area lista-print-area">
-  <app-print-lista [items]="sortedItems()" [contexto]="contextoPrint()" [fecha]="fechaImpresion()" />
+  <app-print-lista
+    [items]="sortedItems()"
+    [programa]="contextoPrint().programa"
+    [version]="contextoPrint().version"
+    [codigo]="contextoPrint().codigo ?? ''"
+    [edicion]="contextoPrint().edicion"
+    [semestre]="contextoPrint().semestre"
+    [fecha]="fechaImpresion()"
+  />
 </div>

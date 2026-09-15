@@ -18,7 +18,11 @@ import { LOGO_FICH, LOGO_UPGC } from '../../../core/utils/imagenes';
 })
 export class PrintListaComponent {
   items = input<InscripcionEdicionItem[]>([]);
-  contexto = input('');
+  programa = input('');
+  version = input<number | string>('');
+  codigo = input('');
+  edicion = input<number | string>('');
+  semestre = input('');
   fecha = input('');
 
   readonly LOGO_FICH = LOGO_FICH;

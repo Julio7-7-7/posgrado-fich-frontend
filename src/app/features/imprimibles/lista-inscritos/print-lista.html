@@ -13,8 +13,29 @@
     <hr class="l-separador">
 
     <div class="l-meta">
-      <span class="l-contexto">{{ contexto() }}</span>
-      <span class="l-fecha">Fecha: {{ fecha() }}</span>
+      <div class="l-datos">
+        <div class="l-fila l-fila-programa">
+          <span class="l-etiqueta">Programa</span>
+          <span class="l-valor l-valor-programa">{{ programa() }}</span>
+        </div>
+        <div class="l-fila l-fila-inline">
+          <span class="l-etiqueta l-etiqueta-inline">Versión</span>
+          <span class="l-valor">V{{ version() }}</span>
+          <span class="l-sep-inline">·</span>
+          <span class="l-etiqueta l-etiqueta-inline">Edición</span>
+          <span class="l-valor">E{{ edicion() }}</span>
+          <span class="l-sep-inline">·</span>
+          <span class="l-etiqueta l-etiqueta-inline">Código</span>
+          <span class="l-valor">{{ codigo() || '—' }}</span>
+        </div>
+        <div class="l-fila l-fila-fecha">
+          <span class="l-etiqueta l-etiqueta-inline">Gestión</span>
+          <span class="l-valor">{{ semestre() || '—' }}</span>
+          <span class="l-sep-fecha">·</span>
+          <span class="l-etiqueta l-etiqueta-inline">Fecha</span>
+          <span class="l-valor">{{ fecha() }}</span>
+        </div>
+      </div>
     </div>
 
     <div class="l-tabla-wrap">
