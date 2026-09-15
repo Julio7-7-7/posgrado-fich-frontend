@@ -8,6 +8,13 @@ mat-dialog-content { padding: 16px 24px; min-width: 420px; }
 .field { margin-bottom: 4px; }
 .full-width { width: 100%; }
 
+.form-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.form-row mat-form-field { flex: 1; min-width: 0; }
+
 mat-dialog-actions {
   padding: 12px 24px 20px;
 }

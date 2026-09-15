@@ -22,6 +22,24 @@
       </mat-form-field>
     </div>
 
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="codigo" placeholder="Ej: 187">
+        @if (form.get('codigo')?.hasError('required')) {
+          <mat-error>El código es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Plan</mat-label>
+        <input matInput formControlName="plan" placeholder="Ej: 3">
+        @if (form.get('plan')?.hasError('required')) {
+          <mat-error>El plan es obligatorio</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
     <div class="field">
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Sigla (opcional)</mat-label>
