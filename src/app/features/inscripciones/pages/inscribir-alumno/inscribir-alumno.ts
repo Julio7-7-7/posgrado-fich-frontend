@@ -459,6 +459,7 @@ export class InscribirAlumnoComponent implements OnInit {
       data.numero_registro = this.numeroRegistro().trim() || null;
     }
     if (this.esProfesionales()) {
+      data.numero_registro = this.numeroRegistro().trim() || null;
       data.numero_titulo_provision = this.numeroTituloProvision().trim() || null;
     }
 
