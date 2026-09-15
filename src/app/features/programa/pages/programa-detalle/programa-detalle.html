@@ -37,6 +37,9 @@
       <div class="hero-info">
         <div class="hero-title-row">
           <h1>{{ programa.nombre_programa }}</h1>
+          @if (programa.codigo) {
+            <span class="codigo-programa-chip">{{ programa.codigo }}</span>
+          }
           @if (programa.estado === 'activo') {
             <span class="activo-pill"><span class="vigente-dot"></span> Activo</span>
           } @else {
@@ -89,6 +92,9 @@
               <div class="version-main">
                 <div class="version-title-row">
                   <span class="version-title">Versión {{ version.version }}</span>
+                  @if (version.codigo_compuesto) {
+                    <span class="codigo-version-chip">{{ version.codigo_compuesto }}</span>
+                  }
                   @if (version.vigente) {
                     <span class="vigente-pill">
                       <span class="vigente-dot"></span>
@@ -141,9 +147,12 @@
                     <div class="edicion-main">
                       <div class="edicion-title">
                         <span class="edicion-badge">E{{ edicion.edicion }}</span>
+                        @if (version.codigo_compuesto) {
+                          <span class="codigo-edicion-chip">{{ version.codigo_compuesto }}</span>
+                        }
                         <span class="edicion-gestion">{{ edicion.gestion }}</span>
                         @if (edicion.semestre) {
-                          <span class="semestre-chip">Sem. {{ edicion.semestre }}</span>
+                          <span class="semestre-chip">{{ edicion.semestre }}</span>
                         }
                       </div>
                       <div class="edicion-sub">

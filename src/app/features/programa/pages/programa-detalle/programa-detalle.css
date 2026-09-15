@@ -379,6 +379,29 @@
   color: var(--fich-text);
 }
 
+.codigo-programa-chip {
+  background: var(--fich-feature-programa);
+  color: white;
+  padding: 3px 11px;
+  border-radius: 11px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.codigo-version-chip {
+  background: var(--fich-feature-programa);
+  color: white;
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
 .version-desc {
   display: block;
   font-size: 0.85rem;
@@ -603,6 +626,20 @@
   font-size: 0.66rem;
   font-weight: 600;
   flex-shrink: 0;
+}
+
+.codigo-edicion-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--fich-radius-full);
+  background: var(--fich-feature-programa);
+  color: white;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .edicion-gestion {
