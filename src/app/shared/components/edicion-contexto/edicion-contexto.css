@@ -26,6 +26,15 @@
   color: var(--fich-text-secondary);
 }
 
+.breadcrumb-codigo {
+  font-weight: 700;
+  color: var(--fich-primary-dark);
+  background: var(--fich-bg-hover);
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
 .bcx-placeholder {
   font-size: 0.78rem;
   color: var(--fich-text-faint);
@@ -45,4 +54,59 @@
 .bcx-estado.en-curso {
   background: var(--fich-feature-modulo-light);
   color: var(--fich-feature-modulo);
+}
+
+/* ── Stacked layout ── */
+.breadcrumb-contexto.stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin-top: 4px;
+  padding-left: 30px;
+}
+
+.bcx-stacked-programa {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fich-primary-dark);
+  line-height: 1.3;
+}
+
+.bcx-stacked-fila {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.bcx-stacked-sep {
+  color: var(--fich-text-faint);
+  font-weight: 300;
+}
+
+.bcx-stacked-fila-sep {
+  margin-top: 2px;
+  padding-top: 2px;
+  border-top: 1px solid var(--fich-border, #e2e8f0);
+}
+
+.bcx-stacked-label {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: var(--fich-text-secondary);
+}
+
+.bcx-stacked-valor {
+  font-weight: 600;
+  color: var(--fich-text-primary, #111827);
+}
+
+.bcx-estado-grande {
+  font-size: 0.78rem;
+  padding: 3px 12px;
+  margin-top: 2px;
 }
