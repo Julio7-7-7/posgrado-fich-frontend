@@ -52,7 +52,7 @@
             </div>
             <div class="sa-edicion">
               <mat-icon>event</mat-icon>
-              Ed. {{ item.edicion_numero ?? '—' }} · {{ item.edicion_anio ?? '—' }}-S{{ item.edicion_semestre ?? '—' }}
+              Ed. {{ item.edicion_numero ?? '—' }} · {{ item.edicion_semestre ?? '—' }}-{{ item.edicion_anio ?? '—' }}
             </div>
             <div class="sa-meta">
               <span *ngIf="item.modalidad_nombre" class="sa-tag">

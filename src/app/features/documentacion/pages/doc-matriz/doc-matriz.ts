@@ -361,7 +361,7 @@ export class DocMatrizComponent implements OnInit {
     const ed = this.edicionData();
     const pv = ed?.programa_version;
     const programa = pv?.programa?.nombre_programa || 'Programa';
-    return `${programa} · V${pv?.version ?? '?'} · E${ed?.edicion ?? '?'} · ${ed?.anio ?? '?'}-S${ed?.semestre ?? '?'}`;
+    return `${programa} · V${pv?.version ?? '?'} · E${ed?.edicion ?? '?'} · ${ed?.semestre ?? '?'}-${ed?.anio ?? '?'}`;
   }
 
   fechaImpresion(): string {

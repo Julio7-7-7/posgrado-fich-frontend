@@ -59,7 +59,7 @@
             <mat-select [value]="selEdicion()" (selectionChange)="onEdicionChange($event.value)">
               @for (e of edicionesDeVersion(); track e.id_programa_version_edicion) {
                 <mat-option [value]="e.id_programa_version_edicion">
-                  Edición {{ e.edicion }} · Año {{ e.anio }} · Semestre {{ e.semestre }} · {{ estadoLabel(e.estado) }}
+                  Edición {{ e.edicion }} · {{ e.semestre }}-{{ e.anio }} · {{ estadoLabel(e.estado) }}
                 </mat-option>
               }
             </mat-select>

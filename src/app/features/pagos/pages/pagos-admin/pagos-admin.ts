@@ -186,8 +186,8 @@ export class PagosAdminComponent implements OnInit {
   etiquetaEdicion(r: BusquedaPagosItem): string {
     const parts: string[] = [];
     if (r.edicion) parts.push(`Ed. ${r.edicion}`);
-    if (r.anio) parts.push(`${r.anio}`);
-    if (r.semestre) parts.push(`Sem. ${r.semestre}`);
+    if (r.anio && r.semestre) parts.push(`${r.semestre}-${r.anio}`);
+    else if (r.anio) parts.push(`${r.anio}`);
     return parts.join(' · ');
   }
 
