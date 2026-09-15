@@ -33,6 +33,7 @@ export interface OrdenPagoAlumno {
 
 export interface OrdenPagoEdicion {
   programa: string | null;
+  tipo_programa: string | null;
   edicion: number | null;
   anio: number | null;
   semestre: number | null;

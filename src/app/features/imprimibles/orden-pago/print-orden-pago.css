@@ -123,6 +123,10 @@
     text-overflow: ellipsis;
   }
 
+  app-print-orden .op-fila-programa {
+    grid-column: 1 / -1;
+  }
+
   /* ── Tabla de conceptos: anchos fijos por colgroup, así el header y
      las filas SIEMPRE comparten los mismos límites de columna ── */
   app-print-orden .op-conceptos {
