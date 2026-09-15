@@ -391,6 +391,13 @@
   color: var(--fich-text-secondary);
 }
 
+.col-registro,
+.col-form {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--fich-text-secondary);
+}
+
 /* Docs badge */
 
 .docs-badge {
@@ -513,6 +520,8 @@
 
   .inscripciones-table .col-ci,
   .inscripciones-table .col-celular,
+  .inscripciones-table .col-registro,
+  .inscripciones-table .col-form,
   .inscripciones-table .col-modalidad,
   .inscripciones-table .col-carrera,
   .inscripciones-table .col-modulo,
