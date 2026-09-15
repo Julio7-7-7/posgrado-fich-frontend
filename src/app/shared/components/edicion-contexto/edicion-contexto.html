@@ -1,18 +1,46 @@
-<div class="breadcrumb-contexto">
+<div class="breadcrumb-contexto" [class.stacked]="layout === 'stacked'">
   @if (cargando()) {
     <span class="bcx-placeholder">Cargando edición...</span>
   } @else if (error()) {
     <span class="bcx-placeholder">Edición #{{ idEdicion }}</span>
   } @else if (contexto(); as ctx) {
-    <span class="breadcrumb-programa">{{ ctx.programa }}</span>
-    <span class="breadcrumb-sep">·</span>
-    <span class="breadcrumb-version">V{{ ctx.version }}</span>
-    <span class="breadcrumb-sep">·</span>
-    <span class="breadcrumb-edicion">E{{ ctx.edicion }}</span>
-    @if (ctx.anio) {
+    @if (layout === 'stacked') {
+      <div class="bcx-stacked-programa">{{ ctx.programa }}</div>
+      <div class="bcx-stacked-fila">
+        <span class="bcx-stacked-label">Versión</span>
+        <span class="bcx-stacked-valor">V{{ ctx.version }}</span>
+        <span class="bcx-stacked-sep">·</span>
+        <span class="bcx-stacked-label">Edición</span>
+        <span class="bcx-stacked-valor">E{{ ctx.edicion }}</span>
+        @if (ctx.codigoCompuesto || ctx.codigo) {
+          <span class="bcx-stacked-sep">·</span>
+          <span class="bcx-stacked-label">Código</span>
+          <span class="bcx-stacked-valor">{{ ctx.codigoCompuesto || ctx.codigo }}</span>
+        }
+      </div>
+      <div class="bcx-stacked-fila bcx-stacked-fila-sep">
+        <span class="bcx-stacked-label">Gestión</span>
+        <span class="bcx-stacked-valor">{{ ctx.semestre }}-{{ ctx.anio }}</span>
+      </div>
+      <div class="bcx-estado bcx-estado-grande" [class.en-curso]="ctx.estado === 'en_curso'">{{ estadoLabel(ctx.estado) }}</div>
+    } @else {
+      <span class="breadcrumb-programa">{{ ctx.programa }}</span>
       <span class="breadcrumb-sep">·</span>
-      <span class="breadcrumb-meta">{{ ctx.anio }}{{ ctx.semestre ? ('-S' + ctx.semestre) : '' }}</span>
+      <span class="breadcrumb-version">V{{ ctx.version }}</span>
+      @if (ctx.codigoCompuesto) {
+        <span class="breadcrumb-sep">·</span>
+        <span class="breadcrumb-codigo">{{ ctx.codigoCompuesto }}</span>
+      } @else if (ctx.codigo) {
+        <span class="breadcrumb-sep">·</span>
+        <span class="breadcrumb-codigo">{{ ctx.codigo }}</span>
+      }
+      <span class="breadcrumb-sep">·</span>
+      <span class="breadcrumb-edicion">E{{ ctx.edicion }}</span>
+      @if (ctx.anio) {
+        <span class="breadcrumb-sep">·</span>
+        <span class="breadcrumb-meta">{{ ctx.semestre }}-{{ ctx.anio }}</span>
+      }
+      <span class="bcx-estado" [class.en-curso]="ctx.estado === 'en_curso'">{{ estadoLabel(ctx.estado) }}</span>
     }
-    <span class="bcx-estado" [class.en-curso]="ctx.estado === 'en_curso'">{{ estadoLabel(ctx.estado) }}</span>
   }
 </div>
