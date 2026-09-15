@@ -927,6 +927,14 @@ h1, h2, h3, h4, h5, h6 {
     background: #fff !important;
   }
 
+  /* Sin hojas en blanco: el contenido oculto (visibility:hidden) conserva su
+     altura y fuerza páginas extra de layout además del imprimible (que es
+     absolute, fuera del flujo). Colapsamos la UI de pantalla para que el
+     documento solo mida el .print-area. */
+  .page-container {
+    display: none !important;
+  }
+
   .cdk-overlay-container,
   .cdk-overlay-pane,
   .mat-mdc-dialog-container,
