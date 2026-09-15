@@ -32,6 +32,7 @@ export interface PostulanteResponse {
   estado: string;
   fecha_inscripcion: string | null;
   descuento_aplicado: number;
+  numero_formulario_descuento: string | null;
   modulo_inicio: number;
   alumno: {
     id_alumno: number;

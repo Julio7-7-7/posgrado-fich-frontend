@@ -180,6 +180,34 @@
   flex-shrink: 0;
 }
 
+/* ─── N° Form. Descuento ─── */
+
+.num-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--fich-border-light);
+}
+
+.num-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--fich-feature-documentacion);
+  flex-shrink: 0;
+}
+
+.num-field {
+  width: 100%;
+  max-width: 340px;
+}
+
+.num-field ::ng-deep .mat-mdc-text-field-wrapper {
+  background: #fff;
+}
+
 /* ─── Content ─── */
 
 .dialog-content {
