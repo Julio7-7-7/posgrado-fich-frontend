@@ -529,7 +529,7 @@ export class InscribirAlumnoComponent implements OnInit {
   getEdicionTexto(): string {
     const ed = this.edicion();
     if (!ed) return '';
-    return `Ed. ${ed.edicion} · ${ed.anio} · Sem. ${ed.semestre}`;
+    return `Ed. ${ed.edicion} · ${ed.semestre}-${ed.anio}`;
   }
 
   getPrecioModalidad(): string {

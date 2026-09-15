@@ -95,7 +95,7 @@ export class RotuloDialogComponent implements AfterViewInit, OnDestroy {
 
   contexto(): string {
     const d = this.data;
-    return `${d.programa} · V${d.version} · E${d.edicion} · ${d.anio}-S${d.semestre}`;
+    return `${d.programa} · V${d.version} · E${d.edicion} · ${d.semestre}-${d.anio}`;
   }
 
   imprimir(): void {
