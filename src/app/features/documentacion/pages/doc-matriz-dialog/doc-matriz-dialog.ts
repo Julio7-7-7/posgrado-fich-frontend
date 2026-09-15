@@ -48,6 +48,8 @@ export class DocMatrizDialogComponent {
   observaciones = signal<Record<number, string>>({});
   aprobandoTodo = signal(false);
   seleccionados = signal<Set<number>>(new Set());
+  numeroFormulario = signal('');
+  guardandoNumero = signal(false);
 
 
   p: PostulanteResponse;
@@ -59,6 +61,7 @@ export class DocMatrizDialogComponent {
   ) {
     this.p = { ...data.postulante, control_documentacion: [...data.postulante.control_documentacion] };
     this.requisitos = data.requisitos;
+    this.numeroFormulario.set(this.p.numero_formulario_descuento || '');
   }
 
   get nombreCompleto(): string {
@@ -303,6 +306,25 @@ export class DocMatrizDialogComponent {
 
   verDocumento(url: string): void {
     window.open(mediaUrl(url), '_blank');
+  }
+
+  guardarFormulario(): void {
+    const valor = this.numeroFormulario().trim();
+    this.guardandoNumero.set(true);
+    this.service.guardarFormularioDescuento(this.p.id_detalle_programa_alumno, valor)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.guardandoNumero.set(false);
+          this.p.numero_formulario_descuento = valor || null;
+          this.snackbar.open(valor ? 'N° de Formulario guardado' : 'N° de Formulario eliminado', 'Cerrar', { duration: 1500 });
+          this.cdr.detectChanges();
+        },
+        error: err => {
+          this.guardandoNumero.set(false);
+          this.snackbar.open(err.error?.detail || 'Error al guardar el N° de formulario', 'Cerrar', { duration: 3000 });
+        },
+      });
   }
 
   private recalcProgress(): void {

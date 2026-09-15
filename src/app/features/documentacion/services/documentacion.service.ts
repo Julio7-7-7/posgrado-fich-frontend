@@ -24,4 +24,10 @@ export class DocumentacionService extends ApiService {
       `${this.baseUrl}/control-documentacion/aprobar-todos/${idDetalle}`,
       ids ? { ids } : {});
   }
+
+  guardarFormularioDescuento(idDetalle: number, numeroFormularioDescuento: string): Observable<unknown> {
+    return this.http.patch(
+      `${this.baseUrl}/detalle-programa-alumno/${idDetalle}/formulario-descuento`,
+      { numero_formulario_descuento: numeroFormularioDescuento });
+  }
 }

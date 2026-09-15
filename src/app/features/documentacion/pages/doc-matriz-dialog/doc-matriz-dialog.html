@@ -89,6 +89,26 @@
       <span class="progress-pct">{{ progresoPct }}%</span>
     </div>
   </div>
+
+  <div class="num-row">
+    <mat-icon class="num-icon">confirmation_number</mat-icon>
+    <mat-form-field appearance="outline" class="num-field" subscriptSizing="dynamic">
+      <mat-label>N° Form. Descuento</mat-label>
+      <input matInput placeholder="Escribí el número de formulario"
+             [ngModel]="numeroFormulario()"
+             (ngModelChange)="numeroFormulario.set($event)"
+             (keyup.enter)="canAprobar && guardarFormulario()"
+             [disabled]="!canAprobar || guardandoNumero()">
+      @if (canAprobar) {
+        <button matSuffix mat-icon-button
+                matTooltip="Guardar número"
+                [disabled]="guardandoNumero() || numeroFormulario().trim() === (p.numero_formulario_descuento || '')"
+                (click)="guardarFormulario()">
+          <mat-icon>{{ guardandoNumero() ? 'hourglass_top' : 'save' }}</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
 </div>
 
 <mat-dialog-content class="dialog-content">
