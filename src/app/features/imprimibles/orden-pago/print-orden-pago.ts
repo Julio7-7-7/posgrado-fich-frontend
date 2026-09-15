@@ -65,6 +65,12 @@ export class PrintOrdenPagoComponent {
     );
   });
 
+  programaCompleto = computed(() => {
+    const e = this.orden().edicion;
+    if (!e) return '—';
+    return e.tipo_programa || e.programa || '—';
+  });
+
   /* Agrupa los items: la Matrícula (y cualquier concepto que no sea
      "Cuota N del Módulo...") queda en su propia fila; todas las cuotas
      de módulo se juntan en una sola fila con la cantidad total, un
