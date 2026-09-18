@@ -37,6 +37,7 @@ export class AlumnoService extends ApiService {
     genero?: string | null;
     celular?: string | null;
     direccion?: string | null;
+    confirmar_vinculo?: boolean;
   }): Observable<Alumno> {
     return this.http.post<Alumno>(`${this.baseUrl}/${this.endpoint}/`, data);
   }

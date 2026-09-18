@@ -31,6 +31,7 @@ export interface DocenteCreate {
   correo: string;
   celular: string | null;
   estado: EstadoDocente;
+  confirmar_vinculo?: boolean;
 }
 
 export interface DocenteBuscarResponse {
