@@ -76,3 +76,39 @@ export interface PaginatedUsersResponse {
   per_page: number;
   pages: number;
 }
+
+export type TipoPersona = 'alumno' | 'docente' | 'administrativo';
+
+export interface PersonaCombinada {
+  tipo: TipoPersona;
+  id_persona: number;
+  ci: string | null;
+  pasaporte: string | null;
+  correo: string | null;
+  nombre: string | null;
+  apellido: string | null;
+  celular: string | null;
+  cargo: string | null;
+  grado: string | null;
+  titulo: string | null;
+  estado: string | null;
+  id_usuario: number | null;
+  email_login: string | null;
+  activo: boolean | null;
+  roles: string[];
+}
+
+export interface PaginatedPersonasResponse {
+  items: PersonaCombinada[];
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+}
+
+export interface AsignarCredenciales {
+  tipo: TipoPersona;
+  id_persona: number;
+  roles: number[];
+  email?: string | null;
+}

@@ -1,6 +1,7 @@
 import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface RolInfo {
@@ -27,6 +28,25 @@ export interface UserInfo {
   permisos: PermisoInfo[];
   roles: RolInfo[];
   password_changed_at?: string | null;
+}
+
+export interface MeProfile {
+  id: number;
+  ci: string | null;
+  nombre: string;
+  correo: string | null;
+  tipo: string;
+  cargo?: string | null;
+}
+
+export interface MeResponse {
+  id_usuario: number;
+  email: string;
+  activo: boolean;
+  rol: string;
+  permisos: PermisoInfo[];
+  roles: RolInfo[];
+  profile: MeProfile | null;
 }
 
 export interface TokenResponse {
@@ -126,5 +146,9 @@ export class AuthService {
 
   getRoles() {
     return this.http.get<RolInfo[]>(`${this.apiUrl}/auth/roles`);
+  }
+
+  me(): Observable<MeResponse> {
+    return this.http.get<MeResponse>(`${this.apiUrl}/auth/me`);
   }
 }
