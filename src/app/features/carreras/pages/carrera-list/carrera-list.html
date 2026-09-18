@@ -59,6 +59,7 @@
           <div class="entity-actions">
             <mat-slide-toggle
               [checked]="c.estado === 'activo'"
+              [disabled]="!canEditar()"
               (change)="toggleEstado($event, c)"
               color="primary"
               matTooltip="Desactivar carrera">
@@ -105,6 +106,7 @@
               <div class="entity-actions">
                 <mat-slide-toggle
                   [checked]="c.estado === 'activo'"
+                  [disabled]="!canEditar()"
                   (change)="toggleEstado($event, c)"
                   color="primary"
                   matTooltip="Reactivar carrera">

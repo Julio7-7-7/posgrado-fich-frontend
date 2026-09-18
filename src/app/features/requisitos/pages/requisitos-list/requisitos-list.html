@@ -52,6 +52,7 @@
           <div class="entity-actions">
             <mat-slide-toggle
               [checked]="r.estado === 'activo'"
+              [disabled]="!canEditar()"
               (change)="toggleEstado($event, r)"
               color="primary"
               matTooltip="Desactivar requisito">
@@ -94,6 +95,7 @@
               <div class="entity-actions">
                 <mat-slide-toggle
                   [checked]="r.estado === 'activo'"
+                  [disabled]="!canEditar()"
                   (change)="toggleEstado($event, r)"
                   color="primary"
                   matTooltip="Reactivar requisito">

@@ -11,11 +11,13 @@
       </div>
     </div>
     <div class="header-section-actions">
-      <button mat-flat-button color="primary" (click)="irAAprobacion()"
-              matTooltip="Aprobar documentación requisito por requisito">
-        <mat-icon>approval</mat-icon>
-        Aprobar documentación
-      </button>
+      @if (canAprobar) {
+        <button mat-flat-button color="primary" (click)="irAAprobacion()"
+                matTooltip="Aprobar documentación requisito por requisito">
+          <mat-icon>approval</mat-icon>
+          Aprobar documentación
+        </button>
+      }
       <button mat-stroked-button (click)="imprimirMatriz()" matTooltip="Imprimir matriz de documentación">
         <mat-icon>print</mat-icon>
         Imprimir

@@ -33,7 +33,7 @@
         }
       </div>
       <div class="header-actions">
-        @if (c?.estado !== 'truncado' && c?.estado !== 'formalizado') {
+        @if (canEditar() && c?.estado !== 'truncado' && c?.estado !== 'formalizado') {
           <button mat-stroked-button color="warn" (click)="truncar()" matTooltip="Cancela la contratación y permite reiniciar el proceso">
             <mat-icon>cancel</mat-icon> Truncar
           </button>
@@ -96,7 +96,7 @@
               </span>
             }
           </div>
-          @if (!montoEditando()) {
+          @if (!montoEditando() && canEditar()) {
             <div class="monto-actions">
               <button mat-stroked-button color="primary" class="monto-edit-btn clear-btn"
                       (click)="editarMonto()" type="button">
@@ -233,7 +233,7 @@
                 <div class="etapa-docs" [class.etapa-docs-completada]="etapaState.estaCompletada">
                   @for (doc of etapaState.docs; track doc.id_control_doc_contratacion; let di = $index) {
                     @let subido = !!doc.url_documento;
-                    @let puedeSubir = etapaState.esActual && !subido && esPrimerPendiente(etapaState.docs, di)
+                    @let puedeSubir = canEditar() && etapaState.esActual && !subido && esPrimerPendiente(etapaState.docs, di)
                       && c?.estado !== 'truncado' && c?.estado !== 'formalizado';
                     @let bloqueadoPorSecuencia = etapaState.esActual && !subido && !esPrimerPendiente(etapaState.docs, di);
                     <div class="doc-item"
@@ -264,7 +264,7 @@
                               <a [href]="urlPdf(doc.url_documento)" target="_blank" class="doc-link" matTooltip="Ver PDF">
                                 <mat-icon>picture_as_pdf</mat-icon> Ver PDF
                               </a>
-                              @if (etapaState.esActual && c?.estado !== 'truncado' && c?.estado !== 'formalizado') {
+                              @if (canEditar() && etapaState.esActual && c?.estado !== 'truncado' && c?.estado !== 'formalizado') {
                                 <app-upload-box
                                   accept="application/pdf"
                                   [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
@@ -320,7 +320,7 @@
                     }
                   }
 
-                  @if (etapaState.esActual && puedeAvanzar()) {
+                  @if (canEditar() && etapaState.esActual && puedeAvanzar()) {
                     <div class="avanzar-section">
                       <button mat-flat-button color="primary" (click)="avanzarEtapa()" [disabled]="avanzando()">
                         @if (avanzando()) {

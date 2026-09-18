@@ -52,6 +52,7 @@ export class TipoProgramaListComponent implements OnInit {
 
   canCrear = computed(() => this.auth.hasPermiso('tipos_programa.crear'));
   canEditar = computed(() => this.auth.hasPermiso('tipos_programa.editar'));
+  canGestionarEtapas = computed(() => this.auth.hasPermiso('contrataciones.editar'));
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
 

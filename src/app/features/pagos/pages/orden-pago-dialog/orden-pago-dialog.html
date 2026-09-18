@@ -239,15 +239,17 @@
 <div mat-dialog-actions align="end" class="orden-actions">
   @if (esEmitir()) {
     <button mat-button type="button" (click)="cerrar()">Cancelar</button>
-    <button mat-flat-button type="button" color="primary" (click)="emitir()"
-            [disabled]="isSubmitting() || !puedeEmitir()">
-      @if (isSubmitting()) {
-        <mat-icon class="spinner-icon">sync</mat-icon>
-      } @else {
-        <mat-icon>add</mat-icon>
-      }
-      Emitir orden
-    </button>
+    @if (puedeRegistrar()) {
+      <button mat-flat-button type="button" color="primary" (click)="emitir()"
+              [disabled]="isSubmitting() || !puedeEmitir()">
+        @if (isSubmitting()) {
+          <mat-icon class="spinner-icon">sync</mat-icon>
+        } @else {
+          <mat-icon>add</mat-icon>
+        }
+        Emitir orden
+      </button>
+    }
   } @else {
     <button mat-button type="button" (click)="cerrar()">Cerrar</button>
     <button mat-stroked-button type="button" (click)="imprimir()" [disabled]="isSubmitting()">
@@ -270,7 +272,7 @@
         Confirmar anulación
       </button>
     }
-    @if (esEmitida() && !anulando()) {
+    @if (esEmitida() && !anulando() && puedeRegistrar()) {
       <button mat-flat-button type="button" color="primary" (click)="cobrar()" [disabled]="isSubmitting()">
         @if (isSubmitting()) {
           <mat-icon class="spinner-icon">sync</mat-icon>

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { permisoGuard } from '../../../core/guards/auth.guard';
 
 export const DETALLE_ROUTES: Routes = [
   {
@@ -10,11 +11,13 @@ export const DETALLE_ROUTES: Routes = [
     path: 'gestionar/:detalleId',
     loadComponent: () =>
       import('../pages/detalle-gestionar/detalle-gestionar').then(m => m.DetalleGestionarComponent),
+    canActivate: [permisoGuard('modulos.editar')],
   },
   {
     path: 'editar/:detalleId',
     loadComponent: () =>
       import('../pages/detalle-form/detalle-form').then(m => m.DetalleFormComponent),
+    canActivate: [permisoGuard('modulos.editar')],
   },
   {
     path: 'historial/:detalleId',
