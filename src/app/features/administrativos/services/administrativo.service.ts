@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { Administrativo, AdministrativoCreate } from '../models/administrativo.model';
+import { Administrativo, AdministrativoBuscarResponse, AdministrativoCreate } from '../models/administrativo.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdministrativoService extends ApiService {
@@ -14,6 +14,11 @@ export class AdministrativoService extends ApiService {
       params = params.set('estado', estado);
     }
     return this.http.get<Administrativo[]>(`${this.baseUrl}/${this.endpoint}/`, { params });
+  }
+
+  buscar(q: string): Observable<AdministrativoBuscarResponse[]> {
+    const params = new HttpParams().set('q', q);
+    return this.http.get<AdministrativoBuscarResponse[]>(`${this.baseUrl}/${this.endpoint}/buscar`, { params });
   }
 
   getById(id: number): Observable<Administrativo> {

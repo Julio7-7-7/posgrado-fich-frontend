@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { Alumno, AlumnoUpdate } from '../models/alumno.model';
+import { Alumno, AlumnoBuscarResponse, AlumnoUpdate } from '../models/alumno.model';
 
 @Injectable({ providedIn: 'root' })
 export class AlumnoService extends ApiService {
@@ -16,6 +16,13 @@ export class AlumnoService extends ApiService {
 
   buscar(q: string): Observable<Alumno[]> {
     return this.getAll(q);
+  }
+
+  /** Busca cruzando alumnos+docentes+administrativos, para reutilizar los datos de
+   * una persona que ya existe con otro perfil al dar de alta un alumno nuevo. */
+  buscarPersona(q: string): Observable<AlumnoBuscarResponse[]> {
+    const params = new HttpParams().set('q', q);
+    return this.http.get<AlumnoBuscarResponse[]>(`${this.baseUrl}/${this.endpoint}/buscar`, { params });
   }
 
   crear(data: {

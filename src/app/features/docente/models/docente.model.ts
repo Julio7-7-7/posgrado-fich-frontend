@@ -32,3 +32,17 @@ export interface DocenteCreate {
   celular: string | null;
   estado: EstadoDocente;
 }
+
+export interface DocenteBuscarResponse {
+  id_usuario: number | null;
+  email: string;
+  ci: string | null;
+  expedido: string | null;
+  nombre: string | null;
+  apellido: string | null;
+  genero: string | null;
+  celular: string | null;
+  roles: string[];
+  es_docente: boolean;
+  id_docente: number | null;
+}

@@ -4,98 +4,85 @@
     <div class="header-section">
       <div class="header-left">
         <h2>{{ idEditando ? 'Editar Docente' : 'Nuevo Docente' }}</h2>
-        <p>{{ idEditando ? 'Actualice la información del docente' : 'Asigne el rol de docente a una persona existente o registre un docente nuevo' }}</p>
+        <p>{{ idEditando ? 'Actualice la información del docente' : 'Registre un docente nuevo. Las credenciales de acceso se asignan desde la gestión de usuarios' }}</p>
       </div>
     </div>
-
-    @if (!idEditando) {
-      <mat-card class="buscar-card">
-        <div class="buscar-head">
-          <span class="buscar-head-icon"><mat-icon>manage_search</mat-icon></span>
-          <div class="buscar-head-text">
-            <strong>¿La persona ya está en el sistema?</strong>
-            <p>Busque por nombre, CI o correo. Si la encuentra, solo tendrá que completar sus datos de docente.</p>
-          </div>
-        </div>
-
-        <mat-form-field appearance="outline" class="buscar-field">
-          <mat-label>Buscar persona</mat-label>
-          <input matInput [value]="termino()"
-                 (input)="onBuscarInput($event)"
-                 placeholder="Nombre, CI o correo…">
-          <mat-icon matPrefix>search</mat-icon>
-          @if (termino()) {
-            <button mat-icon-button matSuffix type="button" (click)="limpiarBusqueda()" [attr.aria-label]="'Limpiar'">
-              <mat-icon>close</mat-icon>
-            </button>
-          }
-        </mat-form-field>
-
-        @if (buscarBusqueda()) {
-          <div class="buscar-resultados">
-            @if (buscando()) {
-              <div class="buscar-loading">
-                <mat-spinner diameter="20"></mat-spinner>
-                <span>Buscando…</span>
-              </div>
-            } @else if (sinResultados()) {
-              <div class="buscar-empty">
-                <mat-icon>person_search</mat-icon>
-                <p>No se encontró a nadie con «{{ termino() }}».</p>
-                <button mat-stroked-button color="primary" type="button" (click)="irAAgregarNuevo()">
-                  <mat-icon>person_add</mat-icon> Añadir docente nuevo
-                </button>
-              </div>
-            } @else {
-              <div class="buscar-lista">
-                @for (p of resultados(); track p.id_usuario) {
-                  <button type="button" class="buscar-row" (click)="seleccionarPersona(p)">
-                    <span class="buscar-avatar">{{ inicialesNombre(p) }}</span>
-                    <span class="buscar-info">
-                      <strong>{{ nombreDe(p) }}</strong>
-                      <span class="buscar-meta">CI {{ p.ci || '—' }} · {{ p.email }}</span>
-                      <span class="buscar-roles">
-                        @for (r of p.roles; track r) {
-                          <span class="rol-pill">{{ r }}</span>
-                        }
-                      </span>
-                    </span>
-                    @if (p.es_docente) {
-                      <span class="docente-tag"><mat-icon>check_circle</mat-icon> Ya es docente</span>
-                    } @else {
-                      <mat-icon class="buscar-go">chevron_right</mat-icon>
-                    }
-                  </button>
-                }
-              </div>
-            }
-          </div>
-        }
-      </mat-card>
-    }
-
-    @if (esVinculacion()) {
-      <div class="vinculo-banner">
-        <mat-icon>link</mat-icon>
-        <p>
-          Se asignará el rol de <strong>docente</strong> a
-          <strong>{{ persona()!.email }}</strong>.
-          Complete los datos propios del docente. Los datos personales quedan bloqueados.
-        </p>
-        <button mat-stroked-button type="button" (click)="cambiarPersona()">
-          <mat-icon>close</mat-icon> Cambiar persona
-        </button>
-      </div>
-    }
 
     <mat-card class="form-card">
 
       <div class="form-header">
-        <h2>{{ idEditando ? 'Información del docente' : (esVinculacion() ? 'Datos de docente' : 'Datos del docente') }}</h2>
-        <p>{{ idEditando ? 'Complete la información del docente' : (esVinculacion() ? 'Complete solo los campos que le faltan al docente' : 'Complete la información del nuevo docente') }}</p>
+        <h2>{{ idEditando ? 'Información del docente' : 'Datos del docente' }}</h2>
+        <p>{{ idEditando ? 'Complete la información del docente' : 'Complete la información del nuevo docente' }}</p>
       </div>
 
       <mat-divider></mat-divider>
+
+      @if (!idEditando && personaVinculada(); as p) {
+        <div class="vinculo-banner">
+          <mat-icon>link</mat-icon>
+          <p><strong>{{ p.nombre }} {{ p.apellido }}</strong> ya existe en el sistema — datos personales autocompletados y bloqueados.</p>
+          <button mat-stroked-button type="button" (click)="quitarVinculo()">
+            <mat-icon>close</mat-icon> No es esta persona
+          </button>
+        </div>
+      }
+
+      @if (!idEditando && !personaVinculada()) {
+        <mat-card class="buscar-card">
+          <div class="buscar-head">
+            <div class="buscar-head-icon"><mat-icon>search</mat-icon></div>
+            <div class="buscar-head-text">
+              <strong>¿Ya existe en el sistema?</strong>
+              <p>Buscá por CI, correo o nombre antes de tipear a mano — si ya es alumno o administrativo, se autocompleta.</p>
+            </div>
+          </div>
+
+          <mat-form-field appearance="outline" class="buscar-field">
+            <mat-label>CI, correo o nombre</mat-label>
+            <input matInput [ngModel]="terminoBusqueda()" (ngModelChange)="onBuscar($event)" [ngModelOptions]="{standalone: true}">
+            <mat-icon matPrefix>search</mat-icon>
+          </mat-form-field>
+
+          @if (buscando()) {
+            <div class="buscar-resultados">
+              <div class="buscar-loading">
+                <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+                Buscando...
+              </div>
+            </div>
+          } @else if (terminoBusqueda().trim().length >= 3) {
+            <div class="buscar-resultados">
+              @if (resultadosBusqueda().length) {
+                <div class="buscar-lista">
+                  @for (r of resultadosBusqueda(); track r.email) {
+                    <button type="button" class="buscar-row" (click)="seleccionarPersona(r)">
+                      <div class="buscar-avatar">{{ (r.nombre?.[0] || '') }}{{ (r.apellido?.[0] || '') }}</div>
+                      <div class="buscar-info">
+                        <strong>{{ r.nombre }} {{ r.apellido }}</strong>
+                        <span class="buscar-meta">CI {{ r.ci }} · {{ r.email }}</span>
+                        @if (r.roles.length) {
+                          <div class="buscar-roles">
+                            @for (rol of r.roles; track rol) { <span class="rol-pill">{{ rol }}</span> }
+                          </div>
+                        }
+                      </div>
+                      @if (!r.es_docente) {
+                        <span class="docente-tag"><mat-icon>badge</mat-icon> Ya registrado</span>
+                      }
+                      <mat-icon class="buscar-go">chevron_right</mat-icon>
+                    </button>
+                  }
+                </div>
+              } @else {
+                <div class="buscar-empty">
+                  <mat-icon>person_off</mat-icon>
+                  <p>No se encontró ninguna persona — completá los datos manualmente abajo.</p>
+                </div>
+              }
+            </div>
+          }
+        </mat-card>
+      }
 
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="guardar()" class="form-layout">
@@ -105,7 +92,7 @@
               <mat-label>CI / Identificación</mat-label>
               <input matInput formControlName="ci" placeholder="Ej: 1234567"
                      (keypress)="soloNumeros($event)">
-              <mat-icon matPrefix>{{ esVinculacion() ? 'lock' : 'badge' }}</mat-icon>
+              <mat-icon matPrefix>badge</mat-icon>
               @if (form.get('ci')?.hasError('required')) {
                 <mat-error>Obligatorio</mat-error>
               }
@@ -137,7 +124,7 @@
               <mat-label>Nombre</mat-label>
               <input matInput formControlName="nombre" placeholder="Ej: Juan"
                      (keypress)="soloLetras($event)">
-              <mat-icon matPrefix>{{ esVinculacion() ? 'lock' : 'person' }}</mat-icon>
+              <mat-icon matPrefix>person</mat-icon>
               @if (form.get('nombre')?.hasError('required')) {
                 <mat-error>Obligatorio</mat-error>
               }
@@ -150,7 +137,7 @@
               <mat-label>Apellido</mat-label>
               <input matInput formControlName="apellido" placeholder="Ej: Pérez"
                      (keypress)="soloLetras($event)">
-              <mat-icon matPrefix>{{ esVinculacion() ? 'lock' : 'person' }}</mat-icon>
+              <mat-icon matPrefix>person</mat-icon>
               @if (form.get('apellido')?.hasError('required')) {
                 <mat-error>Obligatorio</mat-error>
               }
@@ -206,7 +193,7 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Correo Electrónico</mat-label>
             <input matInput formControlName="correo" placeholder="Ej: juan.perez@ejemplo.com" type="email">
-            <mat-icon matPrefix>{{ esVinculacion() ? 'lock' : 'email' }}</mat-icon>
+            <mat-icon matPrefix>email</mat-icon>
             @if (form.get('correo')?.hasError('required')) {
               <mat-error>Obligatorio</mat-error>
             }
@@ -231,8 +218,8 @@
 
             <button mat-raised-button color="primary" type="submit"
                     [disabled]="form.invalid || loading()" class="btn-guardar">
-              <mat-icon>{{ loading() ? 'hourglass_empty' : (idEditando ? 'edit' : (esVinculacion() ? 'link' : 'person_add')) }}</mat-icon>
-              {{ loading() ? (idEditando ? 'Actualizando...' : 'Guardando...') : (idEditando ? 'Actualizar Docente' : (esVinculacion() ? 'Asignar rol docente' : 'Crear Docente')) }}
+              <mat-icon>{{ loading() ? 'hourglass_empty' : (idEditando ? 'edit' : 'person_add') }}</mat-icon>
+              {{ loading() ? (idEditando ? 'Actualizando...' : 'Guardando...') : (idEditando ? 'Actualizar Docente' : 'Crear Docente') }}
             </button>
           </div>
 
