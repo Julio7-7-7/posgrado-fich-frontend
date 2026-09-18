@@ -89,6 +89,7 @@ export class InscribirAlumnoComponent implements OnInit {
   buscandoPersona = signal(false);
   resultadosPersona = signal<AlumnoBuscarResponse[]>([]);
   personaVinculada = signal<AlumnoBuscarResponse | null>(null);
+  private confirmarVinculo = signal(false);
 
   private formAlumnoVacio() {
     return {
@@ -284,12 +285,14 @@ export class InscribirAlumnoComponent implements OnInit {
       direccion: p.direccion || '',
     });
     this.personaVinculada.set(p);
+    this.confirmarVinculo.set(true);
     this.resultadosPersona.set([]);
     this.terminoPersona.set('');
   }
 
   quitarVinculoPersona(): void {
     this.personaVinculada.set(null);
+    this.confirmarVinculo.set(false);
     this.formAlumno.set(this.formAlumnoVacio());
   }
 
@@ -458,6 +461,7 @@ export class InscribirAlumnoComponent implements OnInit {
       genero: f.genero || undefined,
       fecha_nacimiento: this.fechaNacimientoIso(),
       direccion: f.direccion.trim() || undefined,
+      confirmar_vinculo: this.confirmarVinculo(),
     }).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
@@ -465,11 +469,38 @@ export class InscribirAlumnoComponent implements OnInit {
         this.cargarAlumnos();
         this.formAlumno.set(this.formAlumnoVacio());
         this.personaVinculada.set(null);
+        this.confirmarVinculo.set(false);
         this.recargarPersonaPorEmail(res.correo);
         this.snackBar.open('Alumno creado correctamente', 'Cerrar', { duration: 4000 });
       },
       error: (err) => {
-        this.snackBar.open(err.error?.detail || 'Error al crear alumno', 'Cerrar', { duration: 4000 });
+        const conflicto = err.status === 409 ? err.error?.detail?.persona_existente : null;
+        if (conflicto) {
+          this.seleccionarPersonaExistente({
+            id_usuario: null,
+            email: conflicto.correo,
+            ci: conflicto.ci,
+            pasaporte: null,
+            expedido: conflicto.expedido,
+            nombre: conflicto.nombre,
+            apellido: conflicto.apellido,
+            fecha_nacimiento: null,
+            genero: conflicto.genero,
+            celular: conflicto.celular,
+            direccion: null,
+            roles: conflicto.roles || [],
+            es_alumno: conflicto.es_alumno,
+            id_alumno: null,
+          });
+          this.snackBar.open(
+            'Esta persona ya existe en el sistema — revisá los datos y confirmá para agregarle el rol de alumno',
+            'Cerrar',
+            { duration: 6000 },
+          );
+          return;
+        }
+        const mensaje = typeof err.error?.detail === 'string' ? err.error.detail : 'Error al crear alumno';
+        this.snackBar.open(mensaje, 'Cerrar', { duration: 4000 });
       },
     });
   }

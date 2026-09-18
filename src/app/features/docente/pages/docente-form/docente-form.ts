@@ -60,6 +60,7 @@ export class DocenteFormComponent implements OnInit {
   buscando = signal(false);
   resultadosBusqueda = signal<DocenteBuscarResponse[]>([]);
   personaVinculada = signal<DocenteBuscarResponse | null>(null);
+  private confirmarVinculo = signal(false);
 
   constructor() {
     this.form = this.fb.group({
@@ -144,6 +145,7 @@ export class DocenteFormComponent implements OnInit {
     });
     for (const campo of CAMPOS_PERSONA) this.form.get(campo)?.disable();
     this.personaVinculada.set(persona);
+    this.confirmarVinculo.set(true);
     this.resultadosBusqueda.set([]);
     this.terminoBusqueda.set('');
   }
@@ -152,6 +154,7 @@ export class DocenteFormComponent implements OnInit {
     for (const campo of CAMPOS_PERSONA) this.form.get(campo)?.enable();
     this.form.patchValue({ ci: '', expedido: null, nombre: '', apellido: '', genero: null, celular: null, correo: '' });
     this.personaVinculada.set(null);
+    this.confirmarVinculo.set(false);
   }
 
   private cargarDatosParaEditar(id: number) {
@@ -173,7 +176,10 @@ export class DocenteFormComponent implements OnInit {
     if (this.form.invalid) return;
 
     this.loading.set(true);
-    const datos = this.form.getRawValue() as DocenteCreate;
+    const datos = {
+      ...this.form.getRawValue(),
+      confirmar_vinculo: this.confirmarVinculo(),
+    } as DocenteCreate;
 
     const peticion = this.idEditando
       ? this.service.update(this.idEditando, datos)
@@ -188,6 +194,28 @@ export class DocenteFormComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
+        const conflicto = err.status === 409 ? err.error?.detail?.persona_existente : null;
+        if (conflicto) {
+          this.seleccionarPersona({
+            id_usuario: null,
+            email: conflicto.correo,
+            ci: conflicto.ci,
+            expedido: conflicto.expedido,
+            nombre: conflicto.nombre,
+            apellido: conflicto.apellido,
+            genero: conflicto.genero,
+            celular: conflicto.celular,
+            roles: conflicto.roles || [],
+            es_docente: conflicto.es_docente,
+            id_docente: null,
+          });
+          this.snackbar.open(
+            'Esta persona ya existe en el sistema — revisá los datos y confirmá para agregarle el rol de docente',
+            'Cerrar',
+            { duration: 6000 },
+          );
+          return;
+        }
         this.snackbar.open(
           err.error?.detail || 'Ocurrió un error al procesar la solicitud',
           'Cerrar',

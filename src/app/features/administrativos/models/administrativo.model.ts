@@ -24,6 +24,7 @@ export interface AdministrativoCreate {
   celular: string | null;
   cargo?: string | null;
   estado: EstadoAdministrativo;
+  confirmar_vinculo?: boolean;
 }
 
 export interface AdministrativoBuscarResponse {

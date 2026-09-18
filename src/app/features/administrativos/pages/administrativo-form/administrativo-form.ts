@@ -61,6 +61,7 @@ export class AdministrativoFormComponent implements OnInit {
   buscando = signal(false);
   resultadosBusqueda = signal<AdministrativoBuscarResponse[]>([]);
   personaVinculada = signal<AdministrativoBuscarResponse | null>(null);
+  private confirmarVinculo = signal(false);
 
   readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
 
@@ -144,6 +145,7 @@ export class AdministrativoFormComponent implements OnInit {
     });
     for (const campo of CAMPOS_PERSONA) this.form.get(campo)?.disable();
     this.personaVinculada.set(persona);
+    this.confirmarVinculo.set(true);
     this.resultadosBusqueda.set([]);
     this.terminoBusqueda.set('');
   }
@@ -152,6 +154,7 @@ export class AdministrativoFormComponent implements OnInit {
     for (const campo of CAMPOS_PERSONA) this.form.get(campo)?.enable();
     this.form.patchValue({ ci: '', expedido: null, nombre: '', apellido: '', celular: null, correo: '' });
     this.personaVinculada.set(null);
+    this.confirmarVinculo.set(false);
   }
 
   private cargarDatosParaEditar(id: number) {
@@ -182,7 +185,10 @@ export class AdministrativoFormComponent implements OnInit {
     if (this.form.invalid) return;
 
     this.loading.set(true);
-    const datos = this.form.getRawValue() as AdministrativoCreate;
+    const datos = {
+      ...this.form.getRawValue(),
+      confirmar_vinculo: this.confirmarVinculo(),
+    } as AdministrativoCreate;
 
     const peticion = this.idEditando
       ? this.service.update(this.idEditando, datos)
@@ -199,6 +205,27 @@ export class AdministrativoFormComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
+        const conflicto = err.status === 409 ? err.error?.detail?.persona_existente : null;
+        if (conflicto) {
+          this.seleccionarPersona({
+            id_usuario: null,
+            email: conflicto.correo,
+            ci: conflicto.ci,
+            expedido: conflicto.expedido,
+            nombre: conflicto.nombre,
+            apellido: conflicto.apellido,
+            celular: conflicto.celular,
+            roles: conflicto.roles || [],
+            es_administrativo: conflicto.es_administrativo,
+            id_administrativo: null,
+          });
+          this.snackbar.open(
+            'Esta persona ya existe en el sistema — revisá los datos y confirmá para agregarle el rol de administrativo',
+            'Cerrar',
+            { duration: 6000 },
+          );
+          return;
+        }
         this.snackbar.open(
           err.error?.detail || 'Ocurrió un error al procesar la solicitud',
           'Cerrar',
