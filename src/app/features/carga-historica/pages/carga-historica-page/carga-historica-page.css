@@ -104,8 +104,12 @@
 .seccion-nav-pct { font-size: 0.68rem; font-weight: 400; color: var(--fich-text-faint); }
 .seccion-nav-line { width: 44px; height: 2px; background: var(--fich-bg-hover); margin: 0 6px; }
 
-/* Etapas */
+/* Etapas — cada una tiene su propio color de acento (mismo lenguaje de
+   colores que el resto de la app: módulo=teal, docentes=ámbar/contratación,
+   estudiantes=cian/alumno) para diferenciarlas de un vistazo. */
 .wp-etapa {
+  --etapa-accent: var(--fich-feature-edicion);
+  --etapa-accent-2: #6366f1;
   scroll-margin-top: 80px;
   margin-bottom: 34px;
   background: var(--fich-card-bg);
@@ -115,13 +119,16 @@
   padding: 26px 28px 12px;
   position: relative;
 }
+.wp-etapa.etapa-docentes { --etapa-accent: var(--fich-feature-contratacion); --etapa-accent-2: #f59e0b; }
+.wp-etapa.etapa-estudiantes { --etapa-accent: var(--fich-feature-alumno); --etapa-accent-2: #06b6d4; }
+
 .wp-etapa::before {
   content: '';
   position: absolute;
   top: 0; left: 28px; right: 28px;
   height: 3px;
   border-radius: 0 0 6px 6px;
-  background: linear-gradient(90deg, transparent, var(--fich-feature-edicion), transparent);
+  background: linear-gradient(90deg, transparent, var(--etapa-accent), transparent);
 }
 
 .wp-etapa-header {
@@ -136,18 +143,18 @@
   font-weight: 700; font-size: 1.05rem;
   color: white;
   flex-shrink: 0;
-  background: linear-gradient(135deg, var(--fich-feature-edicion), #6366f1);
-  box-shadow: 0 4px 10px color-mix(in srgb, var(--fich-feature-edicion) 35%, transparent);
+  background: linear-gradient(135deg, var(--etapa-accent), var(--etapa-accent-2));
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--etapa-accent) 35%, transparent);
 }
 .wp-etapa-header h2 {
   font-size: 1.18rem; font-weight: 700; color: var(--fich-text);
   margin: 0; white-space: nowrap; letter-spacing: 0.01em;
 }
 .wp-etapa-pct {
-  font-weight: 700; font-size: 0.85rem; color: var(--fich-feature-edicion);
+  font-weight: 700; font-size: 0.85rem; color: var(--etapa-accent);
   padding: 4px 12px; border-radius: 999px;
   background: var(--fich-bg-hover);
-  border: 1px solid color-mix(in srgb, var(--fich-feature-edicion) 25%, transparent);
+  border: 1px solid color-mix(in srgb, var(--etapa-accent) 25%, transparent);
   white-space: nowrap;
 }
 .wp-etapa-sub {
@@ -157,7 +164,7 @@
 }
 
 .progress-bar { height: 8px; border-radius: 8px; background: var(--fich-bg-hover); overflow: hidden; margin: 12px 0 22px; }
-.progress-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--fich-feature-edicion), #6366f1); transition: width 0.3s ease; box-shadow: 0 0 8px color-mix(in srgb, var(--fich-feature-edicion) 40%, transparent); }
+.progress-fill { height: 100%; border-radius: 8px; background: linear-gradient(90deg, var(--etapa-accent), var(--etapa-accent-2)); transition: width 0.3s ease; box-shadow: 0 0 8px color-mix(in srgb, var(--etapa-accent) 40%, transparent); }
 
 .step-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .finalizar-hint { font-size: 0.82rem; color: var(--fich-text-faint); }
@@ -188,19 +195,19 @@
 
 .modulo-row:last-child { border-bottom: none; }
 .modulo-row.header {
-  background: color-mix(in srgb, var(--fich-feature-edicion) 6%, var(--fich-card-bg));
+  background: color-mix(in srgb, var(--etapa-accent, var(--fich-feature-edicion)) 6%, var(--fich-card-bg));
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--fich-feature-edicion);
+  color: var(--etapa-accent, var(--fich-feature-edicion));
 }
 
 .th-num { font-weight: 600; color: var(--fich-text-secondary); font-size: 0.85rem; }
 .sigla {
   font-family: var(--fich-font-mono, monospace);
   font-size: 0.78rem;
-  color: var(--fich-feature-edicion);
+  color: var(--etapa-accent, var(--fich-feature-edicion));
   background: var(--fich-bg-hover);
   padding: 3px 8px; border-radius: 8px;
   justify-self: start;
@@ -366,7 +373,7 @@
   overflow: hidden;
 }
 
-.estudiante-card.expandido { border: 1px solid var(--fich-feature-edicion); }
+.estudiante-card.expandido { border: 1px solid var(--fich-feature-alumno); }
 
 .estudiante-row {
   width: 100%;
@@ -390,7 +397,7 @@
   width: 36px; height: 36px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   font-size: 0.8rem; font-weight: 700; color: white;
-  background: linear-gradient(135deg, var(--fich-feature-edicion), #6366f1);
+  background: linear-gradient(135deg, var(--fich-feature-alumno), #06b6d4);
 }
 
 .estudiante-nombre { font-weight: 600; font-size: 0.95rem; }
@@ -406,6 +413,9 @@
 }
 
 .detalle-seccion h3 mat-icon { color: var(--fich-feature-edicion); font-size: 20px; width: 20px; height: 20px; }
+.detalle-seccion.notas h3 mat-icon { color: var(--fich-feature-notas); }
+.detalle-seccion.pagos h3 mat-icon { color: var(--fich-feature-pagos); }
+.detalle-seccion.pagos .detalle-row.pagado { background: var(--fich-feature-pagos-light); }
 
 .saldo-line { font-size: 0.85rem; color: var(--fich-text-secondary); margin: 0 0 10px; }
 .saldo-line strong { color: var(--fich-text); }

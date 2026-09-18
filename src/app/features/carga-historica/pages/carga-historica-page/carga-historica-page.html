@@ -111,7 +111,7 @@
     </section>
 
     <!-- ETAPA 2: Docentes -->
-    <section id="seccion-docentes" class="wp-etapa">
+    <section id="seccion-docentes" class="wp-etapa etapa-docentes">
       <header class="wp-etapa-header">
         <span class="wp-etapa-line"></span>
         <span class="wp-etapa-num">2</span>
@@ -188,7 +188,7 @@
     </section>
 
     <!-- ETAPA 3: Estudiantes -->
-    <section id="seccion-estudiantes" class="wp-etapa">
+    <section id="seccion-estudiantes" class="wp-etapa etapa-estudiantes">
       <header class="wp-etapa-header">
         <span class="wp-etapa-line"></span>
         <span class="wp-etapa-num">3</span>
@@ -332,6 +332,13 @@
                   <mat-hint>Obligatorio para la modalidad Educación Continua</mat-hint>
                 </mat-form-field>
               }
+              @if (esProfesionales()) {
+                <mat-form-field appearance="outline" class="span-2">
+                  <mat-label>Número de título de provisión nacional</mat-label>
+                  <input matInput formControlName="numero_titulo_provision" placeholder="Ej: TPN-2025-001">
+                  <mat-hint>Si no se conoce, se puede completar más adelante</mat-hint>
+                </mat-form-field>
+              }
               <mat-form-field appearance="outline">
                 <mat-label>Fecha de inscripción</mat-label>
                 <input matInput [matDatepicker]="dpIns" formControlName="fecha_inscripcion"
@@ -371,7 +378,7 @@
               @if (expandido() === a.id_detalle_programa_alumno) {
                 <div class="estudiante-detalle">
                   <mat-datepicker #dpFechaPago></mat-datepicker>
-                  <div class="detalle-seccion">
+                  <div class="detalle-seccion notas">
                     <h3><mat-icon>edit_note</mat-icon> Notas por módulo</h3>
                     <div class="detalle-tabla">
                       <div class="detalle-row header">
@@ -414,7 +421,7 @@
                     </div>
                   </div>
 
-                  <div class="detalle-seccion">
+                  <div class="detalle-seccion pagos">
                     <h3><mat-icon>payments</mat-icon> Pagos</h3>
                     <p class="saldo-line">Saldo pendiente: <strong>{{ fmtBs(a.saldo_pendiente) }}</strong></p>
                     <div class="detalle-tabla">
