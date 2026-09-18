@@ -12,6 +12,7 @@ export interface UserAdminResponse {
   id_roles: number[];
   perfiles: ProfileInfo[];
   password_inicial?: string | null;
+  cuenta_reutilizada?: boolean;
   created_at: string;
   ci?: string | null;
   nombre?: string | null;
