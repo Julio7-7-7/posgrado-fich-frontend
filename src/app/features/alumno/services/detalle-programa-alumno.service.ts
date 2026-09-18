@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { DetalleProgramaAlumno, AutoInscribirRequest, ControlDocumentacionAlumno } from '../models/detalle-programa-alumno.model';
-import { Solicitud, SolicitudConDetalle, PuedeMigrarResponse } from '../models/solicitud-incorporacion.model';
+import { Solicitud, SolicitudConDetalle, PuedeMigrarResponse, CandidatoMigracion, CandidatoReincorporacion } from '../models/solicitud-incorporacion.model';
 
 @Injectable({ providedIn: 'root' })
 export class DetalleProgramaAlumnoService extends ApiService {
@@ -64,8 +64,8 @@ export class DetalleProgramaAlumnoService extends ApiService {
 
   inscribirAdmin(data: {
     id_alumno: number;
-    id_programa_version_edicion: number;
-    id_modalidad_academica: number;
+    id_programa_version_edicion?: number | null;
+    id_modalidad_academica?: number | null;
     id_tipo_descuento?: number | null;
     id_carrera?: number | null;
     numero_registro?: string | null;
@@ -73,5 +73,13 @@ export class DetalleProgramaAlumnoService extends ApiService {
     motivo?: string;
   }): Observable<SolicitudConDetalle> {
     return this.http.post<SolicitudConDetalle>(`${this.baseUrl}/solicitud/crear-admin`, data);
+  }
+
+  getCandidatosMigracion(): Observable<CandidatoMigracion[]> {
+    return this.http.get<CandidatoMigracion[]>(`${this.baseUrl}/solicitud/candidatos-migracion`);
+  }
+
+  getCandidatosReincorporacion(): Observable<CandidatoReincorporacion[]> {
+    return this.http.get<CandidatoReincorporacion[]>(`${this.baseUrl}/solicitud/candidatos-reincorporacion`);
   }
 }

@@ -162,8 +162,8 @@ export const NAV_MODULES: NavModuleGroup[] = [
         icon: 'swap_horiz',
         feature: 'solicitudes',
         permiso: 'alumnos.ver',
-        kind: 'component',
-        load: () => import('../../features/inscripciones/pages/solicitudes-incorporacion/solicitudes-incorporacion').then(m => m.SolicitudesIncorporacionComponent),
+        kind: 'children',
+        load: () => import('../../features/inscripciones/routes/solicitudes.routes').then(m => m.SOLICITUDES_ROUTES),
       },
       {
         path: '/documentacion',
