@@ -1,0 +1,74 @@
+<div class="page-container">
+  <div class="header-section">
+    <div class="header-left">
+      <button mat-icon-button (click)="irASolicitudes()" class="back-btn" matTooltip="Volver a solicitudes">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1><mat-icon>swap_horiz</mat-icon> Índice de Migraciones</h1>
+        <p class="subtitle">Alumnos con avance en ediciones ya finalizadas que pueden migrar a una edición vigente</p>
+      </div>
+    </div>
+    <span class="total-count">{{ candidatos().length }} candidato{{ candidatos().length !== 1 ? 's' : '' }}</span>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span>Cargando candidatos...</span>
+    </div>
+  } @else if (candidatos().length === 0) {
+    <div class="empty-state">
+      <mat-icon>inbox</mat-icon>
+      <h4>No hay candidatos</h4>
+      <p>No se encontraron alumnos que cumplan las condiciones para migrar.</p>
+    </div>
+  } @else {
+    <div class="table-container">
+      <table class="candidatos-table">
+        <thead>
+          <tr>
+            <th>Alumno</th>
+            <th>Programa</th>
+            <th>Edición de origen</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of candidatos(); track c.id_alumno) {
+            <tr>
+              <td>
+                <div class="alumno-cell">
+                  <div class="avatar-sm">{{ iniciales(c) }}</div>
+                  <div class="alumno-info">
+                    <span class="alumno-name">{{ c.alumno_nombre }} {{ c.alumno_apellido }}</span>
+                    <span class="alumno-ci">{{ c.alumno_ci || '—' }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ c.programa_nombre || 'Sin programa' }}</td>
+              <td>
+                @if (c.edicion_numero) {
+                  Ed. {{ c.edicion_numero }} — {{ c.edicion_semestre }}-{{ c.edicion_anio }}
+                } @else {
+                  &mdash;
+                }
+              </td>
+              <td><span class="estado-badge">{{ c.dpa_estado }}</span></td>
+              <td class="col-accion">
+                <button mat-flat-button color="primary" [disabled]="solicitando() === c.id_alumno" (click)="solicitar(c)">
+                  @if (solicitando() === c.id_alumno) {
+                    <mat-spinner diameter="18"></mat-spinner>
+                  } @else {
+                    Solicitar migración
+                  }
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
