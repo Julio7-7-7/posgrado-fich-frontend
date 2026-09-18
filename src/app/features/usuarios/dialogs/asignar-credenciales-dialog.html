@@ -1,19 +1,23 @@
 <h2 mat-dialog-title>
-  {{ asignado() ? 'Cuenta creada' : 'Asignar credenciales' }}
+  {{ asignado() ? (asignado()!.cuenta_reutilizada ? 'Contraseña reiniciada' : 'Cuenta creada') : 'Asignar credenciales' }}
 </h2>
 
 <mat-dialog-content>
   @if (asignado(); as a) {
     <div class="cc-done">
       <div class="cc-ok-icon"><mat-icon>check_circle</mat-icon></div>
-      <p class="cc-done-title">Se asignaron credenciales a {{ nombrePersona() }}</p>
+      @if (a.cuenta_reutilizada) {
+        <p class="cc-done-title">{{ nombrePersona() }} ya tenía cuenta por otro perfil — se le agregó el rol y se reinició la contraseña</p>
+      } @else {
+        <p class="cc-done-title">Se asignaron credenciales a {{ nombrePersona() }}</p>
+      }
 
       <div class="cc-cred">
         <span class="cc-cred-label">Correo</span>
         <span class="cc-cred-value">{{ a.email }}</span>
       </div>
       <div class="cc-cred">
-        <span class="cc-cred-label">Contraseña inicial</span>
+        <span class="cc-cred-label">{{ a.cuenta_reutilizada ? 'Contraseña nueva' : 'Contraseña inicial' }}</span>
         <span class="cc-cred-value mono">{{ a.password_inicial }}</span>
       </div>
       <p class="cc-hint">Al primer ingreso se le pedirá cambiar la contraseña.</p>
