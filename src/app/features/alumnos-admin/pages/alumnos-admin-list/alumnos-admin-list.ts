@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,6 +14,7 @@ import { AlumnosAdminService } from '../../services/alumnos-admin.service';
 import { AlumnoAdmin } from '../../models/alumnos-admin.model';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 const PAGE_SIZE = 20;
 
@@ -21,7 +22,7 @@ const PAGE_SIZE = 20;
   selector: 'app-alumnos-admin-list',
   standalone: true,
   imports: [
-    CommonModule, FormsModule,
+    CommonModule, FormsModule, RouterLink,
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatProgressSpinnerModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
@@ -34,6 +35,10 @@ export class AlumnosAdminListComponent implements OnInit {
   private router = inject(Router);
   private navBack = inject(NavigationBackService);
   private destroyRef = inject(DestroyRef);
+  private auth = inject(AuthService);
+
+  canCrear = computed(() => this.auth.hasPermiso('alumnos.crear'));
+  canEditar = computed(() => this.auth.hasPermiso('alumnos.editar'));
 
   alumnos = signal<AlumnoAdmin[]>([]);
   filteredAlumnos = signal<AlumnoAdmin[]>([]);
@@ -178,6 +183,11 @@ export class AlumnosAdminListComponent implements OnInit {
   irASituacion(a: AlumnoAdmin): void {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/estudiantes', a.id_alumno, 'situacion']);
+  }
+
+  irAEditar(a: AlumnoAdmin): void {
+    this.navBack.setReturn(this.router.url);
+    this.router.navigate(['/estudiantes/editar', a.id_alumno]);
   }
 
   iniciales(a: AlumnoAdmin): string {

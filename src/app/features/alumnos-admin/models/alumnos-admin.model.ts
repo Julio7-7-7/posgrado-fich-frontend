@@ -15,6 +15,20 @@ export interface AlumnoAdmin {
   updated_at: string;
 }
 
+export interface AlumnoAdminCreate {
+  ci?: string | null;
+  pasaporte?: string | null;
+  nombre: string;
+  apellido: string;
+  correo: string;
+  celular?: string | null;
+  genero?: string | null;
+  expedido?: string | null;
+  fecha_nacimiento?: string | null;
+  direccion?: string | null;
+  confirmar_vinculo?: boolean;
+}
+
 export interface AlumnoAdminUpdate {
   ci?: string | null;
   pasaporte?: string | null;
