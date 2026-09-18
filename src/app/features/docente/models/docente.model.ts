@@ -16,7 +16,6 @@ export interface Docente {
   celular: string | null;
   estado: EstadoDocente;
   tiene_modulos_activos: boolean;
-  usuario_creado?: boolean;
   created_at: string;
   updated_at: string;
 }
