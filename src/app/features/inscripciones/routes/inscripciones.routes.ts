@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { permisoGuard } from '../../../core/guards/auth.guard';
 
 export const INSCRIPCIONES_ROUTES: Routes = [
   {
@@ -15,5 +16,6 @@ export const INSCRIPCIONES_ROUTES: Routes = [
     path: ':idEdicion/inscribir',
     loadComponent: () =>
       import('../pages/inscribir-alumno/inscribir-alumno').then(m => m.InscribirAlumnoComponent),
+    canActivate: [permisoGuard('alumnos.crear')],
   },
 ];

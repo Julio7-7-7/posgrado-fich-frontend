@@ -77,10 +77,9 @@ export class NavbarComponent implements OnDestroy {
   });
 
   adminModules = computed<NavModuleGroup[]>(() => {
-    return NAV_MODULES.filter(m => {
-      if (m.key === 'inicio') return this.auth.hasPermiso(m.permiso);
-      return m.items.some(i => this.auth.hasPermiso(i.permiso));
-    });
+    return NAV_MODULES
+      .map(m => ({ ...m, items: m.items.filter(i => this.auth.hasPermiso(i.permiso)) }))
+      .filter(m => m.items.length > 0);
   });
 
   docenteModules = computed<NavModuleGroup[]>(() => {
