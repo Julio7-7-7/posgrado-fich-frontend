@@ -1,0 +1,73 @@
+<h2 mat-dialog-title>
+  {{ asignado() ? 'Cuenta creada' : 'Asignar credenciales' }}
+</h2>
+
+<mat-dialog-content>
+  @if (asignado(); as a) {
+    <div class="cc-done">
+      <div class="cc-ok-icon"><mat-icon>check_circle</mat-icon></div>
+      <p class="cc-done-title">Se asignaron credenciales a {{ nombrePersona() }}</p>
+
+      <div class="cc-cred">
+        <span class="cc-cred-label">Correo</span>
+        <span class="cc-cred-value">{{ a.email }}</span>
+      </div>
+      <div class="cc-cred">
+        <span class="cc-cred-label">Contraseña inicial</span>
+        <span class="cc-cred-value mono">{{ a.password_inicial }}</span>
+      </div>
+      <p class="cc-hint">Al primer ingreso se le pedirá cambiar la contraseña.</p>
+    </div>
+  } @else {
+    <div class="cc-persona">
+      <span class="cc-tipo-pill" [class]="'cc-' + data.persona.tipo">{{ etiquetaTipo() }}</span>
+      <span class="cc-nombre">{{ nombrePersona() }}</span>
+      @if (data.persona.ci) { <span class="cc-ci">C.I. {{ data.persona.ci }}</span> }
+    </div>
+
+<div class="cc-rol-hint">Elegí el/los rol(es) para la cuenta (@if (data.persona.tipo === 'alumno' || data.persona.tipo === 'docente') { el rol base «{{ data.persona.tipo }}» ya viene asignado }).</div>
+
+    <div class="roles-list">
+      @for (rol of opciones; track rol.id_rol) {
+        <div class="role-option">
+          <mat-checkbox [(ngModel)]="seleccionados[rol.id_rol]">
+            {{ rol.nombre }}
+          </mat-checkbox>
+          @if (data.persona.tipo === 'alumno' || data.persona.tipo === 'docente') {
+            @if (rol.nombre === data.persona.tipo) {
+              <span class="role-desc">base</span>
+            }
+          }
+          @if (rol.descripcion) {
+            <span class="role-desc">{{ rol.descripcion }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="cc-correo">
+      <mat-form-field appearance="outline" class="cc-correo-field">
+        <mat-icon matPrefix>alternate_email</mat-icon>
+        <mat-label>Correo de inicio de sesión</mat-label>
+        <input matInput type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" />
+        <mat-hint>Si la persona no tiene correo, indicá uno aquí.</mat-hint>
+      </mat-form-field>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  @if (asignado()) {
+    <button mat-raised-button color="primary" (click)="cerrar()">Listo</button>
+  } @else {
+    <button mat-button mat-dialog-close>Cancelar</button>
+    <button mat-raised-button color="primary" [disabled]="!puedeConfirmar() || guardando()" (click)="confirmar()">
+      @if (guardando()) {
+        <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+      } @else {
+        <mat-icon>person_add</mat-icon>
+      }
+      Asignar
+    </button>
+  }
+</mat-dialog-actions>

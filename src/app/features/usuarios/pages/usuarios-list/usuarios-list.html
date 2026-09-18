@@ -6,13 +6,20 @@
       </div>
       <div>
         <h3>Usuarios</h3>
-        <span class="toolbar-sub">Directorio de personas del sistema</span>
+        <span class="toolbar-sub">Todas las personas del sistema · el acceso se asigna desde aquí</span>
       </div>
     </div>
     @if (canGestionar()) {
-    <button mat-raised-button color="primary" class="btn-nuevo" (click)="abrirFormulario()">
-      <mat-icon>person_add</mat-icon> Registrar persona
-    </button>
+      <div class="toolbar-resumen">
+        <span class="resumen-pill">
+          <mat-icon>person</mat-icon>
+          {{ contadorSinCuenta() }} sin cuenta
+        </span>
+        <span class="resumen-pill" [class.resumen-ok]="true">
+          <mat-icon>verified_user</mat-icon>
+          {{ contadorConCuenta() }} con cuenta
+        </span>
+      </div>
     }
   </div>
 
@@ -20,7 +27,7 @@
     <mat-form-field appearance="outline" class="busqueda-field">
       <mat-icon matPrefix>search</mat-icon>
       <input matInput
-             placeholder="Buscar por nombre, CI o email..."
+             placeholder="Buscar por nombre, CI o correo..."
              [ngModel]="termino()"
              (ngModelChange)="onBuscar($event)" />
       @if (termino()) {
@@ -34,10 +41,54 @@
     }
   </div>
 
+  <div class="filtros-row">
+    <span class="filter-group-label"><mat-icon>account_circle</mat-icon> Cuenta</span>
+    <div class="stat-chip chip-cuenta-todo" [class.active]="filtroCuenta() === 'todos'" (click)="setFiltroCuenta('todos')">
+      <span>Todo</span>
+    </div>
+    <div class="stat-chip chip-cuenta-con" [class.active]="filtroCuenta() === 'con'" (click)="setFiltroCuenta('con')">
+      <span>{{ contadorConCuenta() }} Con cuenta</span>
+    </div>
+    <div class="stat-chip chip-cuenta-sin" [class.active]="filtroCuenta() === 'sin'" (click)="setFiltroCuenta('sin')">
+      <span>{{ contadorSinCuenta() }} Sin cuenta</span>
+    </div>
+    <span class="filter-group-sep"></span>
+    <span class="filter-group-label"><mat-icon>toggle_on</mat-icon> Estado</span>
+    <div class="stat-chip chip-estado-todo" [class.active]="filtroEstado() === 'todos'" (click)="setFiltroEstado('todos')">
+      <span>Todo</span>
+    </div>
+    <div class="stat-chip chip-estado-activos" [class.active]="filtroEstado() === 'activos'" (click)="setFiltroEstado('activos')">
+      <span>{{ contadorActivos() }} Activos</span>
+    </div>
+    <div class="stat-chip chip-estado-inactivos" [class.active]="filtroEstado() === 'inactivos'" (click)="setFiltroEstado('inactivos')">
+      <span>{{ contadorInactivos() }} Inactivos</span>
+    </div>
+    <span class="filter-group-sep"></span>
+    <span class="filter-group-label"><mat-icon>groups</mat-icon> Tipo</span>
+    <div class="stat-chip chip-alumnos" [class.active]="filtroTipo() === 'todos'" (click)="setFiltroTipo('todos')">
+      <span>Todo</span>
+    </div>
+    <div class="stat-chip chip-alumnos" [class.active]="filtroTipo() === 'alumno'" (click)="setFiltroTipo('alumno')">
+      <span>Alumnos</span>
+    </div>
+    <div class="stat-chip chip-docentes" [class.active]="filtroTipo() === 'docente'" (click)="setFiltroTipo('docente')">
+      <span>Docentes</span>
+    </div>
+    <div class="stat-chip chip-admins" [class.active]="filtroTipo() === 'administrativo'" (click)="setFiltroTipo('administrativo')">
+      <span>Administrativos</span>
+    </div>
+    @if (tieneFiltros()) {
+      <button class="clear-filter" (click)="limpiarFiltros()">
+        <mat-icon>close</mat-icon>
+        Limpiar
+      </button>
+    }
+  </div>
+
   @if (isLoading()) {
     <div class="loading-container">
       <mat-spinner diameter="36"></mat-spinner>
-      <span>Cargando usuarios...</span>
+      <span>Cargando personas...</span>
     </div>
   } @else if (error()) {
     <div class="error-container">
@@ -46,19 +97,19 @@
       <button mat-stroked-button (click)="cargarDatos()">Reintentar</button>
     </div>
   } @else {
-    @if (usuarios().length === 0) {
+    @if (personas().length === 0) {
       <div class="empty-state">
         <mat-icon>group</mat-icon>
-        <h4>{{ termino() ? 'Sin resultados' : 'No hay usuarios registrados' }}</h4>
-        <p>{{ termino() ? `No se encontró nadie para «${termino()}»` : 'Creá el primer usuario del sistema' }}</p>
+        <h4>{{ termino() ? 'Sin resultados' : 'No hay personas' }}</h4>
+        <p>{{ termino() ? `No se encontró nadie para «${termino()}»` : 'Las personas se registran desde su módulo y el acceso se asigna aquí' }}</p>
       </div>
     } @else {
       <div class="usuarios-fichas">
-        @for (u of usuarios(); track u.id_usuario) {
+        @for (p of personas(); track p.tipo + '-' + p.id_persona) {
           <div class="usuario-ficha">
-            <div class="avatar" [class]="perfilClase(u)">
-              @if (u.perfiles[0]?.nombre) {
-                <span>{{ iniciales(u) }}</span>
+            <div class="avatar" [class]="perfilClase(p)">
+              @if (nombrePersona(p)) {
+                <span>{{ iniciales(p) }}</span>
               } @else {
                 <mat-icon>person_outline</mat-icon>
               }
@@ -66,43 +117,60 @@
 
             <div class="ficha-info">
               <div class="ficha-nombre-row">
-                <span class="usuario-nombre" [matTooltip]="u.perfiles[0]?.nombre" matTooltipPosition="above">
-                  {{ nombrePrincipal(u) || 'Sin perfil' }}
+                <span class="usuario-nombre" [matTooltip]="nombrePersona(p)" matTooltipPosition="above">
+                  {{ nombrePersona(p) || 'Sin nombre' }}
                 </span>
-                <span class="estado-pill" [class.activo]="u.activo">
-                  <span class="dot"></span>{{ u.activo ? 'Activo' : 'Inactivo' }}
-                </span>
+                @if (p.id_usuario) {
+                  <span class="estado-pill" [class.activo]="p.activo">
+                    <span class="dot"></span>{{ p.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                } @else {
+                  <span class="estado-pill sin-cuenta">
+                    <span class="dot"></span>Sin cuenta
+                  </span>
+                }
               </div>
-              <span class="usuario-email">{{ u.email }}</span>
+              <div class="ficha-subline">
+                <span class="usuario-email">{{ p.id_usuario ? (p.email_login || p.correo || '—') : (p.correo || 'Sin correo') }}</span>
+                @if (p.ci) {
+                  <span class="ficha-ci"><mat-icon>badge</mat-icon>C.I. {{ p.ci }}</span>
+                }
+              </div>
               <div class="usuario-tags">
-                <span class="perfil-chip" [class]="perfilClase(u)">{{ perfilLabel(u) }}</span>
-                @for (rol of u.roles; track rol) {
+                <span class="perfil-chip" [class]="perfilClase(p)">{{ perfilLabel(p) }}</span>
+                <span class="id-chip"
+                      [matTooltip]="'Código interno del registro de ' + (perfilLabel(p) | lowercase)"
+                      matTooltipPosition="above">ID {{ p.id_persona }}</span>
+                @if (detalleExtra(p)) {
+                  <span class="extra-chip">{{ detalleExtra(p) }}</span>
+                }
+                @for (rol of p.roles; track rol) {
                   <span class="rol-pill" [class]="rolClase(rol)">{{ rolLabel(rol) }}</span>
                 }
               </div>
             </div>
 
-            <div class="ficha-detalle">
-              <span class="alta">
-                <mat-icon>schedule</mat-icon>
-                Alta {{ fechaAlta(u.created_at) }}
-              </span>
-              <span class="ficha-id">ID {{ u.id_usuario }}</span>
-            </div>
-
             <div class="acciones">
-              @if (canGestionar()) {
-              <button mat-icon-button matTooltip="Editar" (click)="editarUsuario(u)">
-                <mat-icon>edit</mat-icon>
-              </button>
-              <button mat-icon-button matTooltip="Cambiar roles" (click)="cambiarRoles(u)">
-                <mat-icon>shield</mat-icon>
-              </button>
-              <button mat-icon-button
-                      [matTooltip]="u.activo ? 'Desactivar' : 'Activar'"
-                      (click)="toggleActivo(u)">
-                <mat-icon>{{ u.activo ? 'block' : 'check_circle' }}</mat-icon>
-              </button>
+              @if (p.id_usuario) {
+                @if (canGestionar()) {
+                  <button mat-icon-button matTooltip="Editar datos" (click)="editarUsuario(p)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button matTooltip="Cambiar roles" (click)="cambiarRoles(p)">
+                    <mat-icon>shield</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          [matTooltip]="p.activo ? 'Desactivar' : 'Activar'"
+                          (click)="toggleActivo(p)">
+                    <mat-icon>{{ p.activo ? 'block' : 'check_circle' }}</mat-icon>
+                  </button>
+                }
+              } @else {
+                @if (canGestionar()) {
+                  <button mat-stroked-button color="primary" class="btn-asignar" (click)="asignarCredenciales(p)">
+                    <mat-icon>person_add</mat-icon> Asignar usuario
+                  </button>
+                }
               }
             </div>
           </div>

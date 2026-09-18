@@ -98,12 +98,6 @@ export const routes: Routes = [
       import('../../features/alumno/pages/situacion-academica/situacion-admin-page').then(m => m.SituacionAdminPageComponent),
     canActivate: [permisoGuard('alumnos.ver')],
   },
-  {
-    path: 'usuarios/nuevo',
-    loadComponent: () =>
-      import('../../features/usuarios/pages/usuario-form/usuario-form').then(m => m.UsuarioFormComponent),
-    canActivate: [permisoGuard('usuarios.gestionar')],
-  },
   ...buildNavRoutes(),
   { path: '**', redirectTo: '' },
 ];

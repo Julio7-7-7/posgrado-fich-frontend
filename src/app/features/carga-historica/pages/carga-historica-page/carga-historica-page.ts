@@ -29,8 +29,8 @@ import { NotaService } from '../../../notas/services/nota.service';
 import { AlumnoNotas } from '../../../notas/models/nota.model';
 import { ContratacionService } from '../../../contratacion/services/contratacion.service';
 import { CargaHistoricaService } from '../../services/carga-historica.service';
-import { PersonaService } from '../../../persona/services/persona.service';
-import { Persona, AlumnoInfo } from '../../../persona/models/persona.model';
+import { AlumnoService } from '../../../alumno/services/alumno.service';
+import { Alumno } from '../../../alumno/models/alumno.model';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
 import { aFechaString, aDate } from '../../../../core/utils/date-utils';
 
@@ -68,7 +68,7 @@ export class CargaHistoricaPageComponent implements OnInit {
   private notaService = inject(NotaService);
   private contratacionService = inject(ContratacionService);
   private cargaService = inject(CargaHistoricaService);
-  private personaService = inject(PersonaService);
+  private alumnoService = inject(AlumnoService);
 
   nombreCompleto = nombreCompleto;
   inicialesNombre = inicialesNombre;
@@ -90,9 +90,9 @@ export class CargaHistoricaPageComponent implements OnInit {
   creandoAlumno = signal(false);
 
   busquedaAlumno = signal('');
-  resultadosAlumnos = signal<Persona[]>([]);
+  resultadosAlumnos = signal<Alumno[]>([]);
   buscandoAlumnos = signal(false);
-  alumnoVinculado = signal<AlumnoInfo | null>(null);
+  alumnoVinculado = signal<Alumno | null>(null);
   private busquedaAlumno$ = new Subject<string>();
 
   docenteSeleccion = signal<Record<number, number | null>>({});
@@ -203,11 +203,11 @@ export class CargaHistoricaPageComponent implements OnInit {
         return;
       }
       this.buscandoAlumnos.set(true);
-      this.personaService.getAll(q, 'alumno', 1, 50).pipe(
+      this.alumnoService.getAll(q).pipe(
         takeUntilDestroyed(this.destroyRef),
       ).subscribe({
         next: (res) => {
-          this.resultadosAlumnos.set(res.items);
+          this.resultadosAlumnos.set(res);
           this.buscandoAlumnos.set(false);
         },
         error: () => {
@@ -223,27 +223,25 @@ export class CargaHistoricaPageComponent implements OnInit {
     this.busquedaAlumno$.next(valor);
   }
 
-  alumnoYaCargado(p: Persona): boolean {
-    const idAl = p.alumno?.id_alumno;
+  alumnoYaCargado(p: Alumno): boolean {
+    const idAl = p.id_alumno;
     if (idAl == null) return false;
     return this.alumnos().some(a => a.alumno?.id_alumno === idAl);
   }
 
-  vincularAlumnoExistente(p: Persona): void {
-    const a = p.alumno;
-    if (!a) return;
+  vincularAlumnoExistente(p: Alumno): void {
     this.nuevoForm.patchValue({
-      ci: a.ci || '',
-      pasaporte: a.pasaporte || '',
-      nombre: a.nombre || '',
-      apellido: a.apellido || '',
-      correo: (a.correo || p.email || '').toLowerCase(),
-      celular: a.celular || '',
-      fecha_nacimiento: a.fecha_nacimiento ? (aDate(a.fecha_nacimiento) as unknown as string) : null,
-      genero: (a.genero as 'masculino' | 'femenino') || null,
-      numero_registro: a.numero_registro || '',
+      ci: p.ci || '',
+      pasaporte: p.pasaporte || '',
+      nombre: p.nombre || '',
+      apellido: p.apellido || '',
+      correo: (p.correo || '').toLowerCase(),
+      celular: p.celular || '',
+      fecha_nacimiento: p.fecha_nacimiento ? (aDate(p.fecha_nacimiento) as unknown as string) : null,
+      genero: (p.genero as 'masculino' | 'femenino') || null,
+      numero_registro: p.numero_registro || '',
     });
-    this.alumnoVinculado.set(a);
+    this.alumnoVinculado.set(p);
     this.nuevoVisible.set(true);
     this.busquedaAlumno.set('');
     this.resultadosAlumnos.set([]);

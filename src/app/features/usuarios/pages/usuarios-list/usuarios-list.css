@@ -75,11 +75,11 @@
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .busqueda-field {
-  width: min(480px, 100%);
+  width: min(720px, 100%);
 }
 
 .busqueda-field .mat-mdc-form-field-flex {
@@ -90,6 +90,133 @@
   font-size: 0.8rem;
   color: var(--fich-text-x-faint);
 }
+
+/* ===== Fila de filtros (estilo stats-row de inscripciones) ===== */
+.filtros-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.clear-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--fich-border);
+  background: white;
+  color: var(--fich-text-faint);
+  transition: all 0.2s;
+}
+.clear-filter:hover { background: var(--fich-border-light); color: var(--fich-text); }
+.clear-filter mat-icon { font-size: 14px; width: 14px; height: 14px; }
+
+/* ===== Resumen toolbar ===== */
+.toolbar-resumen {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resumen-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 650;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--fich-border-light);
+  color: var(--fich-text-faint);
+  white-space: nowrap;
+}
+
+.resumen-pill mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
+.resumen-pill.resumen-ok {
+  background: var(--fich-success-light);
+  color: var(--fich-success);
+}
+
+/* ===== Chips de filtro (estilo stat-chip de inscripciones) ===== */
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.filter-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fich-text-muted);
+}
+.filter-group-label mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+.filter-group-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--fich-border);
+  margin: 0 4px;
+}
+
+.stat-chip.chip-cuenta-todo { background: #f1f5f9; color: #475569; }
+.stat-chip.chip-cuenta-todo:hover,
+.stat-chip.chip-cuenta-todo.active { background: #e2e8f0; box-shadow: 0 0 0 2px #64748b; }
+
+.stat-chip.chip-cuenta-con { background: var(--fich-success-light); color: var(--fich-success); }
+.stat-chip.chip-cuenta-con:hover,
+.stat-chip.chip-cuenta-con.active { background: var(--fich-est-en-curso-border); box-shadow: 0 0 0 2px var(--fich-success); }
+
+.stat-chip.chip-cuenta-sin { background: var(--fich-warning-lighter, #fffbeb); color: #92400e; }
+.stat-chip.chip-cuenta-sin:hover,
+.stat-chip.chip-cuenta-sin.active { background: var(--fich-est-pendiente-border, #fef3c7); box-shadow: 0 0 0 2px var(--fich-warning); }
+
+.stat-chip.chip-alumnos { background: #ecfeff; color: #0e7490; }
+.stat-chip.chip-alumnos:hover,
+.stat-chip.chip-alumnos.active { background: #cffafe; box-shadow: 0 0 0 2px #0e7490; }
+
+.stat-chip.chip-docentes { background: #f0fdfa; color: #0f766e; }
+.stat-chip.chip-docentes:hover,
+.stat-chip.chip-docentes.active { background: #ccfbf1; box-shadow: 0 0 0 2px #0f766e; }
+
+.stat-chip.chip-admins { background: var(--fich-feature-usuarios-light, #f0f9ff); color: #075985; }
+.stat-chip.chip-admins:hover,
+.stat-chip.chip-admins.active { box-shadow: 0 0 0 2px #075985; }
+
+.stat-chip.chip-estado-todo { background: #f8fafc; color: #64748b; }
+.stat-chip.chip-estado-todo:hover,
+.stat-chip.chip-estado-todo.active { background: #e2e8f0; box-shadow: 0 0 0 2px #94a3b8; }
+
+.stat-chip.chip-estado-activos { background: #ecfdf5; color: #047857; }
+.stat-chip.chip-estado-activos:hover,
+.stat-chip.chip-estado-activos.active { background: #d1fae5; box-shadow: 0 0 0 2px #047857; }
+
+.stat-chip.chip-estado-inactivos { background: #f4f4f5; color: #3f3f46; }
+.stat-chip.chip-estado-inactivos:hover,
+.stat-chip.chip-estado-inactivos.active { background: #e4e4e7; box-shadow: 0 0 0 2px #52525b; }
 
 /* ===== Fichas horizontales ===== */
 .usuarios-fichas {
@@ -170,6 +297,33 @@
   text-overflow: ellipsis;
 }
 
+.ficha-subline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ficha-subline .usuario-email {
+  flex: 1;
+}
+
+.ficha-ci {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  color: var(--fich-text-x-faint);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ficha-ci mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
 .usuario-tags {
   display: flex;
   flex-wrap: wrap;
@@ -234,34 +388,34 @@
   background: var(--fich-success);
 }
 
-.ficha-detalle {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  padding: 0 6px;
-  flex-shrink: 0;
+.estado-pill.sin-cuenta {
+  background: var(--fich-border-light);
+  color: var(--fich-text-x-faint);
+  border: 1px dashed var(--fich-border);
 }
 
-.alta {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.72rem;
-  color: var(--fich-text-x-faint);
+.estado-pill.sin-cuenta .dot {
+  background: var(--fich-text-x-faint);
+}
+
+.extra-chip {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-muted);
   white-space: nowrap;
 }
 
-.alta mat-icon {
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
-}
-
-.ficha-id {
+.id-chip {
   font-size: 0.68rem;
   font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--fich-border-light);
   color: var(--fich-text-faint);
+  white-space: nowrap;
   letter-spacing: 0.02em;
 }
 
@@ -269,21 +423,41 @@
   display: flex;
   gap: 2px;
   flex-shrink: 0;
+  align-items: center;
+  border-left: 1px solid var(--fich-border-light);
+  padding-left: 14px;
+  min-height: 46px;
 }
 
-.acciones button {
+.btn-asignar {
+  border-radius: 10px;
+  font-size: 0.8rem;
+  padding: 0 16px;
+  height: 36px;
+  width: auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.btn-asignar mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+}
+
+.acciones > .mat-mdc-icon-button {
   width: 36px;
   height: 36px;
 }
 
-.acciones button mat-icon {
+.acciones > .mat-mdc-icon-button mat-icon {
   font-size: 19px;
   width: 19px;
   height: 19px;
 }
 
 @media (max-width: 768px) {
-  .ficha-detalle {
+  .ficha-ci {
     display: none;
   }
 }

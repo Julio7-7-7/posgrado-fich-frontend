@@ -221,22 +221,20 @@
             <div class="buscador-hint"><mat-spinner diameter="16"></mat-spinner> Buscando…</div>
           } @else if (resultadosAlumnos().length > 0) {
             <div class="resultados-alumnos">
-              @for (p of resultadosAlumnos(); track p.id_usuario) {
-                @if (p.alumno; as al) {
-                  <div class="resultado-alumno">
-                    <span class="resultado-avatar">{{ inicialesNombre(al) }}</span>
-                    <div class="resultado-info">
-                      <strong>{{ nombreCompleto(al) }}</strong>
-                      <span>CI {{ al.ci ?? '—' }} · {{ al.correo || p.email }}</span>
-                    </div>
-                    <button mat-stroked-button color="primary" class="mini"
-                            [disabled]="alumnoYaCargado(p)"
-                            (click)="vincularAlumnoExistente(p)">
-                      <mat-icon>link</mat-icon>
-                      {{ alumnoYaCargado(p) ? 'Ya cargado' : 'Vincular' }}
-                    </button>
+              @for (p of resultadosAlumnos(); track p.id_alumno) {
+                <div class="resultado-alumno">
+                  <span class="resultado-avatar">{{ inicialesNombre(p) }}</span>
+                  <div class="resultado-info">
+                    <strong>{{ nombreCompleto(p) }}</strong>
+                    <span>CI {{ p.ci ?? '—' }} · {{ p.correo }}</span>
                   </div>
-                }
+                  <button mat-stroked-button color="primary" class="mini"
+                          [disabled]="alumnoYaCargado(p)"
+                          (click)="vincularAlumnoExistente(p)">
+                    <mat-icon>link</mat-icon>
+                    {{ alumnoYaCargado(p) ? 'Ya cargado' : 'Vincular' }}
+                  </button>
+                </div>
               }
             </div>
           } @else if (busquedaAlumno().trim().length >= 3) {
