@@ -15,6 +15,7 @@ export interface InscripcionHistoricoRequest {
   id_programa_version_edicion: number;
   id_modalidad_academica: number;
   id_carrera?: number | null;
+  numero_titulo_provision?: string | null;
   fecha_inscripcion: string | null;
   alumno: InscripcionHistoricoAlumno;
 }

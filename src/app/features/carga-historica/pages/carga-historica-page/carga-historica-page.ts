@@ -26,8 +26,9 @@ import { ModalidadAcademicaResponse } from '../../../modalidad/models/modalidad.
 import { CarreraService } from '../../../carreras/services/carrera.service';
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { NotaService } from '../../../notas/services/nota.service';
-import { AlumnoNotas } from '../../../notas/models/nota.model';
+import { AlumnoNotas, NotaResponse } from '../../../notas/models/nota.model';
 import { ContratacionService } from '../../../contratacion/services/contratacion.service';
+import { ContratacionDocente } from '../../../contratacion/models/contratacion.model';
 import { CargaHistoricaService } from '../../services/carga-historica.service';
 import { AlumnoService } from '../../../alumno/services/alumno.service';
 import { Alumno } from '../../../alumno/models/alumno.model';
@@ -112,6 +113,7 @@ export class CargaHistoricaPageComponent implements OnInit {
     fecha_nacimiento: [null as string | null],
     genero: [null as 'masculino' | 'femenino' | null],
     numero_registro: [''],
+    numero_titulo_provision: [''],
     id_modalidad_academica: [null as number | null, Validators.required],
     id_carrera: [null as number | null],
     fecha_inscripcion: [null as string | Date | null],
@@ -122,6 +124,13 @@ export class CargaHistoricaPageComponent implements OnInit {
     if (modId == null) return false;
     const m = this.modalidades().find(x => x.id_modalidad_academica === modId);
     return m?.nombre_modalidad.trim().toLowerCase() === 'educación continua';
+  }
+
+  esProfesionales(): boolean {
+    const modId = this.nuevoForm.value.id_modalidad_academica;
+    if (modId == null) return false;
+    const m = this.modalidades().find(x => x.id_modalidad_academica === modId);
+    return m?.nombre_modalidad.trim().toLowerCase() === 'profesionales';
   }
 
   formAlumnoValido(): boolean {
@@ -306,20 +315,16 @@ export class CargaHistoricaPageComponent implements OnInit {
     return !!dpm.contratacion && dpm.contratacion.estado !== 'truncado';
   }
 
-  private recargarModulos(idDpm: number, okMsg: string): void {
-    this.detalleService.getAll(this.idEdicion)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: mods => {
-          this.modulos.set(mods);
-          this.guardandoDocente.set(null);
-          this.snackbar.open(okMsg, 'OK', { duration: 3000 });
-        },
-        error: () => {
-          this.guardandoDocente.set(null);
-          this.snackbar.open('Operación realizada, pero no se pudo refrescar la lista', 'Cerrar', { duration: 5000 });
-        },
-      });
+  private aplicarContratacionLocal(idDpm: number, contratacion: ContratacionDocente): void {
+    this.modulos.update(mods => mods.map(m =>
+      m.id_detalle_programa_modulo === idDpm
+        ? {
+            ...m,
+            contratacion,
+            docente: { id_docente: contratacion.docente.id_docente, nombre: contratacion.docente.nombre, apellido: contratacion.docente.apellido },
+          }
+        : m
+    ));
   }
 
   cambiarDocente(dpm: DetalleProgramaModulo): void {
@@ -329,7 +334,7 @@ export class CargaHistoricaPageComponent implements OnInit {
     this.contratacionService.truncar(c.id_contratacion)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (contratacion) => {
           this.docenteSeleccion.update(s => {
             const n = { ...s };
             delete n[dpm.id_detalle_programa_modulo];
@@ -340,7 +345,9 @@ export class CargaHistoricaPageComponent implements OnInit {
             delete n[dpm.id_detalle_programa_modulo];
             return n;
           });
-          this.recargarModulos(dpm.id_detalle_programa_modulo, 'Contratación anulada: asigná el docente correcto');
+          this.aplicarContratacionLocal(dpm.id_detalle_programa_modulo, contratacion);
+          this.guardandoDocente.set(null);
+          this.snackbar.open('Contratación anulada: asigná el docente correcto', 'OK', { duration: 3000 });
         },
         error: (err) => {
           this.guardandoDocente.set(null);
@@ -371,24 +378,34 @@ export class CargaHistoricaPageComponent implements OnInit {
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (contratacion) => {
+          this.aplicarContratacionLocal(dpm.id_detalle_programa_modulo, contratacion);
+          this.guardandoDocente.set(null);
+          this.snackbar.open(`Docente asignado al módulo ${dpm.orden}`, 'OK', { duration: 3000 });
+        },
+        error: (err) => {
+          // Antes de asumir que falló: puede que el POST sí haya comitiado en el
+          // backend y la respuesta se haya perdido en el camino (corte de red,
+          // reinicio del server). Se revisa en silencio si el módulo ya quedó
+          // asignado antes de mostrar el error.
           this.detalleService.getAll(this.idEdicion)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
               next: mods => {
                 this.modulos.set(mods);
                 this.guardandoDocente.set(null);
-                this.snackbar.open(`Docente asignado al módulo ${dpm.orden}`, 'OK', { duration: 3000 });
+                const actualizado = mods.find(m => m.id_detalle_programa_modulo === dpm.id_detalle_programa_modulo);
+                if (actualizado && this.contratacionActiva(actualizado)) {
+                  this.snackbar.open(`Docente asignado al módulo ${dpm.orden}`, 'OK', { duration: 3000 });
+                } else {
+                  this.snackbar.open(err.error?.detail || 'Error al asignar docente', 'Cerrar', { duration: 6000 });
+                }
               },
               error: () => {
                 this.guardandoDocente.set(null);
-                this.snackbar.open('Docente asignado, pero no se pudo refrescar la lista', 'Cerrar', { duration: 5000 });
+                this.snackbar.open(err.error?.detail || 'Error al asignar docente', 'Cerrar', { duration: 6000 });
               },
             });
-        },
-        error: (err) => {
-          this.guardandoDocente.set(null);
-          this.snackbar.open(err.error?.detail || 'Error al asignar docente', 'Cerrar', { duration: 6000 });
         },
       });
   }
@@ -431,16 +448,27 @@ export class CargaHistoricaPageComponent implements OnInit {
           fecha: this.fechaNota(),
         });
     peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (nota) => {
         this.guardandoNota.set(null);
         this.snackbar.open(`Nota guardada en módulo ${dpm.orden}`, 'OK', { duration: 2500 });
-        this.cargarAlumnos();
+        this.aplicarNotaLocal(a.id_detalle_programa_alumno, nota);
       },
       error: (err) => {
         this.guardandoNota.set(null);
         this.snackbar.open(err.error?.detail || 'Error al guardar la nota', 'Cerrar', { duration: 6000 });
       },
     });
+  }
+
+  private aplicarNotaLocal(idDpa: number, nota: NotaResponse): void {
+    this.alumnos.update(als => als.map(a => {
+      if (a.id_detalle_programa_alumno !== idDpa) return a;
+      const yaExiste = a.notas.some(n => n.id_detalle_programa_modulo === nota.id_detalle_programa_modulo);
+      const notas = yaExiste
+        ? a.notas.map(n => n.id_detalle_programa_modulo === nota.id_detalle_programa_modulo ? nota : n)
+        : [...a.notas, nota];
+      return { ...a, notas };
+    }));
   }
 
   setPagoMonto(clave: string | number, v: number | null): void {
@@ -571,6 +599,7 @@ export class CargaHistoricaPageComponent implements OnInit {
       id_programa_version_edicion: this.idEdicion,
       id_modalidad_academica: v.id_modalidad_academica!,
       id_carrera: this.esEducacionContinua() ? v.id_carrera ?? null : null,
+      numero_titulo_provision: this.esProfesionales() ? v.numero_titulo_provision?.trim() || null : null,
       fecha_inscripcion: this.fechaAIso(v.fecha_inscripcion),
       alumno: {
         ci: v.ci?.trim() || null,
