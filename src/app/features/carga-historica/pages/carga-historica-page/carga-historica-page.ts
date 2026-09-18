@@ -498,6 +498,17 @@ export class CargaHistoricaPageComponent implements OnInit {
     return Math.round((precio / n) * 100) / 100;
   }
 
+  /** Mismo fallback que se muestra en el input de monto (matrícula o cuota
+   * sugerida del módulo). El signal pagoMonto() solo se llena cuando el
+   * usuario efectivamente edita el campo — si acepta sin tocarlo, sin este
+   * fallback se leería null aunque en pantalla ya se vea un monto. */
+  private montoSugerido(clave: string): number | null {
+    if (clave === 'matricula') return this.edicion()?.matricula ?? null;
+    const idDpm = Number(clave);
+    const dpm = this.modulos().find(m => m.id_detalle_programa_modulo === idDpm);
+    return dpm ? this.cuotaSugerida(dpm) : null;
+  }
+
   pagoCuotasModulo(a: AlumnoNotas): boolean {
     const pm = a.pagos_modulos;
     if (!pm) return true;
@@ -518,7 +529,7 @@ export class CargaHistoricaPageComponent implements OnInit {
   }
 
   registrarPago(a: AlumnoNotas, clave: string): void {
-    const monto = this.pagoMonto()[clave];
+    const monto = this.pagoMonto()[clave] ?? this.montoSugerido(clave);
     const fecha = this.pagoFecha()[clave];
     if (monto == null || monto <= 0) {
       this.snackbar.open('Ingresá un monto mayor a 0', 'OK', { duration: 3000 });
