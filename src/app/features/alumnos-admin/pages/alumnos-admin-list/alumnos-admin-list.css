@@ -300,7 +300,14 @@
 .cell-muted { color: var(--fich-text-faint); }
 
 /* Situación action */
-.col-accion { text-align: right; width: 130px; }
+.col-accion { text-align: right; width: 168px; }
+
+.acciones-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
 
 .situacion-btn {
   font-size: 0.78rem;

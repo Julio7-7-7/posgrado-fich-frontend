@@ -144,8 +144,8 @@ export const NAV_MODULES: NavModuleGroup[] = [
         icon: 'people',
         feature: 'alumno',
         permiso: 'alumnos.ver',
-        kind: 'component',
-        load: () => import('../../features/alumnos-admin/pages/alumnos-admin-list/alumnos-admin-list').then(m => m.AlumnosAdminListComponent),
+        kind: 'children',
+        load: () => import('../../features/alumnos-admin/routes/alumnos-admin.routes').then(m => m.ALUMNOS_ADMIN_ROUTES),
       },
       {
         path: '/inscripciones',
