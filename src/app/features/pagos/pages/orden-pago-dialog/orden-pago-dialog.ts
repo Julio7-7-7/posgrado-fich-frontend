@@ -68,6 +68,7 @@ export class OrdenPagoDialog {
   huboCambios = signal(false);
 
   puedeAnular = computed(() => this.auth.hasPermiso('pagos.anular'));
+  puedeRegistrar = computed(() => this.auth.hasPermiso('pagos.registrar'));
   esEmitir = computed(() => !this.orden());
   esEmitida = computed(() => this.orden()?.estado === 'emitida');
   esCerrada = computed(() => this.orden()?.estado === 'pagada' || this.orden()?.estado === 'anulada');

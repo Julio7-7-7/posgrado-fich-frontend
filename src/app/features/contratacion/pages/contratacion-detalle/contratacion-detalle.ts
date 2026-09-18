@@ -24,6 +24,7 @@ import { ControlDocContratacion, EtapaContratacion } from '../../models/etapa.mo
 import { EtapaService } from '../../services/etapa.service';
 import { DetalleProgramaModulo } from '../../../detalle-programa-modulo/models/detalle.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-contratacion-detalle',
@@ -48,8 +49,11 @@ export class ContratacionDetalleComponent implements OnInit {
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
   private navBack = inject(NavigationBackService);
+  private auth = inject(AuthService);
 
   nombreCompleto = nombreCompleto;
+
+  canEditar = computed(() => this.auth.hasPermiso('contrataciones.editar'));
 
   contratacion = signal<ContratacionDocente | null>(null);
   documentos = signal<ControlDocContratacion[]>([]);

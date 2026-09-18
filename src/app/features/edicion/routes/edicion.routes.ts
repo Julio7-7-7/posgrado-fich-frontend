@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { RedirectExplorerComponent } from '../../../shared/components/redirect-explorer/redirect-explorer';
 import { CARGA_HISTORICA_ROUTES } from '../../carga-historica/routes/carga-historica.routes';
+import { permisoGuard } from '../../../core/guards/auth.guard';
 
 export const EDICION_ROUTES: Routes = [
   {
@@ -11,11 +12,13 @@ export const EDICION_ROUTES: Routes = [
     path: 'nuevo',
     loadComponent: () =>
       import('../pages/edicion-form/edicion-form').then(m => m.EdicionFormComponent),
+    canActivate: [permisoGuard('ediciones.crear')],
   },
   {
     path: 'editar/:edicionId',
     loadComponent: () =>
       import('../pages/edicion-form/edicion-form').then(m => m.EdicionFormComponent),
+    canActivate: [permisoGuard('ediciones.editar')],
   },
   {
     path: ':edicionId/modulos',

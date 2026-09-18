@@ -30,23 +30,25 @@
         </div>
 
         <!-- Nueva etapa -->
-        <div class="nueva-etapa-row">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="nueva-etapa-field">
-            <mat-label>Nueva etapa</mat-label>
-            <input matInput
-                   [ngModel]="nuevaEtapaNombre()"
-                   (ngModelChange)="nuevaEtapaNombre.set($event)"
-                   (keydown.enter)="agregarEtapa()"
-                   placeholder="Ej: Verificación de Documentos">
-          </mat-form-field>
-          <button mat-fab color="primary"
-                  [disabled]="!nuevaEtapaNombre().trim() || guardando()"
-                  (click)="agregarEtapa()"
-                  class="fab-add"
-                  matTooltip="Agregar etapa">
-            <mat-icon>add</mat-icon>
-          </button>
-        </div>
+        @if (puedeCrear()) {
+          <div class="nueva-etapa-row">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="nueva-etapa-field">
+              <mat-label>Nueva etapa</mat-label>
+              <input matInput
+                     [ngModel]="nuevaEtapaNombre()"
+                     (ngModelChange)="nuevaEtapaNombre.set($event)"
+                     (keydown.enter)="agregarEtapa()"
+                     placeholder="Ej: Verificación de Documentos">
+            </mat-form-field>
+            <button mat-fab color="primary"
+                    [disabled]="!nuevaEtapaNombre().trim() || guardando()"
+                    (click)="agregarEtapa()"
+                    class="fab-add"
+                    matTooltip="Agregar etapa">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+        }
 
         <!-- Lista de etapas -->
         <div class="etapas-list">
@@ -75,9 +77,11 @@
                     <button mat-icon-button matTooltip="Editar" (click)="iniciarEdicion(etapa, $event)">
                       <mat-icon>edit</mat-icon>
                     </button>
-                    <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="eliminarEtapa(etapa, $event)">
-                      <mat-icon>delete_outline</mat-icon>
-                    </button>
+                    @if (puedeEliminar()) {
+                      <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="eliminarEtapa(etapa, $event)">
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
+                    }
                   </div>
                 </div>
               } @else {

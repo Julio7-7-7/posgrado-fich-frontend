@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { permisoGuard } from '../../../core/guards/auth.guard';
 
 export const DOCUMENTACION_ROUTES: Routes = [
   {
@@ -10,6 +11,7 @@ export const DOCUMENTACION_ROUTES: Routes = [
     path: ':idEdicion/aprobar',
     loadComponent: () =>
       import('../pages/doc-aprobacion/doc-aprobacion').then(m => m.DocAprobacionComponent),
+    canActivate: [permisoGuard('documentos.aprobar')],
   },
   {
     path: ':idEdicion',

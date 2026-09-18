@@ -163,13 +163,15 @@
                 </td>
                 <td class="col-acciones">
                   <span class="acciones-wrap">
-                    <button mat-icon-button class="register-btn"
-                            [class.cobrar]="a.orden_activa"
-                            [matTooltip]="a.orden_activa ? 'Registrar pago de la orden ' + a.orden_activa.numero : 'Emitir orden de pago'"
-                            [matTooltipPosition]="'above'"
-                            (click)="abrirOrden(a, $event)">
-                      <mat-icon>{{ a.orden_activa ? 'monetization_on' : 'add' }}</mat-icon>
-                    </button>
+                    @if (puedeRegistrar()) {
+                      <button mat-icon-button class="register-btn"
+                              [class.cobrar]="a.orden_activa"
+                              [matTooltip]="a.orden_activa ? 'Registrar pago de la orden ' + a.orden_activa.numero : 'Emitir orden de pago'"
+                              [matTooltipPosition]="'above'"
+                              (click)="abrirOrden(a, $event)">
+                        <mat-icon>{{ a.orden_activa ? 'monetization_on' : 'add' }}</mat-icon>
+                      </button>
+                    }
                     <button mat-icon-button class="boletas-btn" matTooltip="Ver boletas y anular"
                             (click)="verBoletas(a, $event)">
                       <mat-icon>receipt_long</mat-icon>
