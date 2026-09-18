@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { Docente, DocenteCreate } from '../models/docente.model';
+import { Docente, DocenteBuscarResponse, DocenteCreate } from '../models/docente.model';
 import { DetalleProgramaModulo } from '../../detalle-programa-modulo/models/detalle.model';
 
 @Injectable({ providedIn: 'root' })
@@ -15,6 +15,11 @@ export class DocenteService extends ApiService {
       params = params.set('estado', estado);
     }
     return this.http.get<Docente[]>(`${this.baseUrl}/${this.endpoint}/`, { params });
+  }
+
+  buscar(q: string): Observable<DocenteBuscarResponse[]> {
+    const params = new HttpParams().set('q', q);
+    return this.http.get<DocenteBuscarResponse[]>(`${this.baseUrl}/${this.endpoint}/buscar`, { params });
   }
 
   getById(id: number): Observable<Docente> {

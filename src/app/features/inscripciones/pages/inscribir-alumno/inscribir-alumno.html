@@ -108,23 +108,23 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @for (item of alumnosPaginados(); track item.persona.id_usuario) {
+                    @for (item of alumnosPaginados(); track item.alumno.id_alumno) {
                       <tr class="alumno-row" [class.ya-inscrito]="item.inscrito"
                           [class.alumno-disponible]="!item.inscrito"
-                          (click)="!item.inscrito && seleccionarAlumno(item.persona)">
+                          (click)="!item.inscrito && seleccionarAlumno(item.alumno)">
                         <td class="td-alumno">
                           <div class="alumno-cell">
-                            <span class="alumno-avatar" [class.avatar-inscrito]="item.inscrito">{{ (item.persona.alumno?.nombre || '?')[0] }}{{ (item.persona.alumno?.apellido || '?')[0] }}</span>
+                            <span class="alumno-avatar" [class.avatar-inscrito]="item.inscrito">{{ (item.alumno.nombre || '?')[0] }}{{ (item.alumno.apellido || '?')[0] }}</span>
                             <div class="alumno-name-group">
-                              <span class="alumno-nombre">{{ nombreCompleto(item.persona.alumno) }}</span>
+                              <span class="alumno-nombre">{{ nombreCompleto(item.alumno) }}</span>
                               @if (item.inscrito) {
                                 <span class="inscrito-badge">Ya inscrito</span>
                               }
                             </div>
                           </div>
                         </td>
-                        <td class="td-ci">{{ item.persona.alumno?.ci || '—' }}</td>
-                        <td class="td-email">{{ item.persona.email }}</td>
+                        <td class="td-ci">{{ item.alumno.ci || '—' }}</td>
+                        <td class="td-email">{{ item.alumno.correo }}</td>
                         <td class="td-accion">
                           @if (item.inscrito) {
                             <mat-icon class="inscrito-icon">check_circle</mat-icon>
@@ -194,26 +194,71 @@
                 Volver a la lista
               </button>
             </div>
-            <p class="step-hint">Se creará una cuenta de usuario con acceso al portal del estudiante</p>
+            <p class="step-hint">El alumno se registra en el sistema; las credenciales de acceso se asignan desde la gestión de usuarios</p>
+
+            @if (personaVinculada(); as p) {
+              <div class="vinculo-persona-banner">
+                <mat-icon>link</mat-icon>
+                <p><strong>{{ p.nombre }} {{ p.apellido }}</strong> ya existe en el sistema — datos autocompletados y bloqueados.</p>
+                <button mat-stroked-button type="button" (click)="quitarVinculoPersona()">
+                  <mat-icon>close</mat-icon> No es esta persona
+                </button>
+              </div>
+            } @else {
+              <div class="buscar-persona-card">
+                <div class="buscar-persona-head">
+                  <mat-icon>search</mat-icon>
+                  <div>
+                    <strong>¿Ya existe en el sistema?</strong>
+                    <p>Buscá por CI, correo o nombre — si ya es docente o administrativo, se autocompletan sus datos.</p>
+                  </div>
+                </div>
+                <mat-form-field appearance="outline" class="buscar-persona-field">
+                  <mat-label>CI, correo o nombre</mat-label>
+                  <input matInput [ngModel]="terminoPersona()" (ngModelChange)="onBuscarPersona($event)" [ngModelOptions]="{standalone: true}">
+                  <mat-icon matPrefix>search</mat-icon>
+                </mat-form-field>
+                @if (buscandoPersona()) {
+                  <div class="buscar-persona-empty"><mat-spinner diameter="20"></mat-spinner></div>
+                } @else if (terminoPersona().trim().length >= 3) {
+                  @if (resultadosPersona().length) {
+                    <div class="buscar-persona-lista">
+                      @for (r of resultadosPersona(); track r.email) {
+                        <button type="button" class="buscar-persona-row" (click)="seleccionarPersonaExistente(r)">
+                          <div class="buscar-persona-avatar">{{ (r.nombre?.[0] || '') }}{{ (r.apellido?.[0] || '') }}</div>
+                          <div class="buscar-persona-info">
+                            <strong>{{ r.nombre }} {{ r.apellido }}</strong>
+                            <span>CI {{ r.ci }} · {{ r.email }}</span>
+                          </div>
+                        </button>
+                      }
+                    </div>
+                  } @else {
+                    <div class="buscar-persona-empty">No se encontró ninguna persona — completá los datos manualmente abajo.</div>
+                  }
+                }
+              </div>
+            }
+
             <div class="form-grid">
               <mat-form-field appearance="outline">
                 <mat-label>Nombre</mat-label>
-                <input matInput [value]="formAlumno().nombre"
+                <input matInput [value]="formAlumno().nombre" [readonly]="!!personaVinculada()"
                        (input)="formAlumno.update(f => ({...f, nombre: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Apellido</mat-label>
-                <input matInput [value]="formAlumno().apellido"
+                <input matInput [value]="formAlumno().apellido" [readonly]="!!personaVinculada()"
                        (input)="formAlumno.update(f => ({...f, apellido: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>CI</mat-label>
-                <input matInput [value]="formAlumno().ci"
+                <input matInput [value]="formAlumno().ci" [readonly]="!!personaVinculada()"
                        (input)="formAlumno.update(f => ({...f, ci: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Expedido (CI)</mat-label>
-                <mat-select [value]="formAlumno().expedido"
+                <mat-select [value]="formAlumno().expedido" [disabled]="!!personaVinculada()"
                             (selectionChange)="formAlumno.update(f => ({...f, expedido: $event.value}))">
                   <mat-option value="">Ninguna</mat-option>
                   @for (ext of expedidos; track ext) {
@@ -223,23 +268,23 @@
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Pasaporte</mat-label>
-                <input matInput [value]="formAlumno().pasaporte"
+                <input matInput [value]="formAlumno().pasaporte" [readonly]="!!personaVinculada()"
                        placeholder="Opcional si tenés CI"
                        (input)="formAlumno.update(f => ({...f, pasaporte: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Email</mat-label>
-                <input matInput type="email" [value]="formAlumno().email"
+                <input matInput type="email" [value]="formAlumno().email" [readonly]="!!personaVinculada()"
                        (input)="formAlumno.update(f => ({...f, email: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Celular (opcional)</mat-label>
-                <input matInput [value]="formAlumno().celular"
+                <input matInput [value]="formAlumno().celular" [readonly]="!!personaVinculada()"
                        (input)="formAlumno.update(f => ({...f, celular: $any($event.target).value}))">
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Sexo</mat-label>
-                <mat-select [value]="formAlumno().genero"
+                <mat-select [value]="formAlumno().genero" [disabled]="!!personaVinculada()"
                             (selectionChange)="formAlumno.update(f => ({...f, genero: $event.value}))">
                   <mat-option value="masculino">Masculino</mat-option>
                   <mat-option value="femenino">Femenino</mat-option>
@@ -247,15 +292,15 @@
               </mat-form-field>
               <mat-form-field appearance="outline">
                 <mat-label>Fecha de nacimiento</mat-label>
-                <input matInput [matDatepicker]="pickerNac"
+                <input matInput [matDatepicker]="pickerNac" [readonly]="!!personaVinculada()"
                        [value]="formAlumno().fecha_nacimiento"
                        (dateChange)="formAlumno.update(f => ({...f, fecha_nacimiento: $event.value}))">
-                <mat-datepicker-toggle matSuffix [for]="pickerNac"></mat-datepicker-toggle>
+                <mat-datepicker-toggle matSuffix [for]="pickerNac" [disabled]="!!personaVinculada()"></mat-datepicker-toggle>
                 <mat-datepicker #pickerNac></mat-datepicker>
               </mat-form-field>
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Dirección (opcional)</mat-label>
-                <input matInput [value]="formAlumno().direccion"
+                <input matInput [value]="formAlumno().direccion" [readonly]="!!personaVinculada()"
                        placeholder="Barrio, calle, n° de casa"
                        (input)="formAlumno.update(f => ({...f, direccion: $any($event.target).value}))">
               </mat-form-field>
@@ -383,15 +428,15 @@
             <span class="resumen-label">CI</span>
             <span class="resumen-value">
               {{ getCiAlumno() || '—' }}
-              @if (alumnoSeleccionado()?.alumno?.expedido || formAlumno().expedido) {
-                <span class="ci-expedido">({{ alumnoSeleccionado()?.alumno?.expedido || formAlumno().expedido }})</span>
+              @if (alumnoSeleccionado()?.expedido || formAlumno().expedido) {
+                <span class="ci-expedido">({{ alumnoSeleccionado()?.expedido || formAlumno().expedido }})</span>
               }
             </span>
           </div>
-          @if (alumnoSeleccionado()?.alumno?.genero) {
+          @if (alumnoSeleccionado()?.genero) {
             <div class="resumen-row">
               <span class="resumen-label">Sexo</span>
-              <span class="resumen-value">{{ alumnoSeleccionado()?.alumno?.genero }}</span>
+              <span class="resumen-value">{{ alumnoSeleccionado()?.genero }}</span>
             </div>
           }
           <div class="resumen-row">

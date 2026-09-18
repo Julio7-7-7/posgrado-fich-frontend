@@ -17,6 +17,23 @@ export interface Alumno {
   updated_at: string;
 }
 
+export interface AlumnoBuscarResponse {
+  id_usuario: number | null;
+  email: string;
+  ci: string | null;
+  pasaporte: string | null;
+  expedido: string | null;
+  nombre: string | null;
+  apellido: string | null;
+  fecha_nacimiento: string | null;
+  genero: string | null;
+  celular: string | null;
+  direccion: string | null;
+  roles: string[];
+  es_alumno: boolean;
+  id_alumno: number | null;
+}
+
 export interface AlumnoUpdate {
   ci?: string | null;
   pasaporte?: string | null;

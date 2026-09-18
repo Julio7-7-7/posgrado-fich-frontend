@@ -25,3 +25,16 @@ export interface AdministrativoCreate {
   cargo?: string | null;
   estado: EstadoAdministrativo;
 }
+
+export interface AdministrativoBuscarResponse {
+  id_usuario: number | null;
+  email: string;
+  ci: string | null;
+  expedido: string | null;
+  nombre: string | null;
+  apellido: string | null;
+  celular: string | null;
+  roles: string[];
+  es_administrativo: boolean;
+  id_administrativo: number | null;
+}
