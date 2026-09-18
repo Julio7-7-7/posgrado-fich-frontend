@@ -29,25 +29,6 @@ export interface UserAdminResponse {
   titulo?: string | null;
 }
 
-export interface UserAdminCreate {
-  email: string;
-  tipo_persona: 'alumno' | 'docente' | 'administrativo';
-  roles: number[];
-  ci: string;
-  nombre: string;
-  apellido: string;
-  celular?: string | null;
-  pasaporte?: string | null;
-  direccion?: string | null;
-  cargo?: string | null;
-  numero_registro?: string | null;
-  fecha_nacimiento?: string | null;
-  genero?: string | null;
-  expedido?: string | null;
-  grado?: string | null;
-  titulo?: string | null;
-}
-
 export interface UserAdminUpdate {
   email?: string | null;
   password?: string | null;

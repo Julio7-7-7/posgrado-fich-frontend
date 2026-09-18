@@ -11,7 +11,6 @@ export interface Administrativo {
   celular: string | null;
   estado: EstadoAdministrativo;
   roles: string[];
-  usuario_creado?: boolean;
   created_at: string;
   updated_at: string;
 }

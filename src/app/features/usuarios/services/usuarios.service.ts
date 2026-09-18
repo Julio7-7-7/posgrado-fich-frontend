@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
-  UserAdminResponse, UserAdminCreate, UserAdminUpdate,
+  UserAdminResponse, UserAdminUpdate,
   UserUpdateRoles, PaginatedUsersResponse,
   AsignarCredenciales, PaginatedPersonasResponse,
 } from '../models/usuarios.model';
@@ -36,10 +36,6 @@ export class UsuariosService extends ApiService {
 
   getById(id: number): Observable<UserAdminResponse> {
     return this.http.get<UserAdminResponse>(`${this.baseUrl}/usuarios/${id}`);
-  }
-
-  create(data: UserAdminCreate): Observable<any> {
-    return this.http.post(`${this.baseUrl}/usuarios/`, data);
   }
 
   update(id: number, data: UserAdminUpdate): Observable<UserAdminResponse> {
