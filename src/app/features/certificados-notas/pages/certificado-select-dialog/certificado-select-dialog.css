@@ -15,7 +15,7 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #d97706, #b45309);
+  background: linear-gradient(135deg, var(--fich-feature-certificados-notas, #d97706), var(--fich-warning, #b45309));
   color: white;
   display: flex;
   align-items: center;
@@ -27,7 +27,7 @@
   margin: 0;
   font-size: 1.1rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
 }
 
 .dialog-header p {
@@ -110,7 +110,7 @@ mat-dialog-content {
 .grupo-nombre {
   font-weight: 800;
   font-size: 0.86rem;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
 }
 
 .grupo-count {
@@ -146,7 +146,7 @@ mat-dialog-content {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #d97706, #b45309);
+  background: linear-gradient(135deg, var(--fich-feature-certificados-notas, #d97706), var(--fich-warning, #b45309));
   color: white;
   display: inline-flex;
   align-items: center;
@@ -158,7 +158,7 @@ mat-dialog-content {
 
 .fila-nombre {
   font-weight: 600;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
   flex: 1;
   min-width: 0;
   overflow: hidden;

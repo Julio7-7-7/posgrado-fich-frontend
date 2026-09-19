@@ -128,7 +128,7 @@
 .modulos-empty {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--fich-error, #d32f2f);
+  color: var(--fich-danger, #d32f2f);
   font-weight: 500;
 }
 

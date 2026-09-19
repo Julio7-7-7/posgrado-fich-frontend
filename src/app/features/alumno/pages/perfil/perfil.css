@@ -44,7 +44,7 @@
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--fich-feature-alumno), #0f766e);
+  background: linear-gradient(135deg, var(--fich-feature-alumno), var(--fich-feature-docente, #0f766e));
   color: white;
   display: flex;
   align-items: center;

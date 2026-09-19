@@ -50,8 +50,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px;
-  background: var(--fich-bg-card, #fff);
-  border: 1px solid var(--fich-border-strong, #dbe1ea);
+  background: var(--fich-bg-card, var(--fich-bg-card, #fff));
+  border: 1px solid var(--fich-border-strong, var(--fich-border-strong, #dbe1ea));
   border-radius: 16px;
   padding: 14px 18px;
   margin-bottom: 20px;
@@ -128,9 +128,9 @@
 }
 
 .error-state {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: var(--fich-danger-light, #fef2f2);
+  color: var(--fich-est-truncado, #b91c1c);
+  border: 1px solid var(--fich-danger-border, #fecaca);
   border-radius: 12px;
   padding: 12px 16px;
   margin-bottom: 16px;
@@ -149,8 +149,8 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  background: var(--fich-bg-card, #fff);
-  border: 1px solid var(--fich-border-strong, #dbe1ea);
+  background: var(--fich-bg-card, var(--fich-bg-card, #fff));
+  border: 1px solid var(--fich-border-strong, var(--fich-border-strong, #dbe1ea));
   border-radius: 16px;
   padding: 16px;
   box-shadow: var(--fich-shadow-sm);
@@ -192,8 +192,8 @@
 }
 
 .panel {
-  background: var(--fich-bg-card, #fff);
-  border: 1px solid var(--fich-border-strong, #dbe1ea);
+  background: var(--fich-bg-card, var(--fich-bg-card, #fff));
+  border: 1px solid var(--fich-border-strong, var(--fich-border-strong, #dbe1ea));
   border-radius: 16px;
   padding: 16px;
   box-shadow: var(--fich-shadow-sm);
@@ -235,9 +235,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.num.positiva { color: #047857; font-weight: 600; }
-.num.danger { color: #b91c1c; font-weight: 600; }
-.num.warning { color: #b45309; font-weight: 600; }
+.num.positiva { color: var(--fich-success, #047857); font-weight: 600; }
+.num.danger { color: var(--fich-est-truncado, #b91c1c); font-weight: 600; }
+.num.warning { color: var(--fich-warning, #b45309); font-weight: 600; }
 
 /* Deudores */
 .deudores-grupos {

@@ -357,7 +357,7 @@ mat-form-field mat-icon[matPrefix] {
   padding: 16px;
   border: 1px solid var(--fich-border);
   border-radius: 12px;
-  background: var(--fich-surface);
+  background: var(--fich-bg-card);
 }
 
 .roles-seccion-head {
@@ -385,7 +385,7 @@ mat-form-field mat-icon[matPrefix] {
 .roles-seccion-text p {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--fich-muted);
+  color: var(--fich-text-muted);
 }
 
 .roles-badge {
@@ -439,5 +439,5 @@ mat-form-field mat-icon[matPrefix] {
 
 .role-desc {
   font-size: 0.78rem;
-  color: var(--fich-muted);
+  color: var(--fich-text-muted);
 }

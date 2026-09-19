@@ -52,7 +52,7 @@ export class TipoProgramaListComponent implements OnInit {
 
   canCrear = computed(() => this.auth.hasPermiso('tipos_programa.crear'));
   canEditar = computed(() => this.auth.hasPermiso('tipos_programa.editar'));
-  canGestionarEtapas = computed(() => this.auth.hasPermiso('contrataciones.editar'));
+  canVerDisposicionHoras = computed(() => this.auth.hasPermiso('disposicion_horas.ver'));
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
 
@@ -149,8 +149,8 @@ export class TipoProgramaListComponent implements OnInit {
     });
   }
 
-  abrirEtapas(registro: TipoPrograma): void {
-    this.router.navigate(['/tipos-programa', registro.id_tipo_programa, 'ruta-documental']);
+  abrirDisposicionHoras(registro: TipoPrograma): void {
+    this.router.navigate(['/tipos-programa', registro.id_tipo_programa, 'disposicion-horas']);
   }
 
   toggleEstado(event: MatSlideToggleChange, registro: TipoPrograma): void {

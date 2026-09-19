@@ -1,5 +1,5 @@
 .header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-usuarios), var(--fich-cyan, #0369a1));
+  background: linear-gradient(135deg, var(--fich-feature-usuarios), var(--fich-feature-documentacion, var(--fich-info, #0369a1)));
 }
 
 mat-dialog-content { padding: 16px 24px; }

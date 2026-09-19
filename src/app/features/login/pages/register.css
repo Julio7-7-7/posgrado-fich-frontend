@@ -21,7 +21,7 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(135deg, #1e3a8a 0%, var(--fich-est-programado) 50%, #312e81 100%);
+  background: linear-gradient(135deg, var(--fich-feature-home, #1e3a8a) 0%, var(--fich-est-programado) 50%, #312e81 100%);
   padding: 10px 22px 8px;
   border-radius: 12px;
   margin-bottom: 16px;
@@ -151,13 +151,13 @@ button.full-width[type="submit"] mat-icon {
 }
 
 .wizard-step.active .step-circle {
-  background: #0f766e;
+  background: var(--fich-feature-docente, #0f766e);
   color: white;
   box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
 }
 
 .wizard-step.done .step-circle {
-  background: #0f766e;
+  background: var(--fich-feature-docente, #0f766e);
   color: white;
 }
 
@@ -176,11 +176,11 @@ button.full-width[type="submit"] mat-icon {
 }
 
 .wizard-step.active .step-label {
-  color: #0f766e;
+  color: var(--fich-feature-docente, #0f766e);
 }
 
 .wizard-step.done .step-label {
-  color: #0f766e;
+  color: var(--fich-feature-docente, #0f766e);
 }
 
 .step-line {
@@ -193,7 +193,7 @@ button.full-width[type="submit"] mat-icon {
 }
 
 .step-line.done {
-  background: #0f766e;
+  background: var(--fich-feature-docente, #0f766e);
 }
 
 /* ─── Paneles del wizard ─── */

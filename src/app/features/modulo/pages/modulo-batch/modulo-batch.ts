@@ -14,6 +14,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ModuloService } from '../../services/modulo.service';
 import { ProgramaVersionService } from '../../../programa-version/services/programa-version.service';
 import { ModuloCreate } from '../../models/modulo.model';
+import { DisposicionHorasService } from '../../../disposicion-horas/services/disposicion-horas.service';
+import { DisposicionHoras } from '../../../disposicion-horas/models/disposicion-horas.model';
 import { concatMap, from, of } from 'rxjs';
 
 @Component({
@@ -38,6 +40,7 @@ export class ModuloBatchComponent implements OnInit {
   private fb = inject(FormBuilder);
   private moduloService = inject(ModuloService);
   private versionService = inject(ProgramaVersionService);
+  private disposicionHorasService = inject(DisposicionHorasService);
   private router = inject(Router);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
@@ -48,6 +51,9 @@ export class ModuloBatchComponent implements OnInit {
   formularios = signal<FormGroup[]>([]);
   guardando = signal(false);
   errorVersion = signal(false);
+
+  disposicionActiva = signal<DisposicionHoras | null>(null);
+  cargandoDisposicion = signal(true);
 
   ngOnInit(): void {
     const match = this.router.url.match(/\/versiones\/(\d+)\/modulos/);
@@ -75,6 +81,7 @@ export class ModuloBatchComponent implements OnInit {
           this.snackbar.open('Esta versión ya tiene ediciones registradas. No es posible añadir nuevos módulos.', 'Cerrar', { duration: 5000 });
           this.errorVersion.set(true);
         }
+        this.cargarDisposicionHoras(data.programa.id_tipo_programa);
       },
       error: () => {
         this.snackbar.open('Error al cargar la versión', 'Cerrar', { duration: 4000 });
@@ -89,15 +96,40 @@ export class ModuloBatchComponent implements OnInit {
     });
   }
 
+  private cargarDisposicionHoras(idTipoPrograma: number): void {
+    this.cargandoDisposicion.set(true);
+    this.disposicionHorasService.getAll(idTipoPrograma).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (configs) => {
+        this.disposicionActiva.set(configs.find(c => c.estado === 'activo') ?? null);
+        this.cargandoDisposicion.set(false);
+      },
+      error: () => this.cargandoDisposicion.set(false),
+    });
+  }
+
   crearFormulario(): FormGroup {
     return this.fb.group({
       sigla: ['', [Validators.required, Validators.maxLength(20)]],
       nombre_modulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
-      horas_academicas: [null, [Validators.required, Validators.min(1)]],
-      creditos: [null, [Validators.required, Validators.min(1)]],
+      horas_teoricas: [null, [Validators.required, Validators.min(1)]],
+      horas_practicas: [null, [Validators.required, Validators.min(1)]],
       descripcion: ['', [Validators.maxLength(500)]],
       estado: ['activo'],
     });
+  }
+
+  previewFor(form: FormGroup): { horasAcademicas: number | null; creditos: number | null } {
+    const disposicion = this.disposicionActiva();
+    const teoricas = Number(form.value.horas_teoricas) || 0;
+    const practicas = Number(form.value.horas_practicas) || 0;
+    if (!disposicion || (teoricas <= 0 && practicas <= 0)) {
+      return { horasAcademicas: null, creditos: null };
+    }
+    const horasAcademicas = ((teoricas + practicas) * 60) / disposicion.minutos_por_hora_academica;
+    return {
+      horasAcademicas: Math.round(horasAcademicas),
+      creditos: Math.ceil(horasAcademicas / disposicion.horas_academicas_por_credito),
+    };
   }
 
   agregarFormulario(): void {
@@ -120,7 +152,8 @@ export class ModuloBatchComponent implements OnInit {
     return this.formularios().length > 0
       && this.formularios().every(f => f.valid)
       && !this.guardando()
-      && !this.errorVersion();
+      && !this.errorVersion()
+      && !!this.disposicionActiva();
   }
 
   guardarTodo(): void {

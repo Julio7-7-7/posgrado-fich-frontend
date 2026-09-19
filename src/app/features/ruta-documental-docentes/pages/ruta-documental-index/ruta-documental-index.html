@@ -1,0 +1,48 @@
+<div class="page-container">
+  <div class="header-section">
+    <div>
+      <h2>Ruta Documental de Contratación</h2>
+      <p class="subtitle">Elegí un tipo de programa para configurar los requisitos exigidos al contratar un docente</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="48" color="primary"></mat-spinner>
+      <p>Cargando tipos de programa...</p>
+    </div>
+  } @else {
+    <div class="tipos-grid">
+      @for (tipo of tipos(); track tipo.id_tipo_programa) {
+        <mat-card class="tipo-card" (click)="irADetalle(tipo)">
+          <div class="tipo-card-accent"></div>
+          <div class="tipo-card-body">
+            <div class="tipo-icon-wrap">
+              <mat-icon class="tipo-icon">route</mat-icon>
+            </div>
+            <div class="tipo-info">
+              <h3>{{ tipo.nombre }}</h3>
+              @if (conteoDe(tipo) > 0) {
+                <span class="tipo-conteo tipo-conteo-ok">
+                  <mat-icon>task_alt</mat-icon> {{ conteoDe(tipo) }} requisito{{ conteoDe(tipo) !== 1 ? 's' : '' }} configurado{{ conteoDe(tipo) !== 1 ? 's' : '' }}
+                </span>
+              } @else {
+                <span class="tipo-conteo tipo-conteo-vacio">
+                  <mat-icon>warning_amber</mat-icon> Sin requisitos configurados
+                </span>
+              }
+            </div>
+          </div>
+          <button mat-icon-button class="tipo-arrow" matTooltip="Configurar">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </mat-card>
+      } @empty {
+        <div class="empty-state">
+          <mat-icon>route</mat-icon>
+          <h3>No hay tipos de programa activos</h3>
+        </div>
+      }
+    </div>
+  }
+</div>

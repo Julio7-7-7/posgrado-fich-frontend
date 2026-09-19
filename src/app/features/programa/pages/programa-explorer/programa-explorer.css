@@ -209,12 +209,12 @@
 
 .estado-chip.activo {
   background: rgba(16, 185, 129, 0.12);
-  color: #047857;
+  color: var(--fich-success, #047857);
 }
 
 .estado-chip.inactivo {
   background: rgba(100, 116, 139, 0.12);
-  color: #64748b;
+  color: var(--fich-text-faint, #64748b);
 }
 
 .estado-dot {
@@ -347,7 +347,7 @@
 }
 
 .error-state {
-  color: var(--fich-warn);
+  color: var(--fich-warning);
 }
 
 .loading-state {

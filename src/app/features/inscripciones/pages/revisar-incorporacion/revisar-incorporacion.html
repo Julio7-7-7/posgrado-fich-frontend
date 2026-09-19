@@ -111,7 +111,7 @@
                       <button mat-stroked-button class="doc-view-btn" (click)="verDocumento(doc.url_documento!)">
                         <mat-icon>visibility</mat-icon> Ver
                       </button>
-                      @if (puedeActuar() && esPendiente()) {
+                      @if (puedeGestionarDocumentos() && esPendiente()) {
                         <button mat-icon-button class="doc-remove-btn" matTooltip="Quitar documento"
                                 (click)="quitarDocumento(doc)">
                           <mat-icon>close</mat-icon>
@@ -119,7 +119,7 @@
                       }
                     }
                   </div>
-                  @if (!doc.url_documento && esPendiente() && puedeActuar()) {
+                  @if (!doc.url_documento && esPendiente() && puedeGestionarDocumentos()) {
                     <div class="doc-upload-row">
                       <app-upload-box
                         accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
@@ -567,7 +567,10 @@
           Aprobar
         </button>
       }
-      @if (sol.estado === 'pendiente' && !puedeActuar()) {
+      @if (sol.estado === 'pendiente' && !puedeActuar() && puedeGestionarDocumentos()) {
+        <span class="readonly-label"><mat-icon>upload_file</mat-icon> Gestion&aacute; los documentos requeridos &mdash; la decisi&oacute;n final la toma el Director de Carrera</span>
+      }
+      @if (sol.estado === 'pendiente' && !puedeActuar() && !puedeGestionarDocumentos()) {
         <span class="readonly-label"><mat-icon>visibility</mat-icon> Solo lectura &mdash; la decisi&oacute;n la toma el Director de Carrera</span>
       }
       @if (sol.estado === 'aceptado' || sol.estado === 'aprobado') {

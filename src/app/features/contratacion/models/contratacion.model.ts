@@ -1,6 +1,6 @@
 import { Docente } from '../../docente/models/docente.model';
 
-export type ContratacionEstado = 'pendiente' | 'en_curso' | 'formalizado' | 'truncado' | 'cancelado';
+export type ContratacionEstado = 'pendiente' | 'formalizado' | 'truncado';
 
 export interface ContratacionDocente {
   id_contratacion: number;
@@ -10,8 +10,6 @@ export interface ContratacionDocente {
   fecha_inicio: string | null;
   fecha_fin: string | null;
   estado: ContratacionEstado;
-  id_etapa_actual: number | null;
-  etapa_actual_nombre: string;
   docente: Docente;
   id_programa: number;
   programa_nombre: string;
@@ -25,4 +23,21 @@ export interface ContratacionCreate {
   id_docente: number;
   id_detalle_modulo: number;
   monto?: number | null;
+}
+
+export interface ControlDocContratacion {
+  id_control_doc_contratacion: number;
+  id_contratacion: number;
+  id_requisito: number;
+  url_documento: string | null;
+  numero_cite: string | null;
+  estado: 'pendiente' | 'entregado' | 'aceptado' | 'rechazado';
+  notas: string | null;
+  fecha_entrega: string | null;
+  requisito_nombre: string;
+  revisado_por?: string | null;
+  revisado_por_id_usuario?: number | null;
+  fecha_revision?: string | null;
+  created_at: string;
+  updated_at: string;
 }

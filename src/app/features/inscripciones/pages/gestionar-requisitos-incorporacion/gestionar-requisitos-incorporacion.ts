@@ -15,7 +15,6 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { SolicitudRequisitoService } from '../../services/solicitud-requisito.service';
 import { SolicitudRequisito, Requisito } from '../../models/solicitud-requisito.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 
 const TIPOS = [
   { id: 1, codigo: 'incorporacion', label: 'Incorporación', icon: 'how_to_reg' },
@@ -35,9 +34,6 @@ const TIPOS = [
   template: `
     <div class="page-container">
       <div class="page-toolbar">
-        <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a inscripciones">
-          <mat-icon>arrow_back</mat-icon>
-        </button>
         <div class="toolbar-titulo">
           <h1><mat-icon>description</mat-icon> Documentos Requeridos</h1>
           <p class="subtitle">Configurá qué documentos se generan por tipo de solicitud</p>
@@ -281,7 +277,6 @@ export class GestionarRequisitosIncorporacionComponent implements OnInit {
   private snackBar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
-  private navBack = inject(NavigationBackService);
 
   readonly tipos = TIPOS;
   readonly tipoLabelMap: Record<number, string> = {
@@ -379,9 +374,5 @@ export class GestionarRequisitosIncorporacionComponent implements OnInit {
 
   descripcionDe(idRequisito: number): string | null {
     return this.requisitoById().get(idRequisito)?.descripcion ?? null;
-  }
-
-  volver(): void {
-    this.navBack.retornar(['/inscripciones']);
   }
 }

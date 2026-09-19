@@ -300,26 +300,6 @@
   font-style: italic;
 }
 
-.btn-contratar {
-  font-size: 0.75rem;
-  padding: 2px 14px;
-  min-height: 32px;
-  line-height: 1;
-  border-color: var(--fich-feature-modulo);
-  color: var(--fich-feature-modulo);
-  border-radius: 8px;
-  font-weight: 600;
-}
-.btn-contratar:hover {
-  background: var(--fich-feature-modulo-light);
-}
-.btn-contratar mat-icon {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
-  margin-right: 4px;
-}
-
 .info-value.fechas {
   display: flex;
   align-items: center;
@@ -518,7 +498,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--fich-feature-modulo-light), #f0fdfa);
+  background: linear-gradient(135deg, var(--fich-feature-modulo-light), var(--fich-feature-docente-light, #f0fdfa));
   color: var(--fich-feature-modulo);
   font-weight: 700;
   font-size: 0.72rem;

@@ -48,6 +48,7 @@ export class DetalleListComponent implements OnInit {
 
   puedeVerNotas = computed(() => this.auth.hasPermiso('notas.ver'));
   canEditar = computed(() => this.auth.hasPermiso('modulos.editar'));
+  puedeVerContrataciones = computed(() => this.auth.hasPermiso('contrataciones.ver'));
 
   idEdicion = signal<number>(0);
   detalles = signal<DetalleProgramaModulo[]>([]);
@@ -134,13 +135,6 @@ export class DetalleListComponent implements OnInit {
     if (activeCard && stage) {
       stage.style.minHeight = activeCard.offsetHeight + 'px';
     }
-  }
-
-  empezarContratacion(detalle: DetalleProgramaModulo) {
-    this.navBack.setReturn(this.router.url);
-    this.router.navigate(['/contrataciones/nuevo'], {
-      queryParams: { id_detalle_modulo: detalle.id_detalle_programa_modulo }
-    });
   }
 
   verContratacion(detalle: DetalleProgramaModulo): void {

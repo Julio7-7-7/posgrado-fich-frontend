@@ -48,7 +48,7 @@ h2[mat-dialog-title] {
 }
 
 .orden-block {
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
   border: 1px solid var(--fich-border-strong);
   border-radius: 14px;
   padding: 20px;
@@ -146,12 +146,12 @@ h2[mat-dialog-title] {
 }
 
 .fin-card.total .fin-icon {
-  background: #eef2ff;
+  background: var(--fich-primary-light, #eef2ff);
   color: var(--fich-feature-programa);
 }
 
 .fin-card.descuento .fin-icon {
-  background: #fffbeb;
+  background: var(--fich-warning-light, #fffbeb);
   color: var(--fich-feature-contratacion);
 }
 
@@ -214,7 +214,7 @@ h2[mat-dialog-title] {
 .beca-chip.activa {
   background: var(--fich-success-light);
   border: 1px solid var(--fich-est-en-curso-border);
-  color: #15803d;
+  color: var(--fich-feature-pagos, #15803d);
 }
 
 .beca-chip.perdida {
@@ -237,7 +237,7 @@ h2[mat-dialog-title] {
 
 .resumen-chip b { color: var(--fich-text); }
 
-.resumen-chip.descuento { background: var(--fich-success-light); border-color: var(--fich-est-en-curso-border); color: #15803d; }
+.resumen-chip.descuento { background: var(--fich-success-light); border-color: var(--fich-est-en-curso-border); color: var(--fich-feature-pagos, #15803d); }
 .resumen-chip.descuento b { color: #166534; }
 
 .resumen-chip.beca-perdida { background: var(--fich-est-truncado-bg); border-color: var(--fich-est-truncado-border); color: var(--fich-est-truncado); }
@@ -296,7 +296,7 @@ h2[mat-dialog-title] {
 
 .estado-pill.pagada {
   background: var(--fich-success-light);
-  color: #15803d;
+  color: var(--fich-feature-pagos, #15803d);
 }
 
 .estado-pill.anulada {
@@ -431,7 +431,7 @@ h2[mat-dialog-title] {
 }
 
 .asig-dot.matricula {
-  background: #0369a1;
+  background: var(--fich-info, #0369a1);
 }
 
 .preview-monto {
@@ -440,7 +440,7 @@ h2[mat-dialog-title] {
   font-variant-numeric: tabular-nums;
 }
 
-.preview-row.matricula .preview-monto { color: #0369a1; }
+.preview-row.matricula .preview-monto { color: var(--fich-info, #0369a1); }
 
 .preview-total {
   display: flex;
@@ -557,7 +557,7 @@ h2[mat-dialog-title] {
 .orden-items {
   padding: 14px 16px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
   border: 1px solid var(--fich-border-light);
 }
 

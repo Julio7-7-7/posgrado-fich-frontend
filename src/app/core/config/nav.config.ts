@@ -122,6 +122,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         load: () => import('../../features/contratacion/routes/contratacion.routes').then(m => m.CONTRATACION_ROUTES),
       },
       {
+        path: '/ruta-documental-docentes',
+        label: 'Ruta Documental',
+        icon: 'route',
+        feature: 'contratacion',
+        permiso: 'contrataciones.editar',
+        kind: 'children',
+        load: () => import('../../features/ruta-documental-docentes/routes/ruta-documental-docentes.routes').then(m => m.RUTA_DOCUMENTAL_DOCENTES_ROUTES),
+      },
+      {
         path: '/administrativos',
         label: 'Administrativos',
         icon: 'badge',
@@ -191,6 +200,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         permiso: 'alumnos.editar',
         kind: 'component',
         load: () => import('../../features/inscripciones/pages/candidatos-reincorporacion/candidatos-reincorporacion').then(m => m.CandidatosReincorporacionComponent),
+      },
+      {
+        path: '/requisitos-incorporacion',
+        label: 'Requisitos de Solicitudes',
+        icon: 'checklist',
+        feature: 'solicitudes',
+        permiso: 'alumnos.editar',
+        kind: 'component',
+        load: () => import('../../features/inscripciones/pages/gestionar-requisitos-incorporacion/gestionar-requisitos-incorporacion').then(m => m.GestionarRequisitosIncorporacionComponent),
       },
       {
         path: '/documentacion',

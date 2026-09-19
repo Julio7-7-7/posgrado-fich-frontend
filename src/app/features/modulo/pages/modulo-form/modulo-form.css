@@ -30,6 +30,33 @@ mat-form-field mat-icon[matPrefix] {
   padding-left: 4px !important;
 }
 
+.preview-hint {
+  margin: -4px 0 12px;
+  font-size: 0.8rem;
+  color: var(--fich-text-muted, var(--fich-text-faint));
+}
+
+.preview-calculo, .preview-bloqueo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 16px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.preview-calculo mat-icon, .preview-bloqueo mat-icon {
+  font-size: 18px; width: 18px; height: 18px; flex-shrink: 0;
+}
+.preview-calculo {
+  background: var(--fich-success-lighter, var(--fich-success-lighter, #d1fae5));
+  color: var(--fich-success, #059669);
+}
+.preview-bloqueo {
+  background: var(--fich-warning-lighter, var(--fich-warning-lighter, #fef3c7));
+  color: var(--fich-warning, var(--fich-warning, #b45309));
+}
+
 mat-dialog-actions {
   padding: 12px 24px 20px;
 }
