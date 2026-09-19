@@ -216,7 +216,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--fich-text-secondary);
-  background: linear-gradient(180deg, #f0fdfa, rgba(240, 253, 250, 0));
+  background: linear-gradient(180deg, var(--fich-feature-docente-light, #f0fdfa), rgba(240, 253, 250, 0));
   border-bottom: 1px solid #e9edf4;
 }
 
@@ -275,9 +275,9 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+  background: linear-gradient(135deg, var(--fich-feature-docente-light, #f0fdfa), var(--fich-feature-docente-lighter, #ccfbf1));
   border: 1px solid #99f6e4;
-  color: #0f766e;
+  color: var(--fich-feature-docente, #0f766e);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -394,8 +394,8 @@
 }
 
 .action-btns .btn-nuevo {
-  --mdc-protected-button-label-text-color: #ffffff;
-  --mdc-text-button-label-text-color: #ffffff;
+  --mdc-protected-button-label-text-color: var(--fich-bg-card, #ffffff);
+  --mdc-text-button-label-text-color: var(--fich-bg-card, #ffffff);
 }
 
 .spinner-icon {
@@ -455,7 +455,7 @@
 .leyenda-dot.cal-abandono { background: var(--fich-text-x-faint); }
 .leyenda-dot.cal-insuficiente { background: var(--fich-danger); }
 .leyenda-dot.cal-suficiente { background: var(--fich-warning); }
-.leyenda-dot.cal-bueno { background: #0369a1; }
+.leyenda-dot.cal-bueno { background: var(--fich-info, #0369a1); }
 .leyenda-dot.cal-distinguido { background: var(--fich-success); }
 .leyenda-dot.cal-sobresaliente { background: var(--fich-est-convocatoria); }
 

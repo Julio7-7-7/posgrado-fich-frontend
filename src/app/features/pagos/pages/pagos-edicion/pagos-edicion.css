@@ -247,7 +247,7 @@
   border-radius: var(--fich-radius-full);
   background: linear-gradient(135deg, var(--fich-success-light), var(--fich-success-lighter));
   border: 1px solid var(--fich-est-en-curso-border);
-  color: #15803d;
+  color: var(--fich-feature-pagos, #15803d);
   font-weight: 800;
   font-size: 0.68rem;
   letter-spacing: 0.08em;
@@ -322,9 +322,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #eef2f7, #e2e8f0);
+  background: linear-gradient(135deg, #eef2f7, var(--fich-border, #e2e8f0));
   border: 1px solid #d3dbe5;
-  color: #475569;
+  color: var(--fich-text-muted, #475569);
   font-weight: 800;
   font-size: 0.7rem;
 }
@@ -695,7 +695,7 @@
   border-radius: var(--fich-radius-full);
   background: var(--fich-success-lighter);
   border: 1px solid var(--fich-est-en-curso-border);
-  color: #15803d;
+  color: var(--fich-feature-pagos, #15803d);
   font-weight: 700;
   font-size: 0.7rem;
 }
@@ -713,7 +713,7 @@
   line-height: 26px;
   padding: 0 8px;
   border-radius: 8px;
-  background: #f1f5f9;
+  background: var(--fich-border-light, #f1f5f9);
   color: #94a3b8;
   font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
@@ -721,19 +721,19 @@
 
 .informe-cuota.pagado {
   background: var(--fich-success-lighter);
-  color: #15803d;
+  color: var(--fich-feature-pagos, #15803d);
   font-weight: 700;
 }
 
 .informe-cuota.parcial {
-  background: var(--fich-warning-lighter, #fef3c7);
-  color: #b45309;
+  background: var(--fich-warning-lighter, var(--fich-warning-lighter, #fef3c7));
+  color: var(--fich-warning, #b45309);
   font-weight: 700;
 }
 
 .informe-total {
   font-weight: 800;
-  color: #1e3a8a;
+  color: var(--fich-feature-home, #1e3a8a);
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -741,14 +741,14 @@
 
 .informe-deuda {
   font-weight: 700;
-  color: #b91c1c;
+  color: var(--fich-est-truncado, #b91c1c);
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .informe-deuda.ok {
-  color: #15803d;
+  color: var(--fich-feature-pagos, #15803d);
 }
 
 .informe-tabla tfoot td {
@@ -759,7 +759,7 @@
 
 .informe-tabla tfoot .informe-foot-label {
   text-align: left;
-  color: #1e3a8a;
+  color: var(--fich-feature-home, #1e3a8a);
 }
 
 .informe-tabla tfoot .informe-total,

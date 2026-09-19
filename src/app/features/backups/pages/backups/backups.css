@@ -1,6 +1,6 @@
 :host {
-  --fich-feature-backups: #7c3aed;
-  --fich-feature-backups-light: #f5f3ff;
+  --fich-feature-backups: var(--fich-feature-roles, #7c3aed);
+  --fich-feature-backups-light: var(--fich-est-reprogramado-bg, #f5f3ff);
 }
 
 .page-container {
@@ -16,17 +16,17 @@
 .header-left h1 {
   margin: 0;
   font-size: 24px;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
 }
 .subtitle {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--fich-text-faint, #64748b);
   font-size: 14px;
 }
 
 /* Card de estado */
 .status-card {
-  background: linear-gradient(180deg, #f5f3ff, #ffffff);
+  background: linear-gradient(180deg, var(--fich-est-reprogramado-bg, #f5f3ff), var(--fich-bg-card, #ffffff));
   border: 1px solid #e9edf4;
   border-radius: 16px;
   padding: 20px 24px;
@@ -49,17 +49,17 @@
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #7c3aed;
+  color: var(--fich-feature-roles, #7c3aed);
   font-weight: 600;
 }
 .status-value {
   font-size: 16px;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
 }
 .status-sub {
   font-size: 12px;
-  color: #64748b;
+  color: var(--fich-text-faint, #64748b);
 }
 .status-actions {
   margin-left: auto;
@@ -69,15 +69,15 @@
 }
 
 .btn-generar {
-  background: linear-gradient(135deg, #7c3aed, #6d28d9) !important;
+  background: linear-gradient(135deg, var(--fich-feature-roles, #7c3aed), var(--fich-est-reprogramado, #6d28d9)) !important;
   color: #fff !important;
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 .btn-restaurar {
-  color: #b45309 !important;
-  border-color: #d97706 !important;
+  color: var(--fich-warning, #b45309) !important;
+  border-color: var(--fich-feature-certificados-notas, #d97706) !important;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -88,7 +88,7 @@
 
 /* Tabla */
 .table-card {
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
   border: 1px solid #e9edf4;
   border-radius: 16px;
   overflow: hidden;
@@ -100,23 +100,23 @@
   font-size: 14px;
 }
 .fich-table th {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--fich-border-light, #f1f5f9);
+  color: var(--fich-text-muted, #475569);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   text-align: left;
   padding: 12px 16px;
-  border-bottom: 1px solid #dbe1ea;
+  border-bottom: 1px solid var(--fich-border-strong, #dbe1ea);
 }
 .fich-table td {
   padding: 12px 16px;
-  border-bottom: 1px solid #eef1f6;
+  border-bottom: 1px solid var(--fich-bg, #eef1f6);
   color: #1e293b;
   vertical-align: middle;
 }
 .fich-table tr:hover td {
-  background: #f8fafc;
+  background: var(--fich-bg-subtle, #f8fafc);
 }
 .cell-nombre {
   display: flex;
@@ -125,14 +125,14 @@
   font-weight: 600;
 }
 .file-icon {
-  color: #7c3aed;
+  color: var(--fich-feature-roles, #7c3aed);
 }
 .file-icon.previo {
-  color: #d97706;
+  color: var(--fich-feature-certificados-notas, #d97706);
 }
 .mono {
   font-variant-numeric: tabular-nums;
-  color: #475569;
+  color: var(--fich-text-muted, #475569);
 }
 .col-acciones {
   text-align: right;
@@ -143,7 +143,7 @@
   justify-content: flex-end;
 }
 .danger {
-  color: #dc2626;
+  color: var(--fich-danger, #dc2626);
 }
 
 /* Pills */
@@ -153,24 +153,24 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  background: #e2e8f0;
-  color: #334155;
+  background: var(--fich-border, #e2e8f0);
+  color: var(--fich-text-secondary, #334155);
 }
 .pill-auto {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--fich-success-light, #ecfdf5);
+  color: var(--fich-success, #047857);
 }
 .pill-previo {
-  background: #fffbeb;
-  color: #b45309;
+  background: var(--fich-warning-light, #fffbeb);
+  color: var(--fich-warning, #b45309);
 }
 .pill-ok {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--fich-success-light, #ecfdf5);
+  color: var(--fich-success, #047857);
 }
 .pill-err {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--fich-danger-light, #fef2f2);
+  color: var(--fich-est-truncado, #b91c1c);
 }
 
 /* Estados vacíos / carga */
@@ -188,7 +188,7 @@
   align-items: center;
   gap: 12px;
   padding: 60px 24px;
-  color: #64748b;
+  color: var(--fich-text-faint, #64748b);
   text-align: center;
 }
 .empty-state mat-icon {

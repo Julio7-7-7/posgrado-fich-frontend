@@ -17,9 +17,9 @@
   white-space: nowrap;
 }
 
-.cc-alumno { background: #ecfeff; color: #0e7490; }
-.cc-docente { background: #f0fdfa; color: #0f766e; }
-.cc-administrativo { background: var(--fich-feature-usuarios-light); color: #075985; }
+.cc-alumno { background: var(--fich-feature-alumno-light, #ecfeff); color: var(--fich-feature-alumno, #0e7490); }
+.cc-docente { background: var(--fich-feature-docente-light, #f0fdfa); color: var(--fich-feature-docente, #0f766e); }
+.cc-administrativo { background: var(--fich-feature-usuarios-light); color: var(--fich-feature-usuarios, #075985); }
 
 .cc-nombre {
   font-weight: 650;

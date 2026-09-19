@@ -31,7 +31,7 @@
   gap: 16px;
   padding: 18px 20px;
   border-radius: 16px;
-  background: linear-gradient(180deg, var(--fich-feature-alumno-light, #ecfeff), transparent);
+  background: linear-gradient(180deg, var(--fich-feature-alumno-light, var(--fich-feature-alumno-light, #ecfeff)), transparent);
   border: 1px solid var(--fich-border);
   box-shadow: var(--fich-shadow-sm);
 }
@@ -47,7 +47,7 @@
   font-size: 1.15rem;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, #0e7490, #0f766e);
+  background: linear-gradient(135deg, var(--fich-feature-alumno, #0e7490), var(--fich-feature-docente, #0f766e));
   letter-spacing: 0.5px;
 }
 
@@ -59,7 +59,7 @@
   margin: 0 0 8px;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--fich-text-primary);
+  color: var(--fich-text);
 }
 
 .sa-chips {
@@ -75,7 +75,7 @@
   font-size: 0.78rem;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
   border: 1px solid var(--fich-border);
   color: var(--fich-text-secondary);
 }
@@ -108,7 +108,7 @@
   padding: 16px 16px 0;
   border-radius: 14px;
   border: 1px solid var(--fich-border);
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
   box-shadow: var(--fich-shadow-sm);
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
@@ -131,7 +131,7 @@
 .sa-programa {
   font-size: 0.98rem;
   font-weight: 700;
-  color: var(--fich-text-primary);
+  color: var(--fich-text);
   overflow-wrap: anywhere;
 }
 
@@ -145,13 +145,13 @@
   color: var(--fich-text-secondary);
 }
 
-.pill-postulante { color: #0369a1; background: #eff6ff; }
-.pill-observado { color: #b45309; background: #fffbeb; }
-.pill-inscrito { color: #047857; background: #ecfdf5; }
-.pill-incorporado { color: #4f46e5; background: #eef2ff; }
-.pill-finalizado { color: #4338ca; background: #eef2ff; }
-.pill-graduado { color: #4338ca; background: #eef2ff; }
-.pill-retirado { color: #64748b; background: #f1f5f9; }
+.pill-postulante { color: var(--fich-info, #0369a1); background: var(--fich-est-programado-bg, #eff6ff); }
+.pill-observado { color: var(--fich-warning, #b45309); background: var(--fich-warning-light, #fffbeb); }
+.pill-inscrito { color: var(--fich-success, #047857); background: var(--fich-success-light, #ecfdf5); }
+.pill-incorporado { color: var(--fich-primary-hover, #4f46e5); background: var(--fich-primary-light, #eef2ff); }
+.pill-finalizado { color: var(--fich-primary, #4338ca); background: var(--fich-primary-light, #eef2ff); }
+.pill-graduado { color: var(--fich-primary, #4338ca); background: var(--fich-primary-light, #eef2ff); }
+.pill-retirado { color: var(--fich-text-faint, #64748b); background: var(--fich-border-light, #f1f5f9); }
 
 .sa-edicion {
   display: flex;
@@ -230,7 +230,7 @@
 .sa-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #0e7490, #0f766e);
+  background: linear-gradient(90deg, var(--fich-feature-alumno, #0e7490), var(--fich-feature-docente, #0f766e));
   transition: width 0.3s ease;
 }
 

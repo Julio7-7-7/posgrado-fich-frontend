@@ -38,8 +38,8 @@
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
 }
 
-.hero-incorporacion { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
-.hero-migracion { background: linear-gradient(135deg, #0f766e, #2dd4bf); }
+.hero-incorporacion { background: linear-gradient(135deg, var(--fich-feature-home, #1e3a8a), #3b82f6); }
+.hero-migracion { background: linear-gradient(135deg, var(--fich-feature-docente, #0f766e), #2dd4bf); }
 .hero-reincorporacion { background: linear-gradient(135deg, var(--fich-primary-hover), var(--fich-est-reprogramado)); }
 
 .hero-accent {
@@ -758,7 +758,7 @@
 .ins-marker-finalizado { background: var(--fich-primary-hover); }
 .ins-marker-incorporado { background: var(--fich-warning); }
 .ins-marker-graduado { background: var(--fich-success); }
-.ins-marker-postulante { background: #0e7490; }
+.ins-marker-postulante { background: var(--fich-feature-alumno, #0e7490); }
 .ins-marker-observado { background: var(--fich-warning); }
 
 .ins-edicion {
@@ -790,7 +790,7 @@
 .ins-estado-finalizado { background: var(--fich-primary-lighter); color: var(--fich-primary-dark); }
 .ins-estado-incorporado { background: var(--fich-warning-lighter); color: #92400e; }
 .ins-estado-graduado { background: var(--fich-est-en-curso-border); color: var(--fich-success); }
-.ins-estado-postulante { background: #e0f2fe; color: #075985; }
+.ins-estado-postulante { background: var(--fich-info-lighter, #e0f2fe); color: var(--fich-feature-usuarios, #075985); }
 .ins-estado-observado { background: var(--fich-warning-lighter); color: #92400e; }
 
 /* Timeline */
@@ -839,7 +839,7 @@
 
 .dot-reincorporacion { background: var(--fich-est-reprogramado); }
 .dot-incorporacion { background: #3b82f6; }
-.dot-migracion { background: #0f766e; }
+.dot-migracion { background: var(--fich-feature-docente, #0f766e); }
 .dot-transferencia { background: var(--fich-warning); }
 .dot-retiro { background: var(--fich-danger); }
 
@@ -1022,8 +1022,8 @@
 }
 
 .opcion-card.opcion-recomendada {
-  border-color: #0f766e;
-  box-shadow: 0 0 0 1px #0f766e inset;
+  border-color: var(--fich-feature-docente, #0f766e);
+  box-shadow: 0 0 0 1px var(--fich-feature-docente, #0f766e) inset;
 }
 
 .opcion-head {
@@ -1066,14 +1066,14 @@
 }
 
 .badge-recomendado {
-  background: #f0fdfa;
-  color: #0f766e;
+  background: var(--fich-feature-docente-light, #f0fdfa);
+  color: var(--fich-feature-docente, #0f766e);
   border: 1px solid #99f6e4;
 }
 
 .badge-en_curso {
-  background: #ecfeff;
-  color: #0e7490;
+  background: var(--fich-feature-alumno-light, #ecfeff);
+  color: var(--fich-feature-alumno, #0e7490);
   border: 1px solid #a5f3fc;
 }
 
@@ -1136,14 +1136,14 @@
 .avance-fill {
   height: 100%;
   border-radius: 999px;
-  background: #0f766e;
+  background: var(--fich-feature-docente, #0f766e);
   transition: width 0.3s ease;
 }
 
 .avance-text {
   font-size: 0.72rem;
   font-weight: 600;
-  color: #0f766e;
+  color: var(--fich-feature-docente, #0f766e);
   white-space: nowrap;
 }
 
@@ -1222,8 +1222,8 @@
 }
 
 .badge-afinidad {
-  background: #ecfeff;
-  color: #0e7490;
+  background: var(--fich-feature-alumno-light, #ecfeff);
+  color: var(--fich-feature-alumno, #0e7490);
   border: 1px solid #a5f3fc;
 }
 

@@ -163,7 +163,7 @@
   padding: 11px 14px;
   font-size: 0.85rem;
   color: var(--fich-text);
-  border-bottom: 1px solid var(--fich-border-hair, #e9edf4);
+  border-bottom: 1px solid var(--fich-border-light, #e9edf4);
   vertical-align: middle;
 }
 
