@@ -89,7 +89,7 @@
   font-family: var(--fich-font-mono, ui-monospace, monospace);
   font-size: 0.72rem;
   color: var(--fich-text-secondary);
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border: 1px solid var(--fich-border);
   padding: 2px 8px;
   border-radius: 6px;
