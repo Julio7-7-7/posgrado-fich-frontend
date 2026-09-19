@@ -30,6 +30,7 @@ import { AlumnoNotas, NotaResponse } from '../../../notas/models/nota.model';
 import { ContratacionService } from '../../../contratacion/services/contratacion.service';
 import { ContratacionDocente } from '../../../contratacion/models/contratacion.model';
 import { CargaHistoricaService } from '../../services/carga-historica.service';
+import { EstadoInscripcionHistorico } from '../../models/carga-historica.model';
 import { AlumnoService } from '../../../alumno/services/alumno.service';
 import { Alumno } from '../../../alumno/models/alumno.model';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
@@ -116,6 +117,7 @@ export class CargaHistoricaPageComponent implements OnInit {
     numero_titulo_provision: [''],
     id_modalidad_academica: [null as number | null, Validators.required],
     id_carrera: [null as number | null],
+    estado: ['inscrito' as EstadoInscripcionHistorico, Validators.required],
     fecha_inscripcion: [null as string | Date | null],
   });
 
@@ -612,6 +614,7 @@ export class CargaHistoricaPageComponent implements OnInit {
       id_carrera: this.esEducacionContinua() ? v.id_carrera ?? null : null,
       numero_titulo_provision: this.esProfesionales() ? v.numero_titulo_provision?.trim() || null : null,
       fecha_inscripcion: this.fechaAIso(v.fecha_inscripcion),
+      estado: v.estado ?? 'inscrito',
       alumno: {
         ci: v.ci?.trim() || null,
         pasaporte: v.pasaporte?.trim() || null,
