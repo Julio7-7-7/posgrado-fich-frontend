@@ -313,6 +313,14 @@
                   }
                 </mat-select>
               </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Situación en esta edición *</mat-label>
+                <mat-select formControlName="estado">
+                  <mat-option value="inscrito">Sigue cursando (activo)</mat-option>
+                  <mat-option value="finalizado">Ya finalizó (tramo cerrado)</mat-option>
+                </mat-select>
+                <mat-hint>"Ya finalizó" para un tramo de historia ya completo; "Sigue cursando" si de verdad continúa hoy</mat-hint>
+              </mat-form-field>
               @if (esEducacionContinua()) {
                 <mat-form-field appearance="outline" class="span-2">
                   <mat-label>Carrera de origen *</mat-label>
