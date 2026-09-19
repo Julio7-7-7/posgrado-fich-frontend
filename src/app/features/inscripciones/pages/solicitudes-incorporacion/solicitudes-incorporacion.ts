@@ -38,17 +38,6 @@ import { AuthService } from '../../../../core/services/auth.service';
           </div>
         </div>
         <div class="header-right">
-          @if (puedeIniciarTramites()) {
-            <button mat-stroked-button class="config-btn" (click)="irAIndice('incorporaciones')" matTooltip="Incorporar un alumno sin historial previo">
-              <mat-icon>school</mat-icon> Incorporaciones
-            </button>
-            <button mat-stroked-button class="config-btn" (click)="irAIndice('migraciones')" matTooltip="Alumnos con avance en ediciones finalizadas">
-              <mat-icon>swap_horiz</mat-icon> Migraciones
-            </button>
-            <button mat-stroked-button class="config-btn" (click)="irAIndice('reincorporaciones')" matTooltip="Alumnos retirados en ediciones activas">
-              <mat-icon>restart_alt</mat-icon> Reincorporaciones
-            </button>
-          }
           <button mat-stroked-button class="config-btn" (click)="irARequisitos()" matTooltip="Configurar documentos requeridos">
             <mat-icon>settings</mat-icon> Documentos
           </button>
@@ -235,15 +224,6 @@ export class SolicitudesIncorporacionComponent implements OnInit {
 
   puedeAprobar(): boolean {
     return this.auth.hasPermiso('solicitudes.aprobar');
-  }
-
-  puedeIniciarTramites(): boolean {
-    return this.auth.hasPermiso('alumnos.editar');
-  }
-
-  irAIndice(destino: 'incorporaciones' | 'migraciones' | 'reincorporaciones'): void {
-    this.navBack.setReturn(this.router.url);
-    this.router.navigate(['/solicitudes', destino]);
   }
 
   allItems = signal<SolicitudAdminItem[]>([]);
