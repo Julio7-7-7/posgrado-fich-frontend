@@ -187,6 +187,13 @@ export interface DestinosRecomendadosResponse {
   destinos: DestinoRecomendado[];
 }
 
+export interface NotaCandidato {
+  modulo_nombre: string;
+  modulo_orden: number;
+  nota: number;
+  calificacion: string | null;
+}
+
 export interface CandidatoMigracion {
   id_alumno: number;
   alumno_nombre: string | null;
@@ -198,6 +205,7 @@ export interface CandidatoMigracion {
   edicion_numero: number | null;
   edicion_anio: number | null;
   edicion_semestre: number | null;
+  notas: NotaCandidato[];
 }
 
 export interface CandidatoReincorporacion {

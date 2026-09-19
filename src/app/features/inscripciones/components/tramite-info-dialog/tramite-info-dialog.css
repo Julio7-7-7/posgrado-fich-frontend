@@ -1,0 +1,81 @@
+.titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.icono-incorporacion { color: var(--fich-feature-alumno); }
+.icono-migracion { color: var(--fich-feature-solicitudes); }
+.icono-reincorporacion { color: var(--fich-feature-docente); }
+
+.contenido { min-width: 420px; max-width: 520px; }
+
+.alumno-line {
+  font-size: 0.95rem;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.alumno-line .ci { font-size: 0.8rem; color: var(--fich-text-secondary); }
+
+.bloque { margin-bottom: 14px; }
+.bloque h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fich-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.bloque h4 mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.bloque.actual h4 mat-icon { color: var(--fich-text-muted); }
+.bloque.futura h4 mat-icon { color: var(--fich-success); }
+
+.bloque ul {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 0.88rem;
+  color: var(--fich-text);
+}
+.bloque ul li { margin-bottom: 4px; }
+
+.notas-tabla {
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.notas-row {
+  display: grid;
+  grid-template-columns: 1fr 60px 110px;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  border-bottom: 1px solid var(--fich-border-light, var(--fich-border));
+}
+.notas-row:last-child { border-bottom: none; }
+.notas-row.header {
+  background: var(--fich-bg-hover);
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--fich-text-secondary);
+}
+.calif { text-transform: capitalize; }
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--fich-bg-hover);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--fich-text-secondary);
+}
+.aviso mat-icon { font-size: 18px; width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }

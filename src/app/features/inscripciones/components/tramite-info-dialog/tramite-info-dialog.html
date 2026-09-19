@@ -1,0 +1,56 @@
+<h2 mat-dialog-title class="titulo">
+  <mat-icon [class]="'icono-' + data.tipo">{{ icono }}</mat-icon>
+  {{ titulo }}
+</h2>
+
+<mat-dialog-content class="contenido">
+  <div class="alumno-line">
+    <strong>{{ data.alumnoNombre }}</strong>
+    @if (data.alumnoCi) { <span class="ci">CI {{ data.alumnoCi }}</span> }
+  </div>
+
+  <div class="bloque actual">
+    <h4><mat-icon>info</mat-icon> Situación actual</h4>
+    <ul>
+      @for (linea of data.situacionActual; track linea) {
+        <li>{{ linea }}</li>
+      }
+    </ul>
+  </div>
+
+  @if (data.notas && data.notas.length > 0) {
+    <div class="notas-tabla">
+      <div class="notas-row header">
+        <span>Módulo</span>
+        <span>Nota</span>
+        <span>Calificación</span>
+      </div>
+      @for (n of data.notas; track n.modulo_orden) {
+        <div class="notas-row">
+          <span>{{ n.modulo_orden }} · {{ n.modulo_nombre }}</span>
+          <span>{{ n.nota }}</span>
+          <span class="calif">{{ n.calificacion }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="bloque futura">
+    <h4><mat-icon>arrow_forward</mat-icon> Situación futura (si se aprueba)</h4>
+    <ul>
+      @for (linea of data.situacionFutura; track linea) {
+        <li>{{ linea }}</li>
+      }
+    </ul>
+  </div>
+
+  <div class="aviso">
+    <mat-icon>schedule</mat-icon>
+    <span>Esto solo crea la solicitud. La aprobación final y la elección de detalles finales quedan a cargo del Director en la pantalla de revisión.</span>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancelar()">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="onConfirmar()">Solicitar</button>
+</mat-dialog-actions>
