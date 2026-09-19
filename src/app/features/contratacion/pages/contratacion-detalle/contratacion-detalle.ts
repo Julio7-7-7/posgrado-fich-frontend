@@ -1,5 +1,6 @@
-import { Component, OnInit, signal, computed, inject, DestroyRef, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -13,15 +14,15 @@ import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { ContratacionService } from '../../services/contratacion.service';
 import { DocContratacionService } from '../../services/doc-contratacion.service';
 import { DetalleService } from '../../../detalle-programa-modulo/services/detalle.service';
-import { ContratacionDocente } from '../../models/contratacion.model';
-import { ControlDocContratacion, EtapaContratacion } from '../../models/etapa.model';
-import { EtapaService } from '../../services/etapa.service';
+import { ContratacionDocente, ControlDocContratacion } from '../../models/contratacion.model';
 import { DetalleProgramaModulo } from '../../../detalle-programa-modulo/models/detalle.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -30,10 +31,10 @@ import { AuthService } from '../../../../core/services/auth.service';
   selector: 'app-contratacion-detalle',
   standalone: true,
   imports: [
-    CommonModule,
+    CommonModule, FormsModule,
     MatButtonModule, MatIconModule, MatCardModule, MatDividerModule,
     MatSnackBarModule, MatProgressSpinnerModule, MatDialogModule, MatTooltipModule,
-    MatProgressBarModule, UploadBoxComponent,
+    MatProgressBarModule, MatFormFieldModule, MatInputModule, UploadBoxComponent,
   ],
   templateUrl: './contratacion-detalle.html',
   styleUrl: './contratacion-detalle.css',
@@ -44,7 +45,6 @@ export class ContratacionDetalleComponent implements OnInit {
   private service = inject(ContratacionService);
   private docService = inject(DocContratacionService);
   private detalleService = inject(DetalleService);
-  private etapaService = inject(EtapaService);
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
@@ -58,7 +58,6 @@ export class ContratacionDetalleComponent implements OnInit {
   contratacion = signal<ContratacionDocente | null>(null);
   documentos = signal<ControlDocContratacion[]>([]);
   detalle = signal<DetalleProgramaModulo | null>(null);
-  etapas = signal<EtapaContratacion[]>([]);
   loading = signal(true);
   subiendo = signal<'ninguno' | 'file-read' | 'subiendo' | 'completado'>('ninguno');
   uploadingDocId = signal<number | null>(null);
@@ -69,64 +68,15 @@ export class ContratacionDetalleComponent implements OnInit {
   error = signal<string | null>(null);
   montoEditando = signal(false);
   montoInput = signal<number | null>(null);
-  avanzando = signal(false);
-
-  @ViewChild('etapasScroll', { read: ElementRef }) etapasScrollRef: ElementRef<HTMLElement> | null = null;
-
-  documentosPorEtapa = computed(() => {
-    const map = new Map<number, ControlDocContratacion[]>();
-    for (const doc of this.documentos()) {
-      const arr = map.get(doc.id_etapa) ?? [];
-      arr.push(doc);
-      map.set(doc.id_etapa, arr);
-    }
-    return map;
-  });
-
-  etapasConEstado = computed(() => {
-    const etapas = this.etapas();
-    const docsPorEtapa = this.documentosPorEtapa();
-    const etapaActual = this.contratacion()?.id_etapa_actual;
-
-    return etapas.map(etapa => {
-      const docs = [...(docsPorEtapa.get(etapa.id_etapa) ?? [])].sort(
-        (a, b) => a.id_control_doc_contratacion - b.id_control_doc_contratacion,
-      );
-      const completados = docs.filter(d => d.estado === 'aceptado' || d.url_documento).length;
-      const total = docs.length;
-      const esActual = etapaActual === etapa.id_etapa;
-      const estaCompletada = completados === total && total > 0;
-      const estaBloqueada = etapaActual != null && etapa.orden > (etapas.find(e => e.id_etapa === etapaActual)?.orden ?? 0);
-
-      return { etapa, docs, completados, total, esActual, estaCompletada, estaBloqueada };
-    });
-  });
+  guardandoDocId = signal<number | null>(null);
+  citeDrafts = signal<Record<number, string>>({});
 
   contratacionId = 0;
 
-  // ─── Avance del proceso: una pasada por cada etapa documental ───
   truncada = computed(() => this.contratacion()?.estado === 'truncado');
-
-  etapaActualNombre = computed(
-    () => this.etapasConEstado().find(e => e.esActual)?.etapa.nombre ?? '',
-  );
-
-  etapaActualCompleta = computed(
-    () => this.etapasConEstado().some(e => e.esActual && e.estaCompletada),
-  );
-
-  alFinalEtapas = computed(
-    () => this.etapasConEstado().every(e => e.estaCompletada) && this.etapasConEstado().length > 0,
-  );
-
-  hintProceso = computed(() => {
-    if (this.truncada()) return 'Proceso truncado — los documentos quedan como historial';
-    if (this.contratacion()?.estado === 'formalizado') return 'Contratación formalizada — proceso completo';
-    if (!this.etapasConEstado().length) return 'Sin ruta documental configurada para este tipo de programa';
-    if (this.etapaActualCompleta() && !this.alFinalEtapas()) {
-      return `Etapa «${this.etapaActualNombre()}» completa — avance a la siguiente etapa`;
-    }
-    return `Suba los documentos de la etapa «${this.etapaActualNombre()}» en orden para avanzar`;
+  bloqueada = computed(() => {
+    const estado = this.contratacion()?.estado;
+    return estado === 'truncado' || estado === 'formalizado';
   });
 
   ngOnInit(): void {
@@ -147,7 +97,6 @@ export class ContratacionDetalleComponent implements OnInit {
       next: (c) => {
         this.contratacion.set(c);
         this.cargarDetalle(c.id_detalle_modulo);
-        this.cargarEtapas(c.id_programa);
         this.cargarDocumentos();
       },
       error: () => {
@@ -169,14 +118,6 @@ export class ContratacionDetalleComponent implements OnInit {
     });
   }
 
-  private cargarEtapas(tipoProgramaId: number): void {
-    this.etapaService.getAll(tipoProgramaId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (etapas: EtapaContratacion[]) => {
-        this.etapas.set(etapas.sort((a: EtapaContratacion, b: EtapaContratacion) => a.orden - b.orden));
-      },
-    });
-  }
-
   private cargarDocumentos(): void {
     this.docService.getAll(this.contratacionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (docs: ControlDocContratacion[]) => {
@@ -185,23 +126,93 @@ export class ContratacionDetalleComponent implements OnInit {
     });
   }
 
-  avanzarEtapa(): void {
-    this.avanzando.set(true);
-    this.docService.avanzarEtapa(this.contratacionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (docs) => {
-        this.documentos.set(docs);
-        this.snackbar.open('Etapa avanzada correctamente', 'OK', { duration: 3000 });
-        this.avanzando.set(false);
-        this.cargarDatos();
-      },
-      error: (err) => {
-        this.snackbar.open(err.error?.detail || 'Error al avanzar etapa', 'Cerrar', { duration: 4000 });
-        this.avanzando.set(false);
-      },
+  private actualizarDocLocal(doc: ControlDocContratacion): void {
+    this.documentos.update(docs => {
+      const idx = docs.findIndex(d => d.id_control_doc_contratacion === doc.id_control_doc_contratacion);
+      if (idx >= 0) {
+        const copy = [...docs];
+        copy[idx] = doc;
+        return copy;
+      }
+      return [...docs, doc];
     });
   }
 
-  onFileSelected(file: File, docId?: number): void {
+  citeValorActual(doc: ControlDocContratacion): string {
+    const draft = this.citeDrafts()[doc.id_control_doc_contratacion];
+    return draft !== undefined ? draft : (doc.numero_cite ?? '');
+  }
+
+  onCiteInput(doc: ControlDocContratacion, valor: string): void {
+    this.citeDrafts.update(d => ({ ...d, [doc.id_control_doc_contratacion]: valor }));
+  }
+
+  puedeAceptar(doc: ControlDocContratacion): boolean {
+    return this.citeValorActual(doc).trim().length > 0;
+  }
+
+  private refrescarContratacion(): void {
+    this.service.getById(this.contratacionId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (c) => this.contratacion.set(c),
+    });
+  }
+
+  aceptarDoc(doc: ControlDocContratacion): void {
+    const cite = this.citeValorActual(doc).trim();
+    if (!cite) {
+      this.snackbar.open('Ingresá el número de documento antes de aceptar', 'Cerrar', { duration: 3000 });
+      return;
+    }
+
+    this.guardandoDocId.set(doc.id_control_doc_contratacion);
+    this.docService.actualizarEstado(doc.id_control_doc_contratacion, { estado: 'aceptado', numero_cite: cite })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (actualizado) => {
+          this.actualizarDocLocal(actualizado);
+          this.guardandoDocId.set(null);
+          this.refrescarContratacion();
+        },
+        error: (err) => {
+          this.guardandoDocId.set(null);
+          this.snackbar.open(err.error?.detail || 'Error al aceptar el documento', 'Cerrar', { duration: 4000 });
+        },
+      });
+  }
+
+  rechazarDoc(doc: ControlDocContratacion): void {
+    this.guardandoDocId.set(doc.id_control_doc_contratacion);
+    this.docService.actualizarEstado(doc.id_control_doc_contratacion, { estado: 'rechazado' })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (actualizado) => {
+          this.actualizarDocLocal(actualizado);
+          this.guardandoDocId.set(null);
+        },
+        error: (err) => {
+          this.guardandoDocId.set(null);
+          this.snackbar.open(err.error?.detail || 'Error al rechazar el documento', 'Cerrar', { duration: 4000 });
+        },
+      });
+  }
+
+  guardarNota(doc: ControlDocContratacion, valor: string): void {
+    if ((doc.notas ?? '') === valor) return;
+    this.docService.actualizarEstado(doc.id_control_doc_contratacion, { notas: valor })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (actualizado) => this.actualizarDocLocal(actualizado),
+        error: (err) => this.snackbar.open(err.error?.detail || 'Error al guardar el comentario', 'Cerrar', { duration: 4000 }),
+      });
+  }
+
+  guardarCite(doc: ControlDocContratacion, valor: string): void {
+    if ((doc.numero_cite ?? '') === valor) return;
+    this.docService.actualizarEstado(doc.id_control_doc_contratacion, { numero_cite: valor })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (actualizado) => this.actualizarDocLocal(actualizado),
+        error: (err) => this.snackbar.open(err.error?.detail || 'Error al guardar el número de documento', 'Cerrar', { duration: 4000 }),
+      });
+  }
+
+  onFileSelected(file: File, docId: number): void {
     if (file.type !== 'application/pdf') {
       this.snackbar.open('Solo se aceptan archivos PDF', 'Cerrar', { duration: 4000 });
       return;
@@ -210,20 +221,7 @@ export class ContratacionDetalleComponent implements OnInit {
     this.pendingFile.set(file);
     this.pendingFileName.set(file.name);
     this.pendingFileSize.set(this.formatSize(file.size));
-    this.pendingDocId.set(docId ?? null);
-  }
-
-  esPrimerPendiente(docs: ControlDocContratacion[], index: number): boolean {
-    return docs.findIndex(d => !d.url_documento) === index;
-  }
-
-  scrollAEtapa(index: number): void {
-    const viewport = this.etapasScrollRef?.nativeElement as HTMLElement | undefined;
-    if (!viewport) return;
-    const slide = viewport.querySelectorAll<HTMLElement>('.etapa-slide')[index];
-    if (!slide) return;
-    const left = slide.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft;
-    viewport.scrollTo({ left, behavior: 'smooth' });
+    this.pendingDocId.set(docId);
   }
 
   confirmUpload(): void {
@@ -242,15 +240,7 @@ export class ContratacionDetalleComponent implements OnInit {
 
     this.docService.subirDocumento(docId, file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (doc) => {
-        this.documentos.update(docs => {
-          const idx = docs.findIndex(d => d.id_control_doc_contratacion === doc.id_control_doc_contratacion);
-          if (idx >= 0) {
-            const copy = [...docs];
-            copy[idx] = doc;
-            return copy;
-          }
-          return [...docs, doc];
-        });
+        this.actualizarDocLocal(doc);
         this.subiendo.set('completado');
         this.snackbar.open('Documento subido correctamente', 'OK', { duration: 3000 });
         setTimeout(() => {
@@ -352,10 +342,18 @@ export class ContratacionDetalleComponent implements OnInit {
   estadoLabel(estado: string): string {
     const map: Record<string, string> = {
       pendiente: 'Pendiente',
-      en_curso: 'En curso',
       formalizado: 'Formalizado',
       truncado: 'Truncado',
-      cancelado: 'Cancelado',
+    };
+    return map[estado] ?? estado;
+  }
+
+  docEstadoLabel(estado: string): string {
+    const map: Record<string, string> = {
+      pendiente: 'Pendiente',
+      entregado: 'Entregado',
+      aceptado: 'Aceptado',
+      rechazado: 'Rechazado',
     };
     return map[estado] ?? estado;
   }
@@ -365,19 +363,8 @@ export class ContratacionDetalleComponent implements OnInit {
   progresoGlobal = computed(() => {
     const total = this.totalDocs();
     if (total === 0) return 0;
-    const completados = this.documentos().filter(d => d.estado === 'aceptado' || d.url_documento).length;
+    const completados = this.documentos().filter(d => d.estado === 'aceptado').length;
     return Math.round((completados / total) * 100);
-  });
-
-  puedeAvanzar = computed(() => {
-    const c = this.contratacion();
-    if (!c || c.estado === 'truncado' || c.estado === 'formalizado') return false;
-    const etapaActual = c.id_etapa_actual;
-    if (!etapaActual) return false;
-
-    const docsEtapa = this.documentos().filter(d => d.id_etapa === etapaActual);
-    const docsPendientes = docsEtapa.filter(d => d.estado !== 'aceptado' && !d.url_documento);
-    return docsPendientes.length === 0;
   });
 
   hayDocumentos = computed(() => this.documentos().length > 0);

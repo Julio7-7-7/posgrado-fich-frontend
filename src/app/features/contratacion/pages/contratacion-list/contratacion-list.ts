@@ -46,7 +46,7 @@ export class ContratacionListComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
 
-  puedeGestionarEtapas = computed(() => this.auth.hasPermiso('contrataciones.editar'));
+  puedeEditar = computed(() => this.auth.hasPermiso('contrataciones.editar'));
   canCrear = computed(() => this.auth.hasPermiso('contrataciones.crear'));
   nombreCompleto = nombreCompleto;
 
@@ -80,13 +80,8 @@ export class ContratacionListComponent implements OnInit {
 
     const ordenEstados: Record<string, number> = {
       pendiente: 0,
-      verificacion: 1,
-      convocatoria: 2,
-      seleccion: 3,
-      resolucion: 4,
-      legal: 5,
-      formalizado: 6,
-      truncado: 7,
+      formalizado: 1,
+      truncado: 2,
     };
     const factor = dir === 'asc' ? 1 : -1;
 
@@ -145,8 +140,7 @@ export class ContratacionListComponent implements OnInit {
   progresoTexto(c: ContratacionDocente): string {
     if (c.estado === 'formalizado') return 'Completado';
     if (c.estado === 'truncado') return 'Truncado';
-    if (c.estado === 'cancelado') return 'Cancelado';
-    return c.etapa_actual_nombre || 'Pendiente';
+    return 'Pendiente';
   }
 
   irADetalle(id: number): void {
@@ -183,7 +177,4 @@ export class ContratacionListComponent implements OnInit {
     });
   }
 
-  irARutaDocumental(): void {
-    this.router.navigate(['/tipos-programa']);
-  }
 }

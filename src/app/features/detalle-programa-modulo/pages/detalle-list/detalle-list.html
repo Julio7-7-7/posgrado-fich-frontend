@@ -98,7 +98,7 @@
                   <span class="info-label">Docente</span>
                   @if (detalle.docente) {
                     <div class="docente-group">
-                      @if (detalle.contratacion) {
+                      @if (detalle.contratacion && puedeVerContrataciones()) {
                         <a class="info-link docente-link"
                            (click)="verContratacion(detalle)"
                            href="javascript:void(0)">
@@ -114,11 +114,7 @@
                       }
                     </div>
                   } @else {
-                    <button mat-stroked-button color="primary" class="btn-contratar"
-                            (click)="empezarContratacion(detalle)"
-                            matTooltip="Asignar docente a este módulo">
-                      <mat-icon>person_add</mat-icon> Empezar contratación
-                    </button>
+                    <span class="info-value">—</span>
                   }
                 </div>
 

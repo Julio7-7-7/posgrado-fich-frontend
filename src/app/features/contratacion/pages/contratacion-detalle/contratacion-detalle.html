@@ -1,5 +1,5 @@
 <div class="page-container">
-  <button mat-stroked-button class="back-btn" (click)="volver()">
+  <button type="button" mat-stroked-button class="back-btn" (click)="volver()">
     <mat-icon>arrow_back</mat-icon> Volver
   </button>
 
@@ -12,7 +12,7 @@
     <div class="error-state">
       <mat-icon color="warn">error_outline</mat-icon>
       <p>{{ error() }}</p>
-      <button mat-flat-button color="primary" (click)="cargarDatos()">
+      <button type="button" mat-flat-button color="primary" (click)="cargarDatos()">
         <mat-icon>refresh</mat-icon> Reintentar
       </button>
     </div>
@@ -26,15 +26,10 @@
         <span class="estado-badge" [class]="'estado-' + c?.estado">
           {{ estadoLabel(c?.estado ?? '') }}
         </span>
-        @if (c?.etapa_actual_nombre) {
-          <span class="etapa-actual-chip">
-            <mat-icon>flag</mat-icon> {{ c?.etapa_actual_nombre }}
-          </span>
-        }
       </div>
       <div class="header-actions">
         @if (canEditar() && c?.estado !== 'truncado' && c?.estado !== 'formalizado') {
-          <button mat-stroked-button color="warn" (click)="truncar()" matTooltip="Cancela la contratación y permite reiniciar el proceso">
+          <button type="button" mat-stroked-button color="warn" (click)="truncar()" matTooltip="Cancela la contratación y permite reiniciar el proceso">
             <mat-icon>cancel</mat-icon> Truncar
           </button>
         }
@@ -151,184 +146,145 @@
 
     <mat-card class="ruta-card">
       <mat-card-header>
-        <mat-icon mat-card-avatar>timeline</mat-icon>
+        <mat-icon mat-card-avatar>checklist</mat-icon>
         <mat-card-title>Ruta documental</mat-card-title>
       </mat-card-header>
       <mat-card-content>
         @if (!hayDocumentos()) {
           <div class="empty-ruta">
             <mat-icon>folder_open</mat-icon>
-            <p>Este tipo de programa no tiene una ruta documental configurada aún. Configure las etapas y requisitos en «Gestionar ruta documental» para iniciar la documentación de esta contratación.</p>
+            <p>Este tipo de programa no tiene requisitos configurados aún. Configurelos en «Ruta Documental» (navbar → Docentes) para iniciar la documentación de esta contratación.</p>
           </div>
         } @else {
-          @if (etapasConEstado().length > 0) {
-            <div class="proceso-steps">
-              @for (est of etapasConEstado(); track est.etapa.id_etapa; let i = $index) {
-                <button type="button" class="proceso-step"
-                        [class.step-done]="est.estaCompletada"
-                        [class.step-active]="est.esActual"
-                        [class.step-locked]="est.estaBloqueada"
-                        (click)="scrollAEtapa(i)"
-                        matTooltip="Ver requisitos de {{ est.etapa.nombre }}">
-                  <mat-icon class="step-icon">
-                    @if (est.estaCompletada) { check_circle }
-                    @else if (est.esActual) { flag }
-                    @else { lock }
-                  </mat-icon>
-                  <span class="step-label">{{ est.etapa.nombre }}</span>
-                  <span class="step-count">{{ est.completados }}/{{ est.total }}</span>
-                </button>
-                @if (!$last) {
-                  <div class="proceso-conector" [class.conector-done]="est.estaCompletada"></div>
-                }
-              }
-            </div>
-          }
-
           <div class="global-progress">
             <div class="global-progress-header">
               <span class="global-progress-label">Progreso general</span>
-              <span class="global-progress-count">{{ totalDocs() }} documentos · {{ progresoGlobal() }}%</span>
+              <span class="global-progress-count">{{ totalDocs() }} requisitos · {{ progresoGlobal() }}% aceptados</span>
             </div>
             <mat-progress-bar mode="determinate" [value]="progresoGlobal()"
                              [class.progress-complete]="progresoGlobal() === 100"
                              class="global-progress-bar"></mat-progress-bar>
             @if (c?.estado === 'formalizado') {
-              <span class="global-hint global-hint-success">Todos los documentos han sido subidos y la contratación está formalizada</span>
+              <span class="global-hint global-hint-success">Todos los requisitos fueron aceptados y la contratación está formalizada</span>
             } @else if (c?.estado === 'truncado') {
               <span class="global-hint global-hint-muted">Proceso truncado — los documentos quedan como historial</span>
             } @else {
-              <span class="global-hint">{{ hintProceso() }}</span>
+              <span class="global-hint">Suba o tickee cada requisito, en cualquier orden</span>
             }
           </div>
 
-          <div class="etapas-viewport" #etapasScroll>
-            @for (etapaState of etapasConEstado(); track etapaState.etapa.id_etapa) {
-              <div class="etapa-slide"
-                   [class.etapa-bloqueada]="etapaState.estaBloqueada && !etapaState.esActual"
-                   [class.etapa-completada]="etapaState.estaCompletada">
-                <div class="etapa-header"
-                     [class.etapa-header-actual]="etapaState.esActual"
-                     [class.etapa-header-completada]="etapaState.estaCompletada">
-                  <div class="etapa-header-left">
-                    @if (etapaState.estaCompletada) {
-                      <mat-icon class="etapa-icon-completada">check_circle</mat-icon>
-                    } @else if (etapaState.esActual) {
-                      <mat-icon class="etapa-icon-actual">flag</mat-icon>
-                    } @else {
-                      <mat-icon class="etapa-icon-bloqueada">lock</mat-icon>
-                    }
-                    <div class="etapa-nombre-wrap">
-                      <span class="etapa-nombre">{{ etapaState.etapa.nombre }}</span>
-                      @if (etapaState.esActual) {
-                        <span class="etapa-etiqueta-actual">Etapa actual</span>
-                      }
-                    </div>
-                  </div>
-                  <div class="etapa-header-right">
-                    <span class="etapa-progreso">{{ etapaState.completados }}/{{ etapaState.total }}</span>
-                  </div>
+          <div class="doc-lista">
+            @for (doc of documentos(); track doc.id_control_doc_contratacion) {
+              @let subido = !!doc.url_documento;
+              @let puedeEditarDoc = canEditar() && !bloqueada();
+              <div class="doc-item" [class]="'doc-estado-' + doc.estado">
+                <div class="doc-indicador">
+                  @switch (doc.estado) {
+                    @case ('aceptado') { <mat-icon class="doc-icon-ok">check_circle</mat-icon> }
+                    @case ('rechazado') { <mat-icon class="doc-icon-rechazado">cancel</mat-icon> }
+                    @case ('entregado') { <mat-icon class="doc-icon-entregado">radio_button_checked</mat-icon> }
+                    @default { <mat-icon class="doc-icon-pendiente">radio_button_unchecked</mat-icon> }
+                  }
                 </div>
+                <div class="doc-contenido">
+                  <div class="doc-titulo-row">
+                    <span class="doc-titulo">{{ doc.requisito_nombre }}</span>
+                    <span class="doc-estado-badge" [class]="'estado-' + doc.estado">{{ docEstadoLabel(doc.estado) }}</span>
+                  </div>
 
-                <div class="etapa-docs" [class.etapa-docs-completada]="etapaState.estaCompletada">
-                  @for (doc of etapaState.docs; track doc.id_control_doc_contratacion; let di = $index) {
-                    @let subido = !!doc.url_documento;
-                    @let puedeSubir = canEditar() && etapaState.esActual && !subido && esPrimerPendiente(etapaState.docs, di)
-                      && c?.estado !== 'truncado' && c?.estado !== 'formalizado';
-                    @let bloqueadoPorSecuencia = etapaState.esActual && !subido && !esPrimerPendiente(etapaState.docs, di);
-                    <div class="doc-item"
-                         [class.doc-completado]="subido"
-                         [class.doc-pendiente]="!subido && etapaState.esActual"
-                         [class.doc-bloqueado]="!subido && !etapaState.esActual">
-                      <div class="doc-indicador">
-                        @if (subido) {
-                          <mat-icon class="doc-icon-ok">check_circle</mat-icon>
-                        } @else if (etapaState.esActual) {
-                          <mat-icon class="doc-icon-current">radio_button_checked</mat-icon>
-                        } @else {
-                          <mat-icon class="doc-icon-locked">lock</mat-icon>
-                        }
-                      </div>
-                      <div class="doc-contenido">
-                        <div class="doc-titulo">{{ doc.requisito_nombre }}</div>
-                        @if (subido) {
-                          <div class="doc-meta">
-                            <span class="doc-fecha">Registrado el {{ (doc.created_at | date:'dd/MM/yyyy') || '—' }}</span>
-                            @if (doc.revisado_por) {
-                              <span class="doc-revisado">
-                                <mat-icon>how_to_reg</mat-icon> Revisado por {{ doc.revisado_por }}
-                                @if (doc.fecha_revision) { · {{ doc.fecha_revision }} }
-                              </span>
-                            }
-                            <div class="doc-actions">
-                              <a [href]="urlPdf(doc.url_documento)" target="_blank" class="doc-link" matTooltip="Ver PDF">
-                                <mat-icon>picture_as_pdf</mat-icon> Ver PDF
-                              </a>
-                              @if (canEditar() && etapaState.esActual && c?.estado !== 'truncado' && c?.estado !== 'formalizado') {
-                                <app-upload-box
-                                  accept="application/pdf"
-                                  [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
-                                  [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
-                                  [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
-                                  [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
-                                    && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
-                                  [uploadDone]="uploadingDocId() === doc.id_control_doc_contratacion
-                                    && subiendo() === 'completado'"
-                                  [uploadLabel]="subiendo() === 'file-read' ? 'Leyendo archivo...' : 'Subiendo al servidor...'"
-                                  [disabled]="subiendo() !== 'ninguno'"
-                                  label="Reemplazar"
-                                  hint="Solo PDF"
-                                  (picked)="onFileSelected($event, doc.id_control_doc_contratacion)"
-                                  (confirm)="confirmUpload()"
-                                  (cancel)="cancelUpload()"></app-upload-box>
-                              }
-                            </div>
-                          </div>
-                        } @else if (puedeSubir) {
-                          <div class="doc-upload">
-                            <app-upload-box
-                              accept="application/pdf"
-                              [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
-                              [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
-                              [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
-                              [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
-                                && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
-                              [uploadDone]="uploadingDocId() === doc.id_control_doc_contratacion
-                                && subiendo() === 'completado'"
-                              [uploadLabel]="subiendo() === 'file-read' ? 'Leyendo archivo...' : 'Subiendo al servidor...'"
-                              [disabled]="subiendo() !== 'ninguno'"
-                              label="Seleccionar o arrastrar PDF"
-                              hint="Solo PDF"
-                              (picked)="onFileSelected($event, doc.id_control_doc_contratacion)"
-                              (confirm)="confirmUpload()"
-                              (cancel)="cancelUpload()"></app-upload-box>
-                          </div>
-                        } @else if (bloqueadoPorSecuencia) {
-                          <span class="doc-bloqueado-msg">
-                            <mat-icon>lock</mat-icon> Suba el documento anterior en orden
-                          </span>
-                        } @else {
-                          <span class="doc-bloqueado-msg">
-                            <mat-icon>lock</mat-icon> Complete la etapa anterior
-                          </span>
-                        }
-                      </div>
-                    </div>
-                    @if (di < etapaState.docs.length - 1) {
-                      <div class="doc-conector"
-                           [class.doc-conector-ok]="subido && etapaState.docs[di + 1]?.url_documento"></div>
-                    }
+                  @if (doc.revisado_por) {
+                    <span class="doc-revisado">
+                      <mat-icon>how_to_reg</mat-icon> Revisado por {{ doc.revisado_por }}
+                      @if (doc.fecha_revision) { · {{ doc.fecha_revision }} }
+                    </span>
                   }
 
-                  @if (canEditar() && etapaState.esActual && puedeAvanzar()) {
-                    <div class="avanzar-section">
-                      <button mat-flat-button color="primary" (click)="avanzarEtapa()" [disabled]="avanzando()">
-                        @if (avanzando()) {
-                          <mat-spinner diameter="18" class="inline-spinner"></mat-spinner>
-                        } @else {
-                          <mat-icon>arrow_forward</mat-icon>
-                        }
-                        Avanzar a siguiente etapa
+                  <div class="doc-campos">
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="doc-field">
+                      <mat-label>Número de documento</mat-label>
+                      <input matInput #citeInput placeholder="Ej: CITE UPG 238/2026"
+                             [value]="citeValorActual(doc)"
+                             [disabled]="!puedeEditarDoc"
+                             (input)="onCiteInput(doc, citeInput.value)"
+                             (blur)="guardarCite(doc, citeInput.value)">
+                      @if (puedeEditarDoc && doc.estado !== 'aceptado') {
+                        <mat-hint>Obligatorio para aceptar el requisito</mat-hint>
+                      }
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="doc-field">
+                      <mat-label>Comentario</mat-label>
+                      <input matInput #notaInput placeholder="Observaciones..."
+                             [value]="doc.notas ?? ''"
+                             [disabled]="!puedeEditarDoc"
+                             (blur)="guardarNota(doc, notaInput.value)">
+                    </mat-form-field>
+                  </div>
+
+                  @if (subido) {
+                    <div class="doc-actions">
+                      <a [href]="urlPdf(doc.url_documento)" target="_blank" class="doc-link" matTooltip="Ver PDF">
+                        <mat-icon>picture_as_pdf</mat-icon> Ver PDF
+                      </a>
+                      @if (puedeEditarDoc) {
+                        <app-upload-box
+                          accept="application/pdf"
+                          [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
+                          [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
+                          [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
+                          [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
+                            && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
+                          [uploadDone]="uploadingDocId() === doc.id_control_doc_contratacion
+                            && subiendo() === 'completado'"
+                          [uploadLabel]="subiendo() === 'file-read' ? 'Leyendo archivo...' : 'Subiendo al servidor...'"
+                          [disabled]="subiendo() !== 'ninguno'"
+                          label="Reemplazar"
+                          hint="Solo PDF"
+                          (picked)="onFileSelected($event, doc.id_control_doc_contratacion)"
+                          (confirm)="confirmUpload()"
+                          (cancel)="cancelUpload()"></app-upload-box>
+                      }
+                    </div>
+                  } @else if (puedeEditarDoc) {
+                    <div class="doc-upload">
+                      <app-upload-box
+                        accept="application/pdf"
+                        [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
+                        [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
+                        [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
+                        [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
+                          && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
+                        [uploadDone]="uploadingDocId() === doc.id_control_doc_contratacion
+                          && subiendo() === 'completado'"
+                        [uploadLabel]="subiendo() === 'file-read' ? 'Leyendo archivo...' : 'Subiendo al servidor...'"
+                        [disabled]="subiendo() !== 'ninguno'"
+                        label="Seleccionar o arrastrar PDF (opcional)"
+                        hint="Solo PDF"
+                        (picked)="onFileSelected($event, doc.id_control_doc_contratacion)"
+                        (confirm)="confirmUpload()"
+                        (cancel)="cancelUpload()"></app-upload-box>
+                    </div>
+                  }
+
+                  @if (puedeEditarDoc && doc.estado !== 'aceptado') {
+                    <div class="doc-tick-actions">
+                      <button type="button" mat-stroked-button color="primary"
+                              [disabled]="guardandoDocId() === doc.id_control_doc_contratacion || !puedeAceptar(doc)"
+                              [matTooltip]="!puedeAceptar(doc) ? 'Ingresá el número de documento antes de aceptar' : ''"
+                              (click)="aceptarDoc(doc)">
+                        <mat-icon>check</mat-icon> Aceptar
+                      </button>
+                      @if (doc.estado !== 'rechazado') {
+                        <button type="button" mat-stroked-button color="warn" [disabled]="guardandoDocId() === doc.id_control_doc_contratacion"
+                                (click)="rechazarDoc(doc)">
+                          <mat-icon>close</mat-icon> Rechazar
+                        </button>
+                      }
+                    </div>
+                  } @else if (puedeEditarDoc && doc.estado === 'aceptado') {
+                    <div class="doc-tick-actions">
+                      <button type="button" mat-stroked-button color="warn" [disabled]="guardandoDocId() === doc.id_control_doc_contratacion"
+                              (click)="rechazarDoc(doc)">
+                        <mat-icon>undo</mat-icon> Revertir a rechazado
                       </button>
                     </div>
                   }

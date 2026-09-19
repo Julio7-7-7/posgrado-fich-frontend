@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -15,14 +15,19 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatSelectModule } from '@angular/material/select';
 
 import { ContratacionService } from '../../services/contratacion.service';
 import { DocenteService } from '../../../docente/services/docente.service';
 import { DetalleService } from '../../../detalle-programa-modulo/services/detalle.service';
 import { ProgramaService } from '../../../programa/services/programa.service';
+import { ProgramaVersionService } from '../../../programa-version/services/programa-version.service';
+import { EdicionService } from '../../../edicion/services/edicion.service';
 import { DetalleProgramaModulo } from '../../../detalle-programa-modulo/models/detalle.model';
 import { Docente } from '../../../docente/models/docente.model';
 import { Programa } from '../../../programa/models/programa.model';
+import { ProgramaVersion } from '../../../programa-version/models/programa-version.model';
+import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 
@@ -34,6 +39,7 @@ import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-ut
     MatFormFieldModule, MatInputModule, MatButtonModule,
     MatCardModule, MatIconModule, MatSnackBarModule,
     MatProgressSpinnerModule, MatAutocompleteModule, MatDividerModule,
+    MatSelectModule,
   ],
   templateUrl: './contratacion-create.html',
   styleUrl: './contratacion-create.css',
@@ -44,6 +50,8 @@ export class ContratacionCreateComponent implements OnInit {
   private docenteService = inject(DocenteService);
   private detalleService = inject(DetalleService);
   private programaService = inject(ProgramaService);
+  private versionService = inject(ProgramaVersionService);
+  private edicionService = inject(EdicionService);
   private snackbar = inject(MatSnackBar);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -54,6 +62,8 @@ export class ContratacionCreateComponent implements OnInit {
 
   form: FormGroup;
   programas = signal<Programa[]>([]);
+  versiones = signal<ProgramaVersion[]>([]);
+  ediciones = signal<ProgramaVersionEdicion[]>([]);
   docentes = signal<Docente[]>([]);
   detalles = signal<DetalleProgramaModulo[]>([]);
   loading = signal(false);
@@ -64,11 +74,19 @@ export class ContratacionCreateComponent implements OnInit {
   moduloControl = new FormControl('');
 
   selectedPrograma = signal<Programa | null>(null);
+  selVersion = signal<number | null>(null);
+  selEdicion = signal<number | null>(null);
   selectedDocente = signal<Docente | null>(null);
   selectedModulo = signal<DetalleProgramaModulo | null>(null);
 
   filteredProgramas$: Observable<Programa[]> = of([]);
   filteredDocentes$: Observable<Docente[]> = of([]);
+
+  versionesDelPrograma = computed(() =>
+    this.versiones().filter(v => v.id_programa === this.selectedPrograma()?.id_programa));
+
+  edicionesDeVersion = computed(() =>
+    this.ediciones().filter(e => e.id_programa_version === this.selVersion()));
 
   constructor() {
     this.form = this.fb.group({
@@ -82,6 +100,20 @@ export class ContratacionCreateComponent implements OnInit {
     this.programaService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.programas.set(data.filter(p => p.estado === 'activo'));
+        this.verificarCarga();
+      },
+    });
+
+    this.versionService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (data) => {
+        this.versiones.set(data);
+        this.verificarCarga();
+      },
+    });
+
+    this.edicionService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (data) => {
+        this.ediciones.set(data);
         this.verificarCarga();
       },
     });
@@ -109,24 +141,21 @@ export class ContratacionCreateComponent implements OnInit {
   private countCargados = 0;
   private verificarCarga(): void {
     this.countCargados++;
-    if (this.countCargados >= 2) {
+    if (this.countCargados >= 4) {
       this.loadingDatos.set(false);
 
       const preSelectedId = this.route.snapshot.queryParamMap.get('id_detalle_modulo');
       if (preSelectedId) {
         this.detalleService.getById(+preSelectedId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: (d) => {
-            this.seleccionarProgramaPorId(d.id_programa, () => this.seleccionarModulo(d));
+            const p = this.programas().find(p => p.id_programa === d.id_programa);
+            if (!p) return;
+            this.seleccionarPrograma(p);
+            this.selVersion.set(d.id_programa_version);
+            this.seleccionarEdicion(d.id_programa_version_edicion, () => this.seleccionarModulo(d));
           },
         });
       }
-    }
-  }
-
-  private seleccionarProgramaPorId(id: number, luego?: () => void): void {
-    const p = this.programas().find(p => p.id_programa === id);
-    if (p) {
-      this.seleccionarPrograma(p, luego);
     }
   }
 
@@ -148,23 +177,40 @@ export class ContratacionCreateComponent implements OnInit {
     );
   }
 
-  seleccionarPrograma(p: Programa | null, luego?: () => void): void {
+  seleccionarPrograma(p: Programa | null): void {
     if (!p) return;
     this.selectedPrograma.set(p);
     this.programaControl.setValue(p.nombre_programa);
+    this.selVersion.set(null);
+    this.selEdicion.set(null);
+    this.detalles.set([]);
     this.limpiarModulo();
-    this.cargarModulos(p.id_programa, luego);
   }
 
   limpiarPrograma(): void {
     this.selectedPrograma.set(null);
     this.programaControl.setValue('');
+    this.selVersion.set(null);
+    this.selEdicion.set(null);
     this.detalles.set([]);
     this.limpiarModulo();
   }
 
-  private cargarModulos(programaId: number, luego?: () => void): void {
-    this.detalleService.getAll(undefined, programaId, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+  onVersionChange(id: number | null): void {
+    this.selVersion.set(id);
+    this.selEdicion.set(null);
+    this.detalles.set([]);
+    this.limpiarModulo();
+  }
+
+  seleccionarEdicion(id: number | null, luego?: () => void): void {
+    this.selEdicion.set(id);
+    this.limpiarModulo();
+    if (!id) {
+      this.detalles.set([]);
+      return;
+    }
+    this.detalleService.getAll(id, undefined, true).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
         this.detalles.set(data);
         if (luego) luego();

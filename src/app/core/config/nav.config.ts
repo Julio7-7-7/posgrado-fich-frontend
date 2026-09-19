@@ -122,6 +122,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         load: () => import('../../features/contratacion/routes/contratacion.routes').then(m => m.CONTRATACION_ROUTES),
       },
       {
+        path: '/ruta-documental-docentes',
+        label: 'Ruta Documental',
+        icon: 'route',
+        feature: 'contratacion',
+        permiso: 'contrataciones.editar',
+        kind: 'children',
+        load: () => import('../../features/ruta-documental-docentes/routes/ruta-documental-docentes.routes').then(m => m.RUTA_DOCUMENTAL_DOCENTES_ROUTES),
+      },
+      {
         path: '/administrativos',
         label: 'Administrativos',
         icon: 'badge',

@@ -6,16 +6,6 @@
         <p class="subtitle">Gestión de contratación docente por módulo y edición</p>
       </div>
     </div>
-    <div class="header-right">
-      @if (puedeGestionarEtapas()) {
-        <button mat-stroked-button
-                class="btn-route-doc"
-                (click)="irARutaDocumental()">
-          <mat-icon>route</mat-icon>
-          <span>Gestionar ruta documental</span>
-        </button>
-      }
-    </div>
   </div>
 
   @if (isLoading()) {
@@ -68,7 +58,7 @@
       <mat-form-field appearance="outline" class="filter-sort" subscriptSizing="dynamic">
         <mat-icon matPrefix>swap_vert</mat-icon>
         <mat-select [value]="sortField()" (valueChange)="sortField.set($event)">
-          <mat-option value="estado">Por etapa</mat-option>
+          <mat-option value="estado">Por estado</mat-option>
           <mat-option value="docente">Por docente</mat-option>
           <mat-option value="programa">Por programa</mat-option>
           <mat-option value="fecha_inicio">Por fecha inicio</mat-option>
@@ -137,7 +127,7 @@
                     (click)="irADetalle(c.id_contratacion)">
               <mat-icon>visibility</mat-icon>
             </button>
-            @if (puedeGestionarEtapas() && c.estado !== 'formalizado' && c.estado !== 'truncado') {
+            @if (puedeEditar() && c.estado !== 'formalizado' && c.estado !== 'truncado') {
               <button mat-icon-button color="warn" matTooltip="Truncar"
                       (click)="truncar(c, $event)">
                 <mat-icon>cancel</mat-icon>
