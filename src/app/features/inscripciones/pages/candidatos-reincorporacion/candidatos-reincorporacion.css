@@ -56,7 +56,7 @@
 .empty-state p { margin: 0; font-size: 0.85rem; }
 
 .table-container {
-  background: var(--fich-bg-elevated, #fff);
+  background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light, var(--fich-border));
   border-radius: 12px;
   overflow: hidden;

@@ -51,7 +51,7 @@
   padding: 16px;
   border-radius: 12px;
   border: 1px solid var(--fich-border-light, var(--fich-border));
-  background: var(--fich-bg-elevated, #fff);
+  background: var(--fich-bg-card);
   cursor: pointer;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
@@ -75,7 +75,7 @@
 }
 
 .form-card {
-  background: var(--fich-bg-elevated, #fff);
+  background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light, var(--fich-border));
   border-radius: 12px;
   padding: 24px;

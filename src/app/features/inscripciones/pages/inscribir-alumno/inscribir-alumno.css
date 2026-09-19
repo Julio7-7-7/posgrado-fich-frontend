@@ -90,7 +90,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Search section */
 .search-section {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 24px;
   box-shadow: var(--fich-shadow-sm);
@@ -363,7 +363,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Create section */
 .create-section {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 24px;
   box-shadow: var(--fich-shadow-sm);
@@ -371,7 +371,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Buscador de persona existente (reutilizar datos de docente/administrativo) */
 .buscar-persona-card {
-  background: linear-gradient(180deg, var(--fich-feature-inscripciones-light) 0%, transparent 90%), var(--fich-card-bg);
+  background: linear-gradient(180deg, var(--fich-feature-inscripciones-light) 0%, transparent 90%), var(--fich-bg-card);
   border: 1px solid var(--fich-feature-inscripciones-light);
   border-radius: 14px;
   padding: 18px 20px;
@@ -408,7 +408,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
   padding: 10px 12px;
   border: 1px solid var(--fich-border);
   border-radius: 10px;
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
@@ -501,7 +501,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Resumen */
 .resumen-card {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 24px;
   box-shadow: var(--fich-shadow-sm);
@@ -524,7 +524,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Success */
 .success-card {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 40px 24px;
   box-shadow: var(--fich-shadow-sm);
