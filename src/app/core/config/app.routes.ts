@@ -81,12 +81,6 @@ export const routes: Routes = [
     canActivate: [permisoGuard('alumnos.ver')],
   },
   {
-    path: 'requisitos-incorporacion',
-    loadComponent: () =>
-      import('../../features/inscripciones/pages/gestionar-requisitos-incorporacion/gestionar-requisitos-incorporacion').then(m => m.GestionarRequisitosIncorporacionComponent),
-    canActivate: [permisoGuard('alumnos.editar')],
-  },
-  {
     path: 'transcript/:idAlumno',
     loadComponent: () =>
       import('../../features/transcript/pages/transcript/transcript').then(m => m.TranscriptComponent),

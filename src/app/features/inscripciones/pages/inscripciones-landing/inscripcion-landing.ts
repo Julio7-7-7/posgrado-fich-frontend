@@ -88,10 +88,6 @@ export class InscripcionesLandingComponent implements OnInit {
     this.router.navigate(['/solicitudes']);
   }
 
-  irARequisitos(): void {
-    this.router.navigate(['/requisitos-incorporacion']);
-  }
-
   getFotoUrl(foto: string | null): string {
     return mediaUrl(foto);
   }
