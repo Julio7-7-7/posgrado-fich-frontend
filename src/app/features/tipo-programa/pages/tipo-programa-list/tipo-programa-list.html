@@ -116,6 +116,11 @@
                 <mat-icon>route</mat-icon>
               </button>
             }
+            @if (canVerDisposicionHoras()) {
+              <button mat-icon-button color="primary" (click)="abrirDisposicionHoras(element)" matTooltip="Disposición de horas">
+                <mat-icon>calculate</mat-icon>
+              </button>
+            }
             @if (canEditar()) {
               <button mat-icon-button color="primary" (click)="abrirFormulario(element)" matTooltip="Editar">
                 <mat-icon>edit</mat-icon>

@@ -13,6 +13,8 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { ModuloService } from '../../services/modulo.service';
 import { ProgramaVersionService } from '../../../programa-version/services/programa-version.service';
 import { ModuloCreate, Modulo } from '../../models/modulo.model';
+import { DisposicionHorasService } from '../../../disposicion-horas/services/disposicion-horas.service';
+import { DisposicionHoras } from '../../../disposicion-horas/models/disposicion-horas.model';
 
 export interface ModuloDialogData {
   id_programa: number;
@@ -42,6 +44,7 @@ export class ModuloFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private moduloService = inject(ModuloService);
   private versionService = inject(ProgramaVersionService);
+  private disposicionHorasService = inject(DisposicionHorasService);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
   private dialogRef = inject(MatDialogRef<ModuloFormComponent>);
@@ -56,15 +59,22 @@ export class ModuloFormComponent implements OnInit {
   cargandoDatos = signal(false);
   infoVersion = signal('');
 
+  disposicionActiva = signal<DisposicionHoras | null>(null);
+  cargandoDisposicion = signal(true);
+  previewHorasAcademicas = signal<number | null>(null);
+  previewCreditos = signal<number | null>(null);
+
   constructor() {
     this.form = this.fb.group({
       sigla: ['', [Validators.required, Validators.maxLength(20)]],
       nombre_modulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
-      horas_academicas: [null, [Validators.required, Validators.min(1)]],
-      creditos: [null, [Validators.required, Validators.min(1)]],
+      horas_teoricas: [null, [Validators.required, Validators.min(1)]],
+      horas_practicas: [null, [Validators.required, Validators.min(1)]],
       descripcion: ['', [Validators.maxLength(500)]],
       estado: ['activo', Validators.required],
     });
+
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.actualizarPreview());
   }
 
   ngOnInit(): void {
@@ -91,6 +101,7 @@ export class ModuloFormComponent implements OnInit {
           this.snackbar.open('Esta versión ya tiene ediciones registradas. No es posible añadir nuevos módulos.', 'Cerrar', { duration: 5000 });
           this.dialogRef.close();
         }
+        this.cargarDisposicionHoras(data.programa.id_tipo_programa);
       },
       error: () => {
         this.snackbar.open('No se pudo cargar la versión', 'Cerrar', { duration: 4000 });
@@ -99,8 +110,35 @@ export class ModuloFormComponent implements OnInit {
     });
   }
 
+  private cargarDisposicionHoras(idTipoPrograma: number): void {
+    this.cargandoDisposicion.set(true);
+    this.disposicionHorasService.getAll(idTipoPrograma).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (configs) => {
+        this.disposicionActiva.set(configs.find(c => c.estado === 'activo') ?? null);
+        this.cargandoDisposicion.set(false);
+        this.actualizarPreview();
+      },
+      error: () => this.cargandoDisposicion.set(false),
+    });
+  }
+
+  private actualizarPreview(): void {
+    const disposicion = this.disposicionActiva();
+    const teoricas = Number(this.form.value.horas_teoricas) || 0;
+    const practicas = Number(this.form.value.horas_practicas) || 0;
+    if (!disposicion || (teoricas <= 0 && practicas <= 0)) {
+      this.previewHorasAcademicas.set(null);
+      this.previewCreditos.set(null);
+      return;
+    }
+    const horasReloj = teoricas + practicas;
+    const horasAcademicas = (horasReloj * 60) / disposicion.minutos_por_hora_academica;
+    this.previewHorasAcademicas.set(Math.round(horasAcademicas));
+    this.previewCreditos.set(Math.ceil(horasAcademicas / disposicion.horas_academicas_por_credito));
+  }
+
   guardar() {
-    if (this.form.invalid) return;
+    if (this.form.invalid || !this.disposicionActiva()) return;
 
     this.loading.set(true);
     const datos: ModuloCreate = {
