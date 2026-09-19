@@ -42,13 +42,15 @@
     </div>
   </div>
 
-  <div class="cronologia-bar">
-    <button mat-stroked-button (click)="abrirReordenar()" class="cronologia-btn"
-      [disabled]="detalles().length < 2" matTooltip="Reordenar módulos">
-      <mat-icon>swap_vert</mat-icon> Cronología de módulos
-    </button>
-    <span class="cronologia-hint">Arrastrá los módulos para cambiar su orden de ejecución</span>
-  </div>
+  @if (canEditar()) {
+    <div class="cronologia-bar">
+      <button mat-stroked-button (click)="abrirReordenar()" class="cronologia-btn"
+        [disabled]="detalles().length < 2" matTooltip="Reordenar módulos">
+        <mat-icon>swap_vert</mat-icon> Cronología de módulos
+      </button>
+      <span class="cronologia-hint">Arrastrá los módulos para cambiar su orden de ejecución</span>
+    </div>
+  }
 
   @if (isLoading()) {
     <div class="loading-container">
@@ -178,9 +180,11 @@
               <button mat-stroked-button (click)="verCuadroHorario(detalle)" class="action-btn cuadro-btn" matTooltip="Ver calendario con días de clase">
                 <mat-icon>calendar_view_month</mat-icon> Ver Cuadro Horario
               </button>
-              <button mat-raised-button color="primary" (click)="abrirGestionar(detalle)" class="action-btn gestionar-btn">
-                <mat-icon>edit_square</mat-icon> Gestionar
-              </button>
+              @if (canEditar()) {
+                <button mat-raised-button color="primary" (click)="abrirGestionar(detalle)" class="action-btn gestionar-btn">
+                  <mat-icon>edit_square</mat-icon> Gestionar
+                </button>
+              }
             </mat-card-actions>
           </mat-card>
         }

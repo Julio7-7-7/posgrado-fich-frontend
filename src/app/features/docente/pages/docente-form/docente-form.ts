@@ -1,9 +1,9 @@
-import { Component, OnInit, signal, inject, DestroyRef, computed } from '@angular/core';
+import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subject, debounceTime, distinctUntilChanged, switchMap, catchError, of, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -13,14 +13,12 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
-import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { DocenteService } from '../../services/docente.service';
-import { Docente, DocenteCreate, PersonaDocenteBuscar } from '../../models/docente.model';
-import { CredencialesDocenteDialog } from './credenciales-docente.dialog';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { Docente, DocenteBuscarResponse, DocenteCreate } from '../../models/docente.model';
+
+const CAMPOS_PERSONA = ['ci', 'expedido', 'nombre', 'apellido', 'genero', 'celular', 'correo'] as const;
 
 @Component({
   selector: 'app-docente-form',
@@ -28,6 +26,7 @@ import { inicialesNombre } from '../../../../core/utils/nombre-utils';
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     RouterLink,
     MatFormFieldModule,
     MatInputModule,
@@ -37,7 +36,6 @@ import { inicialesNombre } from '../../../../core/utils/nombre-utils';
     MatDividerModule,
     MatIconModule,
     MatSnackBarModule,
-    MatDialogModule,
     MatProgressSpinnerModule,
   ],
   templateUrl: './docente-form.html',
@@ -49,25 +47,20 @@ export class DocenteFormComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private snackbar = inject(MatSnackBar);
-  private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
-
-  inicialesNombre = inicialesNombre;
 
   form: FormGroup;
   idEditando: number | null = null;
   loading = signal(false);
   cargandoDatos = signal(false);
 
-  termino = signal('');
-  resultados = signal<PersonaDocenteBuscar[]>([]);
-  buscando = signal(false);
-  persona = signal<PersonaDocenteBuscar | null>(null);
-  buscarBusqueda = computed(() => this.termino().trim().length >= 2);
-  sinResultados = computed(() => this.buscarBusqueda() && !this.buscando() && this.resultados().length === 0);
-  esVinculacion = computed(() => !this.idEditando && !!this.persona());
-
   private busqueda$ = new Subject<string>();
+  private busquedaSeq = 0;
+  terminoBusqueda = signal('');
+  buscando = signal(false);
+  resultadosBusqueda = signal<DocenteBuscarResponse[]>([]);
+  personaVinculada = signal<DocenteBuscarResponse | null>(null);
+  private confirmarVinculo = signal(false);
 
   constructor() {
     this.form = this.fb.group({
@@ -106,105 +99,62 @@ export class DocenteFormComponent implements OnInit {
       return;
     }
 
-    this.busqueda$
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        switchMap((q) => {
-          const term = q.trim();
-          if (term.length < 2) {
-            this.resultados.set([]);
-            this.buscando.set(false);
-            return of([] as PersonaDocenteBuscar[]);
-          }
-          this.buscando.set(true);
-          return this.service.buscarPersonas(term).pipe(
-            tap(() => this.buscando.set(false)),
-            catchError(() => {
-              this.buscando.set(false);
-              return of([] as PersonaDocenteBuscar[]);
-            })
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe((res) => this.resultados.set(res));
+    this.busqueda$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      debounceTime(300),
+      distinctUntilChanged(),
+    ).subscribe(q => {
+      if (q.trim().length < 3) {
+        this.resultadosBusqueda.set([]);
+        return;
+      }
+      this.buscarPersona(q.trim());
+    });
   }
 
-  onBuscarInput(event: Event) {
-    const value = (event.target as HTMLInputElement).value;
-    this.onBuscar(value);
+  onBuscar(valor: string): void {
+    this.terminoBusqueda.set(valor);
+    this.busqueda$.next(valor);
   }
 
-  onBuscar(value: string) {
-    this.termino.set(value);
-    this.busqueda$.next(value);
-  }
-
-  limpiarBusqueda() {
-    this.termino.set('');
-    this.resultados.set([]);
-    this.busqueda$.next('');
-  }
-
-  nombreDe(p: PersonaDocenteBuscar): string {
-    return [p.apellido, p.nombre].filter((n) => !!n).join(' ').trim() || p.email;
-  }
-
-  seleccionarPersona(p: PersonaDocenteBuscar) {
-    if (p.es_docente && p.id_docente) {
-      const ref = this.dialog.open(ConfirmDialogComponent, {
-        width: '440px',
-        data: {
-          titulo: 'Ya es docente',
-          mensaje: `${this.nombreDe(p)} ya está registrado como docente. ¿Desea abrir su ficha para editarla?`,
-        },
-      });
-      ref.afterClosed().subscribe((ok) => {
-        if (ok) this.router.navigate(['/docentes/editar', p.id_docente]);
-      });
-      return;
-    }
-
-    const ref = this.dialog.open(ConfirmDialogComponent, {
-      width: '440px',
-      data: {
-        titulo: 'Asignar rol de docente',
-        mensaje: `“${this.nombreDe(p)}” ya existe en el sistema. ¿Desea asignarle el rol de docente y completar sus datos?`,
+  private buscarPersona(q: string): void {
+    const seq = ++this.busquedaSeq;
+    this.buscando.set(true);
+    this.service.buscar(q).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: resultados => {
+        if (seq !== this.busquedaSeq) return;
+        this.resultadosBusqueda.set(resultados);
+        this.buscando.set(false);
+      },
+      error: () => {
+        if (seq !== this.busquedaSeq) return;
+        this.buscando.set(false);
       },
     });
-    ref.afterClosed().subscribe((ok) => {
-      if (ok) this.vincularPersona(p);
-    });
   }
 
-  private vincularPersona(p: PersonaDocenteBuscar) {
-    this.persona.set(p);
+  seleccionarPersona(persona: DocenteBuscarResponse): void {
     this.form.patchValue({
-      ci: p.ci ?? '',
-      nombre: p.nombre ?? '',
-      apellido: p.apellido ?? '',
-      genero: (p.genero as 'masculino' | 'femenino' | null) ?? null,
-      celular: p.celular ?? null,
-      correo: p.email,
+      ci: persona.ci,
+      expedido: persona.expedido,
+      nombre: persona.nombre,
+      apellido: persona.apellido,
+      genero: persona.genero,
+      celular: persona.celular,
+      correo: persona.email,
     });
-    this.form.get('ci')?.disable();
-    this.form.get('nombre')?.disable();
-    this.form.get('apellido')?.disable();
-    this.form.get('correo')?.disable();
+    for (const campo of CAMPOS_PERSONA) this.form.get(campo)?.disable();
+    this.personaVinculada.set(persona);
+    this.confirmarVinculo.set(true);
+    this.resultadosBusqueda.set([]);
+    this.terminoBusqueda.set('');
   }
 
-  cambiarPersona() {
-    this.persona.set(null);
-    this.limpiarBusqueda();
-    this.form.get('ci')?.enable();
-    this.form.get('nombre')?.enable();
-    this.form.get('apellido')?.enable();
-    this.form.get('correo')?.enable();
-  }
-
-  irAAgregarNuevo() {
-    this.cambiarPersona();
+  quitarVinculo(): void {
+    for (const campo of CAMPOS_PERSONA) this.form.get(campo)?.enable();
+    this.form.patchValue({ ci: '', expedido: null, nombre: '', apellido: '', genero: null, celular: null, correo: '' });
+    this.personaVinculada.set(null);
+    this.confirmarVinculo.set(false);
   }
 
   private cargarDatosParaEditar(id: number) {
@@ -226,44 +176,46 @@ export class DocenteFormComponent implements OnInit {
     if (this.form.invalid) return;
 
     this.loading.set(true);
-    const raw = this.form.getRawValue() as DocenteCreate;
-    const datos: DocenteCreate = this.esVinculacion()
-      ? { ...raw, id_usuario: this.persona()!.id_usuario }
-      : raw;
+    const datos = {
+      ...this.form.getRawValue(),
+      confirmar_vinculo: this.confirmarVinculo(),
+    } as DocenteCreate;
 
     const peticion = this.idEditando
       ? this.service.update(this.idEditando, datos)
       : this.service.create(datos);
 
     peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (resp: Docente) => {
+      next: () => {
         this.loading.set(false);
-
-        if (!this.idEditando && resp.password_inicial) {
-          this.snackbar.open('Docente creado con éxito', 'OK', { duration: 3000 });
-          this.dialog.open(CredencialesDocenteDialog, {
-            data: {
-              nombre: resp.nombre,
-              email: resp.email_login || resp.correo,
-              password: resp.password_inicial,
-            },
-            width: '460px',
-            disableClose: true,
-          });
-          this.router.navigate(['/docentes'], { replaceUrl: true });
-          return;
-        }
-
-        const mensaje = this.idEditando
-          ? 'Docente actualizado con éxito'
-          : this.esVinculacion()
-            ? `Rol docente asignado a ${raw.correo}`
-            : 'Docente creado con éxito';
+        const mensaje = this.idEditando ? 'Docente actualizado con éxito' : 'Docente creado con éxito';
         this.snackbar.open(mensaje, 'OK', { duration: 3000 });
         this.router.navigate(['/docentes'], { replaceUrl: true });
       },
       error: (err) => {
         this.loading.set(false);
+        const conflicto = err.status === 409 ? err.error?.detail?.persona_existente : null;
+        if (conflicto) {
+          this.seleccionarPersona({
+            id_usuario: null,
+            email: conflicto.correo,
+            ci: conflicto.ci,
+            expedido: conflicto.expedido,
+            nombre: conflicto.nombre,
+            apellido: conflicto.apellido,
+            genero: conflicto.genero,
+            celular: conflicto.celular,
+            roles: conflicto.roles || [],
+            es_docente: conflicto.es_docente,
+            id_docente: null,
+          });
+          this.snackbar.open(
+            'Esta persona ya existe en el sistema — revisá los datos y confirmá para agregarle el rol de docente',
+            'Cerrar',
+            { duration: 6000 },
+          );
+          return;
+        }
         this.snackbar.open(
           err.error?.detail || 'Ocurrió un error al procesar la solicitud',
           'Cerrar',

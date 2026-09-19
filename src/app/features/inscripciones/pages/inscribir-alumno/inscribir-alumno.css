@@ -90,7 +90,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Search section */
 .search-section {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 24px;
   box-shadow: var(--fich-shadow-sm);
@@ -363,11 +363,101 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Create section */
 .create-section {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 24px;
   box-shadow: var(--fich-shadow-sm);
 }
+
+/* Buscador de persona existente (reutilizar datos de docente/administrativo) */
+.buscar-persona-card {
+  background: linear-gradient(180deg, var(--fich-feature-inscripciones-light) 0%, transparent 90%), var(--fich-bg-card);
+  border: 1px solid var(--fich-feature-inscripciones-light);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.buscar-persona-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.buscar-persona-head mat-icon { color: var(--fich-feature-inscripciones); }
+
+.buscar-persona-head strong { display: block; }
+.buscar-persona-head p { margin: 2px 0 0; font-size: 0.85rem; color: var(--fich-text-muted); }
+
+.buscar-persona-field { width: 100%; }
+
+.buscar-persona-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.buscar-persona-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fich-border);
+  border-radius: 10px;
+  background: var(--fich-bg-card);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.buscar-persona-row:hover {
+  border-color: var(--fich-feature-inscripciones);
+  transform: translateY(-1px);
+}
+
+.buscar-persona-avatar {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--fich-feature-inscripciones), #6366f1);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.buscar-persona-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.buscar-persona-info strong { font-size: 0.9rem; }
+.buscar-persona-info span { font-size: 0.78rem; color: var(--fich-text-muted); }
+
+.buscar-persona-empty {
+  margin-top: 10px;
+  padding: 14px;
+  text-align: center;
+  color: var(--fich-text-muted);
+  font-size: 0.85rem;
+}
+
+.vinculo-persona-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--fich-feature-inscripciones);
+  background: var(--fich-feature-inscripciones-light);
+}
+
+.vinculo-persona-banner mat-icon { color: var(--fich-feature-inscripciones); }
+.vinculo-persona-banner p { flex: 1 1 auto; margin: 0; font-size: 0.88rem; }
 
 .form-grid {
   display: grid;
@@ -411,7 +501,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Resumen */
 .resumen-card {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 24px;
   box-shadow: var(--fich-shadow-sm);
@@ -434,7 +524,7 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
 
 /* Success */
 .success-card {
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border-radius: 14px;
   padding: 40px 24px;
   box-shadow: var(--fich-shadow-sm);

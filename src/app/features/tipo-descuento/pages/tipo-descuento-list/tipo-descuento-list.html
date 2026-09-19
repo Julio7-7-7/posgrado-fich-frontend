@@ -59,6 +59,7 @@
           <div class="entity-actions">
             <mat-slide-toggle
               [checked]="d.estado === 'activo'"
+              [disabled]="!canEditar()"
               (change)="toggleEstado($event, d)"
               color="primary"
               matTooltip="Desactivar descuento">
@@ -116,6 +117,7 @@
               <div class="entity-actions">
                 <mat-slide-toggle
                   [checked]="d.estado === 'activo'"
+                  [disabled]="!canEditar()"
                   (change)="toggleEstado($event, d)"
                   color="primary"
                   matTooltip="Reactivar descuento">

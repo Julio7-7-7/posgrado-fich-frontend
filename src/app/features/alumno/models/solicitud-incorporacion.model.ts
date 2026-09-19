@@ -186,3 +186,38 @@ export interface DestinosRecomendadosResponse {
   pendientes: ModuloPendiente[];
   destinos: DestinoRecomendado[];
 }
+
+export interface NotaCandidato {
+  modulo_nombre: string;
+  modulo_orden: number;
+  nota: number;
+  calificacion: string | null;
+}
+
+export interface CandidatoMigracion {
+  id_alumno: number;
+  alumno_nombre: string | null;
+  alumno_apellido: string | null;
+  alumno_ci: string | null;
+  id_detalle_programa_alumno: number;
+  dpa_estado: string;
+  programa_nombre: string | null;
+  edicion_numero: number | null;
+  edicion_anio: number | null;
+  edicion_semestre: number | null;
+  notas: NotaCandidato[];
+}
+
+export interface CandidatoReincorporacion {
+  id_alumno: number;
+  alumno_nombre: string | null;
+  alumno_apellido: string | null;
+  alumno_ci: string | null;
+  id_detalle_programa_alumno: number;
+  id_programa_version_edicion: number;
+  programa_nombre: string | null;
+  edicion_numero: number | null;
+  edicion_anio: number | null;
+  edicion_semestre: number | null;
+  edicion_estado: string;
+}

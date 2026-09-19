@@ -22,6 +22,7 @@ import { RequisitoResponse } from '../../../requisitos/models/requisito.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { EtapaRequisitoInfo } from '../../../contratacion/models/etapa.model';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-ruta-documental',
@@ -43,6 +44,10 @@ export class RutaDocumentalComponent implements OnInit {
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
   private dialog = inject(MatDialog);
+  private auth = inject(AuthService);
+
+  puedeCrear = computed(() => this.auth.hasPermiso('contrataciones.crear'));
+  puedeEliminar = computed(() => this.auth.hasPermiso('contrataciones.eliminar'));
 
   tipoProgramaId = 0;
   tipoProgramaNombre = signal('');

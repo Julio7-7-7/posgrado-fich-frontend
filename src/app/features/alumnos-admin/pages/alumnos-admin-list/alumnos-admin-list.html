@@ -13,6 +13,12 @@
       @if (!isLoading() && !error()) {
         <span class="total-count">{{ filteredAlumnos().length }} alumno{{ filteredAlumnos().length !== 1 ? 's' : '' }}</span>
       }
+      @if (canCrear()) {
+        <button mat-raised-button color="primary" routerLink="nuevo" class="btn-nuevo">
+          <mat-icon>add</mat-icon>
+          <span>Nuevo Estudiante</span>
+        </button>
+      }
     </div>
   </div>
 
@@ -137,9 +143,16 @@
                   {{ a.celular || '&mdash;' }}
                 </td>
                 <td class="col-accion">
-                  <button mat-stroked-button class="situacion-btn" (click)="irASituacion(a)">
-                    <mat-icon>school</mat-icon> Situaci&oacute;n
-                  </button>
+                  <div class="acciones-wrap">
+                    <button mat-stroked-button class="situacion-btn" (click)="irASituacion(a)">
+                      <mat-icon>school</mat-icon> Situaci&oacute;n
+                    </button>
+                    @if (canEditar()) {
+                      <button mat-icon-button color="primary" (click)="irAEditar(a)" matTooltip="Editar">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                    }
+                  </div>
                 </td>
               </tr>
             }

@@ -22,6 +22,7 @@ import { EdicionContextoComponent } from '../../../../shared/components/edicion-
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { PrintMatrizDocComponent } from '../../../imprimibles/matriz-documentacion/print-matriz-doc';
+import { AuthService } from '../../../../core/services/auth.service';
 
 export interface GrupoModalidad {
   id_modalidad: number;
@@ -64,6 +65,11 @@ export class DocMatrizComponent implements OnInit {
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   private edicionService = inject(EdicionService);
+  private auth = inject(AuthService);
+
+  get canAprobar(): boolean {
+    return this.auth.hasPermiso('documentos.aprobar');
+  }
 
   idEdicion = 0;
 

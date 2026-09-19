@@ -111,7 +111,7 @@
     </section>
 
     <!-- ETAPA 2: Docentes -->
-    <section id="seccion-docentes" class="wp-etapa">
+    <section id="seccion-docentes" class="wp-etapa etapa-docentes">
       <header class="wp-etapa-header">
         <span class="wp-etapa-line"></span>
         <span class="wp-etapa-num">2</span>
@@ -188,7 +188,7 @@
     </section>
 
     <!-- ETAPA 3: Estudiantes -->
-    <section id="seccion-estudiantes" class="wp-etapa">
+    <section id="seccion-estudiantes" class="wp-etapa etapa-estudiantes">
       <header class="wp-etapa-header">
         <span class="wp-etapa-line"></span>
         <span class="wp-etapa-num">3</span>
@@ -221,22 +221,20 @@
             <div class="buscador-hint"><mat-spinner diameter="16"></mat-spinner> Buscando…</div>
           } @else if (resultadosAlumnos().length > 0) {
             <div class="resultados-alumnos">
-              @for (p of resultadosAlumnos(); track p.id_usuario) {
-                @if (p.alumno; as al) {
-                  <div class="resultado-alumno">
-                    <span class="resultado-avatar">{{ inicialesNombre(al) }}</span>
-                    <div class="resultado-info">
-                      <strong>{{ nombreCompleto(al) }}</strong>
-                      <span>CI {{ al.ci ?? '—' }} · {{ al.correo || p.email }}</span>
-                    </div>
-                    <button mat-stroked-button color="primary" class="mini"
-                            [disabled]="alumnoYaCargado(p)"
-                            (click)="vincularAlumnoExistente(p)">
-                      <mat-icon>link</mat-icon>
-                      {{ alumnoYaCargado(p) ? 'Ya cargado' : 'Vincular' }}
-                    </button>
+              @for (p of resultadosAlumnos(); track p.id_alumno) {
+                <div class="resultado-alumno">
+                  <span class="resultado-avatar">{{ inicialesNombre(p) }}</span>
+                  <div class="resultado-info">
+                    <strong>{{ nombreCompleto(p) }}</strong>
+                    <span>CI {{ p.ci ?? '—' }} · {{ p.correo }}</span>
                   </div>
-                }
+                  <button mat-stroked-button color="primary" class="mini"
+                          [disabled]="alumnoYaCargado(p)"
+                          (click)="vincularAlumnoExistente(p)">
+                    <mat-icon>link</mat-icon>
+                    {{ alumnoYaCargado(p) ? 'Ya cargado' : 'Vincular' }}
+                  </button>
+                </div>
               }
             </div>
           } @else if (busquedaAlumno().trim().length >= 3) {
@@ -315,6 +313,14 @@
                   }
                 </mat-select>
               </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Situación en esta edición *</mat-label>
+                <mat-select formControlName="estado">
+                  <mat-option value="inscrito">Sigue cursando (activo)</mat-option>
+                  <mat-option value="finalizado">Ya finalizó (tramo cerrado)</mat-option>
+                </mat-select>
+                <mat-hint>"Ya finalizó" para un tramo de historia ya completo; "Sigue cursando" si de verdad continúa hoy</mat-hint>
+              </mat-form-field>
               @if (esEducacionContinua()) {
                 <mat-form-field appearance="outline" class="span-2">
                   <mat-label>Carrera de origen *</mat-label>
@@ -332,6 +338,13 @@
                   <mat-label>Número de registro *</mat-label>
                   <input matInput formControlName="numero_registro" placeholder="Ej: REG-2025-001">
                   <mat-hint>Obligatorio para la modalidad Educación Continua</mat-hint>
+                </mat-form-field>
+              }
+              @if (esProfesionales()) {
+                <mat-form-field appearance="outline" class="span-2">
+                  <mat-label>Número de título de provisión nacional</mat-label>
+                  <input matInput formControlName="numero_titulo_provision" placeholder="Ej: TPN-2025-001">
+                  <mat-hint>Si no se conoce, se puede completar más adelante</mat-hint>
                 </mat-form-field>
               }
               <mat-form-field appearance="outline">
@@ -373,7 +386,7 @@
               @if (expandido() === a.id_detalle_programa_alumno) {
                 <div class="estudiante-detalle">
                   <mat-datepicker #dpFechaPago></mat-datepicker>
-                  <div class="detalle-seccion">
+                  <div class="detalle-seccion notas">
                     <h3><mat-icon>edit_note</mat-icon> Notas por módulo</h3>
                     <div class="detalle-tabla">
                       <div class="detalle-row header">
@@ -416,7 +429,7 @@
                     </div>
                   </div>
 
-                  <div class="detalle-seccion">
+                  <div class="detalle-seccion pagos">
                     <h3><mat-icon>payments</mat-icon> Pagos</h3>
                     <p class="saldo-line">Saldo pendiente: <strong>{{ fmtBs(a.saldo_pendiente) }}</strong></p>
                     <div class="detalle-tabla">

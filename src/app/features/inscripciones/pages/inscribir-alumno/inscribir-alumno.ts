@@ -16,14 +16,14 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { PersonaService } from '../../../persona/services/persona.service';
+import { AlumnoService } from '../../../alumno/services/alumno.service';
 import { ModalidadAcademicaService } from '../../../alumno/services/modalidad-academica.service';
 import { TipoDescuentoService } from '../../../alumno/services/tipo-descuento.service';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { InscripcionEdicionService } from '../../services/inscripcion-edicion.service';
 import { CarreraService } from '../../../carreras/services/carrera.service';
-import { Persona } from '../../../persona/models/persona.model';
+import { Alumno, AlumnoBuscarResponse } from '../../../alumno/models/alumno.model';
 import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.model';
 import { TipoDescuento } from '../../../alumno/models/tipo-descuento.model';
 import { Carrera } from '../../../carreras/models/carrera.model';
@@ -51,7 +51,7 @@ function normalizar(v: string): string {
 export class InscribirAlumnoComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private personaService = inject(PersonaService);
+  private alumnoService = inject(AlumnoService);
   private modalidadService = inject(ModalidadAcademicaService);
   private descuentoService = inject(TipoDescuentoService);
   private detalleService = inject(DetalleProgramaAlumnoService);
@@ -63,6 +63,8 @@ export class InscribirAlumnoComponent implements OnInit {
 
   private busqueda$ = new Subject<string>();
   private busquedaSeq = 0;
+  private busquedaPersona$ = new Subject<string>();
+  private busquedaPersonaSeq = 0;
 
   readonly ITEMS_POR_PAGINA = ITEMS_POR_PAGINA;
 
@@ -73,15 +75,21 @@ export class InscribirAlumnoComponent implements OnInit {
 
   currentStep = signal(1);
 
-  allAlumnos = signal<Persona[]>([]);
+  allAlumnos = signal<Alumno[]>([]);
   alumnosInscritosIds = signal<Set<number>>(new Set());
   busqueda = signal('');
   cargandoAlumnos = signal(true);
   paginaActual = signal(0);
 
-  alumnoSeleccionado = signal<Persona | null>(null);
+  alumnoSeleccionado = signal<Alumno | null>(null);
   creandoAlumno = signal(false);
   formAlumno = signal(this.formAlumnoVacio());
+
+  terminoPersona = signal('');
+  buscandoPersona = signal(false);
+  resultadosPersona = signal<AlumnoBuscarResponse[]>([]);
+  personaVinculada = signal<AlumnoBuscarResponse | null>(null);
+  private confirmarVinculo = signal(false);
 
   private formAlumnoVacio() {
     return {
@@ -115,16 +123,16 @@ export class InscribirAlumnoComponent implements OnInit {
   alumnosSorted = computed(() => {
     const all = this.allAlumnos();
     const inscritos = this.alumnosInscritosIds();
-    const withStatus = all.map(p => ({
-      persona: p,
-      inscrito: p.alumno?.id_alumno != null && inscritos.has(p.alumno.id_alumno),
+    const withStatus = all.map(a => ({
+      alumno: a,
+      inscrito: inscritos.has(a.id_alumno),
     }));
     withStatus.sort((a, b) => {
       if (a.inscrito !== b.inscrito) return a.inscrito ? 1 : -1;
-      const na = a.persona.alumno;
-      const nb = b.persona.alumno;
-      const cmp = (na?.apellido || '').localeCompare(nb?.apellido || '', 'es');
-      return cmp !== 0 ? cmp : (na?.nombre || '').localeCompare(nb?.nombre || '', 'es');
+      const na = a.alumno;
+      const nb = b.alumno;
+      const cmp = (na.apellido || '').localeCompare(nb.apellido || '', 'es');
+      return cmp !== 0 ? cmp : (na.nombre || '').localeCompare(nb.nombre || '', 'es');
     });
     return withStatus;
   });
@@ -134,15 +142,11 @@ export class InscribirAlumnoComponent implements OnInit {
     const q = normalizar(qRaw);
     const sorted = this.alumnosSorted();
     if (qRaw) {
-      return sorted.filter(({ persona: p }) => {
-        const a = p.alumno;
-        if (!a) return false;
-        return (
-          coincideNombre(a, q) ||
-          normalizar(a.ci || '').includes(q) ||
-          normalizar(p.email).includes(q)
-        );
-      });
+      return sorted.filter(({ alumno: a }) => (
+        coincideNombre(a, q) ||
+        normalizar(a.ci || '').includes(q) ||
+        normalizar(a.correo || '').includes(q)
+      ));
     }
     return sorted.filter(item => !item.inscrito);
   });
@@ -229,17 +233,78 @@ export class InscribirAlumnoComponent implements OnInit {
         this.cargarAlumnos();
       }
     });
+
+    this.busquedaPersona$.pipe(
+      takeUntilDestroyed(this.destroyRef),
+      debounceTime(300),
+      distinctUntilChanged(),
+    ).subscribe((valor) => {
+      const q = valor.trim();
+      if (q.length < 3) {
+        this.resultadosPersona.set([]);
+        return;
+      }
+      this.buscarPersonaExistente(q);
+    });
+  }
+
+  onBuscarPersona(valor: string): void {
+    this.terminoPersona.set(valor);
+    this.busquedaPersona$.next(valor);
+  }
+
+  private buscarPersonaExistente(q: string): void {
+    const seq = ++this.busquedaPersonaSeq;
+    this.buscandoPersona.set(true);
+    this.alumnoService.buscarPersona(q).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: resultados => {
+        if (seq !== this.busquedaPersonaSeq) return;
+        this.resultadosPersona.set(resultados);
+        this.buscandoPersona.set(false);
+      },
+      error: () => {
+        if (seq !== this.busquedaPersonaSeq) return;
+        this.buscandoPersona.set(false);
+      },
+    });
+  }
+
+  seleccionarPersonaExistente(p: AlumnoBuscarResponse): void {
+    this.formAlumno.set({
+      email: p.email,
+      ci: p.ci || '',
+      nombre: p.nombre || '',
+      apellido: p.apellido || '',
+      pasaporte: p.pasaporte || '',
+      expedido: p.expedido || '',
+      celular: p.celular || '',
+      genero: p.genero || '',
+      fecha_nacimiento: p.fecha_nacimiento ? new Date(p.fecha_nacimiento) : null,
+      direccion: p.direccion || '',
+    });
+    this.personaVinculada.set(p);
+    this.confirmarVinculo.set(true);
+    this.resultadosPersona.set([]);
+    this.terminoPersona.set('');
+  }
+
+  quitarVinculoPersona(): void {
+    this.personaVinculada.set(null);
+    this.confirmarVinculo.set(false);
+    this.formAlumno.set(this.formAlumnoVacio());
   }
 
   buscarEnServidor(q: string) {
     const seq = ++this.busquedaSeq;
     this.cargandoAlumnos.set(true);
-    this.personaService.getAll(q, 'alumno', 1, 100).pipe(
+    this.alumnoService.buscar(q).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-      next: (res) => {
+      next: (items) => {
         if (seq !== this.busquedaSeq) return;
-        this.allAlumnos.set(res.items);
+        this.allAlumnos.set(items);
         this.cargandoAlumnos.set(false);
       },
       error: () => {
@@ -260,11 +325,11 @@ export class InscribirAlumnoComponent implements OnInit {
   cargarAlumnos() {
     this.busquedaSeq++;
     this.cargandoAlumnos.set(true);
-    this.personaService.getAll(undefined, 'alumno', 1, 100).pipe(
+    this.alumnoService.getAll().pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-      next: (res) => {
-        this.allAlumnos.set(res.items);
+      next: (items) => {
+        this.allAlumnos.set(items);
         this.cargandoAlumnos.set(false);
       },
       error: () => {
@@ -274,14 +339,14 @@ export class InscribirAlumnoComponent implements OnInit {
   }
 
   recargarPersonaPorEmail(email: string) {
-    this.personaService.getAll(email, 'alumno', 1, 1).pipe(
+    this.alumnoService.buscar(email).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
-      next: (res) => {
-        const persona = res.items.find(p => p.email.toLowerCase() === email.toLowerCase()) ?? null;
+      next: (items) => {
+        const alumno = items.find(a => a.correo.toLowerCase() === email.toLowerCase()) ?? null;
         this.creandoAlumno.set(false);
-        if (persona) {
-          this.seleccionarAlumno(persona);
+        if (alumno) {
+          this.seleccionarAlumno(alumno);
         } else {
           this.snackBar.open(
             'Alumno creado, pero no se pudo recargar su perfil. Buscalo en la lista.',
@@ -340,18 +405,21 @@ export class InscribirAlumnoComponent implements OnInit {
     this.paginaActual.set(Math.max(0, Math.min(p, this.totalPaginas() - 1)));
   }
 
-  seleccionarAlumno(persona: Persona) {
-    this.alumnoSeleccionado.set(persona);
+  seleccionarAlumno(alumno: Alumno) {
+    this.alumnoSeleccionado.set(alumno);
     this.currentStep.set(2);
     this.selectedModalidad.set(null);
     this.selectedDescuento.set(null);
     this.selectedCarrera.set(null);
-    this.numeroRegistro.set(persona.alumno?.numero_registro || '');
+    this.numeroRegistro.set(alumno.numero_registro || '');
     this.numeroTituloProvision.set('');
   }
 
   abrirCrearAlumno() {
     this.creandoAlumno.set(true);
+    this.personaVinculada.set(null);
+    this.resultadosPersona.set([]);
+    this.terminoPersona.set('');
     const q = this.busqueda().trim();
     if (q.length >= 2) {
       const parts = q.split(' ');
@@ -374,13 +442,16 @@ export class InscribirAlumnoComponent implements OnInit {
 
   cancelarCrearAlumno() {
     this.creandoAlumno.set(false);
+    this.personaVinculada.set(null);
+    this.resultadosPersona.set([]);
+    this.terminoPersona.set('');
   }
 
   crearAlumno() {
     if (!this.formAlumnoValido()) return;
     const f = this.formAlumno();
-    this.detalleService.crearConUsuario({
-      email: f.email,
+    this.alumnoService.crear({
+      correo: f.email,
       ci: f.ci,
       nombre: f.nombre,
       apellido: f.apellido,
@@ -390,21 +461,46 @@ export class InscribirAlumnoComponent implements OnInit {
       genero: f.genero || undefined,
       fecha_nacimiento: this.fechaNacimientoIso(),
       direccion: f.direccion.trim() || undefined,
+      confirmar_vinculo: this.confirmarVinculo(),
     }).pipe(
       takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (res) => {
         this.cargarAlumnos();
         this.formAlumno.set(this.formAlumnoVacio());
-        this.recargarPersonaPorEmail(res.email);
-        this.snackBar.open(
-          `Alumno creado. Password inicial: ${res.password_inicial}`,
-          'Cerrar',
-          { duration: 8000 },
-        );
+        this.personaVinculada.set(null);
+        this.confirmarVinculo.set(false);
+        this.recargarPersonaPorEmail(res.correo);
+        this.snackBar.open('Alumno creado correctamente', 'Cerrar', { duration: 4000 });
       },
       error: (err) => {
-        this.snackBar.open(err.error?.detail || 'Error al crear alumno', 'Cerrar', { duration: 4000 });
+        const conflicto = err.status === 409 ? err.error?.detail?.persona_existente : null;
+        if (conflicto) {
+          this.seleccionarPersonaExistente({
+            id_usuario: null,
+            email: conflicto.correo,
+            ci: conflicto.ci,
+            pasaporte: null,
+            expedido: conflicto.expedido,
+            nombre: conflicto.nombre,
+            apellido: conflicto.apellido,
+            fecha_nacimiento: null,
+            genero: conflicto.genero,
+            celular: conflicto.celular,
+            direccion: null,
+            roles: conflicto.roles || [],
+            es_alumno: conflicto.es_alumno,
+            id_alumno: null,
+          });
+          this.snackBar.open(
+            'Esta persona ya existe en el sistema — revisá los datos y confirmá para agregarle el rol de alumno',
+            'Cerrar',
+            { duration: 6000 },
+          );
+          return;
+        }
+        const mensaje = typeof err.error?.detail === 'string' ? err.error.detail : 'Error al crear alumno';
+        this.snackBar.open(mensaje, 'Cerrar', { duration: 4000 });
       },
     });
   }
@@ -433,7 +529,7 @@ export class InscribirAlumnoComponent implements OnInit {
     const alumno = this.alumnoSeleccionado();
     if (!ed || !alumno || !this.selectedModalidad()) return;
 
-    const idAlumno = alumno.alumno?.id_alumno;
+    const idAlumno = alumno.id_alumno;
     if (!idAlumno) {
       this.snackBar.open('El alumno seleccionado no tiene perfil de estudiante', 'Cerrar', { duration: 3000 });
       return;
@@ -497,6 +593,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.numeroTituloProvision.set('');
     this.resultadoInscripcion.set(null);
     this.formAlumno.set(this.formAlumnoVacio());
+    this.personaVinculada.set(null);
     this.onBusqueda('');
     this.cargarInscritos();
   }
@@ -504,22 +601,19 @@ export class InscribirAlumnoComponent implements OnInit {
   getNombreAlumno(): string {
     const a = this.alumnoSeleccionado();
     if (!a) return '';
-    if (a.alumno) return nombreCompleto(a.alumno);
-    if (a.docente) return nombreCompleto(a.docente);
-    if (a.administrativo) return nombreCompleto(a.administrativo);
-    return a.email || '';
+    return nombreCompleto(a);
   }
 
   getCiAlumno(): string {
     const a = this.alumnoSeleccionado();
     if (!a) return '';
-    return a.alumno?.ci || a.docente?.ci || a.administrativo?.ci || '';
+    return a.ci || '';
   }
 
   getEmailAlumno(): string {
     const a = this.alumnoSeleccionado();
     if (!a) return '';
-    return a.email || '';
+    return a.correo || '';
   }
 
   getNombrePrograma(): string {

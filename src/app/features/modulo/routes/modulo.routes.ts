@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { permisoGuard } from '../../../core/guards/auth.guard';
 
 export const MODULO_ROUTES: Routes = [
   {
@@ -10,5 +11,6 @@ export const MODULO_ROUTES: Routes = [
     path: 'masiva',
     loadComponent: () =>
       import('../pages/modulo-batch/modulo-batch').then(m => m.ModuloBatchComponent),
+    canActivate: [permisoGuard('modulos.crear')],
   },
 ];

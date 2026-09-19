@@ -14,7 +14,6 @@ import { mediaUrl } from '../../../../core/services/media.service';
 import { PagoService } from '../../services/pago.service';
 import { OrdenPagoService } from '../../services/orden-pago.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { PersonaService } from '../../../persona/services/persona.service';
 import { TransaccionTranscript } from '../../models/pago.model';
 import { OrdenPagoResponse } from '../../models/orden-pago.model';
 import { AnularBoletaDialog } from '../anular-boleta-dialog/anular-boleta-dialog';
@@ -46,7 +45,6 @@ export class BoletasAlumnoDialog implements OnInit {
   private service = inject(PagoService);
   private ordenService = inject(OrdenPagoService);
   private auth = inject(AuthService);
-  private personaService = inject(PersonaService);
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
@@ -73,13 +71,11 @@ export class BoletasAlumnoDialog implements OnInit {
   }
 
   private cargarUsuarioSesion(): void {
-    const idUsuario = this.auth.user()?.id_usuario;
-    if (!idUsuario) return;
-    this.personaService.getById(idUsuario).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (p: any) => {
-        const perfil = p?.administrativo || p?.alumno || p?.docente;
-        if (perfil?.nombre || perfil?.apellido) {
-          this.usuarioSesion.set(`${perfil.nombre || ''} ${perfil.apellido || ''}`.trim());
+    this.auth.me().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (me) => {
+        const nombre = me.profile?.nombre?.trim();
+        if (nombre) {
+          this.usuarioSesion.set(nombre);
         }
       },
     });

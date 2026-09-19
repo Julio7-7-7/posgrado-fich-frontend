@@ -128,7 +128,7 @@
 /* Table */
 .table-wrap {
   overflow-x: auto;
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border: 1px solid var(--fich-border);
   border-radius: 16px;
   box-shadow: var(--fich-shadow-sm);
@@ -300,7 +300,14 @@
 .cell-muted { color: var(--fich-text-faint); }
 
 /* Situación action */
-.col-accion { text-align: right; width: 130px; }
+.col-accion { text-align: right; width: 168px; }
+
+.acciones-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
 
 .situacion-btn {
   font-size: 0.78rem;
@@ -329,7 +336,7 @@
   padding: 10px 14px;
   font-size: 0.78rem;
   color: var(--fich-text-faint);
-  background: var(--fich-card-bg);
+  background: var(--fich-bg-card);
   border: 1px solid var(--fich-border);
   border-radius: 12px;
   box-shadow: var(--fich-shadow-sm);

@@ -11,9 +11,6 @@ export interface Administrativo {
   celular: string | null;
   estado: EstadoAdministrativo;
   roles: string[];
-  usuario_creado?: boolean;
-  email_login?: string | null;
-  password_inicial?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -27,12 +24,11 @@ export interface AdministrativoCreate {
   celular: string | null;
   cargo?: string | null;
   estado: EstadoAdministrativo;
-  roles?: number[];
-  id_usuario?: number | null;
+  confirmar_vinculo?: boolean;
 }
 
-export interface PersonaAdministrativoBuscar {
-  id_usuario: number;
+export interface AdministrativoBuscarResponse {
+  id_usuario: number | null;
   email: string;
   ci: string | null;
   expedido: string | null;

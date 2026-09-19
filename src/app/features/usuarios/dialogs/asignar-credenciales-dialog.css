@@ -1,0 +1,130 @@
+.cc-persona {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: var(--fich-bg-subtle);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.cc-tipo-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.cc-alumno { background: #ecfeff; color: #0e7490; }
+.cc-docente { background: #f0fdfa; color: #0f766e; }
+.cc-administrativo { background: var(--fich-feature-usuarios-light); color: #075985; }
+
+.cc-nombre {
+  font-weight: 650;
+  font-size: 0.95rem;
+  color: var(--fich-text);
+}
+
+.cc-ci {
+  font-size: 0.78rem;
+  color: var(--fich-text-faint);
+}
+
+.cc-rol-hint {
+  font-size: 0.78rem;
+  color: var(--fich-text-x-faint);
+  margin-bottom: 8px;
+}
+
+.roles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.role-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.role-option:hover {
+  background: var(--fich-bg-subtle);
+}
+
+.role-desc {
+  font-size: 0.78rem;
+  color: var(--fich-text-x-faint);
+  margin-left: auto;
+}
+
+.cc-correo-field {
+  width: 100%;
+}
+
+.cc-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.cc-ok-icon mat-icon {
+  font-size: 52px;
+  width: 52px;
+  height: 52px;
+  color: var(--fich-success);
+}
+
+.cc-done-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--fich-text);
+}
+
+.cc-cred {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--fich-border);
+  border-radius: 8px;
+  background: white;
+}
+
+.cc-cred-label {
+  font-size: 0.78rem;
+  color: var(--fich-text-faint);
+}
+
+.cc-cred-value {
+  font-weight: 700;
+  color: var(--fich-text);
+  font-size: 0.95rem;
+}
+
+.cc-cred-value.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.03em;
+}
+
+.cc-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--fich-text-x-faint);
+  text-align: center;
+}
+
+.btn-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}

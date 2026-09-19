@@ -47,6 +47,7 @@ export class DetalleListComponent implements OnInit {
   nombreCompleto = nombreCompleto;
 
   puedeVerNotas = computed(() => this.auth.hasPermiso('notas.ver'));
+  canEditar = computed(() => this.auth.hasPermiso('modulos.editar'));
 
   idEdicion = signal<number>(0);
   detalles = signal<DetalleProgramaModulo[]>([]);

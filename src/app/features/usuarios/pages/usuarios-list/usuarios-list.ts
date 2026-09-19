@@ -1,6 +1,5 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -14,12 +13,17 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { UsuariosService } from '../../services/usuarios.service';
 import { RolesService } from '../../../roles/services/roles.service';
-import { UserAdminResponse } from '../../models/usuarios.model';
+import { PersonaCombinada, UserAdminResponse, TipoPersona } from '../../models/usuarios.model';
 import { RolResponse } from '../../../roles/models/roles.model';
 import { RolesChangeDialog } from '../../dialogs/roles-change-dialog';
 import { UsuarioEditDialog } from '../../dialogs/usuario-edit-dialog';
+import { AsignarCredencialesDialog } from '../../dialogs/asignar-credenciales-dialog';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { AuthService } from '../../../../core/services/auth.service';
+
+type FiltroCuenta = 'todos' | 'con' | 'sin';
+type FiltroEstado = 'todos' | 'activos' | 'inactivos';
+type FiltroTipo = 'todos' | TipoPersona;
 
 @Component({
   selector: 'app-usuarios-list',
@@ -40,13 +44,12 @@ export class UsuariosListComponent implements OnInit {
   private rolesService = inject(RolesService);
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
-  private router = inject(Router);
   private auth = inject(AuthService);
   private destroyRef = inject(DestroyRef);
 
   canGestionar = computed(() => this.auth.hasPermiso('usuarios.gestionar'));
 
-  usuarios = signal<UserAdminResponse[]>([]);
+  personas = signal<PersonaCombinada[]>([]);
   roles = signal<RolResponse[]>([]);
   isLoading = signal(true);
   error = signal<string | null>(null);
@@ -57,6 +60,9 @@ export class UsuariosListComponent implements OnInit {
   perPage = 20;
 
   termino = signal('');
+  filtroCuenta = signal<FiltroCuenta>('todos');
+  filtroEstado = signal<FiltroEstado>('todos');
+  filtroTipo = signal<FiltroTipo>('todos');
   private busqueda$ = new Subject<string>();
 
   pageNumbers = computed(() => {
@@ -69,6 +75,11 @@ export class UsuariosListComponent implements OnInit {
   });
 
   rangeEnd = computed(() => Math.min(this.page() * this.perPage, this.total()));
+
+  contadorSinCuenta = signal(0);
+  contadorConCuenta = signal(0);
+  contadorActivos = signal(0);
+  contadorInactivos = signal(0);
 
   ngOnInit(): void {
     this.busqueda$.pipe(
@@ -96,18 +107,81 @@ export class UsuariosListComponent implements OnInit {
     this.busqueda$.next('');
   }
 
+  tieneFiltros(): boolean {
+    return !!this.termino() || this.filtroCuenta() !== 'todos'
+      || this.filtroEstado() !== 'todos' || this.filtroTipo() !== 'todos';
+  }
+
+  limpiarFiltros(): void {
+    this.termino.set('');
+    this.filtroCuenta.set('todos');
+    this.filtroEstado.set('todos');
+    this.filtroTipo.set('todos');
+    this.page.set(1);
+    this.cargarDatos();
+  }
+
+  setFiltroCuenta(f: FiltroCuenta): void {
+    if (this.filtroCuenta() === f) return;
+    this.filtroCuenta.set(f);
+    if (f !== 'con') this.filtroEstado.set('todos');
+    this.page.set(1);
+    this.cargarDatos();
+  }
+
+  setFiltroEstado(f: FiltroEstado): void {
+    if (this.filtroEstado() === f) return;
+    this.filtroEstado.set(f);
+    if (f !== 'todos') this.filtroCuenta.set('con');
+    this.page.set(1);
+    this.cargarDatos();
+  }
+
+  setFiltroTipo(f: FiltroTipo): void {
+    if (this.filtroTipo() === f) return;
+    this.filtroTipo.set(f);
+    this.page.set(1);
+    this.cargarDatos();
+  }
+
   cargarDatos(): void {
     this.isLoading.set(true);
     this.error.set(null);
-    this.service.getAll(this.page(), this.perPage, this.termino()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const conCuenta = this.filtroCuenta();
+    const estado = this.filtroEstado();
+    const tipo = this.filtroTipo();
+    this.service.getPersonas(
+      this.page(),
+      this.perPage,
+      this.termino(),
+      tipo === 'todos' ? null : tipo,
+      conCuenta === 'todos' ? null : (conCuenta === 'con' ? 'si' : 'no'),
+      estado === 'todos' ? null : (estado === 'activos' ? 'si' : 'no'),
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: data => {
-        this.usuarios.set(data.items);
+        this.personas.set(data.items);
         this.totalPages.set(data.pages);
         this.total.set(data.total);
         this.isLoading.set(false);
+        this.cargarContadores();
       },
-      error: () => { this.error.set('Error al cargar usuarios'); this.isLoading.set(false); },
+      error: () => { this.error.set('Error al cargar personas'); this.isLoading.set(false); },
     });
+  }
+
+  private cargarContadores(): void {
+    this.service.getPersonas(1, 1, '', null, 'no')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(data => this.contadorSinCuenta.set(data.total));
+    this.service.getPersonas(1, 1, '', null, 'si')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(data => this.contadorConCuenta.set(data.total));
+    this.service.getPersonas(1, 1, '', null, 'si', 'si')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(data => this.contadorActivos.set(data.total));
+    this.service.getPersonas(1, 1, '', null, 'si', 'no')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(data => this.contadorInactivos.set(data.total));
   }
 
   paginaAnterior(): void {
@@ -129,11 +203,32 @@ export class UsuariosListComponent implements OnInit {
     this.cargarDatos();
   }
 
-  abrirFormulario(): void {
-    this.router.navigate(['/usuarios/nuevo']);
+  asignarCredenciales(p: PersonaCombinada): void {
+    const dialogRef = this.dialog.open(AsignarCredencialesDialog, {
+      width: '520px',
+      data: { persona: p, opciones: this.roles() },
+    });
+    dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      this.cargarDatos();
+      if (result) {
+        this.snackbar.open('Cuenta creada. Credenciales entregadas.', 'Cerrar', { duration: 4000 });
+      }
+    });
   }
 
-  editarUsuario(u: UserAdminResponse): void {
+  private cargarUsuarioCompleto(id: number): Promise<UserAdminResponse | null> {
+    return new Promise(resolve => {
+      this.service.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: u => resolve(u),
+        error: () => { resolve(null); this.snackbar.open('No se pudo cargar el usuario', 'Cerrar', { duration: 3000 }); },
+      });
+    });
+  }
+
+  async editarUsuario(p: PersonaCombinada): Promise<void> {
+    if (!p.id_usuario) return;
+    const u = await this.cargarUsuarioCompleto(p.id_usuario);
+    if (!u) return;
     const dialogRef = this.dialog.open(UsuarioEditDialog, {
       width: '640px',
       data: { usuario: u },
@@ -143,7 +238,10 @@ export class UsuariosListComponent implements OnInit {
     });
   }
 
-  cambiarRoles(u: UserAdminResponse): void {
+  async cambiarRoles(p: PersonaCombinada): Promise<void> {
+    if (!p.id_usuario) return;
+    const u = await this.cargarUsuarioCompleto(p.id_usuario);
+    if (!u) return;
     const dialogRef = this.dialog.open(RolesChangeDialog, {
       width: '400px',
       data: { email: u.email, rolesActuales: u.id_roles, opciones: this.roles() },
@@ -162,19 +260,20 @@ export class UsuariosListComponent implements OnInit {
     });
   }
 
-  toggleActivo(u: UserAdminResponse): void {
-    const msg = u.activo ? 'desactivar' : 'activar';
+  toggleActivo(p: PersonaCombinada): void {
+    if (!p.id_usuario) return;
+    const msg = p.activo ? 'desactivar' : 'activar';
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
-      data: { titulo: 'Confirmar', mensaje: `¿${msg} al usuario "${u.email}"?` },
+      data: { titulo: 'Confirmar', mensaje: `¿${msg} la cuenta de "${this.nombrePersona(p)}"?` },
     });
     dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
       if (!result) return;
-      this.service.toggleActive(u.id_usuario)
+      this.service.toggleActive(p.id_usuario!)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: () => {
-            this.snackbar.open(`Usuario ${msg}do`, 'Cerrar', { duration: 3000 });
+            this.snackbar.open(`Cuenta ${msg}da`, 'Cerrar', { duration: 3000 });
             this.cargarDatos();
           },
           error: err => this.snackbar.open(err.error?.detail || 'Error', 'Cerrar', { duration: 4000 }),
@@ -182,15 +281,12 @@ export class UsuariosListComponent implements OnInit {
     });
   }
 
-  nombrePrincipal(u: UserAdminResponse): string {
-    if (u.apellido || u.nombre) {
-      return [u.apellido, u.nombre].filter(Boolean).join(' ');
-    }
-    return u.perfiles[0]?.nombre ?? '';
+  nombrePersona(p: PersonaCombinada): string {
+    return [p.apellido, p.nombre].filter(Boolean).join(' ');
   }
 
-  iniciales(u: UserAdminResponse): string {
-    const nombre = this.nombrePrincipal(u);
+  iniciales(p: PersonaCombinada): string {
+    const nombre = this.nombrePersona(p);
     if (!nombre) return '?';
     const parts = nombre.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return '?';
@@ -199,20 +295,27 @@ export class UsuariosListComponent implements OnInit {
     return (a + b).toUpperCase();
   }
 
-  perfilClase(u: UserAdminResponse): string {
-    const t = u.perfiles[0]?.type;
+  perfilClase(p: PersonaCombinada): string {
+    const t = p.tipo;
     if (t === 'alumno') return 'av-alumno';
     if (t === 'docente') return 'av-docente';
     if (t === 'administrativo') return 'av-admin';
     return 'av-sin';
   }
 
-  perfilLabel(u: UserAdminResponse): string {
-    const t = u.perfiles[0]?.type;
+  perfilLabel(p: PersonaCombinada): string {
+    const t = p.tipo;
     if (t === 'alumno') return 'Alumno';
     if (t === 'docente') return 'Docente';
     if (t === 'administrativo') return 'Administrativo';
-    return 'Sin perfil';
+    return 'Persona';
+  }
+
+  detalleExtra(p: PersonaCombinada): string | null {
+    if (p.tipo === 'administrativo' && p.cargo) return p.cargo;
+    if (p.tipo === 'docente' && p.grado) return p.grado;
+    if (p.tipo === 'alumno' && p.pasaporte) return `Pasaporte ${p.pasaporte}`;
+    return null;
   }
 
   rolClase(rol: string): string {
@@ -224,12 +327,5 @@ export class UsuariosListComponent implements OnInit {
 
   rolLabel(rol: string): string {
     return rol.startsWith('adm_') ? rol.slice(4) : rol;
-  }
-
-  fechaAlta(iso: string): string {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '—';
-    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
   }
 }

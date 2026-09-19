@@ -13,7 +13,6 @@ import { AlumnoPagosMatrix, CuotaPagos, PagosEdicionData } from '../../models/pa
 import { OrdenPagoDialog } from '../orden-pago-dialog/orden-pago-dialog';
 import { BoletasAlumnoDialog } from '../boletas-alumno-dialog/boletas-alumno-dialog';
 import { AuthService } from '../../../../core/services/auth.service';
-import { PersonaService } from '../../../persona/services/persona.service';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
@@ -40,9 +39,10 @@ export class PagosEdicionComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private navBack = inject(NavigationBackService);
   private auth = inject(AuthService);
-  private personaService = inject(PersonaService);
 
   @ViewChild('matrizWrap', { read: ElementRef }) private matrizWrap!: ElementRef<HTMLElement>;
+
+  puedeRegistrar = computed(() => this.auth.hasPermiso('pagos.registrar'));
 
   data = signal<PagosEdicionData | null>(null);
   isLoading = signal(true);
@@ -86,13 +86,11 @@ export class PagosEdicionComponent implements OnInit {
   }
 
   private cargarUsuarioSesion(): void {
-    const idUsuario = this.auth.user()?.id_usuario;
-    if (!idUsuario) return;
-    this.personaService.getById(idUsuario).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (p: any) => {
-        const perfil = p?.administrativo || p?.alumno || p?.docente;
-        if (perfil?.nombre || perfil?.apellido) {
-          this.usuarioSesion.set(`${perfil.nombre || ''} ${perfil.apellido || ''}`.trim());
+    this.auth.me().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (me) => {
+        const nombre = me.profile?.nombre?.trim();
+        if (nombre) {
+          this.usuarioSesion.set(nombre);
         }
       },
     });

@@ -16,9 +16,6 @@ export interface Docente {
   celular: string | null;
   estado: EstadoDocente;
   tiene_modulos_activos: boolean;
-  usuario_creado?: boolean;
-  email_login?: string | null;
-  password_inicial?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -34,13 +31,14 @@ export interface DocenteCreate {
   correo: string;
   celular: string | null;
   estado: EstadoDocente;
-  id_usuario?: number | null;
+  confirmar_vinculo?: boolean;
 }
 
-export interface PersonaDocenteBuscar {
-  id_usuario: number;
+export interface DocenteBuscarResponse {
+  id_usuario: number | null;
   email: string;
   ci: string | null;
+  expedido: string | null;
   nombre: string | null;
   apellido: string | null;
   genero: string | null;
