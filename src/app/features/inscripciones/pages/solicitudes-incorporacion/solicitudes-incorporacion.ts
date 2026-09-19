@@ -38,9 +38,6 @@ import { AuthService } from '../../../../core/services/auth.service';
           </div>
         </div>
         <div class="header-right">
-          <button mat-stroked-button class="config-btn" (click)="irARequisitos()" matTooltip="Configurar documentos requeridos">
-            <mat-icon>settings</mat-icon> Documentos
-          </button>
           @if (total() > 0) {
             <span class="total-count">{{ startIndex() }}&ndash;{{ endIndex() }} de {{ total() }} solicitud{{ total() !== 1 ? 'es' : '' }}</span>
           } @else {
@@ -368,11 +365,6 @@ export class SolicitudesIncorporacionComponent implements OnInit {
 
   volver(): void {
     this.navBack.retornar(['/inscripciones']);
-  }
-
-  irARequisitos(): void {
-    this.navBack.setReturn(this.router.url);
-    this.router.navigate(['/requisitos-incorporacion']);
   }
 
   irARevisar(item: SolicitudAdminItem): void {

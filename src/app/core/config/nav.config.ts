@@ -202,6 +202,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         load: () => import('../../features/inscripciones/pages/candidatos-reincorporacion/candidatos-reincorporacion').then(m => m.CandidatosReincorporacionComponent),
       },
       {
+        path: '/requisitos-incorporacion',
+        label: 'Requisitos de Solicitudes',
+        icon: 'checklist',
+        feature: 'solicitudes',
+        permiso: 'alumnos.editar',
+        kind: 'component',
+        load: () => import('../../features/inscripciones/pages/gestionar-requisitos-incorporacion/gestionar-requisitos-incorporacion').then(m => m.GestionarRequisitosIncorporacionComponent),
+      },
+      {
         path: '/documentacion',
         label: 'Documentación',
         icon: 'description',

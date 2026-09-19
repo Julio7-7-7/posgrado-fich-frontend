@@ -71,6 +71,7 @@ export class RevisarIncorporacionComponent implements OnInit {
   private auth = inject(AuthService);
 
   puedeActuar = computed(() => this.auth.hasPermiso('solicitudes.aprobar'));
+  puedeGestionarDocumentos = computed(() => this.auth.hasPermiso('alumnos.editar'));
 
   solicitud = signal<SolicitudConDetalle | null>(null);
   isLoading = signal(true);
