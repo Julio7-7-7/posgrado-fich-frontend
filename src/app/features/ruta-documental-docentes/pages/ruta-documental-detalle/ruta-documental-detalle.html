@@ -1,0 +1,114 @@
+<div class="page-container">
+  <div class="header-section">
+    <div class="header-left">
+      <button mat-icon-button (click)="irAtras()" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h2>Ruta Documental — {{ tipoProgramaNombre() }}</h2>
+        <p class="subtitle">Requisitos exigidos para contratar un docente de este tipo de programa</p>
+      </div>
+    </div>
+    @if (guardando()) {
+      <mat-spinner diameter="22" color="primary"></mat-spinner>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="48" color="primary"></mat-spinner>
+      <p>Cargando configuración...</p>
+    </div>
+  } @else {
+    <div class="panel">
+
+      <div class="req-section">
+        <h4 class="section-title">
+          <mat-icon>link</mat-icon>
+          Requisitos exigidos
+          <span class="badge-count">{{ asociados().length }}</span>
+        </h4>
+
+        @if (asociados().length > 0) {
+          <div class="req-grid associated">
+            @for (req of asociados(); track req.id_requisito) {
+              <div class="req-card associated">
+                <mat-icon class="req-card-icon">task_alt</mat-icon>
+                <span class="req-nombre" [matTooltip]="req.nombre">{{ req.nombre }}</span>
+                <button mat-icon-button class="remove-btn" matTooltip="Quitar requisito" (click)="quitarRequisito(req)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-hint">
+            <mat-icon>playlist_add</mat-icon>
+            <p>Sin requisitos configurados</p>
+            <p class="hint">Agregá desde la lista de abajo</p>
+          </div>
+        }
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="req-section">
+        <div class="section-title-row">
+          <h4 class="section-title">
+            <mat-icon>add_circle_outline</mat-icon>
+            Agregar requisitos
+          </h4>
+          @if (canCrearRequisitos()) {
+            <button mat-button class="btn-nuevo-req" (click)="abrirCrearRequisito()">
+              <mat-icon>add</mat-icon> Nuevo requisito
+            </button>
+          }
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+          <mat-icon matPrefix>search</mat-icon>
+          <mat-label>Buscar requisito...</mat-label>
+          <input matInput
+                 [ngModel]="busqueda()"
+                 (ngModelChange)="busqueda.set($event)"
+                 placeholder="Nombre del requisito">
+          @if (busqueda()) {
+            <button mat-icon-button matSuffix (click)="busqueda.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        @if (disponiblesFiltrados().length > 0) {
+          <div class="req-grid available">
+            @for (req of disponiblesFiltrados(); track req.id_requisito) {
+              <button type="button" class="req-card available" (click)="agregarRequisito(req)">
+                <mat-icon class="add-icon">add_circle</mat-icon>
+                <span class="req-nombre" [matTooltip]="req.nombre">{{ req.nombre }}</span>
+              </button>
+            }
+          </div>
+        } @else if (busqueda()) {
+          <div class="empty-hint search-empty">
+            <mat-icon>search_off</mat-icon>
+            <p>No se encontró «{{ busqueda() }}» en el catálogo</p>
+            @if (canCrearRequisitos()) {
+              <button mat-flat-button color="primary" class="btn-crear-inline" (click)="abrirCrearRequisito()">
+                <mat-icon>add</mat-icon> Crear requisito «{{ busqueda() }}»
+              </button>
+              <p class="hint">Se agregará automáticamente a esta ruta documental</p>
+            } @else {
+              <p class="hint">No tenés permiso para crear requisitos nuevos — pedile a un administrador que lo cargue</p>
+            }
+          </div>
+        } @else {
+          <div class="empty-hint">
+            <mat-icon>check_circle</mat-icon>
+            <p>Todos los requisitos están asociados</p>
+          </div>
+        }
+      </div>
+
+    </div>
+  }
+</div>

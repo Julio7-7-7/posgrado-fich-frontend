@@ -3,16 +3,15 @@ import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { mediaUrl } from '../../../core/services/media.service';
-import { ControlDocContratacion } from '../models/etapa.model';
+import { ControlDocContratacion } from '../models/contratacion.model';
 
 @Injectable({ providedIn: 'root' })
 export class DocContratacionService extends ApiService {
   private readonly endpoint = 'doc-contratacion';
 
-  getAll(contratacionId?: number, etapaId?: number): Observable<ControlDocContratacion[]> {
+  getAll(contratacionId?: number): Observable<ControlDocContratacion[]> {
     let params = new HttpParams();
     if (contratacionId) params = params.set('contratacion_id', contratacionId);
-    if (etapaId) params = params.set('etapa_id', etapaId);
     return this.http.get<ControlDocContratacion[]>(`${this.baseUrl}/${this.endpoint}/`, { params });
   }
 
@@ -36,17 +35,10 @@ export class DocContratacionService extends ApiService {
     );
   }
 
-  actualizarEstado(id: number, data: { estado?: string; notas?: string }): Observable<ControlDocContratacion> {
+  actualizarEstado(id: number, data: { estado?: string; notas?: string; numero_cite?: string }): Observable<ControlDocContratacion> {
     return this.http.patch<ControlDocContratacion>(
       `${this.baseUrl}/${this.endpoint}/${id}`,
       data,
-    );
-  }
-
-  avanzarEtapa(contratacionId: number): Observable<ControlDocContratacion[]> {
-    return this.http.post<ControlDocContratacion[]>(
-      `${this.baseUrl}/${this.endpoint}/${contratacionId}/avanzar-etapa`,
-      {},
     );
   }
 

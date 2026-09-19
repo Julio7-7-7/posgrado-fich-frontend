@@ -32,7 +32,8 @@ export class RequisitosFormComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private dialogRef = inject(MatDialogRef<RequisitosFormComponent>);
 
-  data: RequisitoResponse | null = inject(MAT_DIALOG_DATA);
+  data: RequisitoResponse | { nombre?: string } | null = inject(MAT_DIALOG_DATA);
+  esEdicion = false;
 
   form!: FormGroup;
   isSaving = signal(false);
@@ -41,14 +42,16 @@ export class RequisitosFormComponent implements OnInit {
   imagenEliminada = signal(false);
 
   ngOnInit(): void {
+    this.esEdicion = !!(this.data as RequisitoResponse)?.id_requisito;
+
     this.form = this.fb.group({
       nombre: [this.data?.nombre ?? '', Validators.required],
-      descripcion: [this.data?.descripcion ?? ''],
-      estado: [this.data?.estado ?? 'activo'],
+      descripcion: [(this.data as RequisitoResponse)?.descripcion ?? ''],
+      estado: [(this.data as RequisitoResponse)?.estado ?? 'activo'],
     });
 
-    if (this.data?.imagen_url) {
-      this.imagenPreview.set(this.data.imagen_url);
+    if ((this.data as RequisitoResponse)?.imagen_url) {
+      this.imagenPreview.set((this.data as RequisitoResponse).imagen_url);
     }
   }
 
@@ -90,15 +93,15 @@ export class RequisitosFormComponent implements OnInit {
       payload['imagen_url'] = null;
     }
 
-    const req = this.data
-      ? this.service.update(this.data.id_requisito, payload as RequisitoUpdate)
+    const req = this.esEdicion
+      ? this.service.update((this.data as RequisitoResponse).id_requisito, payload as RequisitoUpdate)
       : this.service.create(payload as RequisitoCreate);
 
     req.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (res) => {
         this.isSaving.set(false);
-        this.snackbar.open(this.data ? 'Requisito actualizado' : 'Requisito creado', 'Cerrar', { duration: 2000 });
-        this.dialogRef.close(true);
+        this.snackbar.open(this.esEdicion ? 'Requisito actualizado' : 'Requisito creado', 'Cerrar', { duration: 2000 });
+        this.dialogRef.close(res);
       },
       error: err => {
         this.isSaving.set(false);

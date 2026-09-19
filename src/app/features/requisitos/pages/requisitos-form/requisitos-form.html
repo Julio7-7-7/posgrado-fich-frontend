@@ -1,10 +1,10 @@
 <div class="dialog-header">
   <div class="header-icon">
-    <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    <mat-icon>{{ esEdicion ? 'edit' : 'add' }}</mat-icon>
   </div>
   <div>
-    <h2 mat-dialog-title>{{ data ? 'Editar Requisito' : 'Nuevo Requisito' }}</h2>
-    <p class="header-sub">{{ data ? 'Modificá los datos del requisito' : 'Creá un nuevo requisito documental' }}</p>
+    <h2 mat-dialog-title>{{ esEdicion ? 'Editar Requisito' : 'Nuevo Requisito' }}</h2>
+    <p class="header-sub">{{ esEdicion ? 'Modificá los datos del requisito' : 'Creá un nuevo requisito documental' }}</p>
   </div>
 </div>
 
@@ -46,7 +46,7 @@
              (change)="onImagenSeleccionada($event)" class="file-input-hidden" />
     </div>
 
-    @if (data) {
+    @if (esEdicion) {
       <div class="field">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Estado</mat-label>
@@ -68,6 +68,6 @@
     } @else {
       <mat-icon>save</mat-icon>
     }
-    {{ data ? 'Guardar cambios' : 'Crear requisito' }}
+    {{ esEdicion ? 'Guardar cambios' : 'Crear requisito' }}
   </button>
 </mat-dialog-actions>
