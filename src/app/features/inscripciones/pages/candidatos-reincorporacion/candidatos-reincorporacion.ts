@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
 import { CandidatoReincorporacion } from '../../../alumno/models/solicitud-incorporacion.model';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog/tramite-info-dialog';
 
 @Component({
   selector: 'app-candidatos-reincorporacion',
@@ -52,10 +52,23 @@ export class CandidatosReincorporacionComponent implements OnInit {
   }
 
   solicitar(c: CandidatoReincorporacion): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+    const edicionTexto = `Ed. ${c.edicion_numero} — ${c.edicion_semestre}-${c.edicion_anio}`;
+    const situacionActual = [
+      `Retirado de ${c.programa_nombre || 'este programa'}, ${edicionTexto}.`,
+      `Esa edición sigue "${c.edicion_estado}" — todavía se puede continuar ahí.`,
+    ];
+    const situacionFutura = [
+      'Quedará una solicitud de reincorporación pendiente de aprobación del Director.',
+      `Al aprobarse, volverá a quedar inscrito en la misma edición (${edicionTexto}), conservando sus notas y pagos ya registrados.`,
+    ];
+
+    const dialogRef = this.dialog.open(TramiteInfoDialogComponent, {
       data: {
-        titulo: 'Solicitar reincorporación',
-        mensaje: `¿Iniciar el trámite de reincorporación de ${c.alumno_nombre} ${c.alumno_apellido} a la edición Ed. ${c.edicion_numero} — ${c.edicion_semestre}-${c.edicion_anio}? Quedará pendiente de revisión y aprobación del Director.`,
+        tipo: 'reincorporacion',
+        alumnoNombre: `${c.alumno_nombre} ${c.alumno_apellido}`,
+        alumnoCi: c.alumno_ci,
+        situacionActual,
+        situacionFutura,
       },
     });
     dialogRef.afterClosed().subscribe(result => {

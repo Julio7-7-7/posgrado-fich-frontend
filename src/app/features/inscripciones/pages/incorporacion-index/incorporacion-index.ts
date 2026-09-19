@@ -23,7 +23,7 @@ import { Alumno } from '../../../alumno/models/alumno.model';
 import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.model';
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog/tramite-info-dialog';
 
 @Component({
   selector: 'app-incorporacion-index',
@@ -179,10 +179,22 @@ export class IncorporacionIndexComponent implements OnInit {
     const alumno = this.alumnoSeleccionado();
     if (!ed || !alumno || !this.puedeEnviar()) return;
 
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+    const edicionTexto = `Ed. ${ed.edicion} — ${ed.semestre}-${ed.anio}`;
+    const situacionActual = [
+      `No tiene historial previo en ${ed.programa_version?.programa?.nombre_programa || 'este programa'}.`,
+    ];
+    const situacionFutura = [
+      'Quedará una solicitud de incorporación pendiente de aprobación del Director.',
+      `Al aprobarse, quedará inscrito como postulante en ${edicionTexto}.`,
+    ];
+
+    const dialogRef = this.dialog.open(TramiteInfoDialogComponent, {
       data: {
-        titulo: 'Solicitar incorporación',
-        mensaje: `¿Iniciar el trámite de incorporación de ${nombreCompleto(alumno)} a la edición Ed. ${ed.edicion} — ${ed.semestre}-${ed.anio}? Quedará pendiente de revisión y aprobación del Director.`,
+        tipo: 'incorporacion',
+        alumnoNombre: nombreCompleto(alumno),
+        alumnoCi: alumno.ci,
+        situacionActual,
+        situacionFutura,
       },
     });
     dialogRef.afterClosed().subscribe(result => {

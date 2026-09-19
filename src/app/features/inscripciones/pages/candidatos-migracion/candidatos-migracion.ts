@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
 import { CandidatoMigracion } from '../../../alumno/models/solicitud-incorporacion.model';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog/tramite-info-dialog';
 
 @Component({
   selector: 'app-candidatos-migracion',
@@ -52,10 +52,33 @@ export class CandidatosMigracionComponent implements OnInit {
   }
 
   solicitar(c: CandidatoMigracion): void {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+    const edicionTexto = c.edicion_numero
+      ? `Ed. ${c.edicion_numero} — ${c.edicion_semestre}-${c.edicion_anio}`
+      : 'una edición anterior';
+    const estadoTexto = c.dpa_estado === 'retirado' ? 'retirado de' : `en estado "${c.dpa_estado}" en`;
+    const situacionActual = [
+      `Actualmente ${estadoTexto} ${c.programa_nombre || 'este programa'}, ${edicionTexto}.`,
+    ];
+    if (c.notas.length > 0) {
+      situacionActual.push(`Tiene ${c.notas.length} nota(s) registrada(s) en esa edición (ver detalle abajo).`);
+    } else {
+      situacionActual.push('No tiene notas registradas en esa edición.');
+    }
+
+    const situacionFutura = [
+      'Quedará una solicitud de migración pendiente de aprobación del Director.',
+      'El Director elegirá la edición destino vigente del mismo programa.',
+      'Al aprobarse, se creará una nueva inscripción y se copiarán automáticamente las notas de los módulos que coincidan con la edición destino.',
+    ];
+
+    const dialogRef = this.dialog.open(TramiteInfoDialogComponent, {
       data: {
-        titulo: 'Solicitar migración',
-        mensaje: `¿Iniciar el trámite de migración de ${c.alumno_nombre} ${c.alumno_apellido}? Quedará pendiente de revisión y aprobación del Director, quien elegirá la edición destino.`,
+        tipo: 'migracion',
+        alumnoNombre: `${c.alumno_nombre} ${c.alumno_apellido}`,
+        alumnoCi: c.alumno_ci,
+        situacionActual,
+        situacionFutura,
+        notas: c.notas,
       },
     });
     dialogRef.afterClosed().subscribe(result => {
