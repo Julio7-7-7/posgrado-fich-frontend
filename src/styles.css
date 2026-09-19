@@ -339,7 +339,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .mat-form-field-appearance-outline.mat-focused .mat-mdc-text-field-wrapper {
   box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.08);
-  background: white !important;
+  background: var(--fich-bg-card) !important;
 }
 .mat-mdc-form-field.mat-focused .mat-mdc-form-field-focus-overlay {
   opacity: 0 !important;
@@ -1167,7 +1167,7 @@ h1, h2, h3, h4, h5, h6 {
 
   html[data-theme='dark'] .pill-previo {
     background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
-    color: var(--fich-feature-contratacion-light);
+    color: var(--fich-feature-contratacion);
   }
 
   html[data-theme='dark'] .drop:hover,
@@ -1199,7 +1199,7 @@ h1, h2, h3, h4, h5, h6 {
 
   html[data-theme='dark'] .fin-card.descuento .fin-icon {
     background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
-    color: var(--fich-feature-contratacion-light);
+    color: var(--fich-feature-contratacion);
   }
 
   /* Detalle de programa-módulo: sigla, hover y horario */
@@ -1228,7 +1228,7 @@ h1, h2, h3, h4, h5, h6 {
   /* Estado pill blanca del flujo de revisar incorporación */
   html[data-theme='dark'] .estado-pill.pendiente {
     background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
-    color: var(--fich-feature-contratacion-light);
+    color: var(--fich-feature-contratacion);
   }
 
   /* Login/registro: pasos de rol, cards y form */
@@ -1252,7 +1252,7 @@ h1, h2, h3, h4, h5, h6 {
 
   html[data-theme='dark'] .pill-observado {
     background: color-mix(in srgb, var(--fich-feature-contratacion) 18%, var(--fich-bg-card));
-    color: var(--fich-feature-contratacion-light);
+    color: var(--fich-feature-contratacion);
   }
 
   /* Inscripción del alumno (detalle): tabs, KPI, danger-zone y tarjetas */

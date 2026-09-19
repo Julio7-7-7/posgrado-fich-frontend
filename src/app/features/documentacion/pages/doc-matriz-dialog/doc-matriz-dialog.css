@@ -164,7 +164,7 @@
 
 .dato-progreso .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #0f766e, #14b8a6);
+  background: linear-gradient(90deg, var(--fich-feature-docente, #0f766e), #14b8a6);
   border-radius: 4px;
   transition: width 0.3s;
 }
@@ -205,7 +205,7 @@
 }
 
 .num-field ::ng-deep .mat-mdc-text-field-wrapper {
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
 }
 
 /* ─── Content ─── */
@@ -467,7 +467,7 @@
 .reject-form {
   margin-top: 10px;
   padding: 12px;
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
   border: 1px solid var(--fich-est-truncado-border);
   border-radius: 8px;
 }
@@ -477,7 +477,7 @@
 }
 
 .reject-field ::ng-deep .mat-mdc-text-field-wrapper {
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
 }
 
 .reject-actions {

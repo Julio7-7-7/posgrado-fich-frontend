@@ -36,12 +36,19 @@ $my-dark-theme: mat.define-theme((
 
 html {
   height: 100%;
+  /* Tema completo (color + tipografía + densidad + FORMA) siempre aplicado.
+     La forma de los componentes (switches, botones, chips...) no cambia
+     entre claro/oscuro, así que se fija acá una sola vez; el modo oscuro
+     de abajo solo reemplaza los tokens de COLOR encima de esta base. Si
+     este mixin se limitara al selector de modo claro, los componentes
+     perderían su forma (ej. mat-slide-toggle se ve cuadrado) en oscuro,
+     porque esos tokens de forma nunca se habrían emitido. */
+  @include mat.all-component-themes($my-theme);
 }
 
 /* Modo claro: por defecto o con data-theme="light" en <html> */
 html:not([data-theme='dark']) {
   color-scheme: light;
-  @include mat.all-component-themes($my-theme);
 
   /* Marca: forzar el índigo institucional sobre el azul default de M3 */
   --mat-sys-primary: #4338ca;
@@ -83,15 +90,18 @@ body {
   --fich-success: #047857;
   --fich-success-light: #ecfdf5;
   --fich-success-lighter: #d1fae5;
+  --fich-success-border: #a7f3d0;
   --fich-warning: #b45309;
   --fich-warning-light: #fffbeb;
   --fich-warning-lighter: #fef3c7;
   --fich-danger: #dc2626;
   --fich-danger-light: #fef2f2;
   --fich-danger-lighter: #fee2e2;
+  --fich-danger-border: #fecaca;
   --fich-info: #0369a1;
   --fich-info-light: #f0f9ff;
   --fich-info-lighter: #e0f2fe;
+  --fich-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
 
   /* ─── Semantic Estado Colors ─── */
   --fich-est-programado: #1d4ed8;
@@ -221,6 +231,7 @@ body {
   --fich-feature-modulo: #0f766e;
   --fich-feature-modulo-light: #f0fdfa;
   --fich-feature-home: #1e3a8a;
+  --fich-feature-home-light: #eef2ff;
   --fich-feature-requisitos: #0f766e;
   --fich-feature-requisitos-light: #f0fdfa;
   --fich-feature-modalidades: #047857;
@@ -275,12 +286,14 @@ body {
     --fich-success: #34d399;
     --fich-success-light: #062d23;
     --fich-success-lighter: #0c3d2f;
+    --fich-success-border: color-mix(in srgb, var(--fich-success) 38%, var(--fich-bg-card));
     --fich-warning: #fbbf24;
     --fich-warning-light: #3a2508;
     --fich-warning-lighter: #57360c;
     --fich-danger: #f87171;
     --fich-danger-light: #3d111a;
     --fich-danger-lighter: #521c26;
+    --fich-danger-border: color-mix(in srgb, var(--fich-danger) 38%, var(--fich-bg-card));
     --fich-info: #38bdf8;
     --fich-info-light: #0a2540;
     --fich-info-lighter: #11304f;
@@ -394,6 +407,7 @@ body {
     --fich-feature-modulo: #2dd4bf;
     --fich-feature-modulo-light: color-mix(in srgb, var(--fich-feature-modulo) 16%, var(--fich-bg-card));
     --fich-feature-home: #818cf8;
+    --fich-feature-home-light: color-mix(in srgb, var(--fich-feature-home) 16%, var(--fich-bg-card));
     --fich-feature-requisitos: #2dd4bf;
     --fich-feature-requisitos-light: color-mix(in srgb, var(--fich-feature-requisitos) 16%, var(--fich-bg-card));
     --fich-feature-modalidades: #34d399;

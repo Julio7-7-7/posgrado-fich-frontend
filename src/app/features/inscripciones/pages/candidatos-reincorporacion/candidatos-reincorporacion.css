@@ -22,7 +22,7 @@
   gap: 8px;
 }
 
-.header-section h1 mat-icon { color: #0f766e; }
+.header-section h1 mat-icon { color: var(--fich-feature-docente, #0f766e); }
 
 .subtitle {
   margin: 2px 0 0;
@@ -93,7 +93,7 @@
 .avatar-sm {
   width: 32px; height: 32px;
   border-radius: 50%;
-  background: #0f766e;
+  background: var(--fich-feature-docente, #0f766e);
   color: #fff;
   display: flex; align-items: center; justify-content: center;
   font-size: 0.75rem; font-weight: 700;

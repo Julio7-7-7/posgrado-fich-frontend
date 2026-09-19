@@ -59,7 +59,7 @@ mat-dialog-content { padding: 16px 24px; }
   border: 1px solid #99f6e4;
   border-radius: 16px;
   font-size: 0.78rem;
-  color: #0f766e;
+  color: var(--fich-feature-docente, #0f766e);
   font-weight: 500;
 }
 

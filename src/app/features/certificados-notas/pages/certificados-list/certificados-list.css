@@ -31,7 +31,7 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #d97706, #b45309);
+  background: linear-gradient(135deg, var(--fich-feature-certificados-notas, #d97706), var(--fich-warning, #b45309));
   color: white;
   display: flex;
   align-items: center;
@@ -43,7 +43,7 @@
   margin: 0;
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
 }
 
 .hero-text p {
@@ -144,7 +144,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 13px 18px;
-  background: linear-gradient(180deg, var(--fich-feature-certificados-notas-light), #fffbeb);
+  background: linear-gradient(180deg, var(--fich-feature-certificados-notas-light), var(--fich-warning-light, #fffbeb));
   border-bottom: 1px solid #f0e5c8;
 }
 
@@ -158,7 +158,7 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #d97706, #b45309);
+  background: linear-gradient(135deg, var(--fich-feature-certificados-notas, #d97706), var(--fich-warning, #b45309));
   color: white;
   display: inline-flex;
   align-items: center;
@@ -175,7 +175,7 @@
   margin: 0;
   font-size: 1.02rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
 }
 
 .grupo-titulo p {
@@ -205,7 +205,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--fich-text-secondary);
-  background: #f8fafc;
+  background: var(--fich-bg-subtle, #f8fafc);
   border-bottom: 1px solid var(--fich-border-strong);
   padding: 10px 12px;
   text-align: left;
@@ -214,7 +214,7 @@
 
 .cert-table td {
   padding: 10px 12px;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--fich-border-light, #f1f5f9);
   font-size: 0.85rem;
 }
 
@@ -267,14 +267,14 @@
   align-items: center;
   gap: 10px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--fich-text, #0f172a);
 }
 
 .avatar {
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #d97706, #b45309);
+  background: linear-gradient(135deg, var(--fich-feature-certificados-notas, #d97706), var(--fich-warning, #b45309));
   color: white;
   display: inline-flex;
   align-items: center;
@@ -308,11 +308,11 @@
   min-width: 28px;
   height: 26px;
   border-radius: 8px;
-  background: #f1f5f9;
+  background: var(--fich-border-light, #f1f5f9);
   border: 1px solid var(--fich-border);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #475569;
+  color: var(--fich-text-muted, #475569);
 }
 
 @media (max-width: 1100px) {

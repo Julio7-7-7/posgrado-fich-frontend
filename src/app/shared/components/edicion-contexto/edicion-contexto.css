@@ -89,7 +89,7 @@
 .bcx-stacked-fila-sep {
   margin-top: 2px;
   padding-top: 2px;
-  border-top: 1px solid var(--fich-border, #e2e8f0);
+  border-top: 1px solid var(--fich-border, var(--fich-border, #e2e8f0));
 }
 
 .bcx-stacked-label {
@@ -102,7 +102,7 @@
 
 .bcx-stacked-valor {
   font-weight: 600;
-  color: var(--fich-text-primary, #111827);
+  color: var(--fich-text, #111827);
 }
 
 .bcx-estado-grande {

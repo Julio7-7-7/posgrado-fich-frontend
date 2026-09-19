@@ -154,7 +154,7 @@
 
 .meta-tag.tipo { background: #ede9fe; color: var(--fich-est-reprogramado); }
 .meta-tag.gestion { background: var(--fich-est-programado-border); color: #1e40af; }
-.meta-tag.modalidad { background: #f0fdfa; color: #0f766e; }
+.meta-tag.modalidad { background: var(--fich-feature-docente-light, #f0fdfa); color: var(--fich-feature-docente, #0f766e); }
 
 .action-btn {
   width: 100%;
@@ -291,8 +291,8 @@
   justify-content: center;
   font-size: 0.8rem;
   font-weight: 700;
-  color: #475569;
-  background: linear-gradient(180deg, #eef2f7, #e2e8f0);
+  color: var(--fich-text-muted, #475569);
+  background: linear-gradient(180deg, #eef2f7, var(--fich-border, #e2e8f0));
 }
 
 .resultado-info {
@@ -326,8 +326,8 @@
   font-weight: 500;
   padding: 1px 7px;
   border-radius: 6px;
-  background: #f0fdfa;
-  color: #0f766e;
+  background: var(--fich-feature-docente-light, #f0fdfa);
+  color: var(--fich-feature-docente, #0f766e);
 }
 
 .resultado-deuda {

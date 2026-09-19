@@ -122,17 +122,17 @@
   margin: 0 4px;
 }
 
-.stat-chip.chip-modalidad { background: var(--fich-feature-edicion-light, #eef2ff); color: var(--fich-feature-edicion, #4f46e5); }
+.stat-chip.chip-modalidad { background: var(--fich-feature-edicion-light, var(--fich-primary-light, #eef2ff)); color: var(--fich-feature-edicion, var(--fich-primary-hover, #4f46e5)); }
 .stat-chip.chip-modalidad:hover,
-.stat-chip.chip-modalidad.active { box-shadow: 0 0 0 2px var(--fich-feature-edicion, #4f46e5); }
+.stat-chip.chip-modalidad.active { box-shadow: 0 0 0 2px var(--fich-feature-edicion, var(--fich-primary-hover, #4f46e5)); }
 
-.stat-chip.chip-carrera { background: var(--fich-feature-carreras-light, #fff1f2); color: #be123c; }
+.stat-chip.chip-carrera { background: var(--fich-feature-carreras-light, var(--fich-est-legal-bg, #fff1f2)); color: var(--fich-est-legal, #be123c); }
 .stat-chip.chip-carrera:hover,
-.stat-chip.chip-carrera.active { box-shadow: 0 0 0 2px #be123c; }
+.stat-chip.chip-carrera.active { box-shadow: 0 0 0 2px var(--fich-est-legal, #be123c); }
 
-.stat-chip.chip-sin-carrera { background: #f1f5f9; color: #64748b; }
+.stat-chip.chip-sin-carrera { background: var(--fich-border-light, #f1f5f9); color: var(--fich-text-faint, #64748b); }
 .stat-chip.chip-sin-carrera:hover,
-.stat-chip.chip-sin-carrera.active { box-shadow: 0 0 0 2px #64748b; }
+.stat-chip.chip-sin-carrera.active { box-shadow: 0 0 0 2px var(--fich-text-faint, #64748b); }
 
 .clear-filter {
   display: inline-flex;
@@ -236,7 +236,7 @@
 }
 
 .sort-btn:hover,
-.sort-btn.active { color: var(--fich-primary, #1e3a8a); }
+.sort-btn.active { color: var(--fich-primary, var(--fich-feature-home, #1e3a8a)); }
 
 .sort-btn mat-icon {
   font-size: 14px;
@@ -271,7 +271,7 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #0e7490, #06b6d4);
+  background: linear-gradient(135deg, var(--fich-feature-alumno, #0e7490), #06b6d4);
   color: white;
   display: flex;
   align-items: center;
@@ -361,7 +361,7 @@
 }
 
 .edit-btn {
-  color: var(--fich-feature-inscripciones, #4f46e5);
+  color: var(--fich-feature-inscripciones, var(--fich-primary-hover, #4f46e5));
 }
 
 .col-acciones {
@@ -419,8 +419,8 @@
 .descuento-badge {
   font-size: 0.72rem;
   font-weight: 700;
-  color: #0e7490;
-  background: #ecfeff;
+  color: var(--fich-feature-alumno, #0e7490);
+  background: var(--fich-feature-alumno-light, #ecfeff);
   padding: 2px 8px;
   border-radius: 8px;
   margin-right: 4px;

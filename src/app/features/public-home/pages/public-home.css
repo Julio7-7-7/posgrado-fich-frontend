@@ -7,7 +7,7 @@
 /* ===== HERO ===== */
 .hero {
   position: relative;
-  background: linear-gradient(135deg, #1e3a8a 0%, var(--fich-est-programado) 50%, #312e81 100%);
+  background: linear-gradient(135deg, var(--fich-feature-home, #1e3a8a) 0%, var(--fich-est-programado) 50%, #312e81 100%);
   color: white;
   text-align: center;
   padding: 80px 24px 64px;
@@ -96,7 +96,7 @@
   font-size: 28px;
   width: 28px;
   height: 28px;
-  color: #1e3a8a;
+  color: var(--fich-feature-home, #1e3a8a);
 }
 
 .section-header p {
@@ -258,7 +258,7 @@
 .card-tipo {
   font-size: 0.7rem;
   font-weight: 600;
-  color: #1e3a8a;
+  color: var(--fich-feature-home, #1e3a8a);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -350,7 +350,7 @@ mat-card-content {
 .precio-valor {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #1e3a8a;
+  color: var(--fich-feature-home, #1e3a8a);
 }
 
 mat-card-actions {
@@ -418,7 +418,7 @@ mat-card-actions {
 }
 
 .dot.active {
-  background: #1e3a8a;
+  background: var(--fich-feature-home, #1e3a8a);
   transform: scale(1.3);
 }
 

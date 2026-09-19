@@ -145,12 +145,12 @@
 
 .activo-pill {
   background: rgba(5, 150, 105, 0.1);
-  color: #047857;
+  color: var(--fich-success, #047857);
 }
 
 .inactivo-pill {
   background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  color: var(--fich-text-muted, #475569);
 }
 
 .hero-stats {
@@ -293,7 +293,7 @@
 }
 
 .error-state {
-  color: var(--fich-warn);
+  color: var(--fich-warning);
 }
 
 /* ─── Versiones ─── */
@@ -320,7 +320,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--fich-feature-programa), #4338ca 55%, rgba(67, 56, 202, 0.3));
+  background: linear-gradient(90deg, var(--fich-feature-programa), var(--fich-primary, #4338ca) 55%, rgba(67, 56, 202, 0.3));
   z-index: 1;
 }
 
@@ -468,7 +468,7 @@
 .vigente-btn.on {
   background: rgba(5, 150, 105, 0.1);
   border-color: rgba(5, 150, 105, 0.4);
-  color: #047857;
+  color: var(--fich-success, #047857);
 }
 
 .vigente-btn.on mat-icon {
@@ -490,7 +490,7 @@
   padding: 4px 10px;
   border-radius: var(--fich-radius-full);
   background: rgba(5, 150, 105, 0.1);
-  color: #047857;
+  color: var(--fich-success, #047857);
   flex-shrink: 0;
 }
 
@@ -544,8 +544,8 @@
   gap: 12px;
   padding: 13px 14px;
   border-radius: var(--fich-radius-md);
-  border: 1px solid color-mix(in srgb, var(--estado, #64748b) 24%, var(--fich-border-light));
-  background: color-mix(in srgb, var(--estado, #64748b) 5%, var(--fich-bg-card));
+  border: 1px solid color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 24%, var(--fich-border-light));
+  background: color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 5%, var(--fich-bg-card));
   cursor: pointer;
   transition: border-color var(--fich-transition), box-shadow var(--fich-transition), transform var(--fich-transition);
   position: relative;
@@ -563,8 +563,8 @@
 }
 
 .edicion-row:hover {
-  border-color: color-mix(in srgb, var(--estado, #64748b) 58%, var(--fich-border-light));
-  box-shadow: 0 5px 16px color-mix(in srgb, var(--estado, #64748b) 20%, transparent);
+  border-color: color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 58%, var(--fich-border-light));
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 20%, transparent);
   transform: translateY(-2px);
 }
 
@@ -610,8 +610,8 @@
   height: 26px;
   padding: 0 7px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--estado, #64748b) 15%, var(--fich-bg-card));
-  color: var(--estado, #64748b);
+  background: color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 15%, var(--fich-bg-card));
+  color: var(--estado, var(--fich-text-faint, #64748b));
   font-weight: 700;
   font-size: 0.8rem;
 }
@@ -686,7 +686,7 @@
 .edicion-precio {
   font-weight: 700;
   font-size: 0.86rem;
-  color: #047857;
+  color: var(--fich-success, #047857);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -767,7 +767,7 @@
 
 .estado-pill.programado {
   background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+  color: var(--fich-warning, #b45309);
 }
 
 .estado-pill.programado .pill-dot {
@@ -776,7 +776,7 @@
 
 .estado-pill.en-curso {
   background: rgba(16, 185, 129, 0.12);
-  color: #047857;
+  color: var(--fich-success, #047857);
 }
 
 .estado-pill.en-curso .pill-dot {
@@ -786,7 +786,7 @@
 
 .estado-pill.reprogramado {
   background: rgba(99, 102, 241, 0.12);
-  color: #4338ca;
+  color: var(--fich-primary, #4338ca);
 }
 
 .estado-pill.reprogramado .pill-dot {
@@ -795,9 +795,9 @@
 
 .estado-pill.finalizado {
   background: rgba(100, 116, 139, 0.12);
-  color: #475569;
+  color: var(--fich-text-muted, #475569);
 }
 
 .estado-pill.finalizado .pill-dot {
-  background: #64748b;
+  background: var(--fich-text-faint, #64748b);
 }

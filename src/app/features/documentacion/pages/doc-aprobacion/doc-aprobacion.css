@@ -62,7 +62,7 @@
 .stat-chip mat-icon { font-size: 17px; width: 17px; height: 17px; }
 
 .stat-chip.sin-avance mat-icon { color: var(--fich-text-faint); }
-.stat-chip.en-revision mat-icon { color: #b45309; }
+.stat-chip.en-revision mat-icon { color: var(--fich-warning, #b45309); }
 .stat-chip.aprobados mat-icon { color: var(--fich-success); }
 .stat-chip.active mat-icon { color: #fff; }
 
@@ -237,7 +237,7 @@
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #0f766e, #14b8a6);
+  background: linear-gradient(90deg, var(--fich-feature-docente, #0f766e), #14b8a6);
   border-radius: 4px;
   transition: width 0.3s;
 }
@@ -378,14 +378,14 @@
 .reject-form {
   margin-top: 10px;
   padding: 12px;
-  background: #fff;
+  background: var(--fich-bg-card, #fff);
   border: 1px solid var(--fich-est-truncado-border);
   border-radius: 8px;
 }
 
 .reject-field { width: 100%; }
 
-.reject-field ::ng-deep .mat-mdc-text-field-wrapper { background: #fff; }
+.reject-field ::ng-deep .mat-mdc-text-field-wrapper { background: var(--fich-bg-card, #fff); }
 
 .reject-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 
@@ -402,7 +402,7 @@
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-strong);
   border-radius: 14px;
-  box-shadow: var(--fich-shadow, 0 8px 24px rgba(0, 0, 0, 0.14));
+  box-shadow: var(--fich-shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.14));
   z-index: 20;
 }
 

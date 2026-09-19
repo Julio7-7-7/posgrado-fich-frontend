@@ -230,8 +230,8 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
   border-radius: 12px;
   font-size: 0.7rem;
   font-weight: 500;
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--fich-success-light, #ecfdf5);
+  color: var(--fich-success, #047857);
   white-space: nowrap;
 }
 
@@ -544,8 +544,8 @@ h2 { font-size: 1.15rem; font-weight: 600; color: var(--fich-text); margin: 0 0 
   font-size: 0.78rem;
   font-weight: 500;
 }
-.estado-pill.postulante { background: #eef2ff; color: #4f46e5; }
-.estado-pill.inscrito { background: #ecfdf5; color: #047857; }
-.estado-pill.pendiente { background: #fffbeb; color: #92400e; }
+.estado-pill.postulante { background: var(--fich-primary-light, #eef2ff); color: var(--fich-primary-hover, #4f46e5); }
+.estado-pill.inscrito { background: var(--fich-success-light, #ecfdf5); color: var(--fich-success, #047857); }
+.estado-pill.pendiente { background: var(--fich-warning-light, #fffbeb); color: #92400e; }
 
 .inline-spinner { display: inline-block; }

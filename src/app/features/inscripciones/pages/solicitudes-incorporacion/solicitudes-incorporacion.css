@@ -22,7 +22,7 @@
   gap: 8px;
 }
 
-.header-section h1 mat-icon { color: #0f766e; }
+.header-section h1 mat-icon { color: var(--fich-feature-docente, #0f766e); }
 
 .subtitle {
   margin: 2px 0 0;
@@ -46,8 +46,6 @@
   border: 1px solid var(--fich-border-light, var(--fich-border));
   white-space: nowrap;
 }
-
-.config-btn { flex-shrink: 0; }
 
 /* Stats row */
 .stats-row {
@@ -85,14 +83,14 @@
 }
 
 .stat-chip.migracion {
-  background: #e0f2fe;
+  background: var(--fich-info-lighter, #e0f2fe);
   color: var(--fich-est-verificacion);
   border-color: transparent;
 }
 .stat-chip.migracion:hover,
 .stat-chip.migracion.active {
   background: var(--fich-est-verificacion-border);
-  box-shadow: 0 0 0 2px #0e7490;
+  box-shadow: 0 0 0 2px var(--fich-feature-alumno, #0e7490);
 }
 
 .stat-chip.reincorporacion {
@@ -186,7 +184,7 @@
 
 /* Avatar by tipo */
 .avatar-inc { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
-.avatar-migr { background: linear-gradient(135deg, #0e7490, #38bdf8); }
+.avatar-migr { background: linear-gradient(135deg, var(--fich-feature-alumno, #0e7490), #38bdf8); }
 .avatar-reincorporacion { background: linear-gradient(135deg, var(--fich-primary), #818cf8); }
 
 /* Table */
@@ -232,7 +230,7 @@
 }
 
 .sort-btn:hover,
-.sort-btn.active { color: var(--fich-primary, #1e3a8a); }
+.sort-btn.active { color: var(--fich-primary, var(--fich-feature-home, #1e3a8a)); }
 
 .sort-btn mat-icon {
   font-size: 14px;
@@ -284,7 +282,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #0f766e;
+  background: var(--fich-feature-docente, #0f766e);
   color: white;
   display: flex;
   align-items: center;
@@ -340,7 +338,7 @@
   flex-shrink: 0;
 }
 .tipo-incorporacion { background: var(--fich-est-programado-border); color: #1e40af; }
-.tipo-migracion { background: #e0f2fe; color: var(--fich-est-verificacion); }
+.tipo-migracion { background: var(--fich-info-lighter, #e0f2fe); color: var(--fich-est-verificacion); }
 .tipo-reincorporacion { background: var(--fich-est-convocatoria-bg); color: var(--fich-est-convocatoria); }
 
 .prog-name {
@@ -509,10 +507,10 @@
 }
 .paginator-page:hover { background: var(--fich-border-light); }
 .paginator-page.active {
-  background: #0f766e;
+  background: var(--fich-feature-docente, #0f766e);
   color: white;
   font-weight: 600;
-  border-color: #0f766e;
+  border-color: var(--fich-feature-docente, #0f766e);
 }
 
 .paginator-perpage {

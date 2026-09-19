@@ -78,7 +78,7 @@
   letter-spacing: 0.03em;
   padding: 3px 10px;
   border-radius: 20px;
-  background: var(--fich-success-lighter, #d1fae5);
+  background: var(--fich-success-lighter, var(--fich-success-lighter, #d1fae5));
   color: var(--fich-success, #059669);
 }
 .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
