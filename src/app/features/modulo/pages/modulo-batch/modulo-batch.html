@@ -25,6 +25,11 @@
         <mat-icon>warning</mat-icon>
         <span>No es posible agregar módulos a esta versión.</span>
       </div>
+    } @else if (!cargandoDisposicion() && !disposicionActiva()) {
+      <div class="error-banner">
+        <mat-icon>warning</mat-icon>
+        <span>Este tipo de programa no tiene una disposición de horas configurada — no se puede calcular horas académicas ni créditos. Configurala primero desde "Tipos de Programa".</span>
+      </div>
     } @else {
       <div class="timeline">
         @for (form of formularios(); track form; let i = $index) {
@@ -76,27 +81,34 @@
 
                 <div class="form-row">
                   <mat-form-field appearance="outline">
-                    <mat-label>Horas Académicas</mat-label>
-                    <input matInput type="number" [formControl]="fc(form, 'horas_academicas')" placeholder="Ej: 80" min="1">
-                    @if (form.get('horas_academicas')?.hasError('required')) {
+                    <mat-label>Horas Teóricas</mat-label>
+                    <input matInput type="number" [formControl]="fc(form, 'horas_teoricas')" placeholder="Ej: 30" min="1">
+                    @if (form.get('horas_teoricas')?.hasError('required')) {
                       <mat-error>Obligatorio</mat-error>
                     }
-                    @if (form.get('horas_academicas')?.hasError('min')) {
+                    @if (form.get('horas_teoricas')?.hasError('min')) {
                       <mat-error>Debe ser > 0</mat-error>
                     }
                   </mat-form-field>
 
                   <mat-form-field appearance="outline">
-                    <mat-label>Créditos</mat-label>
-                    <input matInput type="number" [formControl]="fc(form, 'creditos')" placeholder="Ej: 5" min="1">
-                    @if (form.get('creditos')?.hasError('required')) {
+                    <mat-label>Horas Prácticas</mat-label>
+                    <input matInput type="number" [formControl]="fc(form, 'horas_practicas')" placeholder="Ej: 18" min="1">
+                    @if (form.get('horas_practicas')?.hasError('required')) {
                       <mat-error>Obligatorio</mat-error>
                     }
-                    @if (form.get('creditos')?.hasError('min')) {
+                    @if (form.get('horas_practicas')?.hasError('min')) {
                       <mat-error>Debe ser > 0</mat-error>
                     }
                   </mat-form-field>
                 </div>
+
+                @if (previewFor(form).horasAcademicas !== null) {
+                  <p class="preview-calculo">
+                    <mat-icon>calculate</mat-icon>
+                    <strong>{{ previewFor(form).horasAcademicas }}</strong> horas académicas · <strong>{{ previewFor(form).creditos }}</strong> crédito{{ previewFor(form).creditos !== 1 ? 's' : '' }}
+                  </p>
+                }
 
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-label>Descripción</mat-label>

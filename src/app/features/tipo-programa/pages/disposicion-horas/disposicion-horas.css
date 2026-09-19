@@ -1,0 +1,95 @@
+.page-container {
+  width: 90%; max-width: 900px; margin: 0 auto;
+  padding: 24px;
+}
+
+.header-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.back-btn { color: var(--fich-text-secondary); }
+
+.header-section h2 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.subtitle { margin: 2px 0 0; font-size: 0.85rem; color: var(--fich-text-secondary); }
+
+.form-card {
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.form-card h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+.form-hint { margin: 0 0 16px; font-size: 0.82rem; color: var(--fich-text-secondary); }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 16px;
+}
+.form-grid .span-2 { grid-column: span 2; }
+
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+.loading-state, .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 50px 20px;
+  color: var(--fich-text-muted, var(--fich-text-faint));
+  text-align: center;
+}
+.empty-state mat-icon { font-size: 42px; width: 42px; height: 42px; opacity: 0.5; }
+.empty-state h4 { margin: 0; font-size: 1rem; color: var(--fich-text); }
+.empty-state p { margin: 0; font-size: 0.85rem; max-width: 420px; }
+
+.config-list { display: flex; flex-direction: column; gap: 12px; }
+
+.config-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+.config-card.activa {
+  border-color: var(--fich-success, #059669);
+  box-shadow: 0 0 0 1px var(--fich-success, #059669);
+}
+
+.config-main { display: flex; flex-direction: column; gap: 6px; }
+
+.pill-activa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--fich-success-lighter, #d1fae5);
+  color: var(--fich-success, #059669);
+}
+.pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.config-valores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.88rem;
+  color: var(--fich-text);
+}
+
+.config-motivo { margin: 0; font-size: 0.82rem; color: var(--fich-text-secondary); font-style: italic; }
+.config-fecha { font-size: 0.75rem; color: var(--fich-text-muted, var(--fich-text-faint)); }

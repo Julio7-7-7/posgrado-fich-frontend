@@ -1,0 +1,97 @@
+<div class="page-container">
+
+  <div class="header-section">
+    <div class="header-left">
+      <button mat-icon-button (click)="irAtras()" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h2>Disposición de Horas</h2>
+        <p class="subtitle">{{ tipoProgramaNombre() || 'Tipo de programa' }} — cómo se calculan horas académicas y créditos</p>
+      </div>
+    </div>
+    <button mat-flat-button color="primary" (click)="abrirForm()" [disabled]="formVisible()">
+      <mat-icon>add</mat-icon> Nueva configuración
+    </button>
+  </div>
+
+  @if (formVisible()) {
+    <div class="form-card">
+      <h3>Nueva configuración</h3>
+      <p class="form-hint">Se activa automáticamente al guardar y desactiva la configuración anterior de este tipo de programa. Las configuraciones nunca se editan — cada cambio de norma queda registrado como una fila nueva.</p>
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Minutos por hora académica</mat-label>
+          <input matInput type="number" min="1" [ngModel]="minutosPorHoraAcademica()" (ngModelChange)="minutosPorHoraAcademica.set($event)">
+          <mat-hint>Ej: 45 (1 hora académica = 45 minutos reloj)</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Horas académicas por crédito</mat-label>
+          <input matInput type="number" min="1" [ngModel]="horasAcademicasPorCredito()" (ngModelChange)="horasAcademicasPorCredito.set($event)">
+          <mat-hint>Ej: 10 (10 horas académicas = 1 crédito)</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Mínimo de horas académicas (opcional)</mat-label>
+          <input matInput type="number" min="1" [ngModel]="horasAcademicasMinimas()" (ngModelChange)="horasAcademicasMinimas.set($event)">
+          <mat-hint>Bloquea módulos que no lleguen a este mínimo</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="span-2">
+          <mat-label>Motivo del cambio (opcional)</mat-label>
+          <input matInput [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" placeholder="Ej: Ajuste de norma UAGRM 2027">
+        </mat-form-field>
+      </div>
+      <div class="form-actions">
+        <button mat-button (click)="cancelarForm()">Cancelar</button>
+        <button mat-flat-button color="primary" [disabled]="guardando()" (click)="guardarNuevaConfiguracion()">
+          @if (guardando()) { <mat-spinner diameter="18"></mat-spinner> } @else { Guardar y activar }
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <span>Cargando configuraciones...</span>
+    </div>
+  } @else if (configuraciones().length === 0) {
+    <div class="empty-state">
+      <mat-icon>calculate</mat-icon>
+      <h4>Sin disposición de horas configurada</h4>
+      <p>Mientras no haya una configuración activa, no se van a poder crear módulos nuevos para este tipo de programa.</p>
+    </div>
+  } @else {
+    <div class="config-list">
+      @for (c of configuraciones(); track c.id_disposicion_horas) {
+        <div class="config-card" [class.activa]="c.estado === 'activo'">
+          <div class="config-main">
+            @if (c.estado === 'activo') {
+              <span class="pill-activa"><span class="pill-dot"></span>Activa</span>
+            }
+            <div class="config-valores">
+              <span><strong>{{ c.minutos_por_hora_academica }}</strong> min = 1 h. académica</span>
+              <span><strong>{{ c.horas_academicas_por_credito }}</strong> h. académicas = 1 crédito</span>
+              @if (c.horas_academicas_minimas) {
+                <span>mínimo <strong>{{ c.horas_academicas_minimas }}</strong> h. académicas</span>
+              }
+            </div>
+            @if (c.motivo) {
+              <p class="config-motivo">{{ c.motivo }}</p>
+            }
+            <span class="config-fecha">{{ formatearFecha(c.created_at) }}</span>
+          </div>
+          @if (c.estado !== 'activo') {
+            <button mat-stroked-button color="primary" [disabled]="activando() === c.id_disposicion_horas" (click)="activar(c)">
+              @if (activando() === c.id_disposicion_horas) {
+                <mat-spinner diameter="16"></mat-spinner>
+              } @else {
+                <mat-icon>check_circle</mat-icon>
+              }
+              Activar
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

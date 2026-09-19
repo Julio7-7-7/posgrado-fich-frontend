@@ -12,4 +12,9 @@ export const TIPO_PROGRAMA_ROUTES: Routes = [
     loadComponent: () => import('../pages/ruta-documental/ruta-documental').then(m => m.RutaDocumentalComponent),
     canActivate: [permisoGuard('contrataciones.editar')],
   },
+  {
+    path: ':id/disposicion-horas',
+    loadComponent: () => import('../pages/disposicion-horas/disposicion-horas').then(m => m.DisposicionHorasComponent),
+    canActivate: [permisoGuard('disposicion_horas.ver')],
+  },
 ];
