@@ -51,6 +51,13 @@
             <mat-icon>vpn_key</mat-icon>
             {{ r.permisos.length }} permisos
           </span>
+          <mat-slide-toggle
+            color="primary"
+            [checked]="r.estado === 'activo'"
+            [disabled]="!canGestionar()"
+            (change)="toggleEstado($event, r)">
+            {{ r.estado | titlecase }}
+          </mat-slide-toggle>
         </div>
       </div>
     }
@@ -62,5 +69,45 @@
       <h4>No hay roles registrados</h4>
       <p>Creá el primer rol del sistema</p>
     </div>
+  }
+
+  @if (rolesInactivos().length > 0) {
+    <div class="inactivos-toggle" (click)="showInactivos.set(!showInactivos())">
+      <mat-icon class="toggle-chevron" [class.open]="showInactivos()">expand_more</mat-icon>
+      <span>Inactivos ({{ rolesInactivos().length }})</span>
+    </div>
+
+    @if (showInactivos()) {
+      <div class="roles-grid inactive-section">
+        @for (r of rolesInactivos(); track r.id_rol) {
+          <div class="rol-card inactivo">
+            <div class="rol-header">
+              <div class="rol-icon">
+                <mat-icon>shield</mat-icon>
+              </div>
+              <div class="rol-info">
+                <h4>{{ r.nombre }}</h4>
+                @if (r.descripcion) {
+                  <p>{{ r.descripcion }}</p>
+                }
+              </div>
+            </div>
+            <div class="rol-footer">
+              <span class="permiso-count">
+                <mat-icon>vpn_key</mat-icon>
+                {{ r.permisos.length }} permisos
+              </span>
+              <mat-slide-toggle
+                color="primary"
+                [checked]="false"
+                [disabled]="!canGestionar()"
+                (change)="toggleEstado($event, r)">
+                Inactivo
+              </mat-slide-toggle>
+            </div>
+          </div>
+        }
+      </div>
+    }
   }
 }
