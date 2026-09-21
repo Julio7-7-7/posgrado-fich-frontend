@@ -113,6 +113,7 @@ export class PagosAdminComponent implements OnInit {
         matricula: r.matricula_precio,
         precio: r.precio,
         orden: r.orden_activa,
+        contexto: { programa: r.programa, edicion: r.edicion, anio: r.anio, semestre: r.semestre },
       },
     });
 

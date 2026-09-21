@@ -24,6 +24,7 @@ export interface OrdenPagoDialogData {
   matricula: number;
   precio: number;
   orden?: OrdenPagoResponse | null;
+  contexto?: { programa: string; edicion: number; anio: number; semestre: number } | null;
 }
 
 const MAX_SIZE = 10 * 1024 * 1024;
@@ -113,6 +114,12 @@ export class OrdenPagoDialog {
     this.data.alumno.alumno
       ? `${this.data.alumno.alumno.apellido} ${this.data.alumno.alumno.nombre}`
       : 'Alumno sin datos');
+
+  contextoPrograma = computed(() => {
+    const c = this.data.contexto;
+    if (!c) return null;
+    return `${c.programa} — Ed. ${c.edicion} · ${c.semestre}-${c.anio}`;
+  });
 
   totalPrograma = computed(() => this.data.alumno.total_esperado);
   totalPagado = computed(() => this.data.alumno.total_pagado);
