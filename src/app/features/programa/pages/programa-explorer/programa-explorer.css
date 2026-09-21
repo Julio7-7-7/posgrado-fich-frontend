@@ -11,11 +11,17 @@
   margin-bottom: 24px;
 }
 
+.header-left {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .summary-strip {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 4px;
   flex-wrap: wrap;
 }
 
@@ -132,28 +138,27 @@
 .card-head-acciones {
   position: absolute;
   top: 8px;
-  right: 8px;
+  left: 50%;
+  width: 95%;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 2px 4px;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
   border-radius: var(--fich-radius-full);
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid var(--fich-border-light);
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
-  max-width: 0;
   opacity: 0;
-  overflow: hidden;
-  transform: translateX(6px);
-  transition: max-width 0.24s ease, opacity 0.24s ease, transform 0.24s ease;
+  transform: translate(-50%, -6px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
   pointer-events: none;
 }
 
 .programa-card:hover .card-head-acciones,
 .programa-card:focus-within .card-head-acciones {
-  max-width: 220px;
   opacity: 1;
-  transform: translateX(0);
+  transform: translate(-50%, 0);
   pointer-events: auto;
 }
 
@@ -168,6 +173,13 @@
   height: 18px;
 }
 
+.card-head-acciones .acciones-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--fich-border-light);
+  flex-shrink: 0;
+}
+
 .card-head-acciones .mat-mdc-slide-toggle {
   transform: scale(0.78);
   margin-left: 2px;
@@ -175,9 +187,8 @@
 
 @media (hover: none) {
   .card-head-acciones {
-    max-width: 220px;
     opacity: 1;
-    transform: none;
+    transform: translate(-50%, 0);
     pointer-events: auto;
   }
 }
