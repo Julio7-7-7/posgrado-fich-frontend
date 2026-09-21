@@ -1,0 +1,126 @@
+<div class="page-container informe-page">
+  <div class="header-section">
+    <div class="header-left">
+      <div class="title-wrap">
+        <h1><mat-icon>summarize</mat-icon> Informe Económico</h1>
+        <p class="subtitle">Elegí programa, versión y edición para generar el informe económico sin pasar por la matriz de pagos</p>
+      </div>
+    </div>
+  </div>
+
+  @if (cargandoInicio()) {
+    <div class="loading-state">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span>Cargando programas y ediciones...</span>
+    </div>
+  } @else if (errorInicio()) {
+    <div class="empty-state">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ errorInicio() }}</p>
+      <button mat-stroked-button (click)="ngOnInit()">Reintentar</button>
+    </div>
+  } @else {
+    <div class="informe-canvas">
+      <div class="informe-block">
+        <div class="block-head">
+          <mat-icon>edit_note</mat-icon>
+          <div>
+            <h2>Seleccionar edición</h2>
+            <p class="block-sub">Programa, versión y edición sobre la que se arma el informe</p>
+          </div>
+        </div>
+
+        <div class="cascade-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Programa</mat-label>
+            <mat-select [value]="selPrograma()" (selectionChange)="selPrograma.set($event.value); onProgramaChange()">
+              @for (p of programas(); track p.id_programa) {
+                <mat-option [value]="p.id_programa">{{ p.nombre_programa }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Versión</mat-label>
+            <mat-select [value]="selVersion()" [disabled]="!selPrograma()"
+                        (selectionChange)="selVersion.set($event.value); onVersionChange()">
+              @for (v of versionesDelPrograma(); track v.id_programa_version) {
+                <mat-option [value]="v.id_programa_version">Versión {{ v.version }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Edición</mat-label>
+            <mat-select [value]="selEdicion()" [disabled]="!selVersion()"
+                        (selectionChange)="onEdicionChange($event.value)">
+              @for (e of edicionesDeVersion(); track e.id_programa_version_edicion) {
+                <mat-option [value]="e.id_programa_version_edicion">
+                  Edición {{ e.edicion }} · {{ e.semestre }}-{{ e.anio }} · {{ estadoLabel(e.estado) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      @if (selEdicion()) {
+        <div class="informe-block">
+          <div class="block-head">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <div>
+              <h2>Resumen de la edición</h2>
+              <p class="block-sub">Vista rápida antes de imprimir el informe económico</p>
+            </div>
+          </div>
+
+          @if (cargandoDatos()) {
+            <div class="loading-state small">
+              <mat-spinner diameter="24"></mat-spinner>
+              <span>Cargando datos de pagos...</span>
+            </div>
+          } @else if (totales(); as t) {
+            <div class="resumen-grid">
+              <div class="resumen-card">
+                <span class="resumen-label">Alumnos</span>
+                <span class="resumen-valor">{{ t.count }}</span>
+              </div>
+              <div class="resumen-card">
+                <span class="resumen-label">Esperado</span>
+                <span class="resumen-valor">{{ fmt(t.esperado) }} Bs</span>
+              </div>
+              <div class="resumen-card">
+                <span class="resumen-label">Pagado</span>
+                <span class="resumen-valor ok">{{ fmt(t.pagado) }} Bs</span>
+              </div>
+              <div class="resumen-card">
+                <span class="resumen-label">Deuda total</span>
+                <span class="resumen-valor" [class.ok]="t.deuda === 0">{{ fmt(t.deuda) }} Bs</span>
+              </div>
+            </div>
+
+            <div class="informe-actions">
+              <button mat-stroked-button (click)="irAMatriz()">
+                <mat-icon>table_chart</mat-icon>
+                Ver matriz de pagos
+              </button>
+              <button mat-flat-button color="primary" [disabled]="generando()" (click)="generarInforme()">
+                @if (generando()) {
+                  <mat-spinner diameter="18"></mat-spinner>
+                } @else {
+                  <mat-icon>print</mat-icon>
+                }
+                Generar informe económico
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state inline">
+          <mat-icon>school</mat-icon>
+          <p>Elegí programa, versión y edición para continuar.</p>
+        </div>
+      }
+    </div>
+  }
+</div>
