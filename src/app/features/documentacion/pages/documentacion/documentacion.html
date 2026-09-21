@@ -74,7 +74,7 @@
     } @else {
       <div class="ediciones-grid">
         @for (ed of edicionesActivas(); track ed.id_programa_version_edicion) {
-          <div class="edicion-card" (click)="irAMatriz(ed)">
+          <div class="edicion-card" [class.dp-blink]="edicionesPendientesIds().has(ed.id_programa_version_edicion)" (click)="irAMatriz(ed)">
             <div class="card-foto">
               @if (ed.programa_version.foto) {
                 <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
@@ -120,7 +120,7 @@
           @if (verFinalizadas()) {
             <div class="ediciones-grid">
               @for (ed of edicionesFinalizadas(); track ed.id_programa_version_edicion) {
-                <div class="edicion-card finalizada" (click)="irAMatriz(ed)">
+                <div class="edicion-card finalizada" [class.dp-blink]="edicionesPendientesIds().has(ed.id_programa_version_edicion)" (click)="irAMatriz(ed)">
                   <div class="card-foto">
                     @if (ed.programa_version.foto) {
                       <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
