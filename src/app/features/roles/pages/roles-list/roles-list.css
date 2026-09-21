@@ -89,6 +89,48 @@
   height: 14px;
 }
 
+.rol-footer mat-slide-toggle {
+  font-size: 0.78rem;
+}
+
+.inactivos-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 10px 4px;
+  cursor: pointer;
+  color: var(--fich-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  user-select: none;
+}
+
+.inactivos-toggle:hover {
+  color: var(--fich-text);
+}
+
+.toggle-chevron {
+  transition: transform var(--fich-transition, 0.2s);
+}
+
+.toggle-chevron.open {
+  transform: rotate(180deg);
+}
+
+.roles-grid.inactive-section {
+  opacity: 0.65;
+  margin-top: 8px;
+}
+
+.roles-grid.inactive-section:hover {
+  opacity: 1;
+}
+
+.rol-card.inactivo {
+  background: var(--fich-bg-subtle);
+}
+
 @media (max-width: 600px) {
   .roles-grid {
     grid-template-columns: 1fr;

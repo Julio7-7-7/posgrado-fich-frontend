@@ -21,6 +21,10 @@ export class RolesService extends ApiService {
     return this.http.put<RolResponse>(`${this.baseUrl}/roles/${id}`, data);
   }
 
+  cambiarEstado(id: number, estado: 'activo' | 'inactivo'): Observable<RolResponse> {
+    return this.http.patch<RolResponse>(`${this.baseUrl}/roles/${id}/cambiar-estado`, { estado });
+  }
+
   getAllPermisos(): Observable<PermisoResponse[]> {
     return this.http.get<PermisoResponse[]>(`${this.baseUrl}/permisos/`);
   }
