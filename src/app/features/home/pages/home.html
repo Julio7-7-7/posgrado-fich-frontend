@@ -17,290 +17,223 @@
     </div>
   </header>
 
-  <div class="dash-stats">
-    @if (statsCargando()) {
-      @for (n of [0,1,2,3]; track n) {
-        <div class="stat-skeleton"></div>
-      }
-    } @else {
-      <div class="dash-stat" [routerLink]="'/programas'">
-        <div class="dash-stat-icon" [style.background]="statGrads[0]"><mat-icon>menu_book</mat-icon></div>
-        <div class="dash-stat-body">
-          <span class="dash-stat-value">{{ totalProgramas() }}</span>
-          <span class="dash-stat-label">Programas</span>
-        </div>
-        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-      </div>
-      <div class="dash-stat" [routerLink]="'/docentes'">
-        <div class="dash-stat-icon" [style.background]="statGrads[1]"><mat-icon>person_pin</mat-icon></div>
-        <div class="dash-stat-body">
-          <span class="dash-stat-value">{{ totalDocentes() }}</span>
-          <span class="dash-stat-label">Docentes</span>
-        </div>
-        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-      </div>
-      <div class="dash-stat" [routerLink]="'/tipos-programa'">
-        <div class="dash-stat-icon" [style.background]="statGrads[2]"><mat-icon>category</mat-icon></div>
-        <div class="dash-stat-body">
-          <span class="dash-stat-value">{{ totalTipos() }}</span>
-          <span class="dash-stat-label">Tipos</span>
-        </div>
-        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-      </div>
-      <div class="dash-stat" [routerLink]="'/estudiantes'">
-        <div class="dash-stat-icon" [style.background]="statGrads[3]"><mat-icon>people</mat-icon></div>
-        <div class="dash-stat-body">
-          <span class="dash-stat-value">{{ totalAlumnos() }}</span>
-          <span class="dash-stat-label">Alumnos</span>
-        </div>
-        <mat-icon class="dash-stat-arrow">chevron_right</mat-icon>
-      </div>
-    }
-  </div>
-
-  <section class="cg-section">
-    <div class="cg-header">
-      <div class="cg-header-left">
-        <h2><mat-icon>timeline</mat-icon> Cronograma de Módulos</h2>
-        <span class="cg-count">{{ cronograma().length }} ediciones activas</span>
-      </div>
-      <div class="cg-legend">
-        <span class="cg-legend-item"><i class="cg-dot cg-dot--calma"></i>Lejano</span>
-        <span class="cg-legend-item"><i class="cg-dot cg-dot--proximo"></i>Próximo</span>
-        <span class="cg-legend-item"><i class="cg-dot cg-dot--atencion"></i>Atención</span>
-        <span class="cg-legend-item"><i class="cg-dot cg-dot--urgente"></i>Urgente</span>
-        <span class="cg-legend-item"><i class="cg-dot cg-dot--done"></i>Finalizado</span>
-      </div>
-    </div>
-
-    @if (cronogramaCargando()) {
-      <div class="cg-skeleton" aria-busy="true"></div>
-    } @else if (cronograma().length === 0) {
-      <div class="dash-empty">
-        <mat-icon>view_timeline</mat-icon>
-        <p>No hay ediciones con cronograma</p>
-      </div>
-    } @else {
-      @for (g of gruposCronograma(); track g.programa) {
-        <div class="cg-card">
-          <div class="cg-card-head">
-            <span class="cg-card-tipo">{{ g.tipo }}</span>
-            <h3>{{ g.programa }}</h3>
-            <span class="cg-card-count">{{ g.ediciones.length }} {{ g.ediciones.length === 1 ? 'edición' : 'ediciones' }}</span>
+  <div class="dash-layout">
+    <main class="dash-main">
+      <section class="cg-section">
+        <div class="cg-header">
+          <div class="cg-header-left">
+            <h2><mat-icon>timeline</mat-icon> Cronograma de Módulos</h2>
+            <span class="cg-count">{{ cronograma().length }} ediciones activas</span>
           </div>
-          @for (e of g.ediciones; track e.id_programa_version_edicion) {
-            <div class="cg-edicion">
-              <div class="cg-edicion-head">
-                <button class="cg-badge-ve" (click)="irAModulosCron(e)" matTooltip="Ver módulos">
-                  V{{ e.version }} · E{{ e.edicion }} <mat-icon>chevron_right</mat-icon>
-                </button>
-                <span class="cg-edicion-meta">
-                  {{ e.semestre }}-{{ e.anio }} · {{ e.modalidad }}
-                </span>
-                <span class="cg-edicion-fechas">
-                  <mat-icon>date_range</mat-icon>
-                  {{ convertirFecha(e.fecha_inicio_edicion) }} — {{ convertirFecha(e.fecha_fin_edicion) }}
-                </span>
-                <span [class]="'cg-estado cg-estado--' + e.estado">{{ estadoEdicionLabel(e.estado) }}</span>
-              </div>
+          <div class="cg-legend">
+            <span class="cg-legend-item"><i class="cg-dot cg-dot--calma"></i>Lejano</span>
+            <span class="cg-legend-item"><i class="cg-dot cg-dot--proximo"></i>Próximo</span>
+            <span class="cg-legend-item"><i class="cg-dot cg-dot--atencion"></i>Atención</span>
+            <span class="cg-legend-item"><i class="cg-dot cg-dot--urgente"></i>Urgente</span>
+            <span class="cg-legend-item"><i class="cg-dot cg-dot--done"></i>Finalizado</span>
+          </div>
+        </div>
 
-              @if (moduloActivoDe(e); as m) {
-                <div
-                  class="cg-en-curso cg-en-curso--{{ faseDe(m) }}"
-                  (click)="irAModuloEspecifico(e, m)"
-                  matTooltip="Ir a la tarjeta de M{{ m.orden }} — {{ m.nombre }}"
-                >
-                  <div class="cg-en-curso-head">
-                    <span class="cg-chip cg-chip--{{ faseDe(m) }}">M{{ m.orden }}<i>{{ chipCronograma(m) }}</i></span>
-                    <h4 class="cg-en-curso-title">{{ m.nombre }}@if (m.sigla) {<span class="cg-en-curso-sigla"> · {{ m.sigla }}</span>}</h4>
-                    <span class="cg-en-curso-cursados" matTooltip="Módulos ya cursados de la edición">
-                      <mat-icon>task_alt</mat-icon>
-                      {{ modulosCursados(e) }}<span class="cg-en-curso-cursados-total">/{{ e.modulos.length }}</span>
+        @if (cronogramaCargando()) {
+          <div class="cg-skeleton" aria-busy="true"></div>
+        } @else if (cronograma().length === 0) {
+          <div class="dash-empty">
+            <mat-icon>view_timeline</mat-icon>
+            <p>No hay ediciones con cronograma</p>
+          </div>
+        } @else {
+          @for (g of gruposCronograma(); track g.programa) {
+            <div class="cg-card">
+              <div class="cg-card-head">
+                <span class="cg-card-tipo">{{ g.tipo }}</span>
+                <h3>{{ g.programa }}</h3>
+                <span class="cg-card-count">{{ g.ediciones.length }} {{ g.ediciones.length === 1 ? 'edición' : 'ediciones' }}</span>
+              </div>
+              @for (e of g.ediciones; track e.id_programa_version_edicion) {
+                <div class="cg-edicion">
+                  <div class="cg-edicion-head">
+                    <button class="cg-badge-ve" (click)="irAModulosCron(e)" matTooltip="Ver módulos">
+                      V{{ e.version }} · E{{ e.edicion }} <mat-icon>chevron_right</mat-icon>
+                    </button>
+                    <span class="cg-edicion-meta">
+                      {{ e.semestre }}-{{ e.anio }} · {{ e.modalidad }}
                     </span>
-                    <mat-icon class="cg-en-curso-go">chevron_right</mat-icon>
+                    <span class="cg-edicion-fechas">
+                      <mat-icon>date_range</mat-icon>
+                      {{ convertirFecha(e.fecha_inicio_edicion) }} — {{ convertirFecha(e.fecha_fin_edicion) }}
+                    </span>
+                    <span [class]="'cg-estado cg-estado--' + e.estado">{{ estadoEdicionLabel(e.estado) }}</span>
                   </div>
 
-                  @let pct = progresoModuloActivo(m);
-                  @if (pct !== null) {
-                    <div class="cg-en-curso-track">
-                      <div class="cg-en-curso-fill cg-en-curso-fill--{{ faseDe(m) }}" [style.width.%]="pct"></div>
+                  @if (moduloActivoDe(e); as m) {
+                    <div
+                      class="cg-en-curso cg-en-curso--{{ faseDe(m) }}"
+                      (click)="irAModuloEspecifico(e, m)"
+                      matTooltip="Ir a la tarjeta de M{{ m.orden }} — {{ m.nombre }}"
+                    >
+                      <div class="cg-en-curso-head">
+                        <span class="cg-chip cg-chip--{{ faseDe(m) }}">M{{ m.orden }}<i>{{ chipCronograma(m) }}</i></span>
+                        <h4 class="cg-en-curso-title">{{ m.nombre }}@if (m.sigla) {<span class="cg-en-curso-sigla"> · {{ m.sigla }}</span>}</h4>
+                        <span class="cg-en-curso-cursados" matTooltip="Módulos ya cursados de la edición">
+                          <mat-icon>task_alt</mat-icon>
+                          {{ modulosCursados(e) }}<span class="cg-en-curso-cursados-total">/{{ e.modulos.length }}</span>
+                        </span>
+                        <mat-icon class="cg-en-curso-go">chevron_right</mat-icon>
+                      </div>
+
+                      @let pct = progresoModuloActivo(m);
+                      @if (pct !== null) {
+                        <div class="cg-en-curso-track">
+                          <div class="cg-en-curso-fill cg-en-curso-fill--{{ faseDe(m) }}" [style.width.%]="pct"></div>
+                        </div>
+                        <div class="cg-en-curso-meta">
+                          <span>
+                            <mat-icon>play_circle</mat-icon>
+                            {{ convertirFecha(m.fecha_inicio) }}
+                          </span>
+                          <span>
+                            <mat-icon>flag</mat-icon>
+                            {{ convertirFecha(m.fecha_fin) }}
+                          </span>
+                          <span class="cg-en-curso-pct">{{ pct }}%</span>
+                        </div>
+                      } @else {
+                        <div class="cg-en-curso-meta">
+                          <span>{{ m.modalidad_dictado ? (m.modalidad_dictado.charAt(0).toUpperCase() + m.modalidad_dictado.slice(1)) : 'Módulo en curso' }}</span>
+                          <span class="cg-en-curso-pct">—</span>
+                        </div>
+                      }
                     </div>
-                    <div class="cg-en-curso-meta">
-                      <span>
-                        <mat-icon>play_circle</mat-icon>
-                        {{ convertirFecha(m.fecha_inicio) }}
+                  } @else if (proximoModuloDe(e); as p) {
+                    <div class="cg-proximo" (click)="irAModuloEspecifico(e, p)" matTooltip="Ir a la tarjeta de M{{ p.orden }} — {{ p.nombre }}">
+                      <span class="cg-chip cg-chip--{{ faseDe(p) }}">M{{ p.orden }}<i>{{ chipCronograma(p) }}</i></span>
+                      <span class="cg-proximo-label">
+                        Próximo módulo: {{ p.nombre }}
+                        @if (!p.fecha_inicio && !p.fecha_fin) {<span class="cg-proximo-sin-fechas"> · sin fechas aún</span>}
                       </span>
-                      <span>
-                        <mat-icon>flag</mat-icon>
-                        {{ convertirFecha(m.fecha_fin) }}
-                      </span>
-                      <span class="cg-en-curso-pct">{{ pct }}%</span>
+                      <mat-icon class="cg-en-curso-go">chevron_right</mat-icon>
                     </div>
+                  } @else if (e.modulos.every(m => m.estado === 'finalizado')) {
+                    <div class="cg-sin-fechas">Módulos finalizados — gestión desde la edición</div>
                   } @else {
-                    <div class="cg-en-curso-meta">
-                      <span>{{ m.modalidad_dictado ? (m.modalidad_dictado.charAt(0).toUpperCase() + m.modalidad_dictado.slice(1)) : 'Módulo en curso' }}</span>
-                      <span class="cg-en-curso-pct">—</span>
-                    </div>
+                    <div class="cg-sin-fechas">Módulos sin fechas programadas — gestioná desde la edición</div>
                   }
                 </div>
-              } @else if (proximoModuloDe(e); as p) {
-                <div class="cg-proximo" (click)="irAModuloEspecifico(e, p)" matTooltip="Ir a la tarjeta de M{{ p.orden }} — {{ p.nombre }}">
-                  <span class="cg-chip cg-chip--{{ faseDe(p) }}">M{{ p.orden }}<i>{{ chipCronograma(p) }}</i></span>
-                  <span class="cg-proximo-label">
-                    Próximo módulo: {{ p.nombre }}
-                    @if (!p.fecha_inicio && !p.fecha_fin) {<span class="cg-proximo-sin-fechas"> · sin fechas aún</span>}
-                  </span>
-                  <mat-icon class="cg-en-curso-go">chevron_right</mat-icon>
-                </div>
-              } @else if (e.modulos.every(m => m.estado === 'finalizado')) {
-                <div class="cg-sin-fechas">Módulos finalizados — gestión desde la edición</div>
-              } @else {
-                <div class="cg-sin-fechas">Módulos sin fechas programadas — gestioná desde la edición</div>
               }
             </div>
           }
-        </div>
-      }
-    }
-  </section>
+        }
+      </section>
+    </main>
 
-  <section class="resumen-section">
-    <div class="resumen-header">
-      <h2><mat-icon>bolt</mat-icon> Resumen del día</h2>
-    </div>
-    <div class="resumen-grid">
-      <div class="resumen-tile resumen-tile--pagos">
-        <div class="resumen-tile-icon"><mat-icon>payments</mat-icon></div>
-        <div class="resumen-tile-body">
-          <span class="resumen-tile-value">
-            {{ cantidadPagosHoy() }} {{ cantidadPagosHoy() === 1 ? 'pago' : 'pagos' }}
-          </span>
-          <span class="resumen-tile-label">
-            Hoy por <strong>Bs {{ montoPagosHoy().toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</strong>
-          </span>
+    <aside class="dash-sidebar">
+      <section class="atencion-section">
+        <div class="atencion-header">
+          <h2><mat-icon>notifications_active</mat-icon> Requiere tu atención</h2>
         </div>
-      </div>
-      <div class="resumen-tile resumen-tile--inscripciones">
-        <div class="resumen-tile-icon"><mat-icon>person_add</mat-icon></div>
-        <div class="resumen-tile-body">
-          <span class="resumen-tile-value">{{ inscripcionesHoy() }} {{ inscripcionesHoy() === 1 ? 'inscripción' : 'inscripciones' }}</span>
-          <span class="resumen-tile-label">registradas el día de hoy</span>
-        </div>
-      </div>
-      <div class="resumen-tile resumen-tile--modulos">
-        <div class="resumen-tile-icon"><mat-icon>play_lesson</mat-icon></div>
-        <div class="resumen-tile-body">
-          <span class="resumen-tile-value">{{ modulosEnCurso() }} {{ modulosEnCurso() === 1 ? 'módulo' : 'módulos' }}</span>
-          <span class="resumen-tile-label">dictándose en este momento</span>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  @if (edicionesCargando()) {
-    <div class="spotlight-section spotlight-section--loading">
-      <div class="spotlight-header">
-        <div class="spotlight-left">
-          <h2><mat-icon>event_note</mat-icon> Oferta Académica</h2>
-          <span class="skeleton-line skeleton-line--sm"></span>
-        </div>
-      </div>
-      <div class="spotlight-stage">
-        <div class="skeleton-card skeleton-card--spot"></div>
-      </div>
-    </div>
-  } @else if (edicionesActivas().length === 0) {
-    <div class="dash-empty">
-      <mat-icon>event_busy</mat-icon>
-      <p>No hay ediciones activas</p>
-    </div>
-  } @else {
-    <section class="spotlight-section">
-      <div class="spotlight-header">
-        <div class="spotlight-left">
-          <h2><mat-icon>event_note</mat-icon> Oferta Académica</h2>
-          <span class="spotlight-count">{{ edicionesActivas().length }} ediciones activas</span>
-        </div>
-        <div class="spotlight-arrows">
-          <button class="spotlight-arrow spotlight-arrow--prev" (click)="spotPrev()" matTooltip="Anterior" aria-label="Anterior">
-            <mat-icon>chevron_left</mat-icon>
-          </button>
-          <button class="spotlight-arrow spotlight-arrow--next" (click)="spotNext()" matTooltip="Siguiente" aria-label="Siguiente">
-            <mat-icon>chevron_right</mat-icon>
-          </button>
-        </div>
-      </div>
-
-      <div class="spotlight-stage">
-        @for (edicion of spotSlot(); track spotSeq() + '-' + edicion.id_programa_version_edicion) {
-          <div class="spotlight-card" (click)="irAModulos(edicion)">
-            <div class="spotlight-card-banner" [style.background]="getBannerGradient(edicion.estado)">
-              @if (edicion.programa_version.foto) {
-                <img [src]="getFotoUrl(edicion.programa_version.foto)" (error)="onImgError($event)" alt="" class="spotlight-card-photo" />
-              }
-              <div class="spotlight-card-overlay"></div>
-              <div class="spotlight-card-badges">
-                <span class="spotlight-badge spotlight-badge--version">V{{ edicion.programa_version.version }}</span>
-                <span class="spotlight-badge spotlight-badge--edicion">E{{ edicion.edicion }}</span>
+        @if (atencionCargando()) {
+          <div class="atencion-list">
+            @for (n of [0,1,2,3]; track n) {
+              <div class="atencion-skeleton"></div>
+            }
+          </div>
+        } @else {
+          <div class="atencion-list">
+            <a class="atencion-item atencion-item--solicitudes" [class.is-ok]="solicitudesPendientes() === 0" routerLink="/solicitudes">
+              <div class="atencion-item-icon">
+                @if (solicitudesPendientes() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>assignment_late</mat-icon> }
               </div>
-              <span class="spotlight-card-tipo">{{ edicion.programa_version.programa.tipo_programa.nombre }}</span>
+              <div class="atencion-item-body">
+                <span class="atencion-item-value">{{ solicitudesPendientes() }}</span>
+                <span class="atencion-item-label">{{ solicitudesPendientes() === 1 ? 'solicitud pendiente de revisar' : 'solicitudes pendientes de revisar' }}</span>
+              </div>
+              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+            </a>
+
+            <a class="atencion-item atencion-item--documentacion" [class.is-ok]="documentacionPendiente() === 0" routerLink="/documentacion" [queryParams]="{ atencion: 1 }">
+              <div class="atencion-item-icon">
+                @if (documentacionPendiente() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>fact_check</mat-icon> }
+              </div>
+              <div class="atencion-item-body">
+                <span class="atencion-item-value">{{ documentacionPendiente() }}</span>
+                <span class="atencion-item-label">{{ documentacionPendiente() === 1 ? 'documento entregado sin revisar' : 'documentos entregados sin revisar' }}</span>
+              </div>
+              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+            </a>
+
+            <a class="atencion-item atencion-item--contrataciones" [class.is-ok]="contratacionesPendientes() === 0" routerLink="/contrataciones">
+              <div class="atencion-item-icon">
+                @if (contratacionesPendientes() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>person_pin</mat-icon> }
+              </div>
+              <div class="atencion-item-body">
+                <span class="atencion-item-value">{{ contratacionesPendientes() }}</span>
+                <span class="atencion-item-label">{{ contratacionesPendientes() === 1 ? 'contratación sin formalizar' : 'contrataciones sin formalizar' }}</span>
+              </div>
+              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+            </a>
+
+            <a class="atencion-item atencion-item--pagos" [class.is-ok]="ordenesPendientesCobro() === 0" routerLink="/pagos">
+              <div class="atencion-item-icon">
+                @if (ordenesPendientesCobro() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>receipt_long</mat-icon> }
+              </div>
+              <div class="atencion-item-body">
+                <span class="atencion-item-value">{{ ordenesPendientesCobro() }}</span>
+                <span class="atencion-item-label">{{ ordenesPendientesCobro() === 1 ? 'orden de pago sin cobrar' : 'órdenes de pago sin cobrar' }}</span>
+              </div>
+              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+            </a>
+          </div>
+
+          @if (totalAtencion() === 0) {
+            <div class="atencion-allclear">
+              <mat-icon>celebration</mat-icon>
+              <span>Todo al día — no hay pendientes.</span>
             </div>
-            <div class="spotlight-card-body">
-              <h3 class="spotlight-card-title">{{ edicion.programa_version.programa.nombre_programa }}</h3>
-              <div class="spotlight-card-meta">
-                <div class="spotlight-meta-row">
-                  <mat-icon>calendar_today</mat-icon>
-                  <span>{{ convertirFecha(edicion.fecha_inicio) }} — {{ convertirFecha(edicion.fecha_fin) }}</span>
-                </div>
-                <div class="spotlight-meta-row">
-                  <mat-icon>schedule</mat-icon>
-                  <span>{{ edicion.gestion }} · {{ edicion.modalidad.charAt(0).toUpperCase() + edicion.modalidad.slice(1) }}</span>
-                </div>
-                @if (edicion.cupo_maximo) {
-                  <div class="spotlight-meta-row">
-                    <mat-icon>groups</mat-icon>
-                    <span>Cupo: {{ edicion.cupo_maximo }}</span>
-                  </div>
-                }
+          }
+        }
+      </section>
+
+      <section class="resumen-section">
+        <div class="resumen-header">
+          <h2><mat-icon>bolt</mat-icon> Resumen del día</h2>
+        </div>
+        @if (resumenCargando()) {
+          <div class="resumen-list">
+            @for (n of [0,1,2]; track n) {
+              <div class="atencion-skeleton"></div>
+            }
+          </div>
+        } @else {
+          <div class="resumen-list">
+            <a class="resumen-tile resumen-tile--pagos" routerLink="/pagos">
+              <div class="resumen-tile-icon"><mat-icon>payments</mat-icon></div>
+              <div class="resumen-tile-body">
+                <span class="resumen-tile-value">
+                  {{ cantidadPagosHoy() }} {{ cantidadPagosHoy() === 1 ? 'pago' : 'pagos' }}
+                </span>
+                <span class="resumen-tile-label">
+                  Hoy por <strong>Bs {{ montoPagosHoy().toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</strong>
+                </span>
               </div>
-              <div class="spotlight-card-footer">
-                <span [class]="'estado-badge--' + edicion.estado">
-                  {{ edicion.estado === 'en_curso' ? 'En curso' : (edicion.estado.charAt(0).toUpperCase() + edicion.estado.slice(1)) }}
-                </span>
-                <span class="spotlight-card-cta">
-                  Ver módulos <mat-icon>arrow_forward</mat-icon>
-                </span>
+            </a>
+            <a class="resumen-tile resumen-tile--inscripciones" routerLink="/inscripciones">
+              <div class="resumen-tile-icon"><mat-icon>person_add</mat-icon></div>
+              <div class="resumen-tile-body">
+                <span class="resumen-tile-value">{{ inscripcionesHoy() }} {{ inscripcionesHoy() === 1 ? 'inscripción' : 'inscripciones' }}</span>
+                <span class="resumen-tile-label">registradas el día de hoy</span>
+              </div>
+            </a>
+            <div class="resumen-tile resumen-tile--modulos">
+              <div class="resumen-tile-icon"><mat-icon>play_lesson</mat-icon></div>
+              <div class="resumen-tile-body">
+                <span class="resumen-tile-value">{{ modulosEnCurso() }} {{ modulosEnCurso() === 1 ? 'módulo' : 'módulos' }}</span>
+                <span class="resumen-tile-label">dictándose en este momento</span>
               </div>
             </div>
           </div>
         }
-      </div>
-
-      <div class="spotlight-dots">
-        @for (edicion of edicionesActivas(); track edicion.id_programa_version_edicion; let i = $index) {
-          <button class="spotlight-dot" [class.active]="i === spotIndex()" (click)="irASpot(i)" [attr.aria-label]="'Ir a la edición ' + (i + 1)"></button>
-        }
-      </div>
-    </section>
-  }
-
-  <section class="modules-section">
-    <div class="modules-section-header">
-      <h2><mat-icon>apps</mat-icon> Acceso Directo</h2>
-    </div>
-    <div class="modules-grid">
-      @for (card of cards; track card.path) {
-        <div class="module-card" [routerLink]="card.path">
-          <div class="module-card-icon" [style.background]="card.bg">
-            <mat-icon>{{ card.icon }}</mat-icon>
-          </div>
-          <div class="module-card-body">
-            <span class="module-card-title">{{ card.title }}</span>
-            <span class="module-card-desc">{{ card.desc }}</span>
-          </div>
-          <mat-icon class="module-card-arrow">arrow_outward</mat-icon>
-        </div>
-      }
-    </div>
-  </section>
+      </section>
+    </aside>
+  </div>
 </div>
