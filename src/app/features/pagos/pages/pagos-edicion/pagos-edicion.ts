@@ -17,6 +17,7 @@ import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
+import { imprimirInformeEconomico, deudaAlumno as deudaAlumnoUtil } from '../../utils/informe-economico.util';
 
 @Component({
   selector: 'app-pagos-edicion',
@@ -66,6 +67,84 @@ export class PagosEdicionComponent implements OnInit {
 
   activos = computed(() => this.sortAlumnos(this.alumnos().filter(a => a.estado !== 'retirado')));
   retirados = computed(() => this.sortAlumnos(this.alumnos().filter(a => a.estado === 'retirado')));
+
+  filtroDeuda = signal<'' | 'con_deuda' | 'al_dia'>('');
+  filtroBeca = signal<'' | 'becados' | 'sin_beca'>('');
+  filtroOrden = signal<'' | 'con_orden'>('');
+  filtroModulo = signal<number | null>(null);
+
+  tieneBeca(a: AlumnoPagosMatrix): boolean {
+    return !!a.beca_activa;
+  }
+
+  debeModulo(a: AlumnoPagosMatrix, idDpm: number): boolean {
+    const c = this.cuotaDe(a, idDpm);
+    return !!c && c.pagado < c.esperado;
+  }
+
+  countConDeuda = computed(() => this.activos().filter(a => this.deudaAlumno(a) > 0).length);
+  countAlDia = computed(() => this.activos().filter(a => this.deudaAlumno(a) === 0).length);
+  countBecados = computed(() => this.activos().filter(a => this.tieneBeca(a)).length);
+  countSinBeca = computed(() => this.activos().filter(a => !this.tieneBeca(a)).length);
+  countConOrden = computed(() => this.activos().filter(a => !!a.orden_activa).length);
+
+  deudoresPorModulo = computed(() => {
+    const activos = this.activos();
+    const map = new Map<number, number>();
+    for (const m of this.modulos()) {
+      let count = 0;
+      for (const a of activos) {
+        if (this.debeModulo(a, m.id_detalle_programa_modulo)) count++;
+      }
+      map.set(m.id_detalle_programa_modulo, count);
+    }
+    return map;
+  });
+
+  deudoresDeModulo(idDpm: number): number {
+    return this.deudoresPorModulo().get(idDpm) ?? 0;
+  }
+
+  tieneFiltrosPagos = computed(() =>
+    !!this.filtroDeuda() || !!this.filtroBeca() || !!this.filtroOrden() || this.filtroModulo() !== null);
+
+  activosFiltrados = computed(() => {
+    let result = this.activos();
+    const deuda = this.filtroDeuda();
+    const beca = this.filtroBeca();
+    const orden = this.filtroOrden();
+    const modulo = this.filtroModulo();
+    if (deuda === 'con_deuda') result = result.filter(a => this.deudaAlumno(a) > 0);
+    if (deuda === 'al_dia') result = result.filter(a => this.deudaAlumno(a) === 0);
+    if (beca === 'becados') result = result.filter(a => this.tieneBeca(a));
+    if (beca === 'sin_beca') result = result.filter(a => !this.tieneBeca(a));
+    if (orden === 'con_orden') result = result.filter(a => !!a.orden_activa);
+    if (modulo !== null) result = result.filter(a => this.debeModulo(a, modulo));
+    return result;
+  });
+
+  onFiltroDeuda(v: 'con_deuda' | 'al_dia'): void {
+    this.filtroDeuda.set(this.filtroDeuda() === v ? '' : v);
+  }
+
+  onFiltroBeca(v: 'becados' | 'sin_beca'): void {
+    this.filtroBeca.set(this.filtroBeca() === v ? '' : v);
+  }
+
+  onFiltroOrden(v: 'con_orden'): void {
+    this.filtroOrden.set(this.filtroOrden() === v ? '' : v);
+  }
+
+  onFiltroModulo(idDpm: number): void {
+    this.filtroModulo.set(this.filtroModulo() === idDpm ? null : idDpm);
+  }
+
+  limpiarFiltrosPagos(): void {
+    this.filtroDeuda.set('');
+    this.filtroBeca.set('');
+    this.filtroOrden.set('');
+    this.filtroModulo.set(null);
+  }
 
   sortAlumnos(items: AlumnoPagosMatrix[]): AlumnoPagosMatrix[] {
     return sortItems(items, a => `${a.alumno?.apellido || ''} ${a.alumno?.nombre || ''}`, this.nombreDir());
@@ -230,6 +309,7 @@ export class PagosEdicionComponent implements OnInit {
     if (!a.alumno) return;
     const dialogRef = this.dialog.open(BoletasAlumnoDialog, {
       width: '760px',
+      maxWidth: 'calc(100vw - 32px)',
       maxHeight: '94vh',
       data: {
         idAlumno: a.alumno.id_alumno,
@@ -261,119 +341,17 @@ export class PagosEdicionComponent implements OnInit {
   }
 
   imprimirInforme(): void {
-    const iframe = document.createElement('iframe');
-    iframe.setAttribute('style', 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;');
-    document.body.appendChild(iframe);
-    const doc = iframe.contentDocument;
-    if (!doc) return;
-
-    doc.open();
-    doc.write(this.htmlInforme());
-    doc.close();
-
-    iframe.onload = () => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-      setTimeout(() => iframe.remove(), 1000);
-    };
-  }
-
-  private htmlInforme(): string {
-    const rows = this.activos()
-      .map(a => this.htmlFilaInforme(a))
-      .join('');
-    const t = this.informeTotales();
-    const modThs = this.modulos()
-      .map(m => `<th class="monto">M${m.orden}</th>`)
-      .join('');
-    const modTds = this.modulos()
-      .map(() => `<td></td>`)
-      .join('');
-
-    return `<!DOCTYPE html><html><head><meta charset="utf-8">
-<style>
-  @page { size: Letter landscape; margin: 12mm; }
-  * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a; margin: 0; }
-  .head { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 14px; }
-  .logo { width: 52px; height: 52px; border-radius: 12px; background: linear-gradient(135deg,#1e3a8a,#15803d); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.1rem; letter-spacing:.05em; }
-  .head-txt { line-height: 1.25; }
-  .institucion { font-size: 1.05rem; font-weight: 800; color: #1e3a8a; }
-  .sub { font-size: 0.8rem; color: #475569; }
-  .titulo { text-align:center; font-size:1rem; font-weight:800; letter-spacing:.12em; color:#1e3a8a; margin: 0 0 4px; }
-  .numero { text-align:center; font-size:0.8rem; color:#475569; margin-bottom: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.72rem; table-layout: auto; }
-  th { background: #1e3a8a; color: #fff; padding: 7px 8px; text-align: left; font-weight: 700; border: 1px solid #1e3a8a; white-space: nowrap; }
-  th.monto, td.monto { text-align: right; }
-  td { padding: 6px 8px; border: 1px solid #cbd5e1; white-space: nowrap; }
-  tbody tr:nth-child(even) td { background: #f8fafc; }
-  tfoot td { font-weight: 800; background: #eef2ff; border-top: 2px solid #1e3a8a; }
-  tfoot td.monto { color: #1e3a8a; }
-  .deuda { font-weight: 700; color: #b91c1c; }
-  .deuda.ok { color: #15803d; }
-  .firmas { display: flex; justify-content: center; margin-top: 44px; }
-  .firma { width: 46%; border-top: 1px solid #94a3b8; padding-top: 8px; text-align: center; font-size: 0.72rem; color: #334155; font-weight: 700; }
-</style></head><body>
-  <div class="head">
-    <div class="logo">FICH</div>
-    <div class="head-txt">
-      <div class="institucion">Facultad Integral del Chaco — FICH</div>
-      <div class="sub">Unidad de Postgrado Chaco</div>
-    </div>
-  </div>
-  <div class="titulo">INFORME ECONÓMICO DE LA EDICIÓN</div>
-  <div class="numero">Edición #${this.idEdicion}</div>
-  <table>
-    <thead><tr><th>Alumno</th><th>Beca</th>${modThs}<th class="monto">Matrícula</th><th class="monto">Subtotal</th><th class="monto">Deuda</th></tr></thead>
-    <tbody>${rows}</tbody>
-    <tfoot><tr><td colspan="2">TOTALES</td>${modTds}<td></td><td class="monto">${this.fmt(t.pagado)}</td><td class="monto">${this.fmt(t.deuda)}</td></tr></tfoot>
-  </table>
-  <div class="firmas">
-    <div class="firma">${this.usuarioSesion() || 'Firma del responsable'}</div>
-  </div>
-</body></html>`;
-  }
-
-  private htmlFilaInforme(a: AlumnoPagosMatrix): string {
-    const celdas = this.modulos().map(m => {
-      const c = this.cuotaDe(a, m.id_detalle_programa_modulo);
-      const v = c && c.pagado > 0 ? this.fmt(c.pagado) : '—';
-      return `<td class="monto">${v}</td>`;
-    }).join('');
-    const deuda = this.deudaAlumno(a);
-    const deudaCls = deuda === 0 ? 'deuda ok' : 'deuda';
-    return `<tr>
-      <td>${this.nombreAlumno(a)}</td>
-      <td>${this.becaLabel(a)}</td>
-      ${celdas}
-      <td class="monto">${this.fmt(a.matricula.pagado)}</td>
-      <td class="monto">${this.fmt(a.total_pagado)}</td>
-      <td class="monto"><span class="${deudaCls}">${this.fmt(deuda)}</span></td>
-    </tr>`;
+    const data = this.data();
+    if (!data) return;
+    imprimirInformeEconomico(data, { idEdicion: this.idEdicion, usuarioSesion: this.usuarioSesion() });
   }
 
   deudaAlumno(a: AlumnoPagosMatrix): number {
-    return Math.max(0, Math.round((a.total_esperado - a.total_pagado) * 100) / 100);
-  }
-
-  becaLabel(a: AlumnoPagosMatrix): string {
-    const tipo = a.beca_tipo || null;
-    if (a.beca_activa) return tipo || '—';
-    if (a.beca_motivo) return tipo || '—';
-    return '—';
+    return deudaAlumnoUtil(a);
   }
 
   becaPctLabel(a: AlumnoPagosMatrix): string {
     if (!a.beca_activa && !a.beca_motivo) return '—';
     return a.descuento_aplicado > 0 ? `${a.descuento_aplicado}%` : '—';
-  }
-
-  informeTotales(): { esperado: number; pagado: number; deuda: number } {
-    let esperado = 0, pagado = 0;
-    for (const a of this.alumnos()) {
-      esperado += a.total_esperado;
-      pagado += a.total_pagado;
-    }
-    return { esperado, pagado, deuda: Math.max(0, esperado - pagado) };
   }
 }

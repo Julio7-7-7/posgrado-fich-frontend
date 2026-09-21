@@ -6,11 +6,10 @@
 .header-section {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.header-left { display: flex; align-items: center; gap: 12px; }
 .back-btn { margin-right: 2px; }
 
 .header-section h1 {
@@ -30,6 +29,24 @@
   font-size: 0.85rem;
 }
 
+app-edicion-contexto { display: block; margin-bottom: 16px; }
+
+.acciones-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.acciones-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .total-count {
   font-size: 0.82rem;
   font-weight: 600;
@@ -38,24 +55,35 @@
   padding: 6px 14px;
   border-radius: 20px;
   border: 1px solid var(--fich-border-light);
+  white-space: nowrap;
 }
 
-.header-right {
+/* Panel de filtros: agrupa Estado / Modalidad / Carrera en un solo bloque contenido */
+
+.filtros-panel {
   display: flex;
   align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 16px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 14px;
 }
 
-/* Stats row */
-
-.stats-row {
+.filtros-grupo {
   display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filtros-chips {
+  display: flex;
+  align-items: center;
   gap: 6px;
-  margin-bottom: 14px;
   flex-wrap: wrap;
-  align-items: center;
 }
 
 .stat-chip {
@@ -101,8 +129,6 @@
 .stat-chip.chip-retirado:hover,
 .stat-chip.chip-retirado.active { background: #e5e7eb; box-shadow: 0 0 0 2px var(--fich-text-faint); }
 
-.filter-extra { align-items: center; padding-bottom: 4px; }
-
 .filter-group-label {
   display: inline-flex;
   align-items: center;
@@ -118,8 +144,18 @@
 .filter-group-sep {
   width: 1px;
   height: 22px;
+  flex-shrink: 0;
   background: var(--fich-border);
   margin: 0 4px;
+}
+
+/* Carrera: lista sin límite de tamaño → desplegable nativo, evita saturar el panel */
+details.filtros-grupo-detalle summary {
+  cursor: pointer;
+  list-style: revert;
+}
+details.filtros-grupo-detalle summary::marker {
+  color: var(--fich-text-muted);
 }
 
 .stat-chip.chip-modalidad { background: var(--fich-feature-edicion-light, var(--fich-primary-light, #eef2ff)); color: var(--fich-feature-edicion, var(--fich-primary-hover, #4f46e5)); }
@@ -139,6 +175,7 @@
   align-items: center;
   gap: 4px;
   padding: 5px 10px;
+  margin-left: auto;
   border-radius: 16px;
   font-size: 0.75rem;
   font-weight: 500;
@@ -147,6 +184,7 @@
   background: white;
   color: var(--fich-text-faint);
   transition: all 0.2s;
+  flex-shrink: 0;
 }
 .clear-filter:hover { background: var(--fich-border-light); color: var(--fich-text); }
 .clear-filter mat-icon { font-size: 14px; width: 14px; height: 14px; }
@@ -198,11 +236,12 @@
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light);
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .inscripciones-table {
   width: 100%;
+  min-width: 920px;
   border-collapse: collapse;
 }
 
@@ -525,19 +564,41 @@
   .inscripciones-table .col-modalidad,
   .inscripciones-table .col-carrera,
   .inscripciones-table .col-modulo,
-  .inscripciones-table .col-descuento,
-  .inscripciones-table .col-acciones {
+  .inscripciones-table .col-descuento {
     display: none;
   }
 
-  .header-section {
+  .inscripciones-table { min-width: 640px; }
+
+  .acciones-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
 
-  .header-right {
-    justify-content: flex-start;
+  .filtros-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .filter-group-sep {
+    display: none;
+  }
+
+  .filtros-grupo {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--fich-border-light, var(--fich-border));
+  }
+
+  .filtros-grupo-detalle {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .clear-filter {
+    margin-left: 0;
+    align-self: flex-start;
   }
 }
 

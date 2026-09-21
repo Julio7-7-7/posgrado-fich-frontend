@@ -329,6 +329,7 @@ export class DocMatrizComponent implements OnInit {
     event.stopPropagation();
     const dialogRef = this.dialog.open(DocMatrizDialogComponent, {
       width: '780px',
+      maxWidth: 'calc(100vw - 32px)',
       maxHeight: '85vh',
       data: { postulante: p, requisitos: requisitosGrupo },
       panelClass: 'doc-matriz-dialog',
