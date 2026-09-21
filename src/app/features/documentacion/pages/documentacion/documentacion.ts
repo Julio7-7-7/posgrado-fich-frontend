@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,6 +16,7 @@ import { DocMatrizDialogComponent } from '../doc-matriz-dialog/doc-matriz-dialog
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { DashboardService } from '../../../home/services/dashboard.service';
 
 function esCarta(requisitoNombre: string): boolean {
   return requisitoNombre.toLowerCase().startsWith('carta de solicitud');
@@ -43,7 +44,9 @@ const ESTADO_LABELS: Record<string, string> = {
 })
 export class DocumentacionComponent implements OnInit {
   private service = inject(DocumentacionService);
+  private dashboardService = inject(DashboardService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private navBack = inject(NavigationBackService);
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
@@ -58,6 +61,7 @@ export class DocumentacionComponent implements OnInit {
   ediciones = signal<ProgramaVersionEdicionResponse[]>([]);
   isLoading = signal(true);
   verFinalizadas = signal(false);
+  edicionesPendientesIds = signal<Set<number>>(new Set());
 
   edicionesActivas = computed(() =>
     this.ediciones().filter(e => e.estado !== 'finalizado' && !e.es_historico)
@@ -68,14 +72,29 @@ export class DocumentacionComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    const vieneDeAtencion = this.route.snapshot.queryParamMap.get('atencion') === '1';
+
     this.service.getEdiciones().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: data => {
         this.ediciones.set(data);
         this.isLoading.set(false);
+        if (vieneDeAtencion) this.cargarEdicionesPendientes();
       },
       error: () => {
         this.isLoading.set(false);
         this.snackbar.open('Error al cargar ediciones', 'Cerrar', { duration: 3000 });
+      },
+    });
+  }
+
+  private cargarEdicionesPendientes(): void {
+    this.dashboardService.getDocumentacionPendienteEdiciones().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ids => {
+        this.edicionesPendientesIds.set(new Set(ids));
+        // Si alguna pendiente quedó en "Finalizadas / Históricas", desplegá esa sección sola.
+        if (this.edicionesFinalizadas().some(e => this.edicionesPendientesIds().has(e.id_programa_version_edicion))) {
+          this.verFinalizadas.set(true);
+        }
       },
     });
   }
