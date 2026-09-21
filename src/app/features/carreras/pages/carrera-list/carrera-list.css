@@ -76,17 +76,6 @@
   white-space: nowrap;
 }
 
-.sigla-chip {
-  background: var(--fich-feature-carreras-light);
-  color: var(--fich-feature-carreras);
-  border: 1px solid var(--fich-border);
-  padding: 1px 8px;
-  border-radius: 10px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-}
 
 .codigo-plan-chip {
   background: var(--fich-feature-carreras);

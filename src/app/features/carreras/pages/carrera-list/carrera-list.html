@@ -45,9 +45,6 @@
                 @if (c.codigo) {
                   <span class="codigo-plan-chip">{{ c.codigo }}{{ c.plan ? '-' + c.plan : '' }}</span>
                 }
-                @if (c.sigla) {
-                  <span class="sigla-chip">{{ c.sigla }}</span>
-                }
               </div>
               <div class="entity-meta">
                 @if (c.descripcion) {
@@ -91,9 +88,6 @@
                     {{ c.nombre }}
                     @if (c.codigo) {
                       <span class="codigo-plan-chip">{{ c.codigo }}{{ c.plan ? '-' + c.plan : '' }}</span>
-                    }
-                    @if (c.sigla) {
-                      <span class="sigla-chip">{{ c.sigla }}</span>
                     }
                   </div>
                   <div class="entity-meta">
