@@ -311,6 +311,7 @@ h1, h2, h3, h4, h5, h6 {
   --mdc-outlined-text-field-outline-width: 1.5px;
 }
 .mdc-text-field--outlined .mdc-notched-outline__leading,
+.mdc-text-field--outlined .mdc-notched-outline__notch,
 .mdc-text-field--outlined .mdc-notched-outline__trailing {
   border-color: var(--fich-border) !important;
 }
@@ -321,6 +322,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 0 var(--fich-radius-xl) var(--fich-radius-xl) 0 !important;
 }
 .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
+.mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
 .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
   border-color: var(--fich-primary) !important;
   border-width: 2px !important;
@@ -329,6 +331,7 @@ h1, h2, h3, h4, h5, h6 {
   background: rgba(67, 56, 202, 0.03);
 }
 .mdc-text-field--outlined:hover .mdc-notched-outline__leading,
+.mdc-text-field--outlined:hover .mdc-notched-outline__notch,
 .mdc-text-field--outlined:hover .mdc-notched-outline__trailing {
   border-color: var(--fich-text-muted) !important;
 }
@@ -782,9 +785,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .dialog-header h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
+  margin: 0 !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
   gap: 8px;
