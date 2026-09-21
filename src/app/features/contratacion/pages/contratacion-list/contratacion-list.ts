@@ -24,6 +24,7 @@ import { ProgramaService } from '../../../programa/services/programa.service';
 import { Programa } from '../../../programa/models/programa.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
+import { PrintReporteDocentesComponent } from '../../../imprimibles/reporte-docentes/print-reporte-docentes';
 
 @Component({
   selector: 'app-contratacion-list',
@@ -33,6 +34,7 @@ import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-ut
     MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatTooltipModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule, MatCardModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
+    PrintReporteDocentesComponent,
   ],
   templateUrl: './contratacion-list.html',
   styleUrl: './contratacion-list.css',
@@ -57,19 +59,69 @@ export class ContratacionListComponent implements OnInit {
 
   terminoBusqueda = signal('');
   filtroProgramaId = signal<number | null>(null);
+  filtroVersionId = signal<number | null>(null);
+  filtroEdicionId = signal<number | null>(null);
+  filtroAnio = signal<number | null>(null);
   sortField = signal<'estado' | 'docente' | 'programa' | 'fecha_inicio'>('estado');
   sortDirection = signal<'asc' | 'desc'>('asc');
+  agruparPor = signal<'ninguno' | 'docente' | 'modulo'>('ninguno');
   pageIndex = signal(0);
   pageSize = signal(20);
+
+  versionesDisponibles = computed(() => {
+    const progId = this.filtroProgramaId();
+    const map = new Map<number, { id: number; version: number }>();
+    for (const c of this.listaTotal()) {
+      if (progId && c.id_programa !== progId) continue;
+      if (!c.id_programa_version) continue;
+      if (!map.has(c.id_programa_version)) {
+        map.set(c.id_programa_version, { id: c.id_programa_version, version: c.version });
+      }
+    }
+    return [...map.values()].sort((a, b) => a.version - b.version);
+  });
+
+  edicionesDisponibles = computed(() => {
+    const progId = this.filtroProgramaId();
+    const versionId = this.filtroVersionId();
+    const map = new Map<number, { id: number; edicion: number; gestion: string }>();
+    for (const c of this.listaTotal()) {
+      if (progId && c.id_programa !== progId) continue;
+      if (versionId && c.id_programa_version !== versionId) continue;
+      if (!c.id_programa_version_edicion) continue;
+      if (!map.has(c.id_programa_version_edicion)) {
+        map.set(c.id_programa_version_edicion, {
+          id: c.id_programa_version_edicion,
+          edicion: c.edicion,
+          gestion: c.anio ? `${c.semestre}-${c.anio}` : '',
+        });
+      }
+    }
+    return [...map.values()].sort((a, b) => a.edicion - b.edicion);
+  });
+
+  aniosDisponibles = computed(() => {
+    const set = new Set<number>();
+    for (const c of this.listaTotal()) {
+      if (c.anio) set.add(c.anio);
+    }
+    return [...set].sort((a, b) => b - a);
+  });
 
   listaFiltrada = computed(() => {
     const busqueda = this.terminoBusqueda().toLowerCase().trim();
     const progId = this.filtroProgramaId();
+    const versionId = this.filtroVersionId();
+    const edicionId = this.filtroEdicionId();
+    const anio = this.filtroAnio();
     const campo = this.sortField();
     const dir = this.sortDirection();
 
     const filtrados = this.listaTotal().filter(c => {
       if (progId && c.id_programa !== progId) return false;
+      if (versionId && c.id_programa_version !== versionId) return false;
+      if (edicionId && c.id_programa_version_edicion !== edicionId) return false;
+      if (anio && c.anio !== anio) return false;
       if (busqueda) {
         const nombre = coincideNombre(c.docente, busqueda);
         const ci = c.docente.ci.toLowerCase();
@@ -113,6 +165,62 @@ export class ContratacionListComponent implements OnInit {
   });
 
   columnas: string[] = ['docente', 'sigla', 'modulo', 'fechas', 'progreso', 'acciones'];
+
+  onFiltroPrograma(id: number | null): void {
+    this.filtroProgramaId.set(id);
+    this.filtroVersionId.set(null);
+    this.filtroEdicionId.set(null);
+  }
+
+  onFiltroVersion(id: number | null): void {
+    this.filtroVersionId.set(id);
+    this.filtroEdicionId.set(null);
+  }
+
+  tieneFiltros(): boolean {
+    return !!(this.terminoBusqueda() || this.filtroProgramaId() || this.filtroVersionId()
+      || this.filtroEdicionId() || this.filtroAnio());
+  }
+
+  limpiarFiltros(): void {
+    this.terminoBusqueda.set('');
+    this.filtroProgramaId.set(null);
+    this.filtroVersionId.set(null);
+    this.filtroEdicionId.set(null);
+    this.filtroAnio.set(null);
+  }
+
+  labelPrograma(): string {
+    const id = this.filtroProgramaId();
+    if (!id) return 'Todos';
+    return this.programas().find(p => p.id_programa === id)?.nombre_programa || 'Todos';
+  }
+
+  labelVersion(): string {
+    const id = this.filtroVersionId();
+    if (!id) return 'Todas';
+    const v = this.versionesDisponibles().find(x => x.id === id);
+    return v ? `V${v.version}` : 'Todas';
+  }
+
+  labelEdicion(): string {
+    const id = this.filtroEdicionId();
+    if (!id) return 'Todas';
+    const e = this.edicionesDisponibles().find(x => x.id === id);
+    return e ? `E${e.edicion}${e.gestion ? ' · ' + e.gestion : ''}` : 'Todas';
+  }
+
+  labelAnio(): string {
+    return this.filtroAnio() ? String(this.filtroAnio()) : 'Todos';
+  }
+
+  fechaImpresion(): string {
+    return new Date().toLocaleDateString('es-BO');
+  }
+
+  imprimirReporte(): void {
+    window.print();
+  }
 
   ngOnInit(): void {
     this.programaService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

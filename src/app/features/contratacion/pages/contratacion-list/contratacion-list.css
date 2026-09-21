@@ -28,6 +28,7 @@
 
 .filters-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--fich-space-md);
   margin-bottom: 18px;
@@ -39,7 +40,7 @@
 }
 
 .filter-search {
-  flex: 1;
+  flex: 1 1 260px;
   max-width: 440px;
 }
 .filter-search .mat-mdc-text-field-wrapper {
@@ -47,10 +48,22 @@
 }
 
 .filter-programa {
-  flex: 1;
-  max-width: 400px;
+  flex: 1 1 200px;
+  max-width: 320px;
 }
 .filter-programa .mat-mdc-text-field-wrapper {
+  background: var(--fich-bg-subtle) !important;
+}
+
+.filter-version,
+.filter-edicion,
+.filter-anio {
+  flex: 0 1 160px;
+  min-width: 130px;
+}
+.filter-version .mat-mdc-text-field-wrapper,
+.filter-edicion .mat-mdc-text-field-wrapper,
+.filter-anio .mat-mdc-text-field-wrapper {
   background: var(--fich-bg-subtle) !important;
 }
 
@@ -62,24 +75,58 @@
   background: var(--fich-bg-subtle) !important;
 }
 
+.filter-agrupar {
+  min-width: 170px;
+  max-width: 200px;
+}
+.filter-agrupar .mat-mdc-text-field-wrapper {
+  background: var(--fich-bg-subtle) !important;
+}
+
 .sort-dir-btn {
   color: var(--fich-text-secondary);
 }
 
+.clear-filter {
+  color: var(--fich-text-muted);
+  white-space: nowrap;
+}
+.clear-filter mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 2px;
+}
+
 .filter-spacer {
-  flex: 1;
+  flex: 1 1 auto;
+}
+
+.btn-reporte {
+  white-space: nowrap;
+  color: var(--fich-text-secondary);
+  border-color: var(--fich-border);
+}
+
+@media (max-width: 900px) {
+  .filter-spacer {
+    flex-basis: 100%;
+    height: 0;
+  }
 }
 
 .table-wrapper {
   background: var(--fich-bg-card);
   border-radius: var(--fich-radius-lg);
   border: 1px solid var(--fich-border-light);
-  overflow: hidden;
+  overflow-x: auto;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
 }
 
 table {
   width: 100%;
+  min-width: 720px;
   table-layout: fixed;
 }
 
@@ -268,4 +315,17 @@ td.mat-mdc-cell {
   width: 48px;
   height: 48px;
   margin-bottom: 8px;
+}
+
+/* ===== Impresión: reporte de docentes =====
+   El documento (encabezado, @page horizontal) vive en
+   features/imprimibles/reporte-docentes/print-reporte-docentes.css */
+.reporte-docentes-print-area {
+  display: none;
+}
+
+@media print {
+  .reporte-docentes-print-area {
+    display: block !important;
+  }
 }
