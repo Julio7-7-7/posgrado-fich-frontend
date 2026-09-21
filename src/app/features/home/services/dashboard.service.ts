@@ -47,6 +47,13 @@ export interface CronogramaEdicion {
   modulos: CronogramaModulo[];
 }
 
+export interface DashboardAtencion {
+  solicitudes_pendientes: number;
+  documentacion_pendiente: number;
+  contrataciones_pendientes: number;
+  ordenes_pendientes_cobro: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DashboardService extends ApiService {
   getStats(): Observable<DashboardStats> {
@@ -55,5 +62,13 @@ export class DashboardService extends ApiService {
 
   getCronograma(): Observable<CronogramaEdicion[]> {
     return this.http.get<CronogramaEdicion[]>(`${this.baseUrl}/dashboard/cronograma`);
+  }
+
+  getAtencion(): Observable<DashboardAtencion> {
+    return this.http.get<DashboardAtencion>(`${this.baseUrl}/dashboard/atencion`);
+  }
+
+  getDocumentacionPendienteEdiciones(): Observable<number[]> {
+    return this.http.get<number[]>(`${this.baseUrl}/dashboard/documentacion-pendiente`);
   }
 }

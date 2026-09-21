@@ -89,6 +89,31 @@
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
+/* ─── Resaltado al llegar desde "Requiere tu atención" (documentos sin revisar) ─── */
+
+.edicion-card.dp-blink {
+  animation: dp-blink-ring 0.8s ease-in-out 3;
+}
+
+@keyframes dp-blink-ring {
+  0%, 100% {
+    border-color: var(--fich-border-light);
+    box-shadow: none;
+  }
+  50% {
+    border-color: var(--fich-est-pendiente, #b45309);
+    box-shadow: 0 0 0 4px var(--fich-est-pendiente-bg, #fef3c7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edicion-card.dp-blink {
+    animation: none;
+    border-color: var(--fich-est-pendiente, #b45309);
+    box-shadow: 0 0 0 4px var(--fich-est-pendiente-bg, #fef3c7);
+  }
+}
+
 /* ─── Foto ─── */
 
 .card-foto {
