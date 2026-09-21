@@ -1,23 +1,24 @@
 import { Component, Input, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { EdicionService } from '../../../features/edicion/services/edicion.service';
 
 @Component({
   selector: 'app-edicion-contexto',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatIconModule],
   templateUrl: './edicion-contexto.html',
   styleUrl: './edicion-contexto.css',
 })
 export class EdicionContextoComponent implements OnInit {
   @Input({ required: true }) idEdicion = 0;
-  @Input() layout: 'inline' | 'stacked' = 'inline';
+  @Input() layout: 'inline' | 'stacked' | 'card' = 'inline';
 
   private edicionService = inject(EdicionService);
 
   cargando = signal(true);
   error = signal(false);
-  datos = signal<{ programa: string; version: number; codigo: string | null; codigoCompuesto: string | null; edicion: number; anio: number | null; semestre: number | null; estado: string } | null>(null);
+  datos = signal<{ programa: string; tipoPrograma: string | null; version: number; codigo: string | null; codigoCompuesto: string | null; edicion: number; anio: number | null; semestre: number | null; estado: string } | null>(null);
 
   contexto = computed(() => this.datos());
 
@@ -32,6 +33,7 @@ export class EdicionContextoComponent implements OnInit {
         const pv = ed.programa_version;
         this.datos.set({
           programa: pv?.programa?.nombre_programa ?? 'Programa',
+          tipoPrograma: pv?.programa?.tipo_programa?.nombre ?? null,
           version: pv?.version ?? 0,
           codigo: pv?.programa?.codigo ?? null,
           codigoCompuesto: pv?.codigo_compuesto ?? null,
@@ -57,5 +59,9 @@ export class EdicionContextoComponent implements OnInit {
       finalizado: 'Finalizado',
     };
     return map[estado] ?? estado;
+  }
+
+  estadoClass(estado: string): string {
+    return `est-${estado}`;
   }
 }

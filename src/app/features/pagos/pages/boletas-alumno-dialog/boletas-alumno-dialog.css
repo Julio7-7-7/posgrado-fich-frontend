@@ -40,7 +40,7 @@ h2[mat-dialog-title] mat-icon {
 }
 
 mat-dialog-content {
-  min-width: 680px;
+  width: min(680px, 100%);
   max-height: 64vh;
   overflow-y: auto;
 }

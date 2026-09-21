@@ -1,17 +1,19 @@
 <div class="page-container">
   <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <app-edicion-contexto [idEdicion]="idEdicion" />
-        <h1><mat-icon>payments</mat-icon> Pagos por Edición</h1>
-        <p class="subtitle">Planilla de cuotas y aportes de los alumnos</p>
-      </div>
-    </div>
-    <div class="header-right">
-      @if (alumnos().length > 0) {
+    <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1><mat-icon>payments</mat-icon> Pagos por Edición</h1>
+  </div>
+
+  <app-edicion-contexto [idEdicion]="idEdicion" layout="card" />
+
+  @if (alumnos().length > 0) {
+    <div class="acciones-row">
+      <span class="matriz-meta">
+        {{ modulos().length }} cuotas · {{ activos().length }} alumnos · Matrícula {{ fmt(matriculaEdicion()) }} Bs · Precio {{ fmt(precioEdicion()) }} Bs
+      </span>
+      <div class="acciones-right">
         <button mat-stroked-button class="informe-btn" (click)="imprimirInforme()" matTooltip="Imprimir informe económico de la edición">
           <mat-icon>print</mat-icon>
           Informe económico
@@ -20,9 +22,70 @@
           <mat-icon>{{ nombreDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
           Orden alfabético
         </button>
-      }
+      </div>
     </div>
-  </div>
+
+    <div class="filtros-panel">
+      <div class="filtros-panel-head">
+        <span class="filtros-panel-title"><mat-icon>tune</mat-icon> Filtros</span>
+        @if (tieneFiltrosPagos()) {
+          <button class="clear-filter" (click)="limpiarFiltrosPagos()">
+            <mat-icon>close</mat-icon>
+            Limpiar
+          </button>
+        }
+      </div>
+
+      <div class="filtros-fila">
+        <span class="filtros-fila-label"><mat-icon>account_balance_wallet</mat-icon> Situación</span>
+        <div class="filtros-chips">
+          <div class="stat-chip chip-con-deuda" [class.active]="filtroDeuda() === 'con_deuda'"
+               (click)="onFiltroDeuda('con_deuda')">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ countConDeuda() }} con deuda</span>
+          </div>
+          <div class="stat-chip chip-al-dia" [class.active]="filtroDeuda() === 'al_dia'"
+               (click)="onFiltroDeuda('al_dia')">
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ countAlDia() }} al día</span>
+          </div>
+          <div class="stat-chip chip-con-orden" [class.active]="filtroOrden() === 'con_orden'"
+               (click)="onFiltroOrden('con_orden')">
+            <mat-icon>receipt</mat-icon>
+            <span>{{ countConOrden() }} con orden por cobrar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="filtros-fila">
+        <span class="filtros-fila-label"><mat-icon>school</mat-icon> Beca</span>
+        <div class="filtros-chips">
+          <div class="stat-chip chip-becado" [class.active]="filtroBeca() === 'becados'"
+               (click)="onFiltroBeca('becados')">
+            <span>{{ countBecados() }} becados</span>
+          </div>
+          <div class="stat-chip chip-sin-beca" [class.active]="filtroBeca() === 'sin_beca'"
+               (click)="onFiltroBeca('sin_beca')">
+            <span>{{ countSinBeca() }} sin beca</span>
+          </div>
+        </div>
+      </div>
+
+      <details class="filtros-fila filtros-fila-detalle" open>
+        <summary class="filtros-fila-label"><mat-icon>view_module</mat-icon> Deben por módulo</summary>
+        <div class="filtros-chips">
+          @for (m of modulos(); track m.id_detalle_programa_modulo) {
+            <div class="stat-chip chip-modulo-deuda" [class.active]="filtroModulo() === m.id_detalle_programa_modulo"
+                 [class.tiene-deuda]="deudoresDeModulo(m.id_detalle_programa_modulo) > 0"
+                 [matTooltip]="'Cuota ' + m.orden + ' — ' + m.nombre"
+                 (click)="onFiltroModulo(m.id_detalle_programa_modulo)">
+              <span>M{{ m.orden }} · {{ deudoresDeModulo(m.id_detalle_programa_modulo) }} deben</span>
+            </div>
+          }
+        </div>
+      </details>
+    </div>
+  }
 
   @if (isLoading()) {
     <div class="loading-state">
@@ -36,13 +99,15 @@
         <h4>No hay alumnos en esta edición</h4>
         <p>Los pagos se registran cuando los alumnos realizan sus aportes</p>
       </div>
-    } @else {
-      <div class="matriz-meta-row">
-        <span class="matriz-meta">
-          {{ modulos().length }} cuotas · {{ activos().length }} alumnos · Matrícula {{ fmt(matriculaEdicion()) }} Bs · Precio {{ fmt(precioEdicion()) }} Bs
-        </span>
+    } @else if (activosFiltrados().length === 0) {
+      <div class="empty-state small">
+        <mat-icon>filter_alt_off</mat-icon>
+        <p>Ningún alumno coincide con estos filtros.</p>
+        <button class="clear-filter" (click)="limpiarFiltrosPagos()">
+          <mat-icon>close</mat-icon> Limpiar filtros
+        </button>
       </div>
-
+    } @else {
       <div class="matriz-scroll" #matrizWrap>
         @if (refreshing()) {
           <div class="refresh-bar" aria-hidden="true"></div>
@@ -89,7 +154,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (a of activos(); track a.id_detalle_programa_alumno) {
+            @for (a of activosFiltrados(); track a.id_detalle_programa_alumno) {
               <tr>
                 <td class="col-alumno" [style.width]="alumnoWidth()">
                   <span class="alumno-cell">

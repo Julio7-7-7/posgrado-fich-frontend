@@ -1,10 +1,53 @@
-<div class="breadcrumb-contexto" [class.stacked]="layout === 'stacked'">
+<div class="breadcrumb-contexto" [class.stacked]="layout === 'stacked'" [class.card-mode]="layout === 'card'">
   @if (cargando()) {
-    <span class="bcx-placeholder">Cargando edición...</span>
+    @if (layout === 'card') {
+      <div class="bcx-card bcx-card-loading">
+        <span class="bcx-placeholder">Cargando edición...</span>
+      </div>
+    } @else {
+      <span class="bcx-placeholder">Cargando edición...</span>
+    }
   } @else if (error()) {
     <span class="bcx-placeholder">Edición #{{ idEdicion }}</span>
   } @else if (contexto(); as ctx) {
-    @if (layout === 'stacked') {
+    @if (layout === 'card') {
+      <div class="bcx-card">
+        <div class="bcx-card-spine"></div>
+        <mat-icon class="bcx-card-seal">workspace_premium</mat-icon>
+        <div class="bcx-card-body">
+          @if (ctx.tipoPrograma) {
+            <span class="bcx-card-eyebrow">{{ ctx.tipoPrograma }}</span>
+          }
+          <h2 class="bcx-card-programa">{{ ctx.programa }}</h2>
+          <div class="bcx-card-stats">
+            <div class="bcx-stat">
+              <span class="bcx-stat-label">Versión</span>
+              <span class="bcx-stat-valor">V{{ ctx.version }}</span>
+            </div>
+            <span class="bcx-stat-divider"></span>
+            <div class="bcx-stat">
+              <span class="bcx-stat-label">Edición</span>
+              <span class="bcx-stat-valor">E{{ ctx.edicion }}</span>
+            </div>
+            @if (ctx.codigoCompuesto || ctx.codigo) {
+              <span class="bcx-stat-divider"></span>
+              <div class="bcx-stat">
+                <span class="bcx-stat-label">Código</span>
+                <span class="bcx-stat-valor">{{ ctx.codigoCompuesto || ctx.codigo }}</span>
+              </div>
+            }
+            @if (ctx.anio) {
+              <span class="bcx-stat-divider"></span>
+              <div class="bcx-stat">
+                <span class="bcx-stat-label">Gestión</span>
+                <span class="bcx-stat-valor">{{ ctx.semestre }}-{{ ctx.anio }}</span>
+              </div>
+            }
+          </div>
+        </div>
+        <span class="bcx-estado bcx-estado-card" [class]="estadoClass(ctx.estado)">{{ estadoLabel(ctx.estado) }}</span>
+      </div>
+    } @else if (layout === 'stacked') {
       <div class="bcx-stacked-programa">{{ ctx.programa }}</div>
       <div class="bcx-stacked-fila">
         <span class="bcx-stacked-label">Versión</span>

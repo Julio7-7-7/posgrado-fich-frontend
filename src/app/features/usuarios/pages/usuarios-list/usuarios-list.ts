@@ -206,6 +206,7 @@ export class UsuariosListComponent implements OnInit {
   asignarCredenciales(p: PersonaCombinada): void {
     const dialogRef = this.dialog.open(AsignarCredencialesDialog, {
       width: '520px',
+      maxWidth: 'calc(100vw - 32px)',
       data: { persona: p, opciones: this.roles() },
     });
     dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {

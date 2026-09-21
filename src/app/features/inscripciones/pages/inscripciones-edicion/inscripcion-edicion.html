@@ -1,15 +1,20 @@
 <div class="page-container">
   <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h1><mat-icon>how_to_reg</mat-icon> Inscripciones de esta edición</h1>
-        <app-edicion-contexto [idEdicion]="idEdicion" layout="stacked" />
-      </div>
-    </div>
-    <div class="header-right">
+    <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1><mat-icon>how_to_reg</mat-icon> Inscripciones de esta edición</h1>
+  </div>
+
+  <app-edicion-contexto [idEdicion]="idEdicion" layout="card" />
+
+  <div class="acciones-row">
+    @if (total() > 0) {
+      <span class="total-count">{{ startIndex() }}&ndash;{{ endIndex() }} de {{ total() }} inscripción{{ total() !== 1 ? 'es' : '' }}</span>
+    } @else {
+      <span class="total-count">0 inscripciones</span>
+    }
+    <div class="acciones-right">
       @if (total() > 0) {
         <button mat-stroked-button (click)="abrirRotulos()" matTooltip="Imprimir rótulos de identificación">
           <mat-icon>label</mat-icon> Rótulos
@@ -24,51 +29,62 @@
           {{ esEnCurso() ? 'Incorporar estudiante' : 'Inscribir alumno' }}
         </button>
       }
-      @if (total() > 0) {
-        <span class="total-count">{{ startIndex() }}&ndash;{{ endIndex() }} de {{ total() }} inscripción{{ total() !== 1 ? 'es' : '' }}</span>
-      } @else {
-        <span class="total-count">0 inscripciones</span>
-      }
     </div>
   </div>
 
-  <div class="stats-row">
-    @for (estado of estados; track estado.codigo) {
-      <div class="stat-chip" [class]="chipClass(estado.codigo)" [class.active]="filtroEstado() === estado.codigo"
-           (click)="onFiltroEstado(estado.codigo)">
-        <mat-icon>{{ estadoIcon(estado.codigo) }}</mat-icon>
-        <span>{{ countPorEstado()[estado.codigo] || 0 }} {{ estado.label }}</span>
+  <div class="filtros-panel">
+    <div class="filtros-grupo">
+      <span class="filter-group-label"><mat-icon>category</mat-icon> Estado</span>
+      <div class="filtros-chips">
+        @for (estado of estados; track estado.codigo) {
+          <div class="stat-chip" [class]="chipClass(estado.codigo)" [class.active]="filtroEstado() === estado.codigo"
+               (click)="onFiltroEstado(estado.codigo)">
+            <mat-icon>{{ estadoIcon(estado.codigo) }}</mat-icon>
+            <span>{{ countPorEstado()[estado.codigo] || 0 }} {{ estado.label }}</span>
+          </div>
+        }
       </div>
-    }
+    </div>
+
+    <span class="filter-group-sep"></span>
+
+    <div class="filtros-grupo">
+      <span class="filter-group-label"><mat-icon>groups</mat-icon> Modalidad</span>
+      <div class="filtros-chips">
+        @for (mod of modalidadesDisponibles(); track mod.nombre) {
+          <div class="stat-chip chip-modalidad" [class.active]="filtroModalidad() === mod.nombre"
+               (click)="onFiltroModalidad(mod.nombre)">
+            <span>{{ mod.count }} {{ mod.nombre }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <span class="filter-group-sep"></span>
+
+    <details class="filtros-grupo filtros-grupo-detalle" open>
+      <summary class="filter-group-label"><mat-icon>school</mat-icon> Carrera</summary>
+      <div class="filtros-chips">
+        @for (car of carrerasDisponibles().carreras; track car.nombre) {
+          <div class="stat-chip chip-carrera" [class.active]="filtroCarrera() === car.nombre"
+               (click)="onFiltroCarrera(car.nombre)">
+            <span>{{ car.count }} {{ car.nombre }}</span>
+          </div>
+        }
+        @if (carrerasDisponibles().sinCarrera > 0) {
+          <div class="stat-chip chip-sin-carrera" [class.active]="filtroCarrera() === SIN_CARRERA"
+               (click)="onFiltroCarrera(SIN_CARRERA)">
+            <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
+          </div>
+        }
+      </div>
+    </details>
+
     @if (tieneFiltros()) {
       <button class="clear-filter" (click)="limpiarFiltros()">
         <mat-icon>close</mat-icon>
         Limpiar
       </button>
-    }
-  </div>
-
-  <div class="stats-row filter-extra">
-    <span class="filter-group-label"><mat-icon>groups</mat-icon> Modalidad</span>
-    @for (mod of modalidadesDisponibles(); track mod.nombre) {
-      <div class="stat-chip chip-modalidad" [class.active]="filtroModalidad() === mod.nombre"
-           (click)="onFiltroModalidad(mod.nombre)">
-        <span>{{ mod.count }} {{ mod.nombre }}</span>
-      </div>
-    }
-    <span class="filter-group-sep"></span>
-    <span class="filter-group-label"><mat-icon>school</mat-icon> Carrera</span>
-    @for (car of carrerasDisponibles().carreras; track car.nombre) {
-      <div class="stat-chip chip-carrera" [class.active]="filtroCarrera() === car.nombre"
-           (click)="onFiltroCarrera(car.nombre)">
-        <span>{{ car.count }} {{ car.nombre }}</span>
-      </div>
-    }
-    @if (carrerasDisponibles().sinCarrera > 0) {
-      <div class="stat-chip chip-sin-carrera" [class.active]="filtroCarrera() === SIN_CARRERA"
-           (click)="onFiltroCarrera(SIN_CARRERA)">
-        <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
-      </div>
     }
   </div>
 
@@ -162,7 +178,7 @@
                       </button>
                     }
                     <button mat-icon-button class="action-btn transcript-btn"
-                            (click)="$event.stopPropagation(); verTranscript(item)" matTooltip="Ver transcript del alumno">
+                            (click)="$event.stopPropagation(); verTranscript(item)" matTooltip="Ver resumen académico del alumno">
                       <mat-icon>school</mat-icon>
                     </button>
                   </div>

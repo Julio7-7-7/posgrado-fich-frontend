@@ -3,10 +3,7 @@
   padding: 24px;
 }
 
-.header-section { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
-.header-left { display: flex; align-items: center; gap: 12px; }
-
-.header-right { display: flex; align-items: center; gap: 8px; }
+.header-section { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
 
 .sort-toggle { font-size: 0.8rem; }
 
@@ -28,11 +25,164 @@
 
 .header-section h1 mat-icon { color: var(--fich-feature-pagos); }
 
-.subtitle {
-  margin: 2px 0 0;
-  color: var(--fich-text-muted);
-  font-size: 0.85rem;
+app-edicion-contexto { display: block; margin-bottom: 16px; }
+
+.acciones-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
 }
+
+.acciones-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.matriz-meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+  background: var(--fich-bg-subtle);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--fich-border-light);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== Panel de filtros: cada grupo en su propia fila ===== */
+.filtros-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 20px 4px;
+  margin-bottom: 20px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 14px;
+}
+
+.filtros-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.filtros-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fich-text-secondary);
+}
+.filtros-panel-title mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--fich-feature-pagos); }
+
+.filtros-fila {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--fich-border-light, var(--fich-border));
+  flex-wrap: wrap;
+}
+
+.filtros-fila-label {
+  flex: 0 0 150px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fich-text-muted);
+  cursor: default;
+}
+.filtros-fila-label mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+.filtros-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+details.filtros-fila-detalle summary {
+  cursor: pointer;
+  list-style: revert;
+}
+details.filtros-fila-detalle summary::marker {
+  color: var(--fich-text-muted);
+}
+
+.stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  user-select: none;
+}
+.stat-chip mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
+.stat-chip.chip-con-deuda { background: var(--fich-est-truncado-bg, #fee2e2); color: var(--fich-est-truncado, #b91c1c); }
+.stat-chip.chip-con-deuda:hover,
+.stat-chip.chip-con-deuda.active { box-shadow: 0 0 0 2px var(--fich-est-truncado, #b91c1c); }
+
+.stat-chip.chip-al-dia { background: var(--fich-success-lighter); color: var(--fich-feature-pagos, #15803d); }
+.stat-chip.chip-al-dia:hover,
+.stat-chip.chip-al-dia.active { box-shadow: 0 0 0 2px var(--fich-feature-pagos, #15803d); }
+
+.stat-chip.chip-con-orden { background: var(--fich-warning-lighter); color: var(--fich-warning, #b45309); }
+.stat-chip.chip-con-orden:hover,
+.stat-chip.chip-con-orden.active { box-shadow: 0 0 0 2px var(--fich-warning, #b45309); }
+
+.stat-chip.chip-becado { background: var(--fich-primary-light, #eef2ff); color: var(--fich-primary, #4338ca); }
+.stat-chip.chip-becado:hover,
+.stat-chip.chip-becado.active { box-shadow: 0 0 0 2px var(--fich-primary, #4338ca); }
+
+.stat-chip.chip-sin-beca { background: var(--fich-bg-subtle); color: var(--fich-text-secondary); }
+.stat-chip.chip-sin-beca:hover,
+.stat-chip.chip-sin-beca.active { box-shadow: 0 0 0 2px var(--fich-text-faint); }
+
+.stat-chip.chip-modulo-deuda { background: var(--fich-bg-subtle); color: var(--fich-text-secondary); }
+.stat-chip.chip-modulo-deuda.tiene-deuda { background: var(--fich-est-truncado-bg, #fee2e2); color: var(--fich-est-truncado, #b91c1c); }
+.stat-chip.chip-modulo-deuda:hover,
+.stat-chip.chip-modulo-deuda.active { box-shadow: 0 0 0 2px var(--fich-est-truncado, #b91c1c); }
+
+.clear-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  margin-left: auto;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--fich-border);
+  background: white;
+  color: var(--fich-text-faint);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.clear-filter:hover { background: var(--fich-border-light); color: var(--fich-text); }
+.clear-filter mat-icon { font-size: 14px; width: 14px; height: 14px; }
 
 .loading-state, .empty-state {
   display: flex;
@@ -45,6 +195,8 @@
   border: 1px solid var(--fich-border-light);
 }
 
+.empty-state.small { padding: 32px 20px; }
+
 .empty-state mat-icon {
   font-size: 48px;
   width: 48px;
@@ -54,21 +206,6 @@
 
 .empty-state h4 { margin: 0; font-weight: 600; color: var(--fich-text-secondary); }
 .empty-state p { margin: 0; color: var(--fich-text-muted); font-size: 0.85rem; }
-
-/* ===== Tablero de pagos ===== */
-.matriz-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 4px 10px;
-}
-
-.matriz-meta {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--fich-text-muted);
-}
 
 .matriz-leyenda {
   display: flex;
@@ -788,4 +925,31 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .acciones-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .filtros-fila {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .filtros-fila-label {
+    flex-basis: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-chip {
+    padding: 4px 9px;
+    font-size: 0.72rem;
+  }
 }

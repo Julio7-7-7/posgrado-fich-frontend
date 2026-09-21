@@ -93,7 +93,7 @@
   background: var(--fich-bg-card);
   border-radius: var(--fich-radius-lg);
   border: 1px solid var(--fich-border-light);
-  overflow: hidden;
+  overflow-x: auto;
   box-shadow: var(--fich-shadow-lg);
 }
 
@@ -107,6 +107,7 @@
 
 .full-width-table {
   width: 100%;
+  min-width: 760px;
 }
 
 tr.mat-mdc-header-row {
