@@ -1,18 +1,37 @@
-<h2 mat-dialog-title class="dialog-title">
-  <span class="header-icon">restore</span>
-  Restaurar backup
-</h2>
+<div class="dialog-header">
+  <mat-icon class="header-icon">restore</mat-icon>
+  <div class="header-text">
+    <h2 mat-dialog-title>Restaurar backup</h2>
+    <p class="header-subtitle">Reemplaza toda la base de datos y los archivos actuales</p>
+  </div>
+</div>
+
 <mat-dialog-content class="dialog-content">
   <div class="alerta">
     <mat-icon>warning_amber</mat-icon>
-    <p><strong>Atención:</strong> restaurar sobrescribirá <strong>la base de datos y los archivos actuales</strong> con el contenido del backup. Antes de hacerlo se genera automáticamente un backup de seguridad de los datos actuales.</p>
+    <p>Esta acción es <strong>irreversible</strong>: todo lo cargado después del backup se pierde. Antes de restaurar se guarda automáticamente una copia de seguridad de los datos actuales.</p>
   </div>
+
+  <ol class="pasos">
+    <li>
+      <span class="paso-num">1</span>
+      <span>Se genera un backup de seguridad de los datos actuales, por si hay que volver atrás.</span>
+    </li>
+    <li>
+      <span class="paso-num">2</span>
+      <span>Se reemplazan la base de datos y los archivos (documentos, fotos) con el contenido del backup.</span>
+    </li>
+    <li>
+      <span class="paso-num">3</span>
+      <span>Si el backup es de una versión anterior del sistema, se actualiza la estructura de la base automáticamente.</span>
+    </li>
+  </ol>
 
   <!-- Carga del archivo -->
   <div class="campo">
     <label>Archivo de backup (.bak)</label>
-    <div class="drop" (click)="fileInput.click()">
-      <input #fileInput type="file" accept=".bak" hidden (change)="onArchivoSeleccionado($event)" />
+    <div class="drop" [class.disabled]="restaurando()" (click)="!restaurando() && fileInput.click()">
+      <input #fileInput type="file" accept=".bak" hidden [disabled]="restaurando()" (change)="onArchivoSeleccionado($event)" />
       <ng-container *ngIf="!archivo(); else archivoCargado">
         <mat-icon>upload_file</mat-icon>
         <span class="drop-text">Toca para seleccionar un archivo .bak</span>
@@ -21,7 +40,8 @@
         <div class="archivo-pill">
           <mat-icon>inventory_2</mat-icon>
           <span class="archivo-nombre">{{ archivo()?.name }}</span>
-          <button mat-icon-button (click)="quitarArchivo(); $event.stopPropagation()" aria-label="Quitar archivo">
+          <span class="archivo-tamano">{{ fmtTamano(archivo()!.size) }}</span>
+          <button mat-icon-button [disabled]="restaurando()" (click)="quitarArchivo(); $event.stopPropagation()" aria-label="Quitar archivo">
             <mat-icon>close</mat-icon>
           </button>
         </div>
@@ -32,9 +52,19 @@
   <!-- Confirmación reforzada -->
   <div class="campo" *ngIf="archivo()">
     <label>Escribí <strong>RESTAURAR</strong> para confirmar</label>
-    <input class="confirm-input" [(ngModel)]="confirmText" placeholder="RESTAURAR" />
+    <input class="confirm-input" [(ngModel)]="confirmText" placeholder="RESTAURAR" [disabled]="restaurando()" />
     <p class="hint" *ngIf="confirmText && !confirmacionValida()">El texto debe coincidir exactamente.</p>
   </div>
+
+  @if (restaurando()) {
+    <div class="progreso">
+      <mat-spinner diameter="20"></mat-spinner>
+      <div>
+        <p class="progreso-titulo">Restaurando backup…</p>
+        <p class="progreso-hint">No cierres esta ventana. Puede tardar hasta unos minutos según el tamaño del backup.</p>
+      </div>
+    </div>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end" class="dialog-actions">
@@ -45,7 +75,11 @@
     [disabled]="!archivo() || !confirmacionValida() || restaurando()"
     (click)="restaurar()"
     type="button">
-    <mat-spinner *ngIf="restaurando()" diameter="18" class="btn-spinner"></mat-spinner>
-    <span *ngIf="!restaurando()">Restaurar</span>
+    @if (restaurando()) {
+      <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+    } @else {
+      <mat-icon class="btn-icon">restore</mat-icon>
+    }
+    <span>{{ restaurando() ? 'Restaurando…' : 'Restaurar' }}</span>
   </button>
 </mat-dialog-actions>
