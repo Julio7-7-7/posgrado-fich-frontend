@@ -31,7 +31,6 @@ import { AuthService } from '../../../../core/services/auth.service';
 interface CarreraOption {
   id_carrera: number;
   nombre: string;
-  sigla?: string | null;
 }
 
 @Component({

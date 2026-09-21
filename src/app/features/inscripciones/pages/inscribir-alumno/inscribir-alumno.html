@@ -364,7 +364,7 @@
               <mat-select [value]="selectedCarrera()" (selectionChange)="selectedCarrera.set($event.value)">
                 @for (c of carreras(); track c.id_carrera) {
                   <mat-option [value]="c.id_carrera">
-                    {{ c.nombre }} @if (c.sigla) { ({{ c.sigla }}) }
+                    {{ c.nombre }} @if (c.codigo) { ({{ c.codigo }}{{ c.plan ? '-' + c.plan : '' }}) }
                   </mat-option>
                 }
               </mat-select>

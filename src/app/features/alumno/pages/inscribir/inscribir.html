@@ -205,7 +205,7 @@
                 <mat-label>Carrera de origen</mat-label>
                 <mat-select [ngModel]="selectedCarrera()" (ngModelChange)="selectedCarrera.set($event)" required>
                   @for (c of carreras(); track c.id_carrera) {
-                    <mat-option [value]="c.id_carrera">{{ c.nombre }}{{ c.sigla ? ' (' + c.sigla + ')' : '' }}</mat-option>
+                    <mat-option [value]="c.id_carrera">{{ c.nombre }}{{ c.codigo ? ' (' + c.codigo + (c.plan ? '-' + c.plan : '') + ')' : '' }}</mat-option>
                   }
                 </mat-select>
                 @if (formTocado() && !selectedCarrera()) {
