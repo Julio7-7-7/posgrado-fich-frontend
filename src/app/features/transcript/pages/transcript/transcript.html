@@ -5,7 +5,7 @@
         <mat-icon>arrow_back</mat-icon>
       </button>
       <div>
-        <h1><mat-icon>school</mat-icon> Transcript Acad&eacute;mico</h1>
+        <h1><mat-icon>school</mat-icon> Resumen Acad&eacute;mico</h1>
         <p class="subtitle">El recorrido del alumno: situaci&oacute;n, m&oacute;dulos y ediciones cursadas</p>
       </div>
     </div>
@@ -14,7 +14,7 @@
   @if (isLoading()) {
     <div class="loading-state">
       <mat-spinner diameter="40"></mat-spinner>
-      <span>Cargando transcript...</span>
+      <span>Cargando resumen acad&eacute;mico...</span>
     </div>
   } @else if (transcript(); as t) {
     @let sit = situacion();
