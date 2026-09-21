@@ -152,6 +152,11 @@ export class RevisarIncorporacionComponent implements OnInit {
   esReincorporacion = computed(() => this.solicitud()?.tipo_codigo === 'reincorporacion');
   esIncorporacion = computed(() => this.solicitud()?.tipo_codigo === 'incorporacion');
   esPendiente = computed(() => this.solicitud()?.estado === 'pendiente');
+  esBorrador = computed(() => this.solicitud()?.estado === 'borrador');
+  // Documentos se pueden gestionar mientras la solicitud no fue decidida por
+  // el Director (pendiente o todavía borrador) — aprobar/rechazar y elegir
+  // destino/carrera siguen exclusivos de "pendiente" (esPendiente arriba).
+  estaActiva = computed(() => this.esPendiente() || this.esBorrador());
 
   modalidadNombre = computed<string | null>(() => {
     const idModalidad = this.solicitud()?.incorporacion?.id_modalidad_academica;

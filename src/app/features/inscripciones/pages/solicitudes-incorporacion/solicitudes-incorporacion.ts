@@ -16,6 +16,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { coincideNombre } from '../../../../core/utils/nombre-utils';
 
 @Component({
   selector: 'app-solicitudes-incorporacion',
@@ -46,6 +47,19 @@ import { AuthService } from '../../../../core/services/auth.service';
         </div>
       </div>
 
+      <div class="busqueda-row">
+        <div class="busqueda-field">
+          <mat-icon>search</mat-icon>
+          <input #busquedaInput type="text" placeholder="Buscar estudiante por nombre, apellido o C.I. — en todas las solicitudes"
+                 [ngModel]="busquedaTexto()" (ngModelChange)="onBusquedaTexto($event)" autocomplete="off" />
+          @if (busquedaTexto().length > 0) {
+            <button class="busqueda-clear" (click)="limpiarBusquedaTexto()" matTooltip="Limpiar búsqueda" type="button">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </div>
+      </div>
+
       <div class="stats-row">
         <div class="stat-chip incorporacion" (click)="onFiltroTipo('incorporacion')"
              [class.active]="filtroTipo() === 'incorporacion'">
@@ -63,6 +77,11 @@ import { AuthService } from '../../../../core/services/auth.service';
           <span>{{ countReincorporaciones() }} reincorporación</span>
         </div>
         <span class="filter-sep">·</span>
+        <div class="stat-chip borrador" (click)="onFiltroEstado('borrador')"
+             [class.active]="filtroEstado() === 'borrador'">
+          <mat-icon>edit_note</mat-icon>
+          <span>{{ countBorradores() }} borrador</span>
+        </div>
         <div class="stat-chip pendiente" (click)="onFiltroEstado('pendiente')"
              [class.active]="filtroEstado() === 'pendiente'">
           <mat-icon>schedule</mat-icon>
@@ -78,7 +97,13 @@ import { AuthService } from '../../../../core/services/auth.service';
           <mat-icon>cancel</mat-icon>
           <span>{{ countRechazadas() }} rechazadas</span>
         </div>
-        @if (filtroTipo() || filtroEstado()) {
+        <span class="filter-sep">·</span>
+        <div class="stat-chip creado-por-mi" (click)="toggleCreadoPorMi()"
+             [class.active]="creadoPorMi()">
+          <mat-icon>person</mat-icon>
+          <span>Creadas por mí</span>
+        </div>
+        @if (filtroTipo() || filtroEstado() || creadoPorMi() || busquedaTexto()) {
           <button class="clear-filter" (click)="limpiarFiltros()">
             <mat-icon>close</mat-icon>
             Limpiar
@@ -95,7 +120,7 @@ import { AuthService } from '../../../../core/services/auth.service';
         <div class="empty-state">
           <mat-icon>inbox</mat-icon>
           <h4>No hay solicitudes</h4>
-          <p>{{ (filtroTipo() || filtroEstado()) ? 'No se encontraron solicitudes con estos filtros.' : 'No hay solicitudes registradas.' }}</p>
+          <p>{{ (filtroTipo() || filtroEstado() || busquedaTexto()) ? 'No se encontraron solicitudes con estos filtros.' : 'No hay solicitudes registradas.' }}</p>
         </div>
       } @else {
         <div class="table-container">
@@ -149,7 +174,12 @@ import { AuthService } from '../../../../core/services/auth.service';
                     </div>
                   </td>
                   <td class="col-estado" (click)="$event.stopPropagation()">
-                    @if (item.estado === 'pendiente') {
+                    @if (item.estado === 'borrador') {
+                      <span class="estado-badge badge-borrador">
+                        <mat-icon>edit_note</mat-icon>
+                        <span>borrador</span>
+                      </span>
+                    } @else if (item.estado === 'pendiente') {
                       <div class="action-btns">
                         @if (puedeAprobar()) {
                           <button class="btn-icon btn-reject" (click)="rechazar(item)" matTooltip="Rechazar solicitud">
@@ -228,6 +258,8 @@ export class SolicitudesIncorporacionComponent implements OnInit {
   isLoading = signal(true);
   filtroEstado = signal('');
   filtroTipo = signal<TipoSolicitud | ''>('');
+  creadoPorMi = signal(false);
+  busquedaTexto = signal('');
 
   page = signal(0);
   perPage = signal(20);
@@ -249,6 +281,7 @@ export class SolicitudesIncorporacionComponent implements OnInit {
   countIncorporaciones = computed(() => this.allItems().filter(i => i.tipo === 'incorporacion').length);
   countMigraciones = computed(() => this.allItems().filter(i => i.tipo === 'migracion').length);
   countReincorporaciones = computed(() => this.allItems().filter(i => i.tipo === 'reincorporacion').length);
+  countBorradores = computed(() => this.allItems().filter(i => i.estado === 'borrador').length);
   countPendientes = computed(() => this.allItems().filter(i => i.estado === 'pendiente').length);
   countAprobados = computed(() => this.allItems().filter(i => i.estado === 'aprobado').length);
   countRechazadas = computed(() => this.allItems().filter(i => i.estado === 'rechazado').length);
@@ -257,15 +290,32 @@ export class SolicitudesIncorporacionComponent implements OnInit {
     this.cargarTodas();
   }
 
+  toggleCreadoPorMi(): void {
+    this.creadoPorMi.update(v => !v);
+    this.cargarTodas();
+  }
+
+  private static readonly FETCH_PAGE_SIZE = 100;
+
   cargarTodas(): void {
     this.isLoading.set(true);
-    this.service.getSolicitudes()
+    this.allItems.set([]);
+    this.cargarPagina(1);
+  }
+
+  private cargarPagina(page: number): void {
+    const perPage = SolicitudesIncorporacionComponent.FETCH_PAGE_SIZE;
+    this.service.getSolicitudes(undefined, undefined, this.creadoPorMi(), undefined, page, perPage)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: data => {
-          const all: SolicitudAdminItem[] = data.map(s => this.mapSolicitud(s));
-          all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-          this.allItems.set(all);
+          const mapped: SolicitudAdminItem[] = data.map(s => this.mapSolicitud(s));
+          this.allItems.update(prev => [...prev, ...mapped]);
+          if (data.length === perPage) {
+            this.cargarPagina(page + 1);
+            return;
+          }
+          this.allItems.update(all => [...all].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
           this.aplicarFiltros();
           this.isLoading.set(false);
         },
@@ -293,6 +343,7 @@ export class SolicitudesIncorporacionComponent implements OnInit {
       programa_nombre: s.programa_nombre,
       documentos: s.documentos,
       motivo_rechazo: s.motivo_rechazo,
+      creado_por: s.creado_por,
     };
   }
 
@@ -300,10 +351,27 @@ export class SolicitudesIncorporacionComponent implements OnInit {
     let result = this.allItems();
     const tipo = this.filtroTipo();
     const estado = this.filtroEstado();
+    const texto = this.busquedaTexto().trim();
     if (tipo) result = result.filter(i => i.tipo === tipo);
     if (estado) result = result.filter(i => i.estado === estado);
+    if (texto) {
+      result = result.filter(i =>
+        coincideNombre({ nombre: i.alumno_nombre, apellido: i.alumno_apellido }, texto)
+        || (i.alumno_ci || '').toLowerCase().includes(texto.toLowerCase())
+      );
+    }
     this.items.set(result);
     this.page.set(0);
+  }
+
+  onBusquedaTexto(value: string): void {
+    this.busquedaTexto.set(value);
+    this.aplicarFiltros();
+  }
+
+  limpiarBusquedaTexto(): void {
+    this.busquedaTexto.set('');
+    this.aplicarFiltros();
   }
 
   onFiltroTipo(value: TipoSolicitud | ''): void {
@@ -319,7 +387,11 @@ export class SolicitudesIncorporacionComponent implements OnInit {
   limpiarFiltros(): void {
     this.filtroTipo.set('');
     this.filtroEstado.set('');
+    this.busquedaTexto.set('');
+    const habiaCreadoPorMi = this.creadoPorMi();
+    this.creadoPorMi.set(false);
     this.aplicarFiltros();
+    if (habiaCreadoPorMi) this.cargarTodas();
   }
 
   nextPage(): void {

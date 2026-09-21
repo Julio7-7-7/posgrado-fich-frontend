@@ -24,51 +24,123 @@
       <p>No se encontraron alumnos que cumplan las condiciones para migrar.</p>
     </div>
   } @else {
-    <div class="table-container">
-      <table class="candidatos-table">
-        <thead>
-          <tr>
-            <th>Alumno</th>
-            <th>Programa</th>
-            <th>Edición de origen</th>
-            <th>Estado</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (c of candidatos(); track c.id_alumno) {
-            <tr>
-              <td>
-                <div class="alumno-cell">
-                  <div class="avatar-sm">{{ iniciales(c) }}</div>
-                  <div class="alumno-info">
-                    <span class="alumno-name">{{ c.alumno_nombre }} {{ c.alumno_apellido }}</span>
-                    <span class="alumno-ci">{{ c.alumno_ci || '—' }}</span>
-                  </div>
-                </div>
-              </td>
-              <td>{{ c.programa_nombre || 'Sin programa' }}</td>
-              <td>
-                @if (c.edicion_numero) {
-                  Ed. {{ c.edicion_numero }} — {{ c.edicion_semestre }}-{{ c.edicion_anio }}
-                } @else {
-                  &mdash;
-                }
-              </td>
-              <td><span class="estado-badge">{{ c.dpa_estado }}</span></td>
-              <td class="col-accion">
-                <button mat-flat-button color="primary" [disabled]="solicitando() === c.id_alumno" (click)="solicitar(c)">
-                  @if (solicitando() === c.id_alumno) {
-                    <mat-spinner diameter="18"></mat-spinner>
-                  } @else {
-                    Solicitar migración
-                  }
-                </button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+
+    @if (enTramite().length > 0) {
+      <div class="seccion">
+        <h2 class="seccion-titulo">
+          <mat-icon>hourglass_top</mat-icon>
+          En trámite
+          <span class="seccion-count">{{ enTramite().length }}</span>
+        </h2>
+        <div class="table-container en-tramite">
+          <table class="candidatos-table">
+            <thead>
+              <tr>
+                <th>Alumno</th>
+                <th>Programa</th>
+                <th>Edición de origen</th>
+                <th>Progreso</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of enTramite(); track c.id_alumno) {
+                <tr>
+                  <td>
+                    <div class="alumno-cell">
+                      <div class="avatar-sm">{{ iniciales(c) }}</div>
+                      <div class="alumno-info">
+                        <span class="alumno-name">{{ c.alumno_nombre }} {{ c.alumno_apellido }}</span>
+                        <span class="alumno-ci">{{ c.alumno_ci || '—' }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ c.programa_nombre || 'Sin programa' }}</td>
+                  <td>
+                    @if (c.edicion_numero) {
+                      Ed. {{ c.edicion_numero }} — {{ c.edicion_semestre }}-{{ c.edicion_anio }}
+                    } @else {
+                      &mdash;
+                    }
+                  </td>
+                  <td>
+                    <span class="tramite-badge" [class.pendiente]="c.estado_solicitud_en_curso === 'pendiente'">
+                      {{ estadoTramiteLabel(c.estado_solicitud_en_curso) }}
+                    </span>
+                    <span class="docs-progreso">{{ c.docs_completados }}/{{ c.docs_total }} documentos</span>
+                  </td>
+                  <td class="col-accion">
+                    <button mat-stroked-button color="primary" (click)="continuar(c)">
+                      Continuar
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <div class="seccion">
+      <h2 class="seccion-titulo">
+        <mat-icon>how_to_reg</mat-icon>
+        Disponibles
+        <span class="seccion-count">{{ disponibles().length }}</span>
+      </h2>
+      @if (disponibles().length === 0) {
+        <div class="empty-state small">
+          <mat-icon>check_circle</mat-icon>
+          <p>Todos los candidatos ya tienen un trámite en curso.</p>
+        </div>
+      } @else {
+        <div class="table-container">
+          <table class="candidatos-table">
+            <thead>
+              <tr>
+                <th>Alumno</th>
+                <th>Programa</th>
+                <th>Edición de origen</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of disponibles(); track c.id_alumno) {
+                <tr>
+                  <td>
+                    <div class="alumno-cell">
+                      <div class="avatar-sm">{{ iniciales(c) }}</div>
+                      <div class="alumno-info">
+                        <span class="alumno-name">{{ c.alumno_nombre }} {{ c.alumno_apellido }}</span>
+                        <span class="alumno-ci">{{ c.alumno_ci || '—' }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ c.programa_nombre || 'Sin programa' }}</td>
+                  <td>
+                    @if (c.edicion_numero) {
+                      Ed. {{ c.edicion_numero }} — {{ c.edicion_semestre }}-{{ c.edicion_anio }}
+                    } @else {
+                      &mdash;
+                    }
+                  </td>
+                  <td><span class="estado-badge">{{ c.dpa_estado }}</span></td>
+                  <td class="col-accion">
+                    <button mat-flat-button color="primary" [disabled]="solicitando() === c.id_alumno" (click)="solicitar(c)">
+                      @if (solicitando() === c.id_alumno) {
+                        <mat-spinner diameter="18"></mat-spinner>
+                      } @else {
+                        Solicitar migración
+                      }
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
   }
 </div>

@@ -46,6 +46,16 @@ export interface PostulanteResponse {
   docs_total: number;
 }
 
+export interface BusquedaPostulanteItem extends PostulanteResponse {
+  id_programa_version_edicion: number;
+  programa: string;
+  tipo_programa: string;
+  edicion_numero: number | null;
+  edicion_anio: number | null;
+  edicion_semestre: number | null;
+  edicion_estado: string | null;
+}
+
 export interface TipoProgramaResponse {
   id_tipo_programa: number;
   nombre: string;
