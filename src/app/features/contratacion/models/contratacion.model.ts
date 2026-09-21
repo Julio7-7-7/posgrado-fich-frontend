@@ -15,6 +15,12 @@ export interface ContratacionDocente {
   programa_nombre: string;
   modulo_sigla: string;
   modulo_nombre: string;
+  id_programa_version: number;
+  version: number;
+  id_programa_version_edicion: number;
+  edicion: number;
+  anio: number;
+  semestre: number;
   created_at: string;
   updated_at: string;
 }

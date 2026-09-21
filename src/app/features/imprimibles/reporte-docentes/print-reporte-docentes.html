@@ -1,0 +1,110 @@
+@if (items(); as lista) {
+  <div class="print-doc">
+    <div class="rd-encabezado">
+      <img [src]="LOGO_FICH" class="rd-logo rd-logo-fich" alt="FICH">
+      <div class="rd-titulo">
+        <h1>Universidad Autónoma Gabriel René Moreno <br>
+        Unidad de Postgrado Chaco </h1>
+        <h2 class="rd-subtitle">Reporte de Contrataciones Docentes</h2>
+      </div>
+      <img [src]="LOGO_UPGC" class="rd-logo rd-logo-upgc" alt="Unidad de Postgrado Chaco">
+    </div>
+
+    <hr class="rd-separador">
+
+    <div class="rd-meta">
+      <div class="rd-fila-inline">
+        <span class="rd-etiqueta">Programa</span>
+        <span class="rd-valor rd-valor-clip">{{ filtroPrograma() }}</span>
+        <span class="rd-sep">·</span>
+        <span class="rd-etiqueta">Versión</span>
+        <span class="rd-valor">{{ filtroVersion() }}</span>
+        <span class="rd-sep">·</span>
+        <span class="rd-etiqueta">Edición</span>
+        <span class="rd-valor">{{ filtroEdicion() }}</span>
+        <span class="rd-sep">·</span>
+        <span class="rd-etiqueta">Año</span>
+        <span class="rd-valor">{{ filtroAnio() }}</span>
+        <span class="rd-sep">·</span>
+        <span class="rd-etiqueta">Fecha</span>
+        <span class="rd-valor">{{ fecha() }}</span>
+      </div>
+    </div>
+
+    <div class="rd-tabla-wrap">
+      <table class="rd-tabla">
+        <colgroup>
+          <col class="rd-c-n">
+          <col class="rd-c-docente">
+          <col class="rd-c-ci">
+          <col class="rd-c-programa">
+          <col class="rd-c-version">
+          <col class="rd-c-edicion">
+          <col class="rd-c-gestion">
+          <col class="rd-c-sigla">
+          <col class="rd-c-modulo">
+          <col class="rd-c-fecha">
+          <col class="rd-c-fecha">
+          <col class="rd-c-monto">
+          <col class="rd-c-estado">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="rd-col-n">#</th>
+            <th>Docente</th>
+            <th>C.I.</th>
+            <th>Programa</th>
+            <th>Versión</th>
+            <th>Edición</th>
+            <th>Gestión</th>
+            <th>Sigla</th>
+            <th>Módulo</th>
+            <th>Fecha Inicio</th>
+            <th>Fecha Fin</th>
+            <th class="rd-col-monto">Monto</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (grupo of grupos(); track grupo.titulo) {
+            @if (grupo.titulo) {
+              <tr class="rd-group-row">
+                <td colspan="13">{{ grupo.titulo }} · {{ grupo.items.length }} {{ grupo.items.length === 1 ? 'contratación' : 'contrataciones' }}</td>
+              </tr>
+            }
+            @for (c of grupo.items; track c.id_contratacion; let i = $index) {
+              <tr>
+                <td class="rd-col-n">{{ i + 1 }}</td>
+                <td class="rd-clip">{{ nombreCompleto(c.docente) }}</td>
+                <td>{{ c.docente.ci || '—' }}</td>
+                <td class="rd-clip">{{ c.programa_nombre || '—' }}</td>
+                <td>{{ versionLabel(c) }}</td>
+                <td>{{ edicionLabel(c) }}</td>
+                <td>{{ gestionLabel(c) }}</td>
+                <td>{{ c.modulo_sigla || '—' }}</td>
+                <td class="rd-clip">{{ c.modulo_nombre || '—' }}</td>
+                <td>{{ (c.fecha_inicio | date:'dd/MM/yyyy') || '—' }}</td>
+                <td>{{ (c.fecha_fin | date:'dd/MM/yyyy') || '—' }}</td>
+                <td class="rd-col-monto">{{ montoLabel(c) }}</td>
+                <td>{{ estadoLabel(c) }}</td>
+              </tr>
+            }
+            @if (grupo.titulo) {
+              <tr class="rd-subtotal-row">
+                <td colspan="11" class="rd-subtotal-label">Subtotal — {{ grupo.titulo }}</td>
+                <td class="rd-col-monto">{{ montoTexto(grupo.subtotal) }}</td>
+                <td></td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rd-footer">
+      <span>Total de contrataciones: {{ lista.length }}</span>
+      <span class="rd-footer-sep">·</span>
+      <span>Monto total: Bs {{ totalMonto }}</span>
+    </div>
+  </div>
+}
