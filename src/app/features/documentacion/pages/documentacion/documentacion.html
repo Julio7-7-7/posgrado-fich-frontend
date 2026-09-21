@@ -6,6 +6,59 @@
     </div>
   </div>
 
+  <div class="busqueda-section">
+    <mat-form-field appearance="outline" class="busqueda-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input #busquedaInput matInput placeholder="Buscar alumno por apellido, nombre o C.I. — cubre todas sus inscripciones"
+             (input)="onBusqueda($event)" [value]="busqueda()" autocomplete="off" />
+      @if (busqueda().length > 0) {
+        <button matSuffix mat-icon-button (click)="limpiarBusqueda()" matTooltip="Limpiar búsqueda" type="button">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    @if (buscando()) {
+      <div class="busqueda-state">
+        <mat-spinner diameter="22"></mat-spinner>
+        <span>Buscando...</span>
+      </div>
+    } @else if (busqueda().trim().length >= 2) {
+      @if (resultados().length === 0) {
+        <div class="busqueda-vacia">
+          <mat-icon>person_search</mat-icon>
+          No se encontraron alumnos para «{{ busqueda().trim() }}»
+        </div>
+      } @else {
+        <div class="resultados-panel">
+          @for (r of resultados(); track r.id_detalle_programa_alumno) {
+            <button class="resultado-row" (click)="abrirDocBusqueda(r)" type="button">
+              <span class="resultado-avatar">{{ iniciales(r) }}</span>
+              <span class="resultado-info">
+                <span class="resultado-nombre">{{ nombreAlumno(r) }}</span>
+                <span class="resultado-meta">
+                  CI: {{ r.alumno?.ci || '—' }} · {{ r.programa }} — {{ etiquetaEdicion(r) }}
+                  <span class="resultado-modalidad">{{ r.nombre_modalidad }}</span>
+                  @if (r.carrera) {
+                    <span class="resultado-modalidad">{{ r.carrera }}</span>
+                  }
+                </span>
+              </span>
+              <span class="resultado-docs">
+                <span class="resultado-estado" [class]="'est-' + r.estado">{{ estadoLabelAlumno(r.estado) }}</span>
+                <span class="docs-label">Documentos</span>
+                <span class="docs-monto" [class.docs-completos]="r.docs_completados === r.docs_total && r.docs_total > 0">
+                  {{ r.docs_completados }}/{{ r.docs_total }}
+                </span>
+              </span>
+              <mat-icon class="resultado-arrow">chevron_right</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    }
+  </div>
+
   @if (isLoading()) {
     <div class="loading-state">
       <mat-spinner diameter="40"></mat-spinner>

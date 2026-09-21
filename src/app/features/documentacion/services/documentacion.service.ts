@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
   ProgramaVersionEdicionResponse, PostulanteResponse, ControlDocumentacionResponse, ControlDocumentacionUpdate,
+  BusquedaPostulanteItem,
 } from '../models/documentacion.model';
 
 @Injectable({ providedIn: 'root' })
@@ -13,6 +14,11 @@ export class DocumentacionService extends ApiService {
 
   getPostulantesPorEdicion(idEdicion: number): Observable<PostulanteResponse[]> {
     return this.http.get<PostulanteResponse[]>(`${this.baseUrl}/programa-version-edicion/${idEdicion}/postulantes`);
+  }
+
+  buscarPostulantes(q: string): Observable<BusquedaPostulanteItem[]> {
+    return this.http.get<BusquedaPostulanteItem[]>(
+      `${this.baseUrl}/programa-version-edicion/buscar-postulantes`, { params: { q } });
   }
 
   updateControlDocumentacion(id: number, data: ControlDocumentacionUpdate): Observable<any> {

@@ -188,3 +188,161 @@
   font-size: 18px;
   margin-right: 4px;
 }
+
+/* ===== Búsqueda global de alumno (cubre todas sus inscripciones) ===== */
+
+.busqueda-section {
+  margin-bottom: 20px;
+}
+
+.busqueda-field {
+  width: 100%;
+  max-width: 560px;
+  display: block;
+}
+
+.busqueda-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  color: var(--fich-text-secondary);
+  font-size: 0.85rem;
+}
+
+.busqueda-vacia {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light);
+  border-radius: 12px;
+  color: var(--fich-text-muted);
+  font-size: 0.85rem;
+}
+
+.busqueda-vacia mat-icon {
+  color: var(--fich-text-x-faint);
+}
+
+.resultados-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.resultado-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font: inherit;
+}
+
+.resultado-row:hover {
+  border-color: var(--fich-feature-alumno, #0e7490);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+}
+
+.resultado-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fich-text-muted, #475569);
+  background: linear-gradient(180deg, #eef2f7, var(--fich-border, #e2e8f0));
+}
+
+.resultado-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resultado-nombre {
+  font-weight: 600;
+  color: var(--fich-text);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resultado-meta {
+  font-size: 0.76rem;
+  color: var(--fich-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resultado-modalidad {
+  margin-left: 6px;
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--fich-feature-alumno-light, #ecfeff);
+  color: var(--fich-feature-alumno, #0e7490);
+}
+
+.resultado-docs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.resultado-estado {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-secondary);
+  white-space: nowrap;
+}
+.resultado-estado.est-postulante { background: var(--fich-est-programado-bg, var(--fich-border-light)); color: var(--fich-est-programado, var(--fich-text-faint)); }
+.resultado-estado.est-observado { background: var(--fich-warning-lighter); color: var(--fich-warning); }
+.resultado-estado.est-inscrito,
+.resultado-estado.est-incorporado { background: var(--fich-est-en-curso-bg, var(--fich-success-lighter)); color: var(--fich-est-en-curso, var(--fich-success)); }
+.resultado-estado.est-retirado { background: var(--fich-est-truncado-border, #fee2e2); color: var(--fich-danger); }
+
+.docs-label {
+  font-size: 0.7rem;
+  color: var(--fich-text-x-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.docs-monto {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fich-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.docs-monto.docs-completos { color: var(--fich-success); }
+
+.resultado-arrow {
+  color: var(--fich-text-x-faint);
+  flex-shrink: 0;
+}

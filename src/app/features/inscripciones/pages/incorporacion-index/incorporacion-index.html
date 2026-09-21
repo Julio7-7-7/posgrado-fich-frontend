@@ -17,7 +17,12 @@
     </div>
   </div>
 
-  @if (!edicionSeleccionada()) {
+  @if (cargandoEdicionSeleccionada()) {
+    <div class="loading-state">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span>Cargando edición...</span>
+    </div>
+  } @else if (!edicionSeleccionada()) {
     @if (cargandoEdiciones()) {
       <div class="loading-state">
         <mat-spinner diameter="36"></mat-spinner>
@@ -32,51 +37,123 @@
     } @else {
       <div class="ediciones-grid">
         @for (ed of ediciosEnCurso(); track ed.id_programa_version_edicion) {
-          <button class="edicion-card" (click)="seleccionarEdicion(ed)">
-            <span class="edicion-programa">{{ ed.programa_version?.programa?.nombre_programa }}</span>
-            <span class="edicion-meta">Ed. {{ ed.edicion }} &mdash; {{ ed.semestre }}-{{ ed.anio }}</span>
-            <span class="edicion-estado">en curso</span>
-          </button>
+          <div class="edicion-card" (click)="seleccionarEdicion(ed)">
+            <div class="card-foto">
+              @if (ed.programa_version?.foto) {
+                <img [src]="getFotoUrl(ed.programa_version?.foto)" (error)="onImgError($event)" alt="Foto" />
+              } @else {
+                <div class="card-foto-placeholder">
+                  <mat-icon>school</mat-icon>
+                </div>
+              }
+            </div>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="estado-chip">en curso</span>
+              </div>
+              <h3 class="card-title">{{ ed.programa_version?.programa?.nombre_programa }}</h3>
+              <div class="card-meta">
+                <span class="meta-item">
+                  <mat-icon>event</mat-icon>
+                  Ed. {{ ed.edicion }} — {{ ed.semestre }}-{{ ed.anio }}
+                </span>
+              </div>
+              <button mat-flat-button color="primary" class="revisar-btn">
+                <mat-icon>person_add</mat-icon>
+                Buscar alumno para incorporar
+              </button>
+            </div>
+          </div>
         }
       </div>
     }
   } @else {
-    <div class="form-card">
-      <div class="edicion-actual">
-        <mat-icon>school</mat-icon>
-        <div>
-          <strong>{{ edicionSeleccionada()!.programa_version?.programa?.nombre_programa }}</strong>
-          <span>Ed. {{ edicionSeleccionada()!.edicion }} &mdash; {{ edicionSeleccionada()!.semestre }}-{{ edicionSeleccionada()!.anio }}</span>
+    <app-edicion-contexto [idEdicion]="edicionSeleccionada()!.id_programa_version_edicion" layout="inline"></app-edicion-contexto>
+
+    @if (cargandoSolicitudesEdicion()) {
+      <div class="loading-state small">
+        <mat-spinner diameter="24"></mat-spinner>
+        <span>Cargando solicitudes...</span>
+      </div>
+    } @else if (enTramite().length > 0) {
+      <div class="seccion-tramite">
+        <h3 class="seccion-tramite-titulo">
+          <mat-icon>hourglass_top</mat-icon>
+          En trámite en esta edición
+          <span class="seccion-count">{{ enTramite().length }}</span>
+        </h3>
+        <div class="tramite-grid">
+          @for (s of enTramite(); track s.id_solicitud) {
+            <div class="tramite-card" (click)="continuarSolicitud(s)">
+              <div class="tramite-card-top">
+                <span class="tramite-avatar">{{ iniciales(s) }}</span>
+                <span class="tramite-badge" [class.pendiente]="s.estado === 'pendiente'">
+                  <mat-icon>{{ s.estado === 'pendiente' ? 'schedule' : 'edit_note' }}</mat-icon>
+                  {{ estadoTramiteLabel(s.estado) }}
+                </span>
+              </div>
+              <h4 class="tramite-nombre">{{ s.alumno_nombre }} {{ s.alumno_apellido }}</h4>
+              <span class="tramite-ci">{{ s.alumno_ci || 'Sin CI registrado' }}</span>
+              <div class="tramite-progreso">
+                <div class="tramite-progreso-bar">
+                  <div class="tramite-progreso-fill" [style.width.%]="s.docs_total ? (s.docs_completados! / s.docs_total!) * 100 : 0"></div>
+                </div>
+                <span class="tramite-docs">{{ s.docs_completados }}/{{ s.docs_total }} documentos</span>
+              </div>
+              <span class="tramite-fecha">
+                <mat-icon>event</mat-icon>
+                Iniciada el {{ formatFecha(s.created_at) }}{{ s.creado_por ? ' · ' + s.creado_por : '' }}
+              </span>
+              <button mat-flat-button color="primary" class="tramite-continuar-btn"
+                      (click)="$event.stopPropagation(); continuarSolicitud(s)">
+                Continuar
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          }
         </div>
       </div>
+    }
 
+    <div class="form-card">
       <div class="campo">
         <label>Alumno</label>
         @if (alumnoSeleccionado()) {
           <div class="alumno-chip">
+            <span class="alumno-chip-avatar">{{ alumnoSeleccionado()!.nombre[0] }}{{ alumnoSeleccionado()!.apellido[0] }}</span>
             <span>{{ nombreCompleto(alumnoSeleccionado()!) }} &middot; {{ alumnoSeleccionado()!.ci || alumnoSeleccionado()!.correo }}</span>
             <button mat-icon-button (click)="quitarAlumno()" matTooltip="Cambiar alumno">
               <mat-icon>close</mat-icon>
             </button>
           </div>
         } @else {
-          <mat-form-field appearance="outline" class="full-width">
+          <mat-form-field appearance="outline" class="full-width autocomplete-field">
+            <mat-icon matPrefix>search</mat-icon>
             <mat-label>Buscar por nombre, CI o correo</mat-label>
-            <input matInput [ngModel]="busqueda()" (ngModelChange)="onBusqueda($event)" placeholder="Ej: Juana Pérez">
+            <input matInput placeholder="Ej: Juana Pérez" [formControl]="busquedaControl" [matAutocomplete]="autoAlumno">
             @if (buscando()) {
               <mat-spinner matSuffix diameter="18"></mat-spinner>
             }
           </mat-form-field>
-          @if (resultados().length > 0) {
-            <div class="resultados-lista">
-              @for (a of resultados(); track a.id_alumno) {
-                <button class="resultado-item" (click)="seleccionarAlumno(a)">
-                  <span class="resultado-nombre">{{ nombreCompleto(a) }}</span>
-                  <span class="resultado-meta">{{ a.ci || '—' }} &middot; {{ a.correo }}</span>
-                </button>
-              }
-            </div>
-          }
+          <mat-autocomplete #autoAlumno="matAutocomplete" class="searchable-panel"
+                            (optionSelected)="seleccionarAlumno($event.option.value)">
+            @if ((busquedaControl.value ?? '').trim().length >= 2 && (filteredResultados$ | async)?.length === 0 && !buscando()) {
+              <mat-option disabled class="no-results">
+                <mat-icon>search_off</mat-icon> Sin resultados
+              </mat-option>
+            }
+            @for (a of filteredResultados$ | async; track a.id_alumno) {
+              <mat-option [value]="a" class="option-item">
+                <div class="option-alumno">
+                  <span class="option-alumno-avatar">{{ a.nombre[0] }}{{ a.apellido[0] }}</span>
+                  <div class="option-alumno-info">
+                    <span class="option-alumno-nombre">{{ nombreCompleto(a) }}</span>
+                    <span class="option-alumno-meta">{{ a.ci || '—' }} &middot; {{ a.correo }}</span>
+                  </div>
+                </div>
+              </mat-option>
+            }
+          </mat-autocomplete>
         }
       </div>
 

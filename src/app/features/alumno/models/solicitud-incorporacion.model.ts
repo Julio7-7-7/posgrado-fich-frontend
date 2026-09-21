@@ -5,6 +5,8 @@ export interface DocumentoSolicitud {
   url_documento: string | null;
   estado: string;
   fecha_entrega: string;
+  subido_por_id_usuario?: number | null;
+  subido_por?: string | null;
 }
 
 export interface SolicitudIncorporacion {
@@ -32,6 +34,10 @@ export interface Solicitud {
   motivo_rechazo: string | null;
   created_at: string;
   updated_at: string;
+  docs_completados?: number;
+  docs_total?: number;
+  creado_por_id_usuario?: number | null;
+  creado_por?: string | null;
   documentos: DocumentoSolicitud[];
   incorporacion: SolicitudIncorporacion | null;
   migracion: SolicitudMigracion | null;
@@ -58,10 +64,14 @@ export interface SolicitudConDetalle {
   dpa_estado: string | null;
   dpa_modulo_inicio: number | null;
   dpa_id_modulo_inicio: number | null;
+  creado_por_id_usuario?: number | null;
+  creado_por?: string | null;
   revisado_por_id_usuario?: number | null;
   revisado_por?: string | null;
   fecha_revision?: string | null;
   created_at: string;
+  docs_completados?: number;
+  docs_total?: number;
   documentos: DocumentoSolicitud[];
   incorporacion: SolicitudIncorporacion | null;
   migracion: SolicitudMigracion | null;
@@ -136,6 +146,10 @@ export interface SolicitudAdminItem {
   documentos?: DocumentoSolicitud[];
   motivo_rechazo?: string | null;
   es_migracion?: boolean;
+  docs_completados?: number;
+  docs_total?: number;
+  creado_por_id_usuario?: number | null;
+  creado_por?: string | null;
 }
 
 export interface PuedeMigrarResponse {
@@ -206,6 +220,10 @@ export interface CandidatoMigracion {
   edicion_anio: number | null;
   edicion_semestre: number | null;
   notas: NotaCandidato[];
+  id_solicitud_en_curso?: number | null;
+  estado_solicitud_en_curso?: string | null;
+  docs_completados?: number;
+  docs_total?: number;
 }
 
 export interface CandidatoReincorporacion {
@@ -220,4 +238,8 @@ export interface CandidatoReincorporacion {
   edicion_anio: number | null;
   edicion_semestre: number | null;
   edicion_estado: string;
+  id_solicitud_en_curso?: number | null;
+  estado_solicitud_en_curso?: string | null;
+  docs_completados?: number;
+  docs_total?: number;
 }
