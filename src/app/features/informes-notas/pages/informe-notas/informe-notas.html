@@ -196,7 +196,7 @@
                 <mat-option [value]="null">Todas las carreras (hojas separadas)</mat-option>
                 @for (c of carreras(); track c.id_carrera) {
                   <mat-option [value]="c.id_carrera">
-                    {{ c.nombre }} @if (c.sigla) { ({{ c.sigla }}) }
+                    {{ c.nombre }}
                   </mat-option>
                 }
               </mat-select>

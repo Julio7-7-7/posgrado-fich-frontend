@@ -50,11 +50,18 @@ export class InscripcionEdicionService extends ApiService {
     );
   }
 
-  getSolicitudes(tipo?: string, estado?: string): Observable<SolicitudConDetalle[]> {
+  getSolicitudes(
+    tipo?: string, estado?: string, creadoPorMi?: boolean, idEdicion?: number,
+    page?: number, perPage?: number,
+  ): Observable<SolicitudConDetalle[]> {
     let url = `${this.baseUrl}/solicitud/`;
     const params: string[] = [];
     if (tipo) params.push(`tipo=${tipo}`);
     if (estado) params.push(`estado=${estado}`);
+    if (creadoPorMi) params.push(`creado_por_mi=true`);
+    if (idEdicion) params.push(`id_edicion=${idEdicion}`);
+    if (page) params.push(`page=${page}`);
+    if (perPage) params.push(`per_page=${perPage}`);
     if (params.length) url += '?' + params.join('&');
     return this.http.get<SolicitudConDetalle[]>(url);
   }

@@ -54,12 +54,72 @@
 .empty-state mat-icon { font-size: 42px; width: 42px; height: 42px; opacity: 0.5; }
 .empty-state h4 { margin: 0; font-size: 1rem; }
 .empty-state p { margin: 0; font-size: 0.85rem; }
+.empty-state.small { padding: 28px 20px; }
+.empty-state.small mat-icon { font-size: 28px; width: 28px; height: 28px; color: var(--fich-success); opacity: 0.7; }
+
+/* ─── Secciones Disponibles / En trámite ─── */
+.seccion { margin-bottom: 24px; }
+.seccion:last-child { margin-bottom: 0; }
+
+.seccion-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fich-text-secondary);
+}
+.seccion-titulo mat-icon { font-size: 20px; width: 20px; height: 20px; color: var(--fich-feature-docente, #0f766e); }
+
+.seccion-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-muted);
+  padding: 2px 9px;
+  border-radius: 12px;
+}
+
+.table-container.en-tramite {
+  border-color: var(--fich-est-pendiente-border, var(--fich-warning-lighter));
+}
+
+.tramite-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-secondary);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+}
+.tramite-badge.pendiente {
+  background: var(--fich-est-pendiente-bg);
+  color: var(--fich-est-pendiente);
+  border-color: var(--fich-est-pendiente-border);
+}
+
+.docs-progreso {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--fich-text-muted, var(--fich-text-faint));
+}
 
 .table-container {
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light, var(--fich-border));
   border-radius: 12px;
-  overflow: hidden;
+  overflow-x: auto;
+}
+
+.candidatos-table { min-width: 640px; }
+
+@media (max-width: 640px) {
+  .page-container { width: 94%; padding: 16px; }
+  .header-section { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
 
 .candidatos-table {

@@ -28,6 +28,7 @@ import { clasificarNota } from '../../../../core/utils/nota-utils';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { extraerMensajeError } from '../../../../core/utils/error-utils';
 
 const ESTADO_HITOS: { estado: EstadoDetalleAlumno; titulo: string; descripcion: string; icono: string }[] = [
   { estado: 'postulante', titulo: 'Postulación', descripcion: 'Tu solicitud fue recibida', icono: 'how_to_reg' },
@@ -189,6 +190,7 @@ export class InscripcionDetailComponent implements OnInit {
   solicitudesActivas = computed(() => {
     let n = 0;
     if (this.mostrarReincorporacion()) n++;
+    if (this.tieneSolicitudBorrador()) n++;
     if (this.tieneSolicitudPendiente()) n++;
     if (this.tieneSolicitudRechazada()) n++;
     if (this.tieneSolicitudAprobada()) n++;
@@ -197,6 +199,7 @@ export class InscripcionDetailComponent implements OnInit {
     if (this.cartaAprobada()) n++;
     if (this.cartaRechazada()) n++;
     if (this.showMigracionCard()) n++;
+    if (this.showMigracionBorrador()) n++;
     if (this.showMigracionPendiente()) n++;
     if (this.showMigracionRechazada()) n++;
     return n;
@@ -256,7 +259,7 @@ export class InscripcionDetailComponent implements OnInit {
   mostrarReincorporacion = computed(() => {
     return this.esRetirado() && this.edicionActiva()
       && !this.tieneSolicitudPendiente() && !this.tieneSolicitudRechazada()
-      && !this.tieneSolicitudAprobada();
+      && !this.tieneSolicitudAprobada() && !this.tieneSolicitudBorrador();
   });
 
   rangoFechas = computed(() => {
@@ -511,7 +514,8 @@ export class InscripcionDetailComponent implements OnInit {
       },
       error: (err) => {
         this.enviandoReincorporacion.set(false);
-        this.snackBar.open(err.error?.detail || 'Error al enviar solicitud', 'Cerrar', { duration: 4000 });
+        this.snackBar.open(extraerMensajeError(err, 'Error al enviar solicitud'), 'Cerrar', { duration: 4000 });
+        this._cargarSolicitudReincorporacion();
       },
     });
   }
@@ -521,7 +525,12 @@ export class InscripcionDetailComponent implements OnInit {
     const entries = Object.entries(pending);
     if (entries.length === 0) {
       this.enviandoReincorporacion.set(false);
-      this.snackBar.open('Solicitud enviada. Esperá la respuesta del administrador.', 'Cerrar', { duration: 4000 });
+      this.snackBar.open(
+        sol.estado === 'pendiente'
+          ? 'Solicitud enviada. Esperá la respuesta del administrador.'
+          : 'Solicitud guardada como borrador. Te faltan documentos por subir.',
+        'Cerrar', { duration: 4000 }
+      );
       return;
     }
 
@@ -529,7 +538,13 @@ export class InscripcionDetailComponent implements OnInit {
       if (idx >= entries.length) {
         this.reincReqFiles.set({});
         this.enviandoReincorporacion.set(false);
-        this.snackBar.open('Solicitud enviada con documentos. Esperá la respuesta del administrador.', 'Cerrar', { duration: 4000 });
+        const estadoFinal = this.solicitudReincorporacion()?.estado;
+        this.snackBar.open(
+          estadoFinal === 'pendiente'
+            ? 'Solicitud enviada con documentos. Esperá la respuesta del administrador.'
+            : 'Documentos guardados. Aún te faltan documentos para completar la solicitud.',
+          'Cerrar', { duration: 4000 }
+        );
         return;
       }
       const [idReqStr, entry] = entries[idx];
@@ -555,6 +570,10 @@ export class InscripcionDetailComponent implements OnInit {
       reader.readAsDataURL(entry.file);
     };
     uploadNext(0);
+  }
+
+  tieneSolicitudBorrador(): boolean {
+    return this.solicitudReincorporacion()?.estado === 'borrador';
   }
 
   tieneSolicitudPendiente(): boolean {
@@ -613,7 +632,9 @@ export class InscripcionDetailComponent implements OnInit {
   private _cargarSolicitudMigracion(): void {
     this.detalleService.getMisSolicitudes().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (solicitudes) => {
-        const sol = solicitudes.find(s => s.tipo_codigo === 'migracion' && s.estado === 'pendiente');
+        const sol = solicitudes.find(
+          s => s.tipo_codigo === 'migracion' && (s.estado === 'pendiente' || s.estado === 'borrador')
+        );
         if (sol) this.solicitudMigracion.set(sol);
       },
       error: () => {},
@@ -799,6 +820,10 @@ export class InscripcionDetailComponent implements OnInit {
       && (!this.solicitudMigracion() || this.showMigracionForm());
   });
 
+  showMigracionBorrador = computed(() => {
+    return this.solicitudMigracion()?.estado === 'borrador';
+  });
+
   showMigracionPendiente = computed(() => {
     return this.solicitudMigracion()?.estado === 'pendiente';
   });
@@ -827,7 +852,8 @@ export class InscripcionDetailComponent implements OnInit {
         },
         error: (err) => {
           this.enviandoMigracion.set(false);
-          this.snackBar.open(err.error?.detail || 'Error al enviar solicitud', 'Cerrar', { duration: 4000 });
+          this.snackBar.open(extraerMensajeError(err, 'Error al enviar solicitud'), 'Cerrar', { duration: 4000 });
+          this._cargarSolicitudMigracion();
         },
       });
   }
@@ -871,7 +897,12 @@ export class InscripcionDetailComponent implements OnInit {
       this.showMigracionForm.set(false);
       this.enviandoMigracion.set(false);
       this.puedeMigrar.set(false);
-      this.snackBar.open('Solicitud de migración enviada. Esperá la respuesta del administrador.', 'Cerrar', { duration: 4000 });
+      this.snackBar.open(
+        sol.estado === 'pendiente'
+          ? 'Solicitud de migración enviada. Esperá la respuesta del administrador.'
+          : 'Solicitud de migración guardada como borrador. Te faltan documentos por subir.',
+        'Cerrar', { duration: 4000 }
+      );
       return;
     }
 
@@ -881,7 +912,13 @@ export class InscripcionDetailComponent implements OnInit {
         this.showMigracionForm.set(false);
         this.enviandoMigracion.set(false);
         this.puedeMigrar.set(false);
-        this.snackBar.open('Solicitud de migración enviada con documentos. Esperá la respuesta del administrador.', 'Cerrar', { duration: 4000 });
+        const estadoFinal = this.solicitudMigracion()?.estado;
+        this.snackBar.open(
+          estadoFinal === 'pendiente'
+            ? 'Solicitud de migración enviada con documentos. Esperá la respuesta del administrador.'
+            : 'Documentos guardados. Aún te faltan documentos para completar la solicitud.',
+          'Cerrar', { duration: 4000 }
+        );
         return;
       }
       const [idReqStr, entry] = entries[idx];

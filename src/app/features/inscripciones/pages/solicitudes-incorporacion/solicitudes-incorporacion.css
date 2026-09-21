@@ -47,6 +47,58 @@
   white-space: nowrap;
 }
 
+/* Búsqueda global de estudiante */
+.busqueda-row {
+  margin-bottom: 14px;
+}
+
+.busqueda-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  background: var(--fich-bg-card);
+  transition: border-color 0.15s;
+}
+.busqueda-field:focus-within {
+  border-color: var(--fich-feature-docente, #0f766e);
+}
+.busqueda-field mat-icon {
+  color: var(--fich-text-muted);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.busqueda-field input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.88rem;
+  color: var(--fich-text);
+  min-width: 0;
+}
+.busqueda-field input::placeholder {
+  color: var(--fich-text-x-faint);
+}
+.busqueda-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 2px;
+  color: var(--fich-text-muted);
+  flex-shrink: 0;
+}
+.busqueda-clear mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
 /* Stats row */
 .stats-row {
   display: flex;
@@ -109,6 +161,29 @@
   font-size: 1.2rem;
   font-weight: 700;
   line-height: 1;
+}
+
+.stat-chip.borrador {
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-muted, #64748b);
+  border-color: transparent;
+}
+.stat-chip.borrador:hover,
+.stat-chip.borrador.active {
+  background: var(--fich-bg-hover);
+  box-shadow: 0 0 0 2px var(--fich-text-muted, #64748b);
+}
+
+.stat-chip.creado-por-mi {
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-secondary);
+  border-color: transparent;
+}
+.stat-chip.creado-por-mi:hover,
+.stat-chip.creado-por-mi.active {
+  background: var(--fich-feature-docente-light, #f0fdfa);
+  box-shadow: 0 0 0 2px var(--fich-feature-docente, #0f766e);
+  color: var(--fich-feature-docente, #0f766e);
 }
 
 .stat-chip.pendiente {
@@ -192,11 +267,12 @@
   background: var(--fich-bg-card, white);
   border-radius: 12px;
   border: 1px solid var(--fich-border-light, var(--fich-border));
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .solicitudes-table {
   width: 100%;
+  min-width: 620px;
   border-collapse: collapse;
 }
 
@@ -413,6 +489,10 @@
 .estado-badge mat-icon { font-size: 13px; width: 13px; height: 13px; }
 .estado-badge span { text-transform: capitalize; }
 
+.badge-borrador {
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-muted, #64748b);
+}
 .badge-aprobado {
   background: var(--fich-success-lighter);
   color: var(--fich-success);

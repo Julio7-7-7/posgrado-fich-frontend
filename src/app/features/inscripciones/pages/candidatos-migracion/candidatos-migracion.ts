@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,6 +11,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
 import { CandidatoMigracion } from '../../../alumno/models/solicitud-incorporacion.model';
 import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog/tramite-info-dialog';
+import { extraerMensajeError, extraerSolicitudExistente } from '../../../../core/utils/error-utils';
 
 @Component({
   selector: 'app-candidatos-migracion',
@@ -32,6 +33,9 @@ export class CandidatosMigracionComponent implements OnInit {
   candidatos = signal<CandidatoMigracion[]>([]);
   isLoading = signal(true);
   solicitando = signal<number | null>(null);
+
+  disponibles = computed(() => this.candidatos().filter(c => !c.id_solicitud_en_curso));
+  enTramite = computed(() => this.candidatos().filter(c => !!c.id_solicitud_en_curso));
 
   ngOnInit(): void {
     this.cargar();
@@ -66,8 +70,8 @@ export class CandidatosMigracionComponent implements OnInit {
     }
 
     const situacionFutura = [
-      'Quedará una solicitud de migración pendiente de aprobación del Director.',
-      'El Director elegirá la edición destino vigente del mismo programa.',
+      'Queda como borrador hasta subir todos los documentos requeridos — vos o el propio alumno pueden completarla cuando quieran.',
+      'Recién cuando estén todos los documentos, la solicitud pasa a pendiente de aprobación del Director, que elegirá la edición destino vigente del mismo programa.',
       'Al aprobarse, se creará una nueva inscripción y se copiarán automáticamente las notas de los módulos que coincidan con la edición destino.',
     ];
 
@@ -89,15 +93,27 @@ export class CandidatosMigracionComponent implements OnInit {
         .subscribe({
           next: () => {
             this.solicitando.set(null);
-            this.snackBar.open('Solicitud de migración creada — pendiente de aprobación del Director', 'Cerrar', { duration: 5000 });
-            this.candidatos.update(list => list.filter(x => x.id_alumno !== c.id_alumno));
+            this.snackBar.open('Solicitud creada — quedó en borrador, faltan documentos por subir', 'Cerrar', { duration: 5000 });
+            this.cargar();
           },
           error: (err) => {
             this.solicitando.set(null);
-            this.snackBar.open(err.error?.detail || 'Error al solicitar migración', 'Cerrar', { duration: 4000 });
+            const idExistente = extraerSolicitudExistente(err);
+            if (idExistente) {
+              this.snackBar.open(extraerMensajeError(err, 'Ya existe una solicitud en curso'), 'Continuar con esa', { duration: 8000 })
+                .onAction().subscribe(() => this.router.navigate(['/solicitudes', idExistente, 'revisar']));
+            } else {
+              this.snackBar.open(extraerMensajeError(err, 'Error al solicitar migración'), 'Cerrar', { duration: 4000 });
+            }
           },
         });
     });
+  }
+
+  continuar(c: CandidatoMigracion): void {
+    if (c.id_solicitud_en_curso) {
+      this.router.navigate(['/solicitudes', c.id_solicitud_en_curso, 'revisar']);
+    }
   }
 
   irASolicitudes(): void {
@@ -108,5 +124,9 @@ export class CandidatosMigracionComponent implements OnInit {
     const n = c.alumno_nombre || '?';
     const a = c.alumno_apellido || '';
     return ((n[0] || '?') + (a[0] || '')).toUpperCase();
+  }
+
+  estadoTramiteLabel(estado: string | null | undefined): string {
+    return estado === 'pendiente' ? 'Pendiente de aprobación' : 'Borrador — faltan documentos';
   }
 }

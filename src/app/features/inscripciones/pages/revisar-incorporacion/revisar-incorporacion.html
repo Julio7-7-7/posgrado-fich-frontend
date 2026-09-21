@@ -36,10 +36,21 @@
             @if (sol.edicion_numero) {
               <span class="hero-chip"><mat-icon>event</mat-icon> Ed. {{ sol.edicion_numero }} &mdash; {{ semestreLabel(sol.edicion_semestre) }}-{{ sol.edicion_anio }}</span>
             }
+            @if (sol.creado_por) {
+              <span class="hero-chip"><mat-icon>person_add</mat-icon> Iniciada por {{ sol.creado_por }}</span>
+            }
           </div>
         </div>
         <span class="estado-pill" [class]="estadoClass(sol.estado)">
-          <mat-icon>{{ sol.estado === 'pendiente' ? 'schedule' : (sol.estado === 'aceptado' || sol.estado === 'aprobado' ? 'check_circle' : 'cancel') }}</mat-icon>
+          <mat-icon>
+            @switch (sol.estado) {
+              @case ('borrador') { edit_note }
+              @case ('pendiente') { schedule }
+              @case ('aceptado') { check_circle }
+              @case ('aprobado') { check_circle }
+              @default { cancel }
+            }
+          </mat-icon>
           {{ sol.estado }}
         </span>
       </div>
@@ -111,7 +122,7 @@
                       <button mat-stroked-button class="doc-view-btn" (click)="verDocumento(doc.url_documento!)">
                         <mat-icon>visibility</mat-icon> Ver
                       </button>
-                      @if (puedeGestionarDocumentos() && esPendiente()) {
+                      @if (puedeGestionarDocumentos() && estaActiva()) {
                         <button mat-icon-button class="doc-remove-btn" matTooltip="Quitar documento"
                                 (click)="quitarDocumento(doc)">
                           <mat-icon>close</mat-icon>
@@ -119,7 +130,12 @@
                       }
                     }
                   </div>
-                  @if (!doc.url_documento && esPendiente() && puedeGestionarDocumentos()) {
+                  @if (doc.subido_por) {
+                    <span class="doc-subido-por">
+                      <mat-icon>person</mat-icon> Subido por {{ doc.subido_por }}
+                    </span>
+                  }
+                  @if (!doc.url_documento && estaActiva() && puedeGestionarDocumentos()) {
                     <div class="doc-upload-row">
                       <app-upload-box
                         accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
@@ -572,6 +588,12 @@
       }
       @if (sol.estado === 'pendiente' && !puedeActuar() && !puedeGestionarDocumentos()) {
         <span class="readonly-label"><mat-icon>visibility</mat-icon> Solo lectura &mdash; la decisi&oacute;n la toma el Director de Carrera</span>
+      }
+      @if (sol.estado === 'borrador') {
+        <span class="readonly-label borrador-label">
+          <mat-icon>edit_note</mat-icon>
+          Borrador &mdash; faltan {{ sol.documentos.length - docsSubidos() }} documento{{ (sol.documentos.length - docsSubidos()) !== 1 ? 's' : '' }} para enviarla al Director
+        </span>
       }
       @if (sol.estado === 'aceptado' || sol.estado === 'aprobado') {
         <span class="approved-label"><mat-icon>verified</mat-icon> Solicitud ya aprobada</span>

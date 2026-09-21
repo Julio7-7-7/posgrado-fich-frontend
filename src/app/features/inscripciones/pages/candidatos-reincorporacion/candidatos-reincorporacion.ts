@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,6 +11,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
 import { CandidatoReincorporacion } from '../../../alumno/models/solicitud-incorporacion.model';
 import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog/tramite-info-dialog';
+import { extraerMensajeError, extraerSolicitudExistente } from '../../../../core/utils/error-utils';
 
 @Component({
   selector: 'app-candidatos-reincorporacion',
@@ -32,6 +33,9 @@ export class CandidatosReincorporacionComponent implements OnInit {
   candidatos = signal<CandidatoReincorporacion[]>([]);
   isLoading = signal(true);
   solicitando = signal<number | null>(null);
+
+  disponibles = computed(() => this.candidatos().filter(c => !c.id_solicitud_en_curso));
+  enTramite = computed(() => this.candidatos().filter(c => !!c.id_solicitud_en_curso));
 
   ngOnInit(): void {
     this.cargar();
@@ -58,7 +62,8 @@ export class CandidatosReincorporacionComponent implements OnInit {
       `Esa edición sigue "${c.edicion_estado}" — todavía se puede continuar ahí.`,
     ];
     const situacionFutura = [
-      'Quedará una solicitud de reincorporación pendiente de aprobación del Director.',
+      'Queda como borrador hasta subir todos los documentos requeridos — vos o el propio alumno pueden completarla cuando quieran.',
+      'Recién cuando estén todos los documentos, la solicitud pasa a pendiente de aprobación del Director.',
       `Al aprobarse, volverá a quedar inscrito en la misma edición (${edicionTexto}), conservando sus notas y pagos ya registrados.`,
     ];
 
@@ -83,15 +88,27 @@ export class CandidatosReincorporacionComponent implements OnInit {
         .subscribe({
           next: () => {
             this.solicitando.set(null);
-            this.snackBar.open('Solicitud de reincorporación creada — pendiente de aprobación del Director', 'Cerrar', { duration: 5000 });
-            this.candidatos.update(list => list.filter(x => x.id_detalle_programa_alumno !== c.id_detalle_programa_alumno));
+            this.snackBar.open('Solicitud creada — quedó en borrador, faltan documentos por subir', 'Cerrar', { duration: 5000 });
+            this.cargar();
           },
           error: (err) => {
             this.solicitando.set(null);
-            this.snackBar.open(err.error?.detail || 'Error al solicitar reincorporación', 'Cerrar', { duration: 4000 });
+            const idExistente = extraerSolicitudExistente(err);
+            if (idExistente) {
+              this.snackBar.open(extraerMensajeError(err, 'Ya existe una solicitud en curso'), 'Continuar con esa', { duration: 8000 })
+                .onAction().subscribe(() => this.router.navigate(['/solicitudes', idExistente, 'revisar']));
+            } else {
+              this.snackBar.open(extraerMensajeError(err, 'Error al solicitar reincorporación'), 'Cerrar', { duration: 4000 });
+            }
           },
         });
     });
+  }
+
+  continuar(c: CandidatoReincorporacion): void {
+    if (c.id_solicitud_en_curso) {
+      this.router.navigate(['/solicitudes', c.id_solicitud_en_curso, 'revisar']);
+    }
   }
 
   irASolicitudes(): void {
@@ -102,5 +119,9 @@ export class CandidatosReincorporacionComponent implements OnInit {
     const n = c.alumno_nombre || '?';
     const a = c.alumno_apellido || '';
     return ((n[0] || '?') + (a[0] || '')).toUpperCase();
+  }
+
+  estadoTramiteLabel(estado: string | null | undefined): string {
+    return estado === 'pendiente' ? 'Pendiente de aprobación' : 'Borrador — faltan documentos';
   }
 }

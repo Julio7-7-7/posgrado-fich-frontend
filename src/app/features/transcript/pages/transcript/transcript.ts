@@ -218,7 +218,7 @@ export class TranscriptComponent implements OnInit {
         },
         error: () => {
           this.isLoading.set(false);
-          this.snackbar.open('Error al cargar transcript', 'Cerrar', { duration: 3000 });
+          this.snackbar.open('Error al cargar resumen académico', 'Cerrar', { duration: 3000 });
         },
       });
   }

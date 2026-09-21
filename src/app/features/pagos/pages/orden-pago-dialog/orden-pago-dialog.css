@@ -37,8 +37,23 @@ h2[mat-dialog-title] {
   color: var(--fich-text-muted);
 }
 
+.dialog-contexto {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--fich-feature-pagos, #15803d);
+}
+.dialog-contexto mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+}
+
 .orden-content {
-  min-width: 620px;
+  width: min(620px, 100%);
 }
 
 .orden-canvas {
@@ -599,4 +614,8 @@ h2[mat-dialog-title] {
 
 .print-area {
   display: none;
+}
+
+@media (max-width: 560px) {
+  .resumen-financiero { grid-template-columns: repeat(2, 1fr); }
 }

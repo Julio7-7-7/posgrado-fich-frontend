@@ -5,9 +5,9 @@
         <mat-icon>arrow_back</mat-icon>
       </button>
       <div>
-        <app-edicion-contexto [idEdicion]="idEdicion" />
         <h1><mat-icon>grading</mat-icon> Notas por Edición</h1>
         <p class="subtitle">Planilla de calificaciones de los alumnos</p>
+        <app-edicion-contexto [idEdicion]="idEdicion" />
       </div>
     </div>
     <div class="header-right">
@@ -95,7 +95,7 @@
                 <td class="col-alumno" [style.width]="alumnoWidth()">
                   <span class="alumno-cell" [class.clickable]="puedeVerAlumnos()"
                         (click)="puedeVerAlumnos() && verTranscript(a)"
-                        [matTooltip]="puedeVerAlumnos() ? 'Ver transcript del alumno' : ''"
+                        [matTooltip]="puedeVerAlumnos() ? 'Ver resumen académico del alumno' : ''"
                         [matTooltipPosition]="'above'">
                     <span class="alumno-avatar">{{ initials(a) }}</span>
                     <span class="alumno-info">
@@ -167,7 +167,7 @@
                       <td class="col-alumno" [style.width]="alumnoWidth()">
                         <span class="alumno-cell" [class.clickable]="puedeVerAlumnos()"
                               (click)="puedeVerAlumnos() && verTranscript(a)"
-                              [matTooltip]="puedeVerAlumnos() ? 'Ver transcript del alumno' : ''"
+                              [matTooltip]="puedeVerAlumnos() ? 'Ver resumen académico del alumno' : ''"
                               [matTooltipPosition]="'above'">
                           <span class="alumno-avatar">{{ initials(a) }}</span>
                           <span class="alumno-info">

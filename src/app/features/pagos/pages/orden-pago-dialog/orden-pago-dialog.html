@@ -10,6 +10,9 @@
         }
       </span>
       <span class="dialog-subtitle">{{ nombreAlumno() }}</span>
+      @if (contextoPrograma()) {
+        <span class="dialog-contexto"><mat-icon>school</mat-icon> {{ contextoPrograma() }}</span>
+      }
     </span>
   </span>
 </h2>

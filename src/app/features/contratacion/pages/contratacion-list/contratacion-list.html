@@ -42,17 +42,55 @@
         <mat-icon matPrefix>school</mat-icon>
         <mat-select placeholder="Todos los programas"
                     [value]="filtroProgramaId()"
-                    (valueChange)="filtroProgramaId.set($event)">
+                    (valueChange)="onFiltroPrograma($event)">
           <mat-option [value]="null">Todos los programas</mat-option>
           @for (p of programas(); track p.id_programa) {
             <mat-option [value]="p.id_programa">{{ p.nombre_programa }}</mat-option>
           }
         </mat-select>
         @if (filtroProgramaId()) {
-          <button matSuffix mat-icon-button type="button" (click)="filtroProgramaId.set(null); $event.stopPropagation()" matTooltip="Limpiar">
+          <button matSuffix mat-icon-button type="button" (click)="onFiltroPrograma(null); $event.stopPropagation()" matTooltip="Limpiar">
             <mat-icon>close</mat-icon>
           </button>
         }
+      </mat-form-field>
+
+      @if (filtroProgramaId()) {
+        <mat-form-field appearance="outline" class="filter-version" subscriptSizing="dynamic">
+          <mat-icon matPrefix>bookmark</mat-icon>
+          <mat-select placeholder="Versión"
+                      [value]="filtroVersionId()"
+                      (valueChange)="onFiltroVersion($event)">
+            <mat-option [value]="null">Todas las versiones</mat-option>
+            @for (v of versionesDisponibles(); track v.id) {
+              <mat-option [value]="v.id">V{{ v.version }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-edicion" subscriptSizing="dynamic">
+          <mat-icon matPrefix>event</mat-icon>
+          <mat-select placeholder="Edición"
+                      [value]="filtroEdicionId()"
+                      (valueChange)="filtroEdicionId.set($event)">
+            <mat-option [value]="null">Todas las ediciones</mat-option>
+            @for (e of edicionesDisponibles(); track e.id) {
+              <mat-option [value]="e.id">E{{ e.edicion }}{{ e.gestion ? ' · ' + e.gestion : '' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline" class="filter-anio" subscriptSizing="dynamic">
+        <mat-icon matPrefix>calendar_today</mat-icon>
+        <mat-select placeholder="Año"
+                    [value]="filtroAnio()"
+                    (valueChange)="filtroAnio.set($event)">
+          <mat-option [value]="null">Todos los años</mat-option>
+          @for (a of aniosDisponibles(); track a) {
+            <mat-option [value]="a">{{ a }}</mat-option>
+          }
+        </mat-select>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-sort" subscriptSizing="dynamic">
@@ -65,10 +103,33 @@
         </mat-select>
       </mat-form-field>
 
+      <mat-form-field appearance="outline" class="filter-agrupar" subscriptSizing="dynamic">
+        <mat-icon matPrefix>workspaces</mat-icon>
+        <mat-select placeholder="Sin agrupar" [value]="agruparPor()" (valueChange)="agruparPor.set($event)">
+          <mat-option value="ninguno">Sin agrupar</mat-option>
+          <mat-option value="docente">Agrupar por docente</mat-option>
+          <mat-option value="modulo">Agrupar por módulo</mat-option>
+        </mat-select>
+      </mat-form-field>
+
       <button mat-icon-button class="sort-dir-btn"
               (click)="sortDirection.set(sortDirection() === 'asc' ? 'desc' : 'asc')"
               matTooltip="{{ sortDirection() === 'asc' ? 'Ascendente' : 'Descendente' }}">
         <mat-icon>{{ sortDirection() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+      </button>
+
+      @if (tieneFiltros()) {
+        <button mat-button class="clear-filter" (click)="limpiarFiltros()">
+          <mat-icon>close</mat-icon> Limpiar
+        </button>
+      }
+
+      <span class="filter-spacer"></span>
+
+      <button mat-stroked-button class="btn-reporte" (click)="imprimirReporte()"
+              matTooltip="Imprimir reporte de docentes con los filtros actuales">
+        <mat-icon>print</mat-icon>
+        <span>Imprimir reporte</span>
       </button>
 
       @if (canCrear()) {
@@ -151,9 +212,21 @@
       @if (listaFiltrada().length === 0) {
         <div class="empty-state">
           <mat-icon>description</mat-icon>
-          <p>{{ (terminoBusqueda() || filtroProgramaId()) ? 'No se encontraron contrataciones con los filtros actuales.' : 'No hay contrataciones registradas.' }}</p>
+          <p>{{ tieneFiltros() ? 'No se encontraron contrataciones con los filtros actuales.' : 'No hay contrataciones registradas.' }}</p>
         </div>
       }
     </div>
   }
+</div>
+
+<div class="print-area reporte-docentes-print-area">
+  <app-print-reporte-docentes
+    [items]="listaFiltrada()"
+    [filtroPrograma]="labelPrograma()"
+    [filtroVersion]="labelVersion()"
+    [filtroEdicion]="labelEdicion()"
+    [filtroAnio]="labelAnio()"
+    [agruparPor]="agruparPor()"
+    [fecha]="fechaImpresion()"
+  />
 </div>
