@@ -61,7 +61,7 @@ export class ModuloListComponent implements OnInit {
   error = signal<string | null>(null);
   bloqueado = signal(false);
 
-  columnas: string[] = ['sigla', 'nombre', 'horas', 'creditos', 'estado', 'acciones'];
+  columnas: string[] = ['sigla', 'nombre', 'horas', 'creditos', 'estado'];
 
   ngOnInit(): void {
     const match = this.router.url.match(/\/versiones\/(\d+)\/modulos/);

@@ -8,6 +8,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { TipoProgramaService } from '../../../tipo-programa/services/tipo-programa.service';
 import { TipoPrograma } from '../../../tipo-programa/models/tipo-programa.model';
@@ -18,6 +20,7 @@ import { TipoPrograma } from '../../../tipo-programa/models/tipo-programa.model'
   imports: [
     CommonModule, FormsModule,
     MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressSpinnerModule,
+    MatTableModule, MatTooltipModule,
   ],
   templateUrl: './disposicion-horas-index.html',
   styleUrl: './disposicion-horas-index.css',
@@ -30,6 +33,8 @@ export class DisposicionHorasIndexComponent implements OnInit {
   listaTotal = signal<TipoPrograma[]>([]);
   terminoBusqueda = signal('');
   isLoading = signal(true);
+
+  columnas: string[] = ['numero', 'nombre', 'duracion', 'estado'];
 
   totalTipos = computed(() => this.listaTotal().length);
   totalActivos = computed(() => this.listaTotal().filter(t => t.estado === 'activo').length);

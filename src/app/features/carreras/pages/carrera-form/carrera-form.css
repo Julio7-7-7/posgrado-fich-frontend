@@ -9,13 +9,13 @@
 
 mat-dialog-content { padding: 16px 24px; min-width: 420px; }
 
-.field { margin-bottom: 4px; }
+.field { margin-bottom: 20px; }
 .full-width { width: 100%; }
 
 .form-row {
   display: flex;
   gap: 12px;
-  margin-bottom: 4px;
+  margin-bottom: 20px;
 }
 .form-row mat-form-field { flex: 1; min-width: 0; }
 

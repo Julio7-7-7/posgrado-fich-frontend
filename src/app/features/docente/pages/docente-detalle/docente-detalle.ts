@@ -12,9 +12,11 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 
 import { DocenteService } from '../../services/docente.service';
 import { Docente } from '../../models/docente.model';
+import { DocenteFormComponent } from '../docente-form/docente-form';
 import { DetalleProgramaModulo } from '../../../detalle-programa-modulo/models/detalle.model';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
@@ -34,6 +36,7 @@ import { nombreCompleto } from '../../../../core/utils/nombre-utils';
     MatProgressSpinnerModule,
     MatSnackBarModule,
     MatTooltipModule,
+    MatDialogModule,
   ],
   templateUrl: './docente-detalle.html',
   styleUrl: './docente-detalle.css',
@@ -45,6 +48,7 @@ export class DocenteDetalleComponent implements OnInit {
   private service = inject(DocenteService);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
+  private dialog = inject(MatDialog);
 
   nombreCompleto = nombreCompleto;
 
@@ -125,5 +129,14 @@ export class DocenteDetalleComponent implements OnInit {
 
   volver(): void {
     this.navBack.retornar(['/docentes']);
+  }
+
+  abrirFormulario(): void {
+    const d = this.docente();
+    if (!d) return;
+    const ref = this.dialog.open(DocenteFormComponent, { width: '820px', maxWidth: '95vw', data: d });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(r => {
+      if (r) this.cargarDatos(d.id_docente);
+    });
   }
 }

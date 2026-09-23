@@ -76,7 +76,10 @@ export class AdministrativoListComponent implements OnInit {
     return this.listaActivos().slice(start, start + this.pageSize());
   });
 
-  columnas: string[] = ['id', 'nombre', 'ci', 'cargo', 'correo', 'estado', 'acciones'];
+  totalAdministrativos = computed(() => this.listaTotal().length);
+  totalActivos = computed(() => this.listaTotal().filter(a => a.estado === 'activo').length);
+
+  columnas: string[] = ['id', 'nombre', 'ci', 'cargo', 'correo', 'estado'];
 
   ngOnInit(): void {
     this.cargarDatos();

@@ -58,7 +58,6 @@ export class CarreraListComponent implements OnInit {
 
   totalCarreras = computed(() => this.carreras().length);
   totalActivas = computed(() => this.carreras().filter(c => c.estado === 'activo').length);
-  totalConCodigo = computed(() => this.carreras().filter(c => !!c.codigo).length);
 
   ngOnInit(): void { this.cargar(); }
 

@@ -45,41 +45,17 @@
   width: 100%;
 }
 
-tr.mat-mdc-header-row {
-  background: var(--fich-bg-subtle);
-  border-bottom: 2px solid var(--fich-border);
-}
-
-th.mat-mdc-header-cell {
-  color: var(--fich-text-muted);
-  font-weight: 700;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 14px 16px !important;
-}
-
-td.mat-mdc-cell {
-  padding: 12px 16px !important;
-  font-size: 0.92rem;
-  border-bottom: 1px solid var(--fich-border-light);
-  transition: background var(--fich-transition);
-}
-
+/* padding/zebra/hover son globales (.full-width-table); solo lo propio queda acá */
 tr.mat-mdc-row {
   transition: all var(--fich-transition);
 }
 
-tr.mat-mdc-row:nth-child(even) {
-  background: var(--fich-bg-subtle);
-}
-
-tr.mat-mdc-row:hover {
-  background: var(--fich-primary-light);
-}
-
 tr.mat-mdc-row:active {
   background: var(--fich-bg-active);
+}
+
+.clickable-row {
+  cursor: pointer;
 }
 
 .sigla-badge {
@@ -95,7 +71,6 @@ tr.mat-mdc-row:active {
 }
 
 .nombre-cell {
-  color: var(--fich-text-secondary);
   max-width: 350px;
   white-space: nowrap;
   overflow: hidden;

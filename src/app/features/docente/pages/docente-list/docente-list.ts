@@ -19,6 +19,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { AuthService } from '../../../../core/services/auth.service';
 import { DocenteService } from '../../services/docente.service';
 import { Docente } from '../../models/docente.model';
+import { DocenteFormComponent } from '../docente-form/docente-form';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
@@ -28,7 +29,6 @@ import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     FormsModule,
     MatTableModule,
     MatPaginatorModule,
@@ -74,7 +74,10 @@ export class DocenteListComponent implements OnInit {
     return this.listaActivos().slice(start, start + this.pageSize());
   });
 
-  columnas: string[] = ['id', 'nombre', 'ci', 'expedido', 'correo', 'grado', 'titulo', 'estado', 'acciones'];
+  totalDocentes = computed(() => this.listaTotal().length);
+  totalActivos = computed(() => this.listaTotal().filter(d => d.estado === 'activo').length);
+
+  columnas: string[] = ['numero', 'nombre', 'ci', 'expedido', 'correo', 'grado', 'titulo', 'estado', 'acciones'];
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -98,7 +101,6 @@ export class DocenteListComponent implements OnInit {
   private valorDeOrden(d: Docente, col: string): unknown {
     switch (col) {
       case 'nombre': return `${d.apellido} ${d.nombre}`;
-      case 'id': return d.id_docente;
       case 'ci': return `${d.ci} ${d.expedido ?? ''}`;
       case 'correo': return d.correo;
       case 'grado': return d.grado;
@@ -148,6 +150,17 @@ export class DocenteListComponent implements OnInit {
   irADetalle(id: number): void {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/docentes', id]);
+  }
+
+  abrirFormulario(docente?: Docente): void {
+    const ref = this.dialog.open(DocenteFormComponent, {
+      width: '820px',
+      maxWidth: '95vw',
+      data: docente ?? null,
+    });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(r => {
+      if (r) this.cargarDatos();
+    });
   }
 
   onPageChange(event: PageEvent): void {
