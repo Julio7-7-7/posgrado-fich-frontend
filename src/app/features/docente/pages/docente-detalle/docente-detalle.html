@@ -38,7 +38,7 @@
           </div>
         </div>
         <div class="header-actions">
-          <button mat-raised-button color="primary" [routerLink]="['/docentes/editar', d.id_docente]">
+          <button mat-raised-button color="primary" (click)="abrirFormulario()">
             <mat-icon>edit</mat-icon> Editar
           </button>
         </div>

@@ -69,7 +69,6 @@ export class TipoProgramaListComponent implements OnInit {
 
   totalTipos = computed(() => this.listaTotal().length);
   totalActivos = computed(() => this.listaTotal().filter(t => t.estado === 'activo').length);
-  totalConModalidades = computed(() => this.listaTotal().filter(t => t.modalidades && t.modalidades.length > 0).length);
 
   columnas: string[] = ['numero', 'nombre', 'modalidades', 'cupo', 'duracion', 'estado'];
 

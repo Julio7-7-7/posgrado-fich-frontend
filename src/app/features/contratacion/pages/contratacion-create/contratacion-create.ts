@@ -1,15 +1,14 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormControl } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, of } from 'rxjs';
 import { map, startWith, debounceTime } from 'rxjs/operators';
 
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -18,7 +17,9 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatSelectModule } from '@angular/material/select';
 
 import { ContratacionService } from '../../services/contratacion.service';
+import { ContratacionDocente } from '../../models/contratacion.model';
 import { DocenteService } from '../../../docente/services/docente.service';
+import { DocenteFormComponent } from '../../../docente/pages/docente-form/docente-form';
 import { DetalleService } from '../../../detalle-programa-modulo/services/detalle.service';
 import { ProgramaService } from '../../../programa/services/programa.service';
 import { ProgramaVersionService } from '../../../programa-version/services/programa-version.service';
@@ -28,16 +29,20 @@ import { Docente } from '../../../docente/models/docente.model';
 import { Programa } from '../../../programa/models/programa.model';
 import { ProgramaVersion } from '../../../programa-version/models/programa-version.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
-import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
+
+export interface ContratacionCreateDialogData {
+  id_detalle_modulo?: number;
+}
 
 @Component({
   selector: 'app-contratacion-create',
   standalone: true,
   imports: [
     CommonModule, ReactiveFormsModule,
+    MatDialogModule,
     MatFormFieldModule, MatInputModule, MatButtonModule,
-    MatCardModule, MatIconModule, MatSnackBarModule,
+    MatIconModule, MatSnackBarModule,
     MatProgressSpinnerModule, MatAutocompleteModule, MatDividerModule,
     MatSelectModule,
   ],
@@ -53,10 +58,11 @@ export class ContratacionCreateComponent implements OnInit {
   private versionService = inject(ProgramaVersionService);
   private edicionService = inject(EdicionService);
   private snackbar = inject(MatSnackBar);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
-  private navBack = inject(NavigationBackService);
+  private dialogRef = inject(MatDialogRef<ContratacionCreateComponent, ContratacionDocente>);
+  private dialog = inject(MatDialog);
+
+  data: ContratacionCreateDialogData | null = inject(MAT_DIALOG_DATA);
 
   nombreCompleto = nombreCompleto;
 
@@ -144,9 +150,9 @@ export class ContratacionCreateComponent implements OnInit {
     if (this.countCargados >= 4) {
       this.loadingDatos.set(false);
 
-      const preSelectedId = this.route.snapshot.queryParamMap.get('id_detalle_modulo');
+      const preSelectedId = this.data?.id_detalle_modulo;
       if (preSelectedId) {
-        this.detalleService.getById(+preSelectedId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        this.detalleService.getById(preSelectedId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: (d) => {
             const p = this.programas().find(p => p.id_programa === d.id_programa);
             if (!p) return;
@@ -239,11 +245,12 @@ export class ContratacionCreateComponent implements OnInit {
   }
 
   irANuevoDocente(): void {
-    this.router.navigate(['/docentes', 'nuevo']);
-  }
-
-  cancelar(): void {
-    this.navBack.retornar(['/contrataciones']);
+    const ref = this.dialog.open(DocenteFormComponent, { width: '820px', maxWidth: '95vw', data: null });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((nuevo: Docente | undefined) => {
+      if (!nuevo) return;
+      this.docentes.update(lista => [...lista, nuevo]);
+      this.seleccionarDocente(nuevo);
+    });
   }
 
   seleccionarDocente(d: Docente | null): void {
@@ -292,7 +299,7 @@ export class ContratacionCreateComponent implements OnInit {
     this.service.create(this.form.value).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
         this.snackbar.open('Contratación creada correctamente', 'OK', { duration: 3000 });
-        this.router.navigate(['/contrataciones', res.id_contratacion]);
+        this.dialogRef.close(res);
       },
       error: (err) => {
         this.snackbar.open(err.error?.detail || 'Error al crear contratación', 'Cerrar', { duration: 4000 });

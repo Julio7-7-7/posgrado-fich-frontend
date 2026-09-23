@@ -1,231 +1,227 @@
-<div class="form-page">
-  <div class="page-container docente-form-page">
-
-    <div class="header-section">
-      <div class="header-left">
-        <h2>{{ idEditando ? 'Editar Docente' : 'Nuevo Docente' }}</h2>
-        <p>{{ idEditando ? 'Actualice la información del docente' : 'Registre un docente nuevo. Las credenciales de acceso se asignan desde la gestión de usuarios' }}</p>
-      </div>
-    </div>
-
-    <mat-card class="form-card">
-
-      <div class="form-header">
-        <h2>{{ idEditando ? 'Información del docente' : 'Datos del docente' }}</h2>
-        <p>{{ idEditando ? 'Complete la información del docente' : 'Complete la información del nuevo docente' }}</p>
-      </div>
-
-      <mat-divider></mat-divider>
-
-      @if (!idEditando && personaVinculada(); as p) {
-        <div class="vinculo-banner">
-          <mat-icon>link</mat-icon>
-          <p><strong>{{ p.nombre }} {{ p.apellido }}</strong> ya existe en el sistema — datos personales autocompletados y bloqueados.</p>
-          <button mat-stroked-button type="button" (click)="quitarVinculo()">
-            <mat-icon>close</mat-icon> No es esta persona
-          </button>
-        </div>
-      }
-
-      @if (!idEditando && !personaVinculada()) {
-        <mat-card class="buscar-card">
-          <div class="buscar-head">
-            <div class="buscar-head-icon"><mat-icon>search</mat-icon></div>
-            <div class="buscar-head-text">
-              <strong>¿Ya existe en el sistema?</strong>
-              <p>Buscá por CI, correo o nombre antes de tipear a mano — si ya es alumno o administrativo, se autocompleta.</p>
-            </div>
-          </div>
-
-          <mat-form-field appearance="outline" class="buscar-field">
-            <mat-label>CI, correo o nombre</mat-label>
-            <input matInput [ngModel]="terminoBusqueda()" (ngModelChange)="onBuscar($event)" [ngModelOptions]="{standalone: true}">
-            <mat-icon matPrefix>search</mat-icon>
-          </mat-form-field>
-
-          @if (buscando()) {
-            <div class="buscar-resultados">
-              <div class="buscar-loading">
-                <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
-                Buscando...
-              </div>
-            </div>
-          } @else if (terminoBusqueda().trim().length >= 3) {
-            <div class="buscar-resultados">
-              @if (resultadosBusqueda().length) {
-                <div class="buscar-lista">
-                  @for (r of resultadosBusqueda(); track r.email) {
-                    <button type="button" class="buscar-row" (click)="seleccionarPersona(r)">
-                      <div class="buscar-avatar">{{ (r.nombre?.[0] || '') }}{{ (r.apellido?.[0] || '') }}</div>
-                      <div class="buscar-info">
-                        <strong>{{ r.nombre }} {{ r.apellido }}</strong>
-                        <span class="buscar-meta">CI {{ r.ci }} · {{ r.email }}</span>
-                        @if (r.roles.length) {
-                          <div class="buscar-roles">
-                            @for (rol of r.roles; track rol) { <span class="rol-pill">{{ rol }}</span> }
-                          </div>
-                        }
-                      </div>
-                      @if (!r.es_docente) {
-                        <span class="docente-tag"><mat-icon>badge</mat-icon> Ya registrado</span>
-                      }
-                      <mat-icon class="buscar-go">chevron_right</mat-icon>
-                    </button>
-                  }
-                </div>
-              } @else {
-                <div class="buscar-empty">
-                  <mat-icon>person_off</mat-icon>
-                  <p>No se encontró ninguna persona — completá los datos manualmente abajo.</p>
-                </div>
-              }
-            </div>
-          }
-        </mat-card>
-      }
-
-      <mat-card-content>
-        <form [formGroup]="form" (ngSubmit)="guardar()" class="form-layout">
-
-          <div class="form-row">
-            <mat-form-field appearance="outline">
-              <mat-label>CI / Identificación</mat-label>
-              <input matInput formControlName="ci" placeholder="Ej: 1234567"
-                     (keypress)="soloNumeros($event)">
-              <mat-icon matPrefix>badge</mat-icon>
-              @if (form.get('ci')?.hasError('required')) {
-                <mat-error>Obligatorio</mat-error>
-              }
-              @if (form.get('ci')?.hasError('minlength')) {
-                <mat-error>Mínimo 5 caracteres</mat-error>
-              }
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Expedido</mat-label>
-              <mat-select formControlName="expedido">
-                <mat-option [value]="null">Seleccionar</mat-option>
-                <mat-option value="LP">La Paz</mat-option>
-                <mat-option value="CB">Cochabamba</mat-option>
-                <mat-option value="SC">Santa Cruz</mat-option>
-                <mat-option value="CH">Chuquisaca</mat-option>
-                <mat-option value="OR">Oruro</mat-option>
-                <mat-option value="PT">Potosí</mat-option>
-                <mat-option value="TRJ">Tarija</mat-option>
-                <mat-option value="BN">Beni </mat-option>
-                <mat-option value="PD">Pando</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>place</mat-icon>
-            </mat-form-field>
-          </div>
-
-          <div class="form-row">
-            <mat-form-field appearance="outline">
-              <mat-label>Nombre</mat-label>
-              <input matInput formControlName="nombre" placeholder="Ej: Juan"
-                     (keypress)="soloLetras($event)">
-              <mat-icon matPrefix>person</mat-icon>
-              @if (form.get('nombre')?.hasError('required')) {
-                <mat-error>Obligatorio</mat-error>
-              }
-              @if (form.get('nombre')?.hasError('minlength')) {
-                <mat-error>Mínimo 2 caracteres</mat-error>
-              }
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Apellido</mat-label>
-              <input matInput formControlName="apellido" placeholder="Ej: Pérez"
-                     (keypress)="soloLetras($event)">
-              <mat-icon matPrefix>person</mat-icon>
-              @if (form.get('apellido')?.hasError('required')) {
-                <mat-error>Obligatorio</mat-error>
-              }
-              @if (form.get('apellido')?.hasError('minlength')) {
-                <mat-error>Mínimo 2 caracteres</mat-error>
-              }
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Género</mat-label>
-              <mat-select formControlName="genero">
-                <mat-option [value]="null">Seleccionar</mat-option>
-                <mat-option value="masculino">Masculino</mat-option>
-                <mat-option value="femenino">Femenino</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>wc</mat-icon>
-            </mat-form-field>
-          </div>
-
-          <div class="form-row">
-            <mat-form-field appearance="outline">
-              <mat-label>Grado</mat-label>
-              <mat-select formControlName="grado">
-                <mat-option [value]="null">Seleccionar</mat-option>
-                <mat-option value="Dr.">Dr.</mat-option>
-                <mat-option value="MSc.">MSc.</mat-option>
-                <mat-option value="Mg.">Mg.</mat-option>
-                <mat-option value="Esp.">Esp.</mat-option>
-                <mat-option value="Ing.">Ing.</mat-option>
-                <mat-option value="Lic.">Lic.</mat-option>
-                <mat-option value="Otro">Otro</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>school</mat-icon>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Celular</mat-label>
-              <input matInput formControlName="celular" placeholder="Ej: 77123456"
-                     (keypress)="soloNumeros($event)">
-              <mat-icon matPrefix>phone</mat-icon>
-              @if (form.get('celular')?.hasError('pattern')) {
-                <mat-error>Solo números</mat-error>
-              }
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Título / Profesión</mat-label>
-            <input matInput formControlName="titulo" placeholder="Ej: Magister en Informática">
-            <mat-icon matPrefix>school</mat-icon>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Correo Electrónico</mat-label>
-            <input matInput formControlName="correo" placeholder="Ej: juan.perez@ejemplo.com" type="email">
-            <mat-icon matPrefix>email</mat-icon>
-            @if (form.get('correo')?.hasError('required')) {
-              <mat-error>Obligatorio</mat-error>
-            }
-            @if (form.get('correo')?.hasError('email')) {
-              <mat-error>Correo inválido</mat-error>
-            }
-          </mat-form-field>
-
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Estado</mat-label>
-            <mat-select formControlName="estado">
-              <mat-option value="activo">Activo</mat-option>
-              <mat-option value="inactivo">Inactivo</mat-option>
-            </mat-select>
-            <mat-icon matPrefix>toggle_on</mat-icon>
-          </mat-form-field>
-
-          <div class="form-actions">
-            <button mat-stroked-button type="button" routerLink="/docentes" class="btn-cancelar">
-              <mat-icon>close</mat-icon> Cancelar
-            </button>
-
-            <button mat-raised-button color="primary" type="submit"
-                    [disabled]="form.invalid || loading()" class="btn-guardar">
-              <mat-icon>{{ loading() ? 'hourglass_empty' : (idEditando ? 'edit' : 'person_add') }}</mat-icon>
-              {{ loading() ? (idEditando ? 'Actualizando...' : 'Guardando...') : (idEditando ? 'Actualizar Docente' : 'Crear Docente') }}
-            </button>
-          </div>
-
-        </form>
-      </mat-card-content>
-
-    </mat-card>
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>badge</mat-icon>
+    <span class="header-icon-badge">
+      <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    </span>
+  </div>
+  <div>
+    <h2 mat-dialog-title>{{ data ? 'Editar Docente' : 'Nuevo Docente' }}</h2>
+    <p class="header-sub">{{ data ? 'Actualice la información del docente' : 'Registre un docente nuevo — las credenciales de acceso se asignan desde la gestión de usuarios' }}</p>
   </div>
 </div>
+
+<mat-dialog-content>
+  @if (!data && personaVinculada(); as p) {
+    <div class="vinculo-banner">
+      <mat-icon>link</mat-icon>
+      <p><strong>{{ p.nombre }} {{ p.apellido }}</strong> ya existe en el sistema — datos personales autocompletados y bloqueados.</p>
+      <button mat-stroked-button type="button" (click)="quitarVinculo()">
+        <mat-icon>close</mat-icon> No es esta persona
+      </button>
+    </div>
+  }
+
+  @if (!data && !personaVinculada()) {
+    <div class="buscar-card">
+      <div class="buscar-head">
+        <div class="buscar-head-icon"><mat-icon>search</mat-icon></div>
+        <div class="buscar-head-text">
+          <strong>¿Ya existe en el sistema?</strong>
+          <p>Buscá por CI, correo o nombre antes de tipear a mano — si ya es alumno o administrativo, se autocompleta.</p>
+        </div>
+      </div>
+
+      <mat-form-field appearance="outline" class="buscar-field">
+        <mat-label>CI, correo o nombre</mat-label>
+        <input matInput [ngModel]="terminoBusqueda()" (ngModelChange)="onBuscar($event)" [ngModelOptions]="{standalone: true}">
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      @if (buscando()) {
+        <div class="buscar-resultados">
+          <div class="buscar-loading">
+            <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+            Buscando...
+          </div>
+        </div>
+      } @else if (terminoBusqueda().trim().length >= 3) {
+        <div class="buscar-resultados">
+          @if (resultadosBusqueda().length) {
+            <div class="buscar-lista">
+              @for (r of resultadosBusqueda(); track r.email) {
+                <button type="button" class="buscar-row" (click)="seleccionarPersona(r)">
+                  <div class="buscar-avatar">{{ (r.nombre?.[0] || '') }}{{ (r.apellido?.[0] || '') }}</div>
+                  <div class="buscar-info">
+                    <strong>{{ r.nombre }} {{ r.apellido }}</strong>
+                    <span class="buscar-meta">CI {{ r.ci }} · {{ r.email }}</span>
+                    @if (r.roles.length) {
+                      <div class="buscar-roles">
+                        @for (rol of r.roles; track rol) { <span class="rol-pill">{{ rol }}</span> }
+                      </div>
+                    }
+                  </div>
+                  @if (!r.es_docente) {
+                    <span class="docente-tag"><mat-icon>badge</mat-icon> Ya registrado</span>
+                  }
+                  <mat-icon class="buscar-go">chevron_right</mat-icon>
+                </button>
+              }
+            </div>
+          } @else {
+            <div class="buscar-empty">
+              <mat-icon>person_off</mat-icon>
+              <p>No se encontró ninguna persona — completá los datos manualmente abajo.</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="form-layout">
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>CI / Identificación</mat-label>
+        <input matInput formControlName="ci" placeholder="Ej: 1234567"
+               (keypress)="soloNumeros($event)">
+        <mat-icon matPrefix>badge</mat-icon>
+        @if (form.get('ci')?.hasError('required')) {
+          <mat-error>Obligatorio</mat-error>
+        }
+        @if (form.get('ci')?.hasError('minlength')) {
+          <mat-error>Mínimo 5 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Expedido</mat-label>
+        <mat-select formControlName="expedido">
+          <mat-option [value]="null">Seleccionar</mat-option>
+          <mat-option value="LP">La Paz</mat-option>
+          <mat-option value="CB">Cochabamba</mat-option>
+          <mat-option value="SC">Santa Cruz</mat-option>
+          <mat-option value="CH">Chuquisaca</mat-option>
+          <mat-option value="OR">Oruro</mat-option>
+          <mat-option value="PT">Potosí</mat-option>
+          <mat-option value="TRJ">Tarija</mat-option>
+          <mat-option value="BN">Beni </mat-option>
+          <mat-option value="PD">Pando</mat-option>
+        </mat-select>
+        <mat-icon matPrefix>place</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" placeholder="Ej: Juan"
+               (keypress)="soloLetras($event)">
+        <mat-icon matPrefix>person</mat-icon>
+        @if (form.get('nombre')?.hasError('required')) {
+          <mat-error>Obligatorio</mat-error>
+        }
+        @if (form.get('nombre')?.hasError('minlength')) {
+          <mat-error>Mínimo 2 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Apellido</mat-label>
+        <input matInput formControlName="apellido" placeholder="Ej: Pérez"
+               (keypress)="soloLetras($event)">
+        <mat-icon matPrefix>person</mat-icon>
+        @if (form.get('apellido')?.hasError('required')) {
+          <mat-error>Obligatorio</mat-error>
+        }
+        @if (form.get('apellido')?.hasError('minlength')) {
+          <mat-error>Mínimo 2 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Género</mat-label>
+        <mat-select formControlName="genero">
+          <mat-option [value]="null">Seleccionar</mat-option>
+          <mat-option value="masculino">Masculino</mat-option>
+          <mat-option value="femenino">Femenino</mat-option>
+        </mat-select>
+        <mat-icon matPrefix>wc</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Grado</mat-label>
+        <mat-select formControlName="grado">
+          <mat-option [value]="null">Seleccionar</mat-option>
+          <mat-option value="Dr.">Dr.</mat-option>
+          <mat-option value="MSc.">MSc.</mat-option>
+          <mat-option value="Mg.">Mg.</mat-option>
+          <mat-option value="Esp.">Esp.</mat-option>
+          <mat-option value="Ing.">Ing.</mat-option>
+          <mat-option value="Lic.">Lic.</mat-option>
+          <mat-option value="Otro">Otro</mat-option>
+        </mat-select>
+        <mat-icon matPrefix>school</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Celular</mat-label>
+        <input matInput formControlName="celular" placeholder="Ej: 77123456"
+               (keypress)="soloNumeros($event)">
+        <mat-icon matPrefix>phone</mat-icon>
+        @if (form.get('celular')?.hasError('pattern')) {
+          <mat-error>Solo números</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Título / Profesión</mat-label>
+        <input matInput formControlName="titulo" placeholder="Ej: Magister en Informática">
+        <mat-icon matPrefix>school</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Correo Electrónico</mat-label>
+        <input matInput formControlName="correo" placeholder="Ej: juan.perez@ejemplo.com" type="email">
+        <mat-icon matPrefix>email</mat-icon>
+        @if (form.get('correo')?.hasError('required')) {
+          <mat-error>Obligatorio</mat-error>
+        }
+        @if (form.get('correo')?.hasError('email')) {
+          <mat-error>Correo inválido</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="field">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="estado">
+          <mat-option value="activo">Activo</mat-option>
+          <mat-option value="inactivo">Inactivo</mat-option>
+        </mat-select>
+        <mat-icon matPrefix>toggle_on</mat-icon>
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="guardar()"
+          [disabled]="form.invalid || loading()" class="btn-guardar">
+    @if (loading()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      <mat-icon>{{ data ? 'edit' : 'person_add' }}</mat-icon>
+    }
+    {{ loading() ? (data ? 'Actualizando...' : 'Guardando...') : (data ? 'Actualizar Docente' : 'Crear Docente') }}
+  </button>
+</mat-dialog-actions>

@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, inject, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -20,6 +20,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { ContratacionService } from '../../services/contratacion.service';
 import { ContratacionDocente } from '../../models/contratacion.model';
+import { ContratacionCreateComponent } from '../contratacion-create/contratacion-create';
 import { ProgramaService } from '../../../programa/services/programa.service';
 import { Programa } from '../../../programa/models/programa.model';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -30,7 +31,7 @@ import { PrintReporteDocentesComponent } from '../../../imprimibles/reporte-doce
   selector: 'app-contratacion-list',
   standalone: true,
   imports: [
-    CommonModule, RouterLink, FormsModule,
+    CommonModule, FormsModule,
     MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, MatTooltipModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule, MatCardModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
@@ -164,6 +165,9 @@ export class ContratacionListComponent implements OnInit {
     return this.listaFiltrada().slice(start, start + this.pageSize());
   });
 
+  totalContrataciones = computed(() => this.listaTotal().length);
+  totalPendientes = computed(() => this.listaTotal().filter(c => c.estado === 'pendiente').length);
+
   columnas: string[] = ['docente', 'sigla', 'modulo', 'fechas', 'progreso', 'acciones'];
 
   onFiltroPrograma(id: number | null): void {
@@ -253,6 +257,18 @@ export class ContratacionListComponent implements OnInit {
 
   irADetalle(id: number): void {
     this.router.navigate(['/contrataciones', id]);
+  }
+
+  abrirNuevaContratacion(): void {
+    const ref = this.dialog.open(ContratacionCreateComponent, {
+      width: '820px',
+      maxWidth: '95vw',
+    });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((creada: ContratacionDocente | undefined) => {
+      if (!creada) return;
+      this.cargarDatos();
+      this.router.navigate(['/contrataciones', creada.id_contratacion]);
+    });
   }
 
   onPageChange(event: PageEvent): void {

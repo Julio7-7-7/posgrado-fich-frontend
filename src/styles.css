@@ -306,9 +306,14 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--fich-radius-lg) !important;
 }
 
-/* ─── Form field roundedness & visual flair ─── */
+/* ─── Form field roundedness & visual flair ───
+   El ancho del borde se mantiene CONSTANTE en 2px en todos los estados
+   (antes 1.5px→2px al enfocar) — ese salto de grosor es lo que producía
+   una costura/línea oscura en la esquina superior izquierda del campo
+   redondeado al enfocar (MDC recalcula la geometría del notch al cambiar
+   el ancho del borde). Foco ahora solo cambia color, nunca grosor. */
 .mdc-text-field--outlined {
-  --mdc-outlined-text-field-outline-width: 1.5px;
+  --mdc-outlined-text-field-outline-width: 2px;
 }
 .mdc-text-field--outlined .mdc-notched-outline__leading,
 .mdc-text-field--outlined .mdc-notched-outline__notch,
@@ -325,7 +330,6 @@ h1, h2, h3, h4, h5, h6 {
 .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
 .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
   border-color: var(--fich-primary) !important;
-  border-width: 2px !important;
 }
 .mdc-text-field--outlined.mdc-text-field--focused {
   background: rgba(67, 56, 202, 0.03);
@@ -549,7 +553,7 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--fich-radius-md) !important;
   font-weight: 600 !important;
   letter-spacing: 0.3px;
-  box-shadow: 0 4px 14px rgba(67, 56, 202, 0.25) !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--hc-color, var(--fich-primary)) 25%, transparent) !important;
   overflow: hidden;
   position: relative;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
@@ -576,8 +580,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-nuevo:hover {
   transform: translateY(-2px) !important;
-  box-shadow: 0 8px 25px rgba(67, 56, 202, 0.35) !important;
-  background-color: var(--fich-primary-hover) !important;
+  box-shadow: 0 8px 25px color-mix(in srgb, var(--hc-color, var(--fich-primary)) 35%, transparent) !important;
+  background-color: color-mix(in srgb, var(--hc-color, var(--fich-primary)) 88%, black) !important;
 }
 
 .btn-nuevo:hover mat-icon {
@@ -586,7 +590,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-nuevo:active {
   transform: translateY(0) !important;
-  box-shadow: 0 2px 8px rgba(67, 56, 202, 0.2) !important;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--hc-color, var(--fich-primary)) 20%, transparent) !important;
 }
 
 @media (max-width: 640px) {
@@ -842,13 +846,361 @@ h1, h2, h3, h4, h5, h6 {
   border-top: 1px dashed var(--fich-border);
 }
 
+/* ─── Anchos compartidos entre TODAS las tablas del sistema ───
+   Columnas conceptualmente equivalentes (N°, Estado, Acciones) miden lo mismo
+   en cualquier tabla — cambiar una vez acá, no perseguir cada archivo. */
+:root {
+  --table-number-width: 60px;
+  --table-status-width: 140px;
+  --table-actions-width: 96px;
+  --table-row-height: 48px;
+  --table-header-height: 44px;
+}
+.full-width-table .mat-column-numero {
+  width: var(--table-number-width);
+}
+.full-width-table .mat-column-estado {
+  width: var(--table-status-width);
+}
+.full-width-table .mat-column-acciones {
+  width: var(--table-actions-width);
+}
 
-.page-container .btn-nuevo.mat-mdc-raised-button,
+/* ─── Encabezado de tabla (cualquier tabla `.full-width-table`) ───
+   Fondo sólido en el color primario de la app (no el de cada feature — esto
+   es intencional: un ancla visual consistente en TODA tabla del sistema,
+   distinta del acento de color del header-card que sí varía por feature).
+   Compacta a propósito — suficiente para ser legible, sin verse como un
+   bloque pesado. */
+.full-width-table tr.mat-mdc-header-row {
+  background: var(--fich-primary);
+}
+
+.full-width-table th.mat-mdc-header-cell {
+  color: white;
+  font-weight: 800;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 11px 16px !important;
+  border-bottom: none;
+}
+
+/* Columnas cortas (estado, cupo, siglas, IDs, acciones...) — encabezado y
+   celdas centrados, no pegados a la izquierda como el resto. Se aplica a
+   mano por columna vía class="col-center" en el matColumnDef, porque qué
+   columna es "corta" depende del contenido de cada tabla, no es automático. */
+.full-width-table th.mat-mdc-header-cell.col-center {
+  text-align: center;
+}
+.full-width-table td.mat-mdc-cell.col-center {
+  text-align: center;
+}
+
+.full-width-table th.mat-mdc-header-cell.sortable-active {
+  cursor: pointer;
+  user-select: none;
+}
+
+.full-width-table th.mat-mdc-header-cell.sortable-active:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.full-width-table th.mat-mdc-header-cell.sorted {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.full-width-table th.mat-mdc-header-cell mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  vertical-align: text-bottom;
+  margin-left: 4px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.full-width-table th.mat-mdc-header-cell.sorted mat-icon {
+  color: white;
+}
+
+/* Contenido de tabla — referencia oficial: tipo-programa-list.css */
+.full-width-table td.mat-mdc-cell {
+  padding: 12px 16px !important;
+  font-size: 0.92rem;
+  border-bottom: 1px solid var(--fich-border-light);
+  height: var(--table-row-height);
+  box-sizing: border-box;
+}
+
+/* Un mat-icon-button suelto en una celda (Editar, Dar de baja...) mide 40-48px
+   por default de Material y estira la fila entera más alta que las tablas que
+   solo tienen un mat-slide-toggle (~22px) — se achica a 28px (mismo contenido
+   útil que deja el toggle dentro del padding de 12px arriba/abajo: 52px de
+   fila = 12 + 28 + 12) para que TODA fila mida lo mismo, sin importar qué
+   control lleve la celda. */
+.full-width-table td.mat-mdc-cell .mat-mdc-icon-button.mat-mdc-button-base {
+  width: 26px !important;
+  height: 26px !important;
+  padding: 2px !important;
+}
+.full-width-table td.mat-mdc-cell .mat-mdc-icon-button .mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+/* Nombre: un nombre largo normal no debe saltar de línea y estirar la fila
+   (regla maestra de tablas — "evitar que nombres normales provoquen saltos
+   de línea excesivos"). Corta con ellipsis en vez de wrappear — funciona
+   tanto con texto directo en el td (Tipo de Programa) como con un <span>
+   interno (Docentes/Administrativos), porque el span es inline. */
+.full-width-table td.mat-mdc-cell.name-cell {
+  max-width: 260px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.full-width-table tr.mat-mdc-row:nth-child(even) {
+  background-color: var(--fich-bg-hover);
+}
+.full-width-table tr.mat-mdc-row.clickable-row {
+  cursor: pointer;
+}
+.full-width-table tr.mat-mdc-row:hover {
+  background-color: var(--fich-primary-light);
+}
+.numero-cell {
+  font-family: 'Roboto Mono', monospace;
+  font-weight: 600;
+  color: var(--fich-primary-dark);
+  background: var(--fich-bg-hover);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+/* Delimitación entre columnas — sin esto, en tablas anchas no se distingue
+   dónde empieza/termina cada columna. Línea tenue en el header (sobre fondo
+   sólido, blanca semi-transparente) y en el cuerpo (color de borde normal). */
+.full-width-table th.mat-mdc-header-cell:not(:last-child) {
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.full-width-table td.mat-mdc-cell:not(:last-child) {
+  border-right: 1px solid var(--fich-border-light);
+}
+
+/* ─── Header-card de índice (features) ───
+   Canon único y compartido — un feature SOLO define --hc-color/--hc-color-light
+   en su propio CSS, nunca vuelve a declarar tamaño/padding/forma acá. Duplicar
+   este bloque por feature es exactamente lo que causó drift de tamaño de título
+   entre "Programas" y el resto la primera vez. Ver skill header-dialog-design.
+
+   El acento es una banda sólida y continua en todo el borde superior — una
+   sola forma limpia, no fragmentos en las esquinas (eso fue lo que se leía
+   como "pieza pegada" en el intento anterior con muescas rectangulares). */
+.header-card {
+  /* Paleta fija del sistema (2026-09-23): azul+rojo de Tipo de Programa, la
+     misma en TODAS las tablas — no por feature. Nunca overridear esto por
+     archivo; si hace falta cambiar el color, se cambia acá una sola vez. */
+  --hc-color: var(--fich-feature-programa);
+  --hc-color-light: var(--fich-feature-programa-light);
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid var(--fich-border-light);
+  box-shadow: var(--fich-shadow-sm);
+  overflow: hidden;
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, var(--fich-bg-card) 0%, var(--hc-color-light) 130%);
+}
+
+.header-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 9px;
+  background: var(--hc-color);
+}
+
+.header-card .header-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 24px;
+}
+
+.header-card-title {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-card .header-card-title .header-icon {
+  position: static;
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--hc-color), var(--fich-danger));
+  color: white;
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.header-card .header-card-title .header-icon mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+  color: white;
+}
+
+.header-card-top h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.header-card-top .subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--fich-text-secondary);
+}
+
+.header-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.header-card .summary-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--hc-color-light);
+  border: 1px solid color-mix(in srgb, var(--hc-color) 30%, transparent);
+}
+
+.header-card .summary-stat mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--hc-color);
+  flex-shrink: 0;
+}
+
+.header-card .summary-num {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--hc-color);
+}
+
+.header-card .summary-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+  white-space: nowrap;
+}
+
+/* ─── Buscador integrado al header-card ───
+   Vive en `.header-card-top`, entre las burbujas de stats y el botón "Nuevo
+   X" — no en una fila propia debajo (eso le hacía perder una línea entera
+   de espacio vertical a la pantalla solo para un input). Ancho fijo y
+   compacto, no flex-grow: es un filtro rápido, no el protagonista de la fila. */
+.header-card .header-search {
+  flex: 0 0 auto;
+  width: 220px;
+}
+
+.header-card .header-search .mat-mdc-text-field-wrapper {
+  background: var(--fich-bg-subtle);
+  border-radius: 28px;
+  transition: background var(--fich-transition), box-shadow var(--fich-transition);
+}
+
+.header-card .header-search.mat-focused .mat-mdc-text-field-wrapper {
+  background: var(--fich-bg-card) !important;
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.08);
+}
+
+.header-card .header-search .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+.header-card .header-search .mdc-notched-outline__leading {
+  border-radius: 28px 0 0 28px !important;
+  width: 16px !important;
+}
+
+.header-card .header-search .mdc-notched-outline__trailing {
+  border-radius: 0 28px 28px 0 !important;
+}
+
+.header-card .header-search .mat-mdc-form-field-icon-prefix {
+  padding-left: 12px !important;
+}
+
+.header-card .header-search .mat-mdc-form-field-icon-prefix mat-icon {
+  color: var(--fich-text-faint);
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.header-card .header-search .mat-mdc-form-field-icon-suffix {
+  padding-right: 4px !important;
+}
+
+.header-card .header-search .mat-mdc-icon-button.mat-mdc-button-base {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 4px !important;
+}
+
+.header-card .header-search input {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .header-card .header-search {
+    width: 100%;
+    order: 10; /* pasa a su propia línea cuando no entra */
+  }
+}
+
+@media (max-width: 700px) {
+  .header-card .header-card-top {
+    padding: 16px 20px;
+  }
+  .header-card-stats {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Sin calificar por variante de botón Material (raised/flat) a propósito:
+   mat-raised-button y mat-flat-button generan clases MDC distintas, y
+   calificar por una sola dejaba el color de Material sin overridear en la
+   otra variante — bug real encontrado 2026-09-23 (Carreras/Requisitos/
+   Modalidad/Descuentos en azul de Material #005cbb en vez del navy fijo). */
+.page-container .btn-nuevo {
+  background-color: var(--hc-color, var(--fich-primary)) !important;
+}
+
 .page-container .btn-guardar.mat-mdc-raised-button {
   background-color: var(--fich-primary) !important;
 }
 
-.page-container .btn-nuevo.mat-mdc-raised-button:hover,
+.page-container .btn-nuevo:hover,
 .page-container .btn-guardar.mat-mdc-raised-button:hover:not([disabled]) {
   filter: brightness(1.1);
 }

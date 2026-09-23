@@ -6,7 +6,7 @@
           <mat-icon>local_offer</mat-icon>
         </div>
         <div>
-          <h1>Tipos de Descuento</h1>
+          <h2>Tipos de Descuento</h2>
           <p class="subtitle">Gestioná becas, descuentos y los documentos que requieren</p>
         </div>
       </div>
@@ -22,12 +22,16 @@
             <span class="summary-label">Activo{{ totalActivos() === 1 ? '' : 's' }}</span>
             <span class="summary-num">{{ totalActivos() }}</span>
           </div>
-          <div class="summary-stat">
-            <mat-icon>bolt</mat-icon>
-            <span class="summary-label">Uso único</span>
-            <span class="summary-num">{{ totalUsoUnico() }}</span>
-          </div>
         </div>
+        <mat-form-field appearance="outline" class="header-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput placeholder="Buscar descuento..." [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)">
+          @if (terminoBusqueda()) {
+            <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
       }
       @if (canCrear()) {
       <button mat-flat-button color="primary" class="btn-nuevo" (click)="abrirFormulario()">
@@ -35,19 +39,6 @@
       </button>
       }
     </div>
-  </div>
-
-  <div class="filters-bar">
-    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-      <mat-icon matPrefix>search</mat-icon>
-      <mat-label>Buscar descuento</mat-label>
-      <input matInput placeholder="Nombre del descuento..." [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)">
-      @if (terminoBusqueda()) {
-        <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </mat-form-field>
   </div>
 
   @if (isLoading()) {
@@ -61,112 +52,172 @@
       <button mat-stroked-button (click)="cargar()">Reintentar</button>
     </div>
   } @else {
-    <div class="entity-table">
-      @for (d of listaActivos(); track d.id_tipo_descuento; let i = $index) {
-        <div class="entity-row">
-          <div class="entity-main">
-            <span class="entity-numero">{{ i + 1 }}</span>
-            <div class="entity-icon discount">
-              <mat-icon>local_offer</mat-icon>
-            </div>
-            <div class="entity-info">
-              <div class="entity-name">
-                {{ d.nombre }}
-                <span class="discount-badge">{{ d.porcentaje }}%</span>
-                @if (d.uso_unico) {
-                  <span class="tag tag-uso-unico">Uso único</span>
-                }
-              </div>
-              <div class="entity-meta">
-                @if (d.descripcion) { {{ d.descripcion }} · }
-                {{ d.modalidades.length }} modalidad{{ d.modalidades.length !== 1 ? 'es' : '' }}
-                · {{ d.requisitos.length }} requisito{{ d.requisitos.length !== 1 ? 's' : '' }}
-              </div>
-              <div class="entity-tags">
-                @for (mod of d.modalidades; track mod.id_modalidad_academica) {
-                  <span class="tag tag-modalidad">{{ mod.nombre_modalidad }}</span>
-                }
-                @for (req of d.requisitos; track req.id_requisito) {
-                  <span class="tag tag-requisito">{{ req.nombre }}</span>
-                }
-              </div>
-            </div>
-          </div>
-          <div class="entity-actions">
-            <mat-slide-toggle
-              [checked]="d.estado === 'activo'"
-              [disabled]="!canEditar()"
-              (change)="toggleEstado($event, d)"
-              color="primary"
-              matTooltip="Desactivar descuento">
-            </mat-slide-toggle>
-            @if (canEditar()) {
-            <button mat-icon-button matTooltip="Editar" (click)="abrirFormulario(d)">
-              <mat-icon>edit</mat-icon>
-            </button>
+    <div class="table-section">
+      <table mat-table [dataSource]="listaActivos()" class="full-width-table">
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+          <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"> {{ i + 1 }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef> Nombre </th>
+          <td mat-cell *matCellDef="let element" class="name-cell">
+            {{ element.nombre }}
+            @if (element.uso_unico) {
+              <span class="tag tag-uso-unico">Uso único</span>
             }
-          </div>
-        </div>
-      } @empty {
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="porcentaje">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> % </th>
+          <td mat-cell *matCellDef="let element" class="col-center">
+            <span class="discount-badge">{{ element.porcentaje }}%</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="modalidades">
+          <th mat-header-cell *matHeaderCellDef> Modalidades </th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.modalidades.length > 0) {
+              <div class="modalidades-chips">
+                @for (mod of element.modalidades; track mod.id_modalidad_academica) {
+                  <span class="mod-chip">{{ mod.nombre_modalidad }}</span>
+                }
+              </div>
+            } @else {
+              <span class="no-mods">Sin asignar</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="requisitos">
+          <th mat-header-cell *matHeaderCellDef> Requisitos </th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.requisitos.length > 0) {
+              <div class="modalidades-chips">
+                @for (req of element.requisitos; track req.id_requisito) {
+                  <span class="mod-chip req-chip">{{ req.nombre }}</span>
+                }
+              </div>
+            } @else {
+              <span class="no-mods">Sin asignar</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+          <td mat-cell *matCellDef="let element" class="col-center" (click)="$event.stopPropagation()">
+            <mat-slide-toggle
+              [checked]="element.estado === 'activo'"
+              [disabled]="!canEditar()"
+              (change)="toggleEstado($event, element)"
+              color="primary">
+              {{ element.estado | titlecase }}
+            </mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"
+            class="clickable-row"
+            [matTooltip]="canEditar() ? 'Editar ' + row.nombre : ''"
+            (click)="canEditar() && abrirFormulario(row)"></tr>
+      </table>
+
+      @if (listaActivos().length === 0) {
         <div class="empty-state">
           <mat-icon>search_off</mat-icon>
           <p>No hay descuentos activos</p>
         </div>
       }
-
-      @if (listaInactivos().length > 0) {
-        <div class="inactivos-toggle" (click)="showInactivos.set(!showInactivos())">
-          <mat-icon class="toggle-chevron" [class.open]="showInactivos()">expand_more</mat-icon>
-          <span>Inactivos ({{ listaInactivos().length }})</span>
-        </div>
-
-        @if (showInactivos()) {
-          @for (d of listaInactivos(); track d.id_tipo_descuento; let i = $index) {
-            <div class="entity-row inactive">
-              <div class="entity-main">
-                <span class="entity-numero">{{ i + 1 }}</span>
-                <div class="entity-icon discount">
-                  <mat-icon>local_offer</mat-icon>
-                </div>
-                <div class="entity-info">
-                  <div class="entity-name">
-                    {{ d.nombre }}
-                    <span class="discount-badge">{{ d.porcentaje }}%</span>
-                    @if (d.uso_unico) {
-                      <span class="tag tag-uso-unico">Uso único</span>
-                    }
-                  </div>
-                  <div class="entity-meta">
-                    @if (d.descripcion) { {{ d.descripcion }} · }
-                    {{ d.modalidades.length }} modalidad{{ d.modalidades.length !== 1 ? 'es' : '' }}
-                    · {{ d.requisitos.length }} requisito{{ d.requisitos.length !== 1 ? 's' : '' }}
-                  </div>
-                  <div class="entity-tags">
-                    @for (mod of d.modalidades; track mod.id_modalidad_academica) {
-                      <span class="tag tag-modalidad">{{ mod.nombre_modalidad }}</span>
-                    }
-                    @for (req of d.requisitos; track req.id_requisito) {
-                      <span class="tag tag-requisito">{{ req.nombre }}</span>
-                    }
-                  </div>
-                </div>
-              </div>
-              <div class="entity-actions">
-                <mat-slide-toggle
-                  [checked]="d.estado === 'activo'"
-                  [disabled]="!canEditar()"
-                  (change)="toggleEstado($event, d)"
-                  color="primary"
-                  matTooltip="Reactivar descuento">
-                </mat-slide-toggle>
-                <button mat-icon-button matTooltip="Registro archivado" disabled>
-                  <mat-icon>lock_outline</mat-icon>
-                </button>
-              </div>
-            </div>
-          }
-        }
-      }
     </div>
+
+    @if (listaInactivos().length > 0) {
+      <div class="inactivos-toggle" (click)="showInactivos.set(!showInactivos())">
+        <mat-icon class="toggle-chevron" [class.open]="showInactivos()">expand_more</mat-icon>
+        <span>Inactivos ({{ listaInactivos().length }})</span>
+      </div>
+
+      @if (showInactivos()) {
+        <div class="table-section inactive-section">
+          <table mat-table [dataSource]="listaInactivos()" class="full-width-table">
+
+            <ng-container matColumnDef="numero">
+              <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+              <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"> {{ i + 1 }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="nombre">
+              <th mat-header-cell *matHeaderCellDef> Nombre </th>
+              <td mat-cell *matCellDef="let element" class="name-cell">
+                {{ element.nombre }}
+                @if (element.uso_unico) {
+                  <span class="tag tag-uso-unico">Uso único</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="porcentaje">
+              <th mat-header-cell *matHeaderCellDef class="col-center"> % </th>
+              <td mat-cell *matCellDef="let element" class="col-center">
+                <span class="discount-badge">{{ element.porcentaje }}%</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="modalidades">
+              <th mat-header-cell *matHeaderCellDef> Modalidades </th>
+              <td mat-cell *matCellDef="let element">
+                @if (element.modalidades.length > 0) {
+                  <div class="modalidades-chips">
+                    @for (mod of element.modalidades; track mod.id_modalidad_academica) {
+                      <span class="mod-chip">{{ mod.nombre_modalidad }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="no-mods">Sin asignar</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="requisitos">
+              <th mat-header-cell *matHeaderCellDef> Requisitos </th>
+              <td mat-cell *matCellDef="let element">
+                @if (element.requisitos.length > 0) {
+                  <div class="modalidades-chips">
+                    @for (req of element.requisitos; track req.id_requisito) {
+                      <span class="mod-chip req-chip">{{ req.nombre }}</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="no-mods">Sin asignar</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+              <td mat-cell *matCellDef="let element" class="col-center">
+                <mat-slide-toggle
+                  [checked]="element.estado === 'activo'"
+                  [disabled]="!canEditar()"
+                  (change)="toggleEstado($event, element)"
+                  color="primary">
+                  {{ element.estado | titlecase }}
+                </mat-slide-toggle>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnas;"
+                class="clickable-row"
+                [matTooltip]="canEditar() ? 'Editar ' + row.nombre : ''"
+                (click)="canEditar() && abrirFormulario(row)"></tr>
+          </table>
+        </div>
+      }
+    }
   }
 </div>

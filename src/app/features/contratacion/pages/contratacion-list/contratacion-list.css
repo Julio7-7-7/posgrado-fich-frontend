@@ -3,29 +3,6 @@
   width: 90%; max-width: 1920px;  margin: 0 auto;
 }
 
-.header-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--fich-space-lg);
-}
-
-.header-section h2 {
-  margin: 0;
-  color: var(--fich-primary-dark);
-  font-weight: 800;
-  font-size: 1.8rem;
-  letter-spacing: -0.5px;
-}
-
-.header-left { flex: 1; }
-
-.subtitle {
-  color: var(--fich-text-muted);
-  font-size: 0.9rem;
-  margin-top: 2px;
-}
-
 .filters-bar {
   display: flex;
   flex-wrap: wrap;
@@ -37,14 +14,6 @@
   border-radius: var(--fich-radius-lg);
   border: 1px solid var(--fich-border-light);
   box-shadow: var(--fich-shadow-sm);
-}
-
-.filter-search {
-  flex: 1 1 260px;
-  max-width: 440px;
-}
-.filter-search .mat-mdc-text-field-wrapper {
-  background: var(--fich-bg-subtle) !important;
 }
 
 .filter-programa {
@@ -130,41 +99,15 @@ table {
   table-layout: fixed;
 }
 
-tr.mat-mdc-header-row {
-  background: var(--fich-bg-subtle);
-  border-bottom: 2px solid var(--fich-border);
-}
-
-th.mat-mdc-header-cell {
-  color: var(--fich-text-muted);
-  font-weight: 700;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 14px 12px !important;
-}
-
+/* Solo lo que exige table-layout:fixed; padding/zebra/hover son globales (.full-width-table) */
 td.mat-mdc-cell {
-  padding: 12px 12px !important;
-  font-size: 0.92rem;
-  border-bottom: 1px solid var(--fich-border-light);
   overflow: hidden;
   white-space: nowrap;
-  transition: background var(--fich-transition);
 }
 
 .clickable-row {
   cursor: pointer;
   height: 52px;
-  transition: all var(--fich-transition);
-}
-
-.clickable-row:nth-child(even) {
-  background: var(--fich-bg-subtle);
-}
-
-.clickable-row:hover {
-  background: var(--fich-primary-light);
 }
 
 .clickable-row:active {
@@ -176,12 +119,7 @@ td.mat-mdc-cell {
 .mat-column-modulo { width: 140px; }
 .mat-column-fechas { width: 180px; }
 .mat-column-progreso { width: 160px; }
-.mat-column-acciones { width: 130px; text-align: left; white-space: nowrap; }
 
-.docente-name {
-  font-weight: 500;
-  color: var(--fich-text);
-}
 
 .sigla-badge {
   display: inline-block;

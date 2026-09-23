@@ -23,21 +23,17 @@
             <span class="summary-num">{{ totalActivos() }}</span>
           </div>
         </div>
+        <mat-form-field appearance="outline" class="header-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)" placeholder="Buscar por nombre...">
+          @if (terminoBusqueda()) {
+            <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
       }
     </div>
-  </div>
-
-  <div class="filters-bar">
-    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-      <mat-icon matPrefix>search</mat-icon>
-      <mat-label>Filtrar por nombre...</mat-label>
-      <input matInput [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)" placeholder="Ej: Doctorado">
-      @if (terminoBusqueda()) {
-        <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </mat-form-field>
   </div>
 
   @if (isLoading()) {
@@ -46,25 +42,39 @@
       <p>Cargando tipos de programa...</p>
     </div>
   } @else {
-    <div class="tipos-grid">
-      @for (tipo of lista(); track tipo.id_tipo_programa; let i = $index) {
-        <div class="tipo-card" [class.inactivo]="tipo.estado === 'inactivo'" (click)="irADetalle(tipo)">
-          <span class="entity-numero">{{ i + 1 }}</span>
-          <div class="tipo-icon">
-            <mat-icon>calculate</mat-icon>
-          </div>
-          <div class="tipo-info">
-            <h3>{{ tipo.nombre }}</h3>
-            <span class="tipo-meta">
-              {{ tipo.duracion_minima_meses ? tipo.duracion_minima_meses + ' meses mín.' : 'Sin duración mínima' }}
-            </span>
-          </div>
-          <span class="estado-chip" [class]="tipo.estado">
-            {{ tipo.estado === 'activo' ? 'Activo' : 'Inactivo' }}
-          </span>
-          <mat-icon class="chevron">chevron_right</mat-icon>
-        </div>
-      } @empty {
+    <div class="table-section">
+      <table mat-table [dataSource]="lista()" class="full-width-table">
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+          <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"> {{ i + 1 }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef> Nombre </th>
+          <td mat-cell *matCellDef="let element" class="name-cell"> {{ element.nombre }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="duracion">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Duración Mín. </th>
+          <td mat-cell *matCellDef="let element" class="col-center"> {{ element.duracion_minima_meses ? element.duracion_minima_meses + ' meses' : '---' }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+          <td mat-cell *matCellDef="let element" class="col-center">
+            <span class="estado-pill" [class]="element.estado">{{ element.estado | titlecase }}</span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"
+            class="clickable-row"
+            matTooltip="Ver configuración de horas"
+            (click)="irADetalle(row)"></tr>
+      </table>
+
+      @if (lista().length === 0) {
         <div class="empty-state">
           <mat-icon>search_off</mat-icon>
           <p>No se encontraron tipos de programa.</p>

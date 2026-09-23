@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { TipoDescuentoService } from '../../services/tipo-descuento.service';
 import { TipoDescuentoResponse } from '../../models/tipo-descuento.model';
@@ -25,7 +26,7 @@ import { AuthService } from '../../../../core/services/auth.service';
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatSlideToggleModule,
     MatFormFieldModule, MatInputModule,
-    MatProgressSpinnerModule, MatDialogModule, MatSnackBarModule,
+    MatProgressSpinnerModule, MatDialogModule, MatSnackBarModule, MatTableModule,
   ],
   templateUrl: './tipo-descuento-list.html',
   styleUrl: './tipo-descuento-list.css',
@@ -39,6 +40,8 @@ export class TipoDescuentoListComponent implements OnInit {
 
   canCrear = computed(() => this.auth.hasPermiso('tipos_descuento.crear'));
   canEditar = computed(() => this.auth.hasPermiso('tipos_descuento.editar'));
+
+  columnas: string[] = ['numero', 'nombre', 'porcentaje', 'modalidades', 'requisitos', 'estado'];
 
   listaTotal = signal<TipoDescuentoResponse[]>([]);
   isLoading = signal(true);
@@ -55,7 +58,6 @@ export class TipoDescuentoListComponent implements OnInit {
 
   totalDescuentos = computed(() => this.listaTotal().length);
   totalActivos = computed(() => this.listaTotal().filter(d => d.estado === 'activo').length);
-  totalUsoUnico = computed(() => this.listaTotal().filter(d => d.uso_unico).length);
 
   ngOnInit(): void { this.cargar(); }
 

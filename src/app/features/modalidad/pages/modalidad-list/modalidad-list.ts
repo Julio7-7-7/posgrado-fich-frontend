@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTableModule } from '@angular/material/table';
 import { ModalidadService } from '../../services/modalidad.service';
 import { ModalidadAcademicaResponse } from '../../models/modalidad.model';
 import { ModalidadFormComponent } from '../modalidad-form/modalidad-form';
@@ -25,7 +26,7 @@ import { AuthService } from '../../../../core/services/auth.service';
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatSlideToggleModule, MatProgressSpinnerModule,
     MatFormFieldModule, MatInputModule,
-    MatDialogModule, MatSnackBarModule,
+    MatDialogModule, MatSnackBarModule, MatTableModule,
   ],
   templateUrl: './modalidad-list.html',
   styleUrl: './modalidad-list.css',
@@ -39,6 +40,8 @@ export class ModalidadListComponent implements OnInit {
 
   canCrear = computed(() => this.auth.hasPermiso('modalidades_academicas.crear'));
   canEditar = computed(() => this.auth.hasPermiso('modalidades_academicas.editar'));
+
+  columnas: string[] = ['numero', 'nombre', 'descripcion', 'requisitos', 'estado'];
 
   modalidades = signal<ModalidadAcademicaResponse[]>([]);
   isLoading = signal(true);
@@ -60,7 +63,6 @@ export class ModalidadListComponent implements OnInit {
 
   totalModalidades = computed(() => this.modalidades().length);
   totalActivas = computed(() => this.modalidades().filter(m => m.estado === 'activo').length);
-  totalConRequisitos = computed(() => this.modalidades().filter(m => m.requisitos.length > 0).length);
 
   ngOnInit(): void { this.cargar(); }
 
