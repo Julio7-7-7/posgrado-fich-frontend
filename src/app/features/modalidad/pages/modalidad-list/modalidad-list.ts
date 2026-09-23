@@ -1,11 +1,14 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ModalidadService } from '../../services/modalidad.service';
@@ -18,9 +21,10 @@ import { AuthService } from '../../../../core/services/auth.service';
   selector: 'app-modalidad-list',
   standalone: true,
   imports: [
-    CommonModule,
+    CommonModule, FormsModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatSlideToggleModule, MatProgressSpinnerModule,
+    MatFormFieldModule, MatInputModule,
     MatDialogModule, MatSnackBarModule,
   ],
   templateUrl: './modalidad-list.html',
@@ -40,14 +44,23 @@ export class ModalidadListComponent implements OnInit {
   isLoading = signal(true);
   error = signal<string | null>(null);
   showInactivos = signal(false);
+  terminoBusqueda = signal('');
+
+  private coincideBusqueda(m: ModalidadAcademicaResponse): boolean {
+    return m.nombre_modalidad.toLowerCase().includes(this.terminoBusqueda().toLowerCase());
+  }
 
   get activas(): ModalidadAcademicaResponse[] {
-    return this.modalidades().filter(m => m.estado === 'activo');
+    return this.modalidades().filter(m => m.estado === 'activo' && this.coincideBusqueda(m));
   }
 
   get inactivas(): ModalidadAcademicaResponse[] {
-    return this.modalidades().filter(m => m.estado !== 'activo');
+    return this.modalidades().filter(m => m.estado !== 'activo' && this.coincideBusqueda(m));
   }
+
+  totalModalidades = computed(() => this.modalidades().length);
+  totalActivas = computed(() => this.modalidades().filter(m => m.estado === 'activo').length);
+  totalConRequisitos = computed(() => this.modalidades().filter(m => m.requisitos.length > 0).length);
 
   ngOnInit(): void { this.cargar(); }
 

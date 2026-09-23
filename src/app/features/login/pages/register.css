@@ -19,27 +19,14 @@
 
 .brand-emblem {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  background: linear-gradient(135deg, var(--fich-feature-home, #1e3a8a) 0%, var(--fich-est-programado) 50%, #312e81 100%);
-  padding: 10px 22px 8px;
-  border-radius: 12px;
   margin-bottom: 16px;
-  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
 }
 
-.fich {
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 3px;
-  color: rgba(255,255,255,0.7);
-}
-
-.upc {
-  font-size: 1.6rem;
-  font-weight: 900;
-  color: white;
-  line-height: 1;
+.brand-logo {
+  height: 72px;
+  width: auto;
+  object-fit: contain;
 }
 
 .brand h1 {

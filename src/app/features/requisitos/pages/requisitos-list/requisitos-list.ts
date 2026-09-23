@@ -50,6 +50,10 @@ export class RequisitosListComponent implements OnInit {
   listaActivos = computed(() => this.filtrar('activo'));
   listaInactivos = computed(() => this.filtrar('inactivo'));
 
+  totalRequisitos = computed(() => this.listaTotal().length);
+  totalActivos = computed(() => this.listaTotal().filter(r => r.estado === 'activo').length);
+  totalConDescripcion = computed(() => this.listaTotal().filter(r => !!r.descripcion).length);
+
   ngOnInit(): void { this.cargar(); }
 
   private filtrar(estado: 'activo' | 'inactivo'): RequisitoResponse[] {

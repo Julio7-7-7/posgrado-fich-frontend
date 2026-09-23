@@ -1,13 +1,137 @@
-.page-container {
-  max-width: 1920px;
+/* ─── Encabezado estilo tarjeta (banda + hairline) ─── */
+.header-card {
+  position: relative;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--fich-bg-card) 0%, var(--fich-feature-programa-light) 130%);
+  border: 1px solid var(--fich-border-light);
+  box-shadow: var(--fich-shadow-sm);
+  overflow: hidden;
+  margin-bottom: 24px;
 }
 
-.header-section {
+.header-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 8px;
+  background: linear-gradient(180deg, var(--fich-feature-programa), var(--fich-primary-dark));
+}
+
+.header-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 20px;
   flex-wrap: wrap;
+  padding: 18px 26px 18px 34px;
+}
+
+.header-card-title {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-icon {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
+  color: white;
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.header-icon mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.header-card-top h1 {
+  margin: 0;
+}
+
+.header-card-top .subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--fich-text-secondary);
+}
+
+.header-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.summary-stat {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--fich-radius-md);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-primary-dark));
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.summary-stat mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.summary-num {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: white;
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+}
+
+.btn-nuevo {
+  margin-left: auto;
+}
+
+.filters-bar {
+  margin-bottom: 18px;
+}
+
+.search-field {
+  width: 100%;
+  max-width: 480px;
+}
+
+::ng-deep .search-field .mat-mdc-text-field-wrapper {
+  background: var(--fich-bg-subtle);
+  border-radius: 28px;
+}
+
+::ng-deep .search-field .mat-mdc-form-field-subscript-wrapper {
+  display: none !important;
+}
+
+.entity-numero {
+  flex: 0 0 auto;
+  width: 26px;
+  padding-top: 10px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: 'Roboto Mono', monospace;
+  color: var(--fich-text-x-faint);
 }
 
 .entity-table {
@@ -21,13 +145,13 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 14px 18px;
-  background: white;
+  background: var(--fich-bg-card);
   border: 1px solid var(--fich-border);
   border-radius: 10px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.entity-row:hover { border-color: var(--fich-est-convocatoria-border); }
+.entity-row:hover { border-color: var(--fich-feature-programa); }
 .entity-row.inactive { opacity: 0.6; }
 
 .entity-main {
@@ -56,7 +180,7 @@
   flex-shrink: 0;
 }
 
-.entity-icon.discount { background: var(--fich-warning-lighter); color: var(--fich-est-pendiente); }
+.entity-icon.discount { background: var(--fich-feature-programa-light); color: var(--fich-feature-programa); }
 .entity-icon mat-icon { font-size: 20px; width: 20px; height: 20px; }
 
 .entity-name {
@@ -72,8 +196,8 @@
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 12px;
-  background: var(--fich-warning-lighter);
-  color: var(--fich-est-pendiente);
+  background: var(--fich-feature-programa-light);
+  color: var(--fich-feature-programa);
 }
 
 .entity-meta { font-size: 0.78rem; color: var(--fich-text-x-faint); }
@@ -92,8 +216,8 @@
   border-radius: 6px;
 }
 
-.tag-modalidad { background: var(--fich-primary-lighter); color: var(--fich-primary-dark); }
-.tag-requisito { background: #fce7f3; color: #9d174d; }
+.tag-modalidad { background: var(--fich-feature-programa-light); color: var(--fich-feature-programa); }
+.tag-requisito { background: var(--fich-bg-subtle); color: var(--fich-text-secondary); }
 .tag-uso-unico { background: var(--fich-warning-lighter); color: var(--fich-est-pendiente); }
 
 .entity-actions {

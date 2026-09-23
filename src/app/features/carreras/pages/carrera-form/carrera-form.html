@@ -1,6 +1,9 @@
 <div class="dialog-header">
   <div class="header-icon">
-    <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    <mat-icon>account_balance</mat-icon>
+    <span class="header-icon-badge">
+      <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    </span>
   </div>
   <div>
     <h2 mat-dialog-title>{{ data ? 'Editar Carrera' : 'Nueva Carrera' }}</h2>

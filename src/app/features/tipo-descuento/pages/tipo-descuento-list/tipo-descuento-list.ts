@@ -1,11 +1,14 @@
 import { Component, OnInit, signal, inject, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
@@ -18,9 +21,10 @@ import { AuthService } from '../../../../core/services/auth.service';
   selector: 'app-tipo-descuento-list',
   standalone: true,
   imports: [
-    CommonModule,
+    CommonModule, FormsModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatSlideToggleModule,
+    MatFormFieldModule, MatInputModule,
     MatProgressSpinnerModule, MatDialogModule, MatSnackBarModule,
   ],
   templateUrl: './tipo-descuento-list.html',
@@ -40,9 +44,18 @@ export class TipoDescuentoListComponent implements OnInit {
   isLoading = signal(true);
   error = signal<string | null>(null);
   showInactivos = signal(false);
+  terminoBusqueda = signal('');
 
-  listaActivos = computed(() => this.listaTotal().filter(d => d.estado === 'activo'));
-  listaInactivos = computed(() => this.listaTotal().filter(d => d.estado === 'inactivo'));
+  private coincideBusqueda(d: TipoDescuentoResponse): boolean {
+    return d.nombre.toLowerCase().includes(this.terminoBusqueda().toLowerCase());
+  }
+
+  listaActivos = computed(() => this.listaTotal().filter(d => d.estado === 'activo' && this.coincideBusqueda(d)));
+  listaInactivos = computed(() => this.listaTotal().filter(d => d.estado === 'inactivo' && this.coincideBusqueda(d)));
+
+  totalDescuentos = computed(() => this.listaTotal().length);
+  totalActivos = computed(() => this.listaTotal().filter(d => d.estado === 'activo').length);
+  totalUsoUnico = computed(() => this.listaTotal().filter(d => d.uso_unico).length);
 
   ngOnInit(): void { this.cargar(); }
 

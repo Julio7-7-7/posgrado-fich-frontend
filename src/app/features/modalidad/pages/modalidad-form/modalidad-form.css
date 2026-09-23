@@ -1,5 +1,9 @@
 .header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-modalidades), #34d399);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
+}
+
+.header-icon-badge mat-icon {
+  color: var(--fich-feature-programa);
 }
 
 mat-dialog-content { padding: 16px 24px; }
@@ -26,7 +30,7 @@ mat-dialog-content { padding: 16px 24px; }
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: var(--fich-feature-modalidades);
+  color: var(--fich-feature-programa);
 }
 
 .section-hint {
@@ -45,25 +49,45 @@ mat-dialog-content { padding: 16px 24px; }
 .sel-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px 4px 10px;
-  background: var(--fich-feature-modalidades-light);
-  border: 1px solid #99f6e4;
-  border-radius: 16px;
-  font-size: 0.78rem;
-  color: var(--fich-feature-docente, #0f766e);
-  font-weight: 500;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  background: var(--fich-success-light);
+  border: 1px solid var(--fich-success-border);
+  border-radius: var(--fich-radius-full);
+  font-size: 0.8rem;
+  color: var(--fich-success);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(4, 120, 87, 0.08);
 }
 
-.sel-chip mat-icon {
+.ribbon-badge {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fich-success);
+  color: white;
+}
+
+.ribbon-badge mat-icon {
+  font-size: 12px;
+  width: 12px;
+  height: 12px;
+}
+
+.sel-chip .remove-icon {
   font-size: 14px;
   width: 14px;
   height: 14px;
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.55;
+  color: var(--fich-success);
 }
 
-.sel-chip mat-icon:hover { opacity: 1; }
+.sel-chip .remove-icon:hover { opacity: 1; }
 
 mat-dialog-actions {
   padding: 12px 24px 20px;

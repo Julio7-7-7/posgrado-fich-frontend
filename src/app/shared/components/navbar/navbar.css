@@ -1,5 +1,5 @@
 .navbar {
-  height: 64px;
+  height: 76px;
   background: var(--fich-bg-card);
   border-bottom: 1px solid var(--fich-border);
   display: flex;
@@ -19,10 +19,10 @@
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   cursor: pointer;
-  padding: 4px 10px 4px 0;
-  border-radius: 10px;
+  padding: 6px 12px 6px 0;
+  border-radius: 12px;
   transition: background var(--fich-transition);
   user-select: none;
 }
@@ -32,59 +32,44 @@
 
 .brand-emblem {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  line-height: 1;
-  background: linear-gradient(135deg, var(--fich-primary) 0%, var(--fich-est-programado, #1d4ed8) 50%, #312e81 100%);
-  padding: 5px 9px 4px;
-  border-radius: var(--fich-radius-sm);
-  min-width: 44px;
-  transition: transform var(--fich-transition), box-shadow var(--fich-transition);
-  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.15);
+  transition: transform var(--fich-transition);
 }
 .navbar-brand:hover .brand-emblem {
   transform: scale(1.05);
-  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
 }
 
-.brand-fich {
-  font-size: 0.5rem;
-  font-weight: 800;
-  letter-spacing: 2.8px;
-  color: rgba(255,255,255,0.8);
-}
-
-.brand-upc {
-  font-size: 1.2rem;
-  font-weight: 900;
-  color: #ffffff;
-  line-height: 1.1;
+.brand-logo {
+  height: 58px;
+  width: auto;
+  object-fit: contain;
 }
 
 .brand-divider {
   width: 1px;
-  height: 28px;
+  height: 38px;
   background: var(--fich-border);
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
+  gap: 1px;
 }
 
 .brand-title {
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 800;
   color: var(--fich-text);
   letter-spacing: -0.3px;
   line-height: 1.2;
 }
 
 .brand-subtitle {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 500;
   color: var(--fich-text-muted);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
 }
 
 .navbar-spacer {
@@ -456,10 +441,14 @@
 
 @media (max-width: 640px) {
   .navbar {
+    height: 68px;
     padding: 0 10px;
   }
+  .brand-logo {
+    height: 44px;
+  }
   .brand-title {
-    font-size: 0.78rem;
+    font-size: 0.82rem;
   }
   .brand-subtitle {
     display: none;
@@ -473,15 +462,14 @@
 }
 
 @media (max-width: 420px) {
-  .brand-emblem {
-    min-width: 36px;
-    padding: 4px 7px 3px;
+  .navbar {
+    height: 60px;
   }
-  .brand-upc {
-    font-size: 1rem;
+  .brand-logo {
+    height: 36px;
   }
   .brand-title {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
   }
   .login-btn {
     padding: 0 10px;

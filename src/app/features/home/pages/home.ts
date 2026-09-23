@@ -7,10 +7,19 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ProgramaFormComponent } from '../../programa/pages/programa-form/programa-form';
+import { AuthService } from '../../../core/services/auth.service';
 import { DashboardService, CronogramaEdicion, CronogramaModulo } from '../services/dashboard.service';
+
+const FRASES_DEL_DIA = [
+  'Que tengas un gran día de gestión.',
+  'Todo bajo control, como siempre.',
+  'Un día más para sumar avances.',
+  'Vamos por otro día productivo.',
+  'La Unidad de Postgrado te espera.',
+  'Hoy es un buen día para ponerse al día.',
+  'A darle con todo.',
+  'Un paso más, un programa mejor.',
+];
 
 @Component({
   selector: 'app-home',
@@ -18,16 +27,15 @@ import { DashboardService, CronogramaEdicion, CronogramaModulo } from '../servic
   imports: [
     CommonModule, RouterLink,
     MatButtonModule, MatIconModule, MatCardModule, MatDividerModule,
-    MatTooltipModule, MatSnackBarModule, MatDialogModule,
+    MatTooltipModule,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class HomeComponent implements OnInit {
   private dashboardService = inject(DashboardService);
-  private dialog = inject(MatDialog);
+  private auth = inject(AuthService);
   private router = inject(Router);
-  private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
 
   cantidadPagosHoy = signal(0);
@@ -51,24 +59,43 @@ export class HomeComponent implements OnInit {
   cronogramaCargando = signal(true);
 
   fechaHoy = '';
+  saludo = '';
+  fraseDelDia = '';
+  nombreUsuario = signal('');
 
   ngOnInit(): void {
     const hoy = new Date().toLocaleDateString('es-BO', {
       weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
     });
     this.fechaHoy = hoy.charAt(0).toUpperCase() + hoy.slice(1);
+    this.saludo = this.saludoSegunHora();
+    this.fraseDelDia = this.elegirFraseDelDia();
+    this.cargarNombreUsuario();
     this.cargarResumen();
     this.cargarAtencion();
     this.cargarCronograma();
   }
 
-  abrirNuevoPrograma(): void {
-    const ref = this.dialog.open(ProgramaFormComponent, {
-      width: '640px',
-      data: null,
-    });
-    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
-      if (result) this.cargarAtencion();
+  private saludoSegunHora(): string {
+    const h = new Date().getHours();
+    if (h < 12) return 'Buenos días';
+    if (h < 19) return 'Buenas tardes';
+    return 'Buenas noches';
+  }
+
+  private elegirFraseDelDia(): string {
+    const inicioAnio = new Date(new Date().getFullYear(), 0, 0).getTime();
+    const diaDelAnio = Math.floor((Date.now() - inicioAnio) / 86400000);
+    return FRASES_DEL_DIA[diaDelAnio % FRASES_DEL_DIA.length];
+  }
+
+  private cargarNombreUsuario(): void {
+    this.auth.me().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (me) => {
+        const primerNombre = me.profile?.nombre?.trim().split(/\s+/)[0];
+        this.nombreUsuario.set(primerNombre || '');
+      },
+      error: () => this.nombreUsuario.set(''),
     });
   }
 

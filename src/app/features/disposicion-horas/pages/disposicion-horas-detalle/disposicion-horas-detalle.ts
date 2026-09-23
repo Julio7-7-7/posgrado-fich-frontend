@@ -12,23 +12,23 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
-import { DisposicionHorasService } from '../../../disposicion-horas/services/disposicion-horas.service';
-import { DisposicionHoras } from '../../../disposicion-horas/models/disposicion-horas.model';
-import { TipoProgramaService } from '../../services/tipo-programa.service';
+import { DisposicionHorasService } from '../../services/disposicion-horas.service';
+import { DisposicionHoras } from '../../models/disposicion-horas.model';
+import { TipoProgramaService } from '../../../tipo-programa/services/tipo-programa.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
-  selector: 'app-disposicion-horas',
+  selector: 'app-disposicion-horas-detalle',
   standalone: true,
   imports: [
     CommonModule, FormsModule,
     MatIconModule, MatButtonModule, MatInputModule, MatFormFieldModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatTooltipModule, MatDialogModule,
   ],
-  templateUrl: './disposicion-horas.html',
-  styleUrl: './disposicion-horas.css',
+  templateUrl: './disposicion-horas-detalle.html',
+  styleUrl: './disposicion-horas-detalle.css',
 })
-export class DisposicionHorasComponent implements OnInit {
+export class DisposicionHorasDetalleComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private service = inject(DisposicionHorasService);
@@ -76,7 +76,7 @@ export class DisposicionHorasComponent implements OnInit {
   }
 
   irAtras(): void {
-    this.router.navigate(['/tipos-programa']);
+    this.router.navigate(['/disposicion-horas']);
   }
 
   formatearFecha(iso: string): string {

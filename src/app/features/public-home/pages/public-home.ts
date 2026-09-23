@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, inject, signal, DestroyRef, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, signal, computed, DestroyRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,12 +11,13 @@ import { EdicionService } from '../../edicion/services/edicion.service';
 import { DetalleProgramaAlumnoService } from '../../alumno/services/detalle-programa-alumno.service';
 import { ProgramaVersionEdicion } from '../../edicion/models/edicion.model';
 import { mediaUrl } from '../../../core/services/media.service';
+import { LOGO_UPGC, LOGO_FICH, LOGO_UAGRM } from '../../../core/utils/imagenes';
 
 interface Pilar {
   icon: string;
   titulo: string;
   desc: string;
-  color: string;
+  accent: 'home' | 'success' | 'resolucion' | 'warning';
 }
 
 @Component({
@@ -30,6 +31,10 @@ interface Pilar {
   styleUrl: './public-home.css',
 })
 export class PublicHomeComponent implements OnInit, AfterViewInit {
+  readonly LOGO_UPGC = LOGO_UPGC;
+  readonly LOGO_FICH = LOGO_FICH;
+  readonly LOGO_UAGRM = LOGO_UAGRM;
+
   private edicionService = inject(EdicionService);
   private detalleService = inject(DetalleProgramaAlumnoService);
   private snackBar = inject(MatSnackBar);
@@ -46,30 +51,45 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
   currentSlide = signal(0);
   private autoScrollId: ReturnType<typeof setInterval> | null = null;
 
+  programasActivos = computed(() => new Set(
+    this.ediciones().map(e => e.programa_version.programa.nombre_programa)
+  ).size);
+
+  enCursoCount = computed(() => this.ediciones().filter(e => e.estado === 'en_curso').length);
+
+  isLogged = computed(() => this.auth.isLogged());
+
+  miPortalRoute = computed(() => {
+    const rol = this.auth.user()?.rol;
+    if (rol === 'alumno') return '/alumnos/inscripciones';
+    if (rol === 'docente') return '/docente';
+    return '/dashboard';
+  });
+
   pilares: Pilar[] = [
     {
       icon: 'verified',
       titulo: 'Transparencia',
       desc: 'Procesos administrativos y académicos abiertos, con información clara y accesible para toda la comunidad universitaria.',
-      color: '#1e3a8a',
+      accent: 'home',
     },
     {
       icon: 'assured_workload',
       titulo: 'Gestión de la Calidad',
       desc: 'Estándares académicos rigurosos, mejora continua y seguimiento personalizado para asegurar la excelencia educativa.',
-      color: '#0f766e',
+      accent: 'success',
     },
     {
       icon: 'laptop',
       titulo: 'Virtualidad',
       desc: 'Plataformas digitales modernas que facilitan el aprendizaje remoto y la interacción en tiempo real con docentes y pares.',
-      color: '#7c3aed',
+      accent: 'resolucion',
     },
     {
-      icon: 'automation',
+      icon: 'sync_alt',
       titulo: 'Digitalización',
       desc: 'Gestión documental y de trámites 100% digital, eliminando barreras burocráticas y agilizando los procesos institucionales.',
-      color: '#b45309',
+      accent: 'warning',
     },
   ];
 
@@ -161,13 +181,17 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
     return mediaUrl(foto);
   }
 
-  getBannerGradient(estado: string): string {
+  scrollToOferta(): void {
+    document.getElementById('oferta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  estadoLabel(estado: string): string {
     switch (estado) {
-      case 'en_curso': return 'linear-gradient(135deg, #0d9488, #0f766e)';
-      case 'programado': return 'linear-gradient(135deg, #1e3a8a, #1e40af)';
-      case 'reprogramado': return 'linear-gradient(135deg, #ca8a04, #a16207)';
-      case 'finalizado': return 'linear-gradient(135deg, #64748b, #475569)';
-      default: return 'linear-gradient(135deg, #1e3a8a, #7c3aed)';
+      case 'en_curso': return 'En curso';
+      case 'programado': return 'Próximo';
+      case 'reprogramado': return 'Reprogramado';
+      case 'finalizado': return 'Finalizado';
+      default: return estado;
     }
   }
 
