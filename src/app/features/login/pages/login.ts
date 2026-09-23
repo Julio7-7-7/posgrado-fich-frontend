@@ -9,6 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService, RolInfo } from '../../../core/services/auth.service';
+import { LOGO_UPGC } from '../../../core/utils/imagenes';
 
 @Component({
   selector: 'app-login',
@@ -26,6 +27,7 @@ export class LoginComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private snackBar = inject(MatSnackBar);
+  readonly LOGO_UPGC = LOGO_UPGC;
 
   step = signal<'credentials' | 'roles' | 'cambio'>('credentials');
   userRoles = signal<RolInfo[]>([]);

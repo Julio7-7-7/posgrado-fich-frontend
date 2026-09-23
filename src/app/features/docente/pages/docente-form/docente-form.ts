@@ -1,16 +1,14 @@
 import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -27,13 +25,11 @@ const CAMPOS_PERSONA = ['ci', 'expedido', 'nombre', 'apellido', 'genero', 'celul
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
-    RouterLink,
+    MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    MatCardModule,
-    MatDividerModule,
     MatIconModule,
     MatSnackBarModule,
     MatProgressSpinnerModule,
@@ -44,15 +40,14 @@ const CAMPOS_PERSONA = ['ci', 'expedido', 'nombre', 'apellido', 'genero', 'celul
 export class DocenteFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(DocenteService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
+  private dialogRef = inject(MatDialogRef<DocenteFormComponent>);
+
+  data: Docente | null = inject(MAT_DIALOG_DATA);
 
   form: FormGroup;
-  idEditando: number | null = null;
   loading = signal(false);
-  cargandoDatos = signal(false);
 
   private busqueda$ = new Subject<string>();
   private busquedaSeq = 0;
@@ -64,16 +59,16 @@ export class DocenteFormComponent implements OnInit {
 
   constructor() {
     this.form = this.fb.group({
-      ci: ['', [Validators.required, Validators.minLength(5)]],
-      nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      apellido: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      genero: [null],
-      expedido: [null],
-      grado: [null],
-      titulo: [null, [Validators.maxLength(100)]],
-      celular: [null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],
-      correo: ['', [Validators.required, Validators.email]],
-      estado: ['activo', Validators.required],
+      ci: [this.data?.ci ?? '', [Validators.required, Validators.minLength(5)]],
+      nombre: [this.data?.nombre ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      apellido: [this.data?.apellido ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      genero: [this.data?.genero ?? null],
+      expedido: [this.data?.expedido ?? null],
+      grado: [this.data?.grado ?? null],
+      titulo: [this.data?.titulo ?? null, [Validators.maxLength(100)]],
+      celular: [this.data?.celular ?? null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],
+      correo: [this.data?.correo ?? '', [Validators.required, Validators.email]],
+      estado: [this.data?.estado ?? 'activo', Validators.required],
     });
   }
 
@@ -92,12 +87,7 @@ export class DocenteFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.idEditando = +id;
-      this.cargarDatosParaEditar(this.idEditando);
-      return;
-    }
+    if (this.data) return;
 
     this.busqueda$.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -157,21 +147,6 @@ export class DocenteFormComponent implements OnInit {
     this.confirmarVinculo.set(false);
   }
 
-  private cargarDatosParaEditar(id: number) {
-    this.cargandoDatos.set(true);
-    this.service.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (data) => {
-        this.form.patchValue(data);
-        this.cargandoDatos.set(false);
-      },
-      error: () => {
-        this.cargandoDatos.set(false);
-        this.snackbar.open('Error al cargar los datos del registro', 'Cerrar', { duration: 4000 });
-        this.router.navigate(['/docentes']);
-      }
-    });
-  }
-
   guardar() {
     if (this.form.invalid) return;
 
@@ -181,16 +156,16 @@ export class DocenteFormComponent implements OnInit {
       confirmar_vinculo: this.confirmarVinculo(),
     } as DocenteCreate;
 
-    const peticion = this.idEditando
-      ? this.service.update(this.idEditando, datos)
+    const peticion = this.data
+      ? this.service.update(this.data.id_docente, datos)
       : this.service.create(datos);
 
     peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (docente) => {
         this.loading.set(false);
-        const mensaje = this.idEditando ? 'Docente actualizado con éxito' : 'Docente creado con éxito';
+        const mensaje = this.data ? 'Docente actualizado con éxito' : 'Docente creado con éxito';
         this.snackbar.open(mensaje, 'OK', { duration: 3000 });
-        this.router.navigate(['/docentes'], { replaceUrl: true });
+        this.dialogRef.close(docente);
       },
       error: (err) => {
         this.loading.set(false);

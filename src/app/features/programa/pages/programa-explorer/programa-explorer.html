@@ -1,30 +1,49 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <div>
-        <h2>Programas Académicos</h2>
-        <p class="subtitle">Explora la oferta académica completa</p>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div>
+          <h2>Programas Académicos</h2>
+          <p class="subtitle">Explora la oferta académica completa</p>
+        </div>
       </div>
       @if (!isLoading()) {
-        <div class="summary-strip">
-          <span class="summary-chip">
+        <div class="header-card-stats">
+          <div class="summary-stat">
             <mat-icon>school</mat-icon>
-            {{ totalProgramas() }} programas
-          </span>
-          <span class="summary-sep"></span>
-          <span class="summary-chip">
+            <span class="summary-label">Programa{{ totalProgramas() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalProgramas() }}</span>
+          </div>
+          <div class="summary-stat">
             <mat-icon>layers</mat-icon>
-            {{ totalVersiones() }} versiones
-          </span>
-          <span class="summary-sep"></span>
-          <span class="summary-chip">
+            <span class="summary-label">Versione{{ totalVersiones() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalVersiones() }}</span>
+          </div>
+          <div class="summary-stat">
             <mat-icon>event</mat-icon>
-            {{ totalEdiciones() }} ediciones
-          </span>
+            <span class="summary-label">Edicione{{ totalEdiciones() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalEdiciones() }}</span>
+          </div>
         </div>
+        <mat-form-field appearance="outline" class="header-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            type="text"
+            placeholder="Buscar programa..."
+            [ngModel]="terminoBusqueda()"
+            (ngModelChange)="terminoBusqueda.set($event)"
+          />
+          @if (terminoBusqueda()) {
+            <button mat-icon-button matSuffix aria-label="Limpiar búsqueda" (click)="terminoBusqueda.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
       }
-    </div>
-    <div class="header-right">
       @if (canCrear) {
         <button mat-raised-button color="primary" (click)="abrirFormulario()" class="btn-nuevo">
           <mat-icon>add</mat-icon>
@@ -32,25 +51,6 @@
         </button>
       }
     </div>
-  </div>
-
-  <div class="filters-bar">
-    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-      <mat-icon matPrefix>search</mat-icon>
-      <mat-label>Buscar programa</mat-label>
-      <input
-        matInput
-        type="text"
-        placeholder="Ej: Diplomado"
-        [ngModel]="terminoBusqueda()"
-        (ngModelChange)="terminoBusqueda.set($event)"
-      />
-      @if (terminoBusqueda()) {
-        <button mat-icon-button matSuffix aria-label="Limpiar búsqueda" (click)="terminoBusqueda.set('')">
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </mat-form-field>
   </div>
 
   @if (isLoading()) {
@@ -80,6 +80,7 @@
                 <button mat-icon-button matTooltip="Nueva versión" (click)="nuevaVersion(programa)">
                   <mat-icon>add</mat-icon>
                 </button>
+                <span class="acciones-sep"></span>
                 <button mat-icon-button matTooltip="Editar programa" (click)="editarPrograma(programa)">
                   <mat-icon>edit</mat-icon>
                 </button>
@@ -112,12 +113,10 @@
                 <mat-icon>event</mat-icon> {{ edicionesDe(programa.id_programa) }} ediciones
               </span>
             </div>
-            <div class="card-actions">
-              <button mat-flat-button color="primary" class="btn-ver" (click)="irADetalle(programa)">
-                Ver programa
-                <mat-icon>open_in_new</mat-icon>
-              </button>
-            </div>
+          </div>
+          <div class="card-hover-actions">
+            Ver programa
+            <mat-icon>open_in_new</mat-icon>
           </div>
         </mat-card>
       } @empty {
@@ -174,12 +173,10 @@
                         <mat-icon>event</mat-icon> {{ edicionesDe(programa.id_programa) }} ediciones
                       </span>
                     </div>
-                    <div class="card-actions">
-                      <button mat-stroked-button class="btn-ver" (click)="irADetalle(programa)">
-                        Ver programa
-                        <mat-icon>open_in_new</mat-icon>
-                      </button>
-                    </div>
+                  </div>
+                  <div class="card-hover-actions">
+                    Ver programa
+                    <mat-icon>open_in_new</mat-icon>
                   </div>
                 </mat-card>
               }

@@ -19,8 +19,8 @@
   width: 48px;
   height: 48px;
   border-radius: var(--fich-radius-sm);
-  background: var(--fich-feature-modalidades-light);
-  color: var(--fich-feature-modalidades);
+  background: var(--fich-feature-programa-light);
+  color: var(--fich-feature-programa);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,7 +60,7 @@
   font-size: 20px;
   width: 20px;
   height: 20px;
-  color: var(--fich-feature-modalidades);
+  color: var(--fich-feature-programa);
 }
 
 .requisitos-list {
@@ -88,7 +88,7 @@
 }
 
 .requisito-item mat-icon:first-child {
-  color: var(--fich-feature-modalidades);
+  color: var(--fich-feature-programa);
   flex-shrink: 0;
   font-size: 20px;
   width: 20px;

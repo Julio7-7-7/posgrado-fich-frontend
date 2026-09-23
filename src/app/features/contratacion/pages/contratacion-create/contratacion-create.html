@@ -1,21 +1,25 @@
-<div class="page-container">
-  <div class="header-section">
-    <div>
-      <h2>Nueva Contratación</h2>
-      <p class="subtitle">Asignar un docente a un módulo mediante contratación</p>
-    </div>
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>assignment</mat-icon>
+    <span class="header-icon-badge">
+      <mat-icon>add</mat-icon>
+    </span>
   </div>
+  <div>
+    <h2 mat-dialog-title>Nueva Contratación</h2>
+    <p class="header-sub">Asignar un docente a un módulo mediante contratación</p>
+  </div>
+</div>
 
+<mat-dialog-content>
   @if (loadingDatos()) {
     <div class="loading-container">
       <mat-spinner diameter="40" color="primary"></mat-spinner>
       <p>Cargando datos...</p>
     </div>
   } @else {
-    <mat-card class="form-card">
-      <mat-card-content>
-        <form [formGroup]="form" (ngSubmit)="guardar()">
-          <div class="form-grid">
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-grid">
 
             <div class="field-group">
               <label class="field-label">Programa</label>
@@ -192,22 +196,19 @@
             </mat-form-field>
 
           </div>
-
-          <div class="form-actions">
-            <button mat-stroked-button type="button" (click)="cancelar()">
-              <mat-icon>arrow_back</mat-icon> Cancelar
-            </button>
-            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading()">
-              @if (loading()) {
-                <mat-spinner diameter="20"></mat-spinner>
-              } @else {
-                <mat-icon>save</mat-icon>
-              }
-              Crear Contratación
-            </button>
-          </div>
         </form>
-      </mat-card-content>
-    </mat-card>
-  }
-</div>
+      }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button" [disabled]="loading()">Cancelar</button>
+  <button mat-flat-button color="primary" class="btn-guardar" (click)="guardar()"
+          [disabled]="form.invalid || loading() || loadingDatos()">
+    @if (loading()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      <mat-icon>add</mat-icon>
+    }
+    Crear Contratación
+  </button>
+</mat-dialog-actions>

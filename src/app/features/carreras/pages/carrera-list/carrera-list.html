@@ -1,12 +1,38 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <div>
-        <h1>Carreras</h1>
-        <p class="subtitle">Catálogo de carreras de origen para inscripciones de Educación Continua</p>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>account_balance</mat-icon>
+        </div>
+        <div>
+          <h2>Carreras</h2>
+          <p class="subtitle">Catálogo de carreras de origen para inscripciones de Educación Continua</p>
+        </div>
       </div>
-    </div>
-    <div class="header-right">
+      @if (!isLoading()) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>account_balance</mat-icon>
+            <span class="summary-label">Carrera{{ totalCarreras() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalCarreras() }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>toggle_on</mat-icon>
+            <span class="summary-label">Activa{{ totalActivas() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalActivas() }}</span>
+          </div>
+        </div>
+        <mat-form-field appearance="outline" class="header-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput placeholder="Buscar carrera..." [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)">
+          @if (terminoBusqueda()) {
+            <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+      }
       @if (canCrear()) {
       <button mat-flat-button color="primary" class="btn-nuevo" (click)="abrirFormulario()">
         <mat-icon>add</mat-icon> Nueva Carrera
@@ -32,89 +58,121 @@
       <button mat-flat-button color="primary" (click)="abrirFormulario()">Crear primera carrera</button>
     </div>
   } @else {
-    <div class="entity-table">
-      @for (c of activas; track c.id_carrera) {
-        <div class="entity-row">
-          <div class="entity-main">
-            <div class="entity-icon active">
-              <mat-icon>account_balance</mat-icon>
-            </div>
-            <div class="entity-info">
-              <div class="entity-name">
-                {{ c.nombre }}
-                @if (c.codigo) {
-                  <span class="codigo-plan-chip">{{ c.codigo }}{{ c.plan ? '-' + c.plan : '' }}</span>
-                }
-              </div>
-              <div class="entity-meta">
-                @if (c.descripcion) {
-                  <span>{{ c.descripcion }}</span>
-                }
-              </div>
-            </div>
-          </div>
-          <div class="entity-actions">
-            <mat-slide-toggle
-              [checked]="c.estado === 'activo'"
-              [disabled]="!canEditar()"
-              (change)="toggleEstado($event, c)"
-              color="primary"
-              matTooltip="Desactivar carrera">
-            </mat-slide-toggle>
-            @if (canEditar()) {
-            <button mat-icon-button matTooltip="Editar" (click)="abrirFormulario(c)">
-              <mat-icon>edit</mat-icon>
-            </button>
+    <div class="table-section">
+      <table mat-table [dataSource]="activas()" class="full-width-table">
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+          <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"> {{ i + 1 }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef> Nombre </th>
+          <td mat-cell *matCellDef="let element" class="name-cell"> {{ element.nombre }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="codigo">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Código · Plan </th>
+          <td mat-cell *matCellDef="let element" class="col-center">
+            @if (element.codigo) {
+              <span class="codigo-plan-chip">{{ element.codigo }}{{ element.plan ? '-' + element.plan : '' }}</span>
+            } @else {
+              <span class="no-mods">—</span>
             }
-          </div>
-        </div>
-      }
+          </td>
+        </ng-container>
 
-      @if (inactivas.length > 0) {
-        <div class="inactivos-toggle" (click)="showInactivos.set(!showInactivos())">
-          <mat-icon class="toggle-chevron" [class.open]="showInactivos()">expand_more</mat-icon>
-          <span>Inactivas ({{ inactivas.length }})</span>
-        </div>
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef> Descripción </th>
+          <td mat-cell *matCellDef="let element" class="descripcion-cell">
+            {{ element.descripcion || '—' }}
+          </td>
+        </ng-container>
 
-        @if (showInactivos()) {
-          @for (c of inactivas; track c.id_carrera) {
-            <div class="entity-row inactive">
-              <div class="entity-main">
-                <div class="entity-icon">
-                  <mat-icon>account_balance</mat-icon>
-                </div>
-                <div class="entity-info">
-                  <div class="entity-name">
-                    {{ c.nombre }}
-                    @if (c.codigo) {
-                      <span class="codigo-plan-chip">{{ c.codigo }}{{ c.plan ? '-' + c.plan : '' }}</span>
-                    }
-                  </div>
-                  <div class="entity-meta">
-                    @if (c.descripcion) {
-                      <span>{{ c.descripcion }}</span>
-                    }
-                  </div>
-                </div>
-              </div>
-              <div class="entity-actions">
-                <mat-slide-toggle
-                  [checked]="c.estado === 'activo'"
-                  [disabled]="!canEditar()"
-                  (change)="toggleEstado($event, c)"
-                  color="primary"
-                  matTooltip="Reactivar carrera">
-                </mat-slide-toggle>
-                @if (canEditar()) {
-                <button mat-icon-button matTooltip="Editar" (click)="abrirFormulario(c)">
-                  <mat-icon>edit</mat-icon>
-                </button>
-                }
-              </div>
-            </div>
-          }
-        }
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+          <td mat-cell *matCellDef="let element" class="col-center" (click)="$event.stopPropagation()">
+            <mat-slide-toggle
+              [checked]="element.estado === 'activo'"
+              [disabled]="!canEditar()"
+              (change)="toggleEstado($event, element)"
+              color="primary">
+              {{ element.estado | titlecase }}
+            </mat-slide-toggle>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"
+            class="clickable-row"
+            [matTooltip]="canEditar() ? 'Editar ' + row.nombre : ''"
+            (click)="canEditar() && abrirFormulario(row)"></tr>
+      </table>
+
+      @if (activas().length === 0) {
+        <div class="empty-state">
+          <mat-icon>search_off</mat-icon>
+          <p>No se encontraron carreras.</p>
+        </div>
       }
     </div>
+
+    @if (inactivas().length > 0) {
+      <div class="inactivos-toggle" (click)="showInactivos.set(!showInactivos())">
+        <mat-icon class="toggle-chevron" [class.open]="showInactivos()">expand_more</mat-icon>
+        <span>Inactivas ({{ inactivas().length }})</span>
+      </div>
+
+      @if (showInactivos()) {
+        <div class="table-section inactive-section">
+          <table mat-table [dataSource]="inactivas()" class="full-width-table">
+
+            <ng-container matColumnDef="numero">
+              <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+              <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"> {{ i + 1 }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="nombre">
+              <th mat-header-cell *matHeaderCellDef> Nombre </th>
+              <td mat-cell *matCellDef="let element" class="name-cell"> {{ element.nombre }} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="codigo">
+              <th mat-header-cell *matHeaderCellDef class="col-center"> Código · Plan </th>
+              <td mat-cell *matCellDef="let element" class="col-center">
+                @if (element.codigo) {
+                  <span class="codigo-plan-chip">{{ element.codigo }}{{ element.plan ? '-' + element.plan : '' }}</span>
+                } @else {
+                  <span class="no-mods">—</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="descripcion">
+              <th mat-header-cell *matHeaderCellDef> Descripción </th>
+              <td mat-cell *matCellDef="let element" class="descripcion-cell">
+                {{ element.descripcion || '—' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+              <td mat-cell *matCellDef="let element" class="col-center">
+                <mat-slide-toggle
+                  [checked]="element.estado === 'activo'"
+                  [disabled]="!canEditar()"
+                  (change)="toggleEstado($event, element)"
+                  color="primary">
+                  {{ element.estado | titlecase }}
+                </mat-slide-toggle>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+          </table>
+        </div>
+      }
+    }
   }
 </div>

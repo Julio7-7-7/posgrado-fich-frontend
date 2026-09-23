@@ -63,6 +63,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         load: () => import('../../features/tipo-programa/routes/tipo-programa.routes').then(m => m.TIPO_PROGRAMA_ROUTES),
       },
       {
+        path: '/disposicion-horas',
+        label: 'Disposición de Horas',
+        icon: 'calculate',
+        feature: 'tipos-programa',
+        permiso: 'disposicion_horas.ver',
+        kind: 'children',
+        load: () => import('../../features/disposicion-horas/routes/disposicion-horas.routes').then(m => m.DISPOSICION_HORAS_ROUTES),
+      },
+      {
         path: '/requisitos',
         label: 'Requisitos',
         icon: 'checklist',

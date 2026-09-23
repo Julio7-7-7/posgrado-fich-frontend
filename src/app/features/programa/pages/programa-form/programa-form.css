@@ -8,8 +8,12 @@
 .header-icon {
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, var(--fich-feature-programa), #818cf8);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
   box-shadow: 0 4px 14px rgba(30, 58, 138, 0.28);
+}
+
+.header-icon-badge mat-icon {
+  color: var(--fich-feature-programa);
 }
 
 .dialog-header h2 {

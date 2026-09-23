@@ -1,6 +1,9 @@
 <div class="dialog-header">
   <div class="header-icon">
-    <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    <mat-icon>account_balance</mat-icon>
+    <span class="header-icon-badge">
+      <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    </span>
   </div>
   <div>
     <h2 mat-dialog-title>{{ data ? 'Editar Modalidad' : 'Nueva Modalidad' }}</h2>
@@ -51,8 +54,11 @@
       <div class="selected-chips">
         @for (id of form.get('requisitos')?.value ?? []; track id) {
           <span class="sel-chip">
+            <span class="ribbon-badge">
+              <mat-icon>check</mat-icon>
+            </span>
             {{ requisitoNombre(id) }}
-            <mat-icon (click)="removeRequisito(id)">close</mat-icon>
+            <mat-icon class="remove-icon" (click)="removeRequisito(id)">close</mat-icon>
           </span>
         }
       </div>

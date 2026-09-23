@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -67,6 +67,12 @@ export class RutaDocumentalIndexComponent implements OnInit {
   conteoDe(tipo: TipoPrograma): number {
     return this.conteos()[tipo.id_tipo_programa] ?? 0;
   }
+
+  totalTipos = computed(() => this.tipos().length);
+  totalConfigurados = computed(() => {
+    const conteos = this.conteos();
+    return this.tipos().filter(t => (conteos[t.id_tipo_programa] ?? 0) > 0).length;
+  });
 
   irADetalle(tipo: TipoPrograma): void {
     this.router.navigate(['/ruta-documental-docentes', tipo.id_tipo_programa]);

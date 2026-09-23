@@ -5,16 +5,20 @@
 }
 
 .rol-card {
-  background: white;
+  background: var(--fich-bg-card);
   border: 1px solid var(--fich-border);
   border-radius: 12px;
   padding: 16px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.rol-card:hover {
-  border-color: var(--fich-border);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+.rol-card.clickable {
+  cursor: pointer;
+}
+
+.rol-card.clickable:hover {
+  border-color: var(--fich-feature-roles);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .rol-header {
@@ -87,6 +91,48 @@
   font-size: 14px;
   width: 14px;
   height: 14px;
+}
+
+.rol-footer mat-slide-toggle {
+  font-size: 0.78rem;
+}
+
+.inactivos-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 10px 4px;
+  cursor: pointer;
+  color: var(--fich-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  user-select: none;
+}
+
+.inactivos-toggle:hover {
+  color: var(--fich-text);
+}
+
+.toggle-chevron {
+  transition: transform var(--fich-transition, 0.2s);
+}
+
+.toggle-chevron.open {
+  transform: rotate(180deg);
+}
+
+.roles-grid.inactive-section {
+  opacity: 0.65;
+  margin-top: 8px;
+}
+
+.roles-grid.inactive-section:hover {
+  opacity: 1;
+}
+
+.rol-card.inactivo {
+  background: var(--fich-bg-subtle);
 }
 
 @media (max-width: 600px) {

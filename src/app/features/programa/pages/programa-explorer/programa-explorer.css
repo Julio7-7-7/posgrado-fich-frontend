@@ -1,83 +1,9 @@
-.page-container {
-  max-width: 1200px;
-}
-
-.header-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 24px;
-}
-
-.header-left {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.summary-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 4px;
-  flex-wrap: wrap;
-}
-
-.summary-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--fich-text-secondary);
-}
-
-.summary-chip mat-icon {
-  font-size: 17px;
-  width: 17px;
-  height: 17px;
-  color: var(--fich-feature-programa);
-}
-
-.summary-sep {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--fich-border);
-}
-
-.filters-bar {
-  margin-bottom: 20px;
-}
-
-.search-field {
-  width: 100%;
-  max-width: 420px;
-}
-
-::ng-deep .search-field .mat-mdc-text-field-wrapper {
-  background: var(--fich-bg-subtle);
-  border-radius: 28px;
-  transition: background var(--fich-transition), box-shadow var(--fich-transition);
-}
-
-::ng-deep .search-field.mat-focused .mat-mdc-text-field-wrapper {
-  background: var(--fich-bg-card) !important;
-  box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.05);
-}
-
-::ng-deep .search-field .mat-mdc-form-field-subscript-wrapper {
-  display: none !important;
-}
-
 /* ─── Grid de programas (tiles tipo notas) ─── */
 
 .programas-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
 }
 
 .programas-grid > .empty-state {
@@ -85,6 +11,7 @@
 }
 
 .programa-card {
+  position: relative;
   border-radius: 12px !important;
   border: 1px solid var(--fich-border-light) !important;
   overflow: hidden;
@@ -112,8 +39,8 @@
 
 .card-foto {
   position: relative;
-  height: 160px;
-  background: linear-gradient(135deg, var(--fich-warning-lighter), var(--fich-est-pendiente-border));
+  height: 128px;
+  background: linear-gradient(135deg, var(--fich-bg-subtle), var(--fich-border-light));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -125,34 +52,41 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: filter 0.25s ease;
 }
 
 .card-foto > mat-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
   color: var(--fich-feature-programa);
-  opacity: 0.4;
+  opacity: 0.35;
+  transition: filter 0.25s ease;
+}
+
+.programa-card:hover .card-foto img,
+.programa-card:hover .card-foto > mat-icon {
+  filter: blur(3px);
 }
 
 .card-head-acciones {
   position: absolute;
   top: 8px;
   left: 50%;
-  width: 95%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 8px;
+  padding: 6px 14px;
   border-radius: var(--fich-radius-full);
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--fich-border-light);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
   opacity: 0;
   transform: translate(-50%, -6px);
   transition: opacity 0.24s ease, transform 0.24s ease;
   pointer-events: none;
+  z-index: 3;
 }
 
 .programa-card:hover .card-head-acciones,
@@ -163,8 +97,8 @@
 }
 
 .card-head-acciones .mat-mdc-icon-button {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
 }
 
 .card-head-acciones .mat-mdc-icon-button mat-icon {
@@ -181,8 +115,7 @@
 }
 
 .card-head-acciones .mat-mdc-slide-toggle {
-  transform: scale(0.78);
-  margin-left: 2px;
+  transform: scale(0.82);
 }
 
 @media (hover: none) {
@@ -194,10 +127,10 @@
 }
 
 .card-content {
-  padding: 14px 18px 18px;
+  padding: 11px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   flex: 1;
 }
 
@@ -210,9 +143,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
+  padding: 2px 9px;
   border-radius: var(--fich-radius-full);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   white-space: nowrap;
@@ -238,7 +171,7 @@
 
 .card-content h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--fich-text);
   line-height: 1.25;
@@ -246,7 +179,7 @@
 
 .card-tipo {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 500;
   color: var(--fich-text-secondary);
 }
@@ -254,48 +187,69 @@
 .card-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   margin-top: 2px;
 }
 
 .meta-tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 4px;
+  padding: 2px 8px;
   border-radius: var(--fich-radius-full);
   background: var(--fich-bg-subtle);
   color: var(--fich-text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.66rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .meta-tag mat-icon {
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
+  font-size: 12px;
+  width: 12px;
+  height: 12px;
   color: var(--fich-feature-programa);
 }
 
-.card-actions {
-  margin-top: auto;
-  padding-top: 12px;
+/* ─── Barra "Ver programa": aparece/desaparece con hover, cubre el pie de la tarjeta ─── */
+.card-hover-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
+  background: var(--fich-feature-programa);
+  color: white;
+  font-weight: 700;
+  font-size: 0.82rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.btn-ver {
-  height: 36px;
-  padding: 0 14px;
+.card-hover-actions mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
 }
 
-.btn-ver mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+.programa-card:hover .card-hover-actions,
+.programa-card:focus-within .card-hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .card-hover-actions {
+    display: none;
+  }
 }
 
 .chevron {
@@ -315,7 +269,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   text-align: center;
   padding: 48px 20px;
   color: var(--fich-text-secondary);

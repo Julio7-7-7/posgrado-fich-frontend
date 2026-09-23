@@ -65,8 +65,8 @@
     <div class="table-wrapper">
       <table mat-table [dataSource]="modulos()" class="full-width-table">
         <ng-container matColumnDef="sigla">
-          <th mat-header-cell *matHeaderCellDef>Sigla</th>
-          <td mat-cell *matCellDef="let element">
+          <th mat-header-cell *matHeaderCellDef class="col-center">Sigla</th>
+          <td mat-cell *matCellDef="let element" class="col-center">
             <span class="sigla-badge">{{ element.sigla }}</span>
           </td>
         </ng-container>
@@ -79,18 +79,18 @@
         </ng-container>
 
         <ng-container matColumnDef="horas">
-          <th mat-header-cell *matHeaderCellDef>Horas</th>
-          <td mat-cell *matCellDef="let element">{{ element.horas_academicas }}</td>
+          <th mat-header-cell *matHeaderCellDef class="col-center">Horas</th>
+          <td mat-cell *matCellDef="let element" class="col-center">{{ element.horas_academicas }}</td>
         </ng-container>
 
         <ng-container matColumnDef="creditos">
-          <th mat-header-cell *matHeaderCellDef>Créditos</th>
-          <td mat-cell *matCellDef="let element">{{ element.creditos }}</td>
+          <th mat-header-cell *matHeaderCellDef class="col-center">Créditos</th>
+          <td mat-cell *matCellDef="let element" class="col-center">{{ element.creditos }}</td>
         </ng-container>
 
         <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef>Estado</th>
-          <td mat-cell *matCellDef="let element">
+          <th mat-header-cell *matHeaderCellDef class="col-center">Estado</th>
+          <td mat-cell *matCellDef="let element" class="col-center" (click)="$event.stopPropagation()">
             <mat-slide-toggle
               color="primary"
               [checked]="element.estado === 'activo'"
@@ -102,24 +102,11 @@
           </td>
         </ng-container>
 
-        <ng-container matColumnDef="acciones">
-          <th mat-header-cell *matHeaderCellDef>Acciones</th>
-          <td mat-cell *matCellDef="let element">
-            @if (canEditar()) {
-              <button
-                mat-icon-button
-                color="primary"
-                (click)="abrirFormulario(element)"
-                matTooltip="Editar módulo"
-              >
-                <mat-icon>edit</mat-icon>
-              </button>
-            }
-          </td>
-        </ng-container>
-
         <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-        <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"
+            class="clickable-row"
+            [matTooltip]="canEditar() ? 'Editar ' + row.sigla : ''"
+            (click)="canEditar() && abrirFormulario(row)"></tr>
       </table>
 
       @if (modulos().length === 0) {

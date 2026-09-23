@@ -1,81 +1,80 @@
-.page-container {
-  max-width: 1920px;
+.table-section {
+  background: var(--fich-bg-card);
+  border-radius: var(--fich-radius-lg);
+  border: 1px solid var(--fich-border-light);
+  overflow: hidden;
+  box-shadow: var(--fich-shadow-lg);
 }
 
-.header-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.entity-table {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.entity-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  background: white;
-  border: 1px solid var(--fich-border);
-  border-radius: 10px;
-  transition: border-color 0.15s;
-}
-
-.entity-row:hover { border-color: var(--fich-est-convocatoria-border); }
-
-.entity-row.inactive {
+.table-section.inactive-section {
   opacity: 0.65;
 }
 
-.entity-row.inactive:hover { opacity: 1; }
+.table-section.inactive-section:hover {
+  opacity: 1;
+}
 
-.entity-main {
+.full-width-table {
+  width: 100%;
+}
+
+.descripcion-cell {
+  color: var(--fich-text-secondary);
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Requisitos — mismo patrón de chips que Tipo de Descuento (Regla 1.9 FrontendDesignUPGC):
+   la relación se representa igual en toda la app, nunca como número plano. */
+.modalidades-chips {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mod-chip.req-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-secondary);
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mod-chip.req-chip mat-icon {
+  font-size: 13px;
+  width: 13px;
+  height: 13px;
+  color: var(--fich-feature-programa);
+}
+
+.no-mods {
+  color: var(--fich-text-x-faint);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 14px;
-  min-width: 0;
-  overflow: hidden;
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--fich-text-secondary);
 }
 
-.entity-icon {
+.empty-state mat-icon {
+  font-size: 40px;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: var(--fich-border-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.entity-icon.active {
-  background: var(--fich-est-en-curso-bg);
-  color: var(--fich-success);
-}
-
-.entity-icon mat-icon { font-size: 20px; width: 20px; height: 20px; }
-
-.entity-name { font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.entity-meta { font-size: 0.78rem; color: var(--fich-text-x-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.entity-info {
-  min-width: 0;
-  flex: 1;
-  max-width: 65%;
-  padding-right: 16px;
-}
-
-.entity-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
+  color: var(--fich-text-faint);
 }
 
 .inactivos-toggle {

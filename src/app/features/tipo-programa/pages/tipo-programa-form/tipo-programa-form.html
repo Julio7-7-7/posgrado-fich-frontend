@@ -1,6 +1,9 @@
 <div class="dialog-header">
   <div class="header-icon">
-    <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    <mat-icon>category</mat-icon>
+    <span class="header-icon-badge">
+      <mat-icon>{{ data ? 'edit' : 'add' }}</mat-icon>
+    </span>
   </div>
   <div>
     <h2 mat-dialog-title>{{ data ? 'Editar Tipo de Programa' : 'Nuevo Tipo de Programa' }}</h2>
@@ -81,7 +84,11 @@
         <div class="chip-option"
              [class.selected]="selectedModalidades().has(mod.id_modalidad_academica)"
              (click)="toggleModalidad(mod.id_modalidad_academica)">
-          <mat-icon>{{ selectedModalidades().has(mod.id_modalidad_academica) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+          <span class="chip-badge" [class.empty]="!selectedModalidades().has(mod.id_modalidad_academica)">
+            @if (selectedModalidades().has(mod.id_modalidad_academica)) {
+              <mat-icon>check</mat-icon>
+            }
+          </span>
           <span>{{ mod.nombre_modalidad }}</span>
         </div>
       }

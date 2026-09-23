@@ -3,23 +3,73 @@
   <!-- HERO -->
   <section class="hero">
     <div class="hero-bg"></div>
-    <div class="hero-content">
-      <div class="hero-emblem">
-        <span class="hero-fich">FICH</span>
-        <span class="hero-upc">UPC</span>
+    <div class="hero-grid">
+      <div class="hero-text">
+        <p class="hero-eyebrow">Facultad Integral del Chaco · Desde 1967</p>
+        <h1>Formación de posgrado con raíces en el Chaco</h1>
+        <p class="hero-desc">
+          Maestrías, diplomados y cursos de especialización de la Universidad Autónoma
+          Gabriel René Moreno, pensados para el desarrollo profesional de la región.
+        </p>
+
+        <div class="hero-actions">
+          <button mat-flat-button class="hero-btn-primary" (click)="scrollToOferta()">
+            <mat-icon>school</mat-icon>
+            Ver oferta académica
+          </button>
+          @if (!isLogged()) {
+            <a mat-stroked-button routerLink="/login" class="hero-btn-secondary">
+              <mat-icon>login</mat-icon>
+              Iniciar sesión
+            </a>
+          } @else {
+            <a mat-stroked-button [routerLink]="miPortalRoute()" class="hero-btn-secondary">
+              <mat-icon>arrow_forward</mat-icon>
+              Ir a mi portal
+            </a>
+          }
+        </div>
+
+        @if (!cargando() && ediciones().length > 0) {
+          <div class="hero-stats">
+            <div class="hero-stat-card">
+              <mat-icon>menu_book</mat-icon>
+              <div class="hero-stat-body">
+                <span class="hero-stat-num">{{ programasActivos() }}</span>
+                <span class="hero-stat-label">Programa{{ programasActivos() === 1 ? '' : 's' }} activo{{ programasActivos() === 1 ? '' : 's' }}</span>
+              </div>
+            </div>
+            <div class="hero-stat-card">
+              <mat-icon>bolt</mat-icon>
+              <div class="hero-stat-body">
+                <span class="hero-stat-num">{{ enCursoCount() }}</span>
+                <span class="hero-stat-label">En curso ahora</span>
+              </div>
+            </div>
+            <div class="hero-stat-card">
+              <mat-icon>place</mat-icon>
+              <div class="hero-stat-body">
+                <span class="hero-stat-place">Camiri, Santa Cruz</span>
+                <span class="hero-stat-label">Sede FICH</span>
+              </div>
+            </div>
+          </div>
+        }
       </div>
-      <h1>Unidad de Postgrado Chaco</h1>
-      <p class="hero-sub">Facultad Integral del Chaco — FICH</p>
-      <p class="hero-desc">
-        Formación académica de alto nivel para profesionales comprometidos con el desarrollo regional.
-      </p>
+
+      <div class="hero-seal-wrap">
+        <div class="hero-seal">
+          <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco" class="hero-logo">
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- CARRUSEL OFERTA ACADÉMICA -->
-  <section class="carrusel-section">
+  <section class="carrusel-section" id="oferta">
     <div class="section-header">
-      <h2><mat-icon>school</mat-icon> Oferta Académica</h2>
+      <span class="section-eyebrow">Oferta vigente</span>
+      <h2>Oferta Académica</h2>
       <p>Programas de maestría, diplomado y cursos disponibles</p>
     </div>
 
@@ -48,7 +98,7 @@
               (currentSlide() === 0 && i === ediciones().length - 1) ||
               (currentSlide() === ediciones().length - 1 && i === 0))">
 
-            <div class="card-accent" [style.background]="getBannerGradient(ed.estado)"></div>
+            <div class="card-accent estado-{{ ed.estado }}"></div>
 
             <div class="card-img-wrapper">
               @if (ed.programa_version.foto) {
@@ -67,9 +117,7 @@
             <mat-card-content>
               <div class="card-info">
                 <div class="card-tags">
-                  <span class="card-estado" [style.background]="getBannerGradient(ed.estado) + '20'" [style.color]="getBannerGradient(ed.estado).includes('0d9488') ? '#0f766e' : getBannerGradient(ed.estado).includes('1e3a8a') ? '#1e3a8a' : getBannerGradient(ed.estado).includes('ca8a04') ? '#b45309' : '#1e3a8a'">
-                    {{ ed.estado === 'en_curso' ? 'En curso' : ed.estado === 'programado' ? 'Próximo' : ed.estado }}
-                  </span>
+                  <span class="card-estado estado-{{ ed.estado }}">{{ estadoLabel(ed.estado) }}</span>
                   <span class="card-edicion">Ed. {{ ed.edicion }} — {{ ed.gestion }}</span>
                 </div>
                 <h3>{{ ed.programa_version.programa.nombre_programa }}</h3>
@@ -129,44 +177,79 @@
 
   <!-- SOBRE NOSOTROS -->
   <section class="about-section">
-    <div class="about-content">
-      <h2>Sobre la Unidad de Postgrado</h2>
-      <p>
-        La <strong>Unidad de Postgrado Chaco</strong>, perteneciente a la
-        <strong>Facultad Integral del Chaco (FICH)</strong>, es un
-        referente académico en la región chaqueña. Desde nuestra fundación, formamos
-        profesionales altamente capacitados con programas de maestría, diplomado y cursos de
-        especialización diseñados para responder a las necesidades del desarrollo regional y nacional.
-      </p>
-      <p>
-        Nuestro compromiso es con la excelencia: combinamos una plana docente de primer nivel,
-        infraestructura moderna y un modelo educativo flexible que integra la presencialidad con
-        herramientas digitales de vanguardia.
-      </p>
+    <div class="about-grid">
+      <div class="about-text">
+        <span class="section-eyebrow">Quiénes somos</span>
+        <h2>Sobre la Unidad de Postgrado</h2>
+        <p>
+          La <strong>Unidad de Postgrado Chaco</strong>, perteneciente a la
+          <strong>Facultad Integral del Chaco (FICH)</strong>, es un
+          referente académico en la región chaqueña. Desde nuestra fundación, formamos
+          profesionales altamente capacitados con programas de maestría, diplomado y cursos de
+          especialización diseñados para responder a las necesidades del desarrollo regional y nacional.
+        </p>
+        <p>
+          Nuestro compromiso es con la excelencia: combinamos una plana docente de primer nivel,
+          infraestructura moderna y un modelo educativo flexible que integra la presencialidad con
+          herramientas digitales de vanguardia.
+        </p>
+      </div>
+
+      <aside class="about-plaque">
+        <div class="plaque-row">
+          <span class="plaque-dot"></span>
+          <span>Universidad Autónoma Gabriel René Moreno</span>
+        </div>
+        <div class="plaque-row">
+          <span class="plaque-dot"></span>
+          <span>Facultad Integral del Chaco — Camiri, desde 1967</span>
+        </div>
+        <div class="plaque-row">
+          <span class="plaque-dot"></span>
+          <span>Unidad de Postgrado Chaco — desde 2009</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="backed-by">
+      <span class="backed-by-label">Respaldados por</span>
+      <div class="backed-by-logos">
+        <img [src]="LOGO_UAGRM" alt="UAGRM" class="backed-logo backed-logo-uagrm">
+        <div class="backed-by-sep"></div>
+        <img [src]="LOGO_FICH" alt="FICH" class="backed-logo backed-logo-fich">
+        <div class="backed-by-sep"></div>
+        <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco" class="backed-logo backed-logo-upgc">
+      </div>
     </div>
   </section>
 
   <!-- PILARES -->
   <section class="pilares-section">
+    <div class="pediment">
+      <mat-icon>account_balance</mat-icon>
+    </div>
+    <div class="entablature"></div>
+
     <div class="section-header">
-      <h2><mat-icon>layers</mat-icon> Nuestros Pilares</h2>
+      <span class="section-eyebrow">Cómo trabajamos</span>
+      <h2>Nuestros Pilares</h2>
       <p>Los cuatro ejes que guían nuestra gestión académica y administrativa</p>
     </div>
+
     <div class="pilares-grid">
       @for (p of pilares; track p.titulo) {
-        <mat-card class="pilar-card">
-          <div class="pilar-icon" [style.background]="p.color + '18'" [style.color]="p.color">
-            <mat-icon>{{ p.icon }}</mat-icon>
+        <div class="pilar-column">
+          <div class="pilar-connector"></div>
+          <div class="pilar-card accent-{{ p.accent }}">
+            <div class="pilar-icon accent-{{ p.accent }}">
+              <mat-icon>{{ p.icon }}</mat-icon>
+            </div>
+            <h3>{{ p.titulo }}</h3>
+            <p>{{ p.desc }}</p>
           </div>
-          <h3>{{ p.titulo }}</h3>
-          <p>{{ p.desc }}</p>
-        </mat-card>
+        </div>
       }
     </div>
   </section>
 
-  <!-- FOOTER -->
-  <footer class="landing-footer">
-    <p>© 2026 Unidad de Postgrado Chaco — Facultad Integral del Chaco (FICH)</p>
-  </footer>
 </div>

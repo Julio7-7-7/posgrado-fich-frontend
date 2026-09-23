@@ -1,5 +1,9 @@
 .header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-requisitos), #34d399);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
+}
+
+.header-icon-badge mat-icon {
+  color: var(--fich-feature-programa);
 }
 
 mat-dialog-content { padding: 16px 24px; }
@@ -67,9 +71,9 @@ mat-dialog-actions button mat-spinner {
 }
 
 .upload-zone:hover {
-  border-color: var(--fich-feature-requisitos);
-  background: var(--fich-feature-requisitos-light);
-  color: var(--fich-feature-requisitos);
+  border-color: var(--fich-feature-programa);
+  background: var(--fich-feature-programa-light);
+  color: var(--fich-feature-programa);
 }
 
 .upload-zone mat-icon {

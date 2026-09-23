@@ -8,6 +8,7 @@ export interface RolResponse {
   id_rol: number;
   nombre: string;
   descripcion: string | null;
+  estado: 'activo' | 'inactivo';
   created_at: string;
   updated_at: string;
   permisos: PermisoResponse[];

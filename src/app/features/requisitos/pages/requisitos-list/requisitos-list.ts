@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, inject, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatTableModule } from '@angular/material/table';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { RequisitoService } from '../../services/requisito.service';
 import { RequisitoResponse } from '../../models/requisito.model';
@@ -26,7 +27,7 @@ import { AuthService } from '../../../../core/services/auth.service';
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatSlideToggleModule,
     MatFormFieldModule, MatInputModule,
-    MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule,
+    MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule, MatTableModule,
   ],
   templateUrl: './requisitos-list.html',
   styleUrl: './requisitos-list.css',
@@ -37,9 +38,12 @@ export class RequisitosListComponent implements OnInit {
   private snackbar = inject(MatSnackBar);
   private auth = inject(AuthService);
   private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
 
   canCrear = computed(() => this.auth.hasPermiso('requisitos.crear'));
   canEditar = computed(() => this.auth.hasPermiso('requisitos.editar'));
+
+  columnas: string[] = ['numero', 'nombre', 'descripcion', 'estado', 'acciones'];
 
   listaTotal = signal<RequisitoResponse[]>([]);
   terminoBusqueda = signal('');
@@ -49,6 +53,9 @@ export class RequisitosListComponent implements OnInit {
 
   listaActivos = computed(() => this.filtrar('activo'));
   listaInactivos = computed(() => this.filtrar('inactivo'));
+
+  totalRequisitos = computed(() => this.listaTotal().length);
+  totalActivos = computed(() => this.listaTotal().filter(r => r.estado === 'activo').length);
 
   ngOnInit(): void { this.cargar(); }
 
@@ -67,6 +74,10 @@ export class RequisitosListComponent implements OnInit {
       next: data => { this.listaTotal.set(data); this.isLoading.set(false); },
       error: () => { this.error.set('Error al cargar requisitos'); this.isLoading.set(false); },
     });
+  }
+
+  verDetalle(requisito: RequisitoResponse): void {
+    this.router.navigate(['/requisitos', requisito.id_requisito]);
   }
 
   abrirFormulario(requisito?: RequisitoResponse): void {

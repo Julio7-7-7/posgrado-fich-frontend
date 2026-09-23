@@ -3,16 +3,54 @@
   padding: 24px;
 }
 
-.header-section {
+/* ─── Encabezado estilo tarjeta ─── */
+.header-card {
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--fich-bg-card) 0%, var(--fich-feature-programa-light) 130%);
+  border: 1px solid var(--fich-border-light);
+  box-shadow: var(--fich-shadow-sm);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.header-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 22px;
 }
-.header-left { display: flex; align-items: center; gap: 12px; }
-.back-btn { color: var(--fich-text-secondary); }
 
-.header-section h2 { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.header-card-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.back-btn {
+  color: var(--fich-text-secondary);
+}
+
+.header-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fich-feature-programa);
+  color: white;
+}
+
+.header-icon mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.header-card-top h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
 .subtitle { margin: 2px 0 0; font-size: 0.85rem; color: var(--fich-text-secondary); }
 
 .form-card {
