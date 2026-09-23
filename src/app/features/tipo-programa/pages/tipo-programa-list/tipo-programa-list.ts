@@ -1,7 +1,6 @@
 import { Component, OnInit, signal, inject, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 // Angular Material
@@ -52,9 +51,7 @@ export class TipoProgramaListComponent implements OnInit {
 
   canCrear = computed(() => this.auth.hasPermiso('tipos_programa.crear'));
   canEditar = computed(() => this.auth.hasPermiso('tipos_programa.editar'));
-  canVerDisposicionHoras = computed(() => this.auth.hasPermiso('disposicion_horas.ver'));
   private destroyRef = inject(DestroyRef);
-  private router = inject(Router);
 
   // Estados Base
   listaTotal = signal<TipoPrograma[]>([]);
@@ -70,7 +67,11 @@ export class TipoProgramaListComponent implements OnInit {
   listaActivos = computed(() => this.filtrarYOrdenar('activo'));
   listaInactivos = computed(() => this.filtrarYOrdenar('inactivo'));
 
-  columnas: string[] = ['id', 'nombre', 'modalidades', 'cupo', 'duracion', 'estado', 'acciones'];
+  totalTipos = computed(() => this.listaTotal().length);
+  totalActivos = computed(() => this.listaTotal().filter(t => t.estado === 'activo').length);
+  totalConModalidades = computed(() => this.listaTotal().filter(t => t.modalidades && t.modalidades.length > 0).length);
+
+  columnas: string[] = ['numero', 'nombre', 'modalidades', 'cupo', 'duracion', 'estado'];
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -147,10 +148,6 @@ export class TipoProgramaListComponent implements OnInit {
     ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
       if (result) this.cargarDatos();
     });
-  }
-
-  abrirDisposicionHoras(registro: TipoPrograma): void {
-    this.router.navigate(['/tipos-programa', registro.id_tipo_programa, 'disposicion-horas']);
   }
 
   toggleEstado(event: MatSlideToggleChange, registro: TipoPrograma): void {

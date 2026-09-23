@@ -1,5 +1,9 @@
 .header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-descuentos), var(--fich-warning));
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
+}
+
+.header-icon-badge mat-icon {
+  color: var(--fich-feature-programa);
 }
 
 mat-dialog-content { padding: 16px 24px; }
@@ -34,7 +38,7 @@ mat-dialog-content { padding: 16px 24px; }
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: var(--fich-feature-modalidades);
+  color: var(--fich-feature-programa);
 }
 
 .section-hint {
@@ -55,7 +59,7 @@ mat-dialog-content { padding: 16px 24px; }
   align-items: center;
   gap: 4px;
   padding: 4px 8px 4px 10px;
-  background: var(--fich-feature-modalidades-light);
+  background: var(--fich-feature-programa-light);
   border: 1px solid #99f6e4;
   border-radius: 16px;
   font-size: 0.78rem;

@@ -1,18 +1,53 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <div>
-        <h1>Modalidades Académicas</h1>
-        <p class="subtitle">Gestioná las modalidades de admisión y sus requisitos documentales</p>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>account_balance</mat-icon>
+        </div>
+        <div>
+          <h1>Modalidades Académicas</h1>
+          <p class="subtitle">Gestioná las modalidades de admisión y sus requisitos documentales</p>
+        </div>
       </div>
-    </div>
-    <div class="header-right">
+      @if (!isLoading()) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>account_balance</mat-icon>
+            <span class="summary-label">Modalidad{{ totalModalidades() === 1 ? '' : 'es' }}</span>
+            <span class="summary-num">{{ totalModalidades() }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>toggle_on</mat-icon>
+            <span class="summary-label">Activa{{ totalActivas() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalActivas() }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>checklist</mat-icon>
+            <span class="summary-label">Con requisitos</span>
+            <span class="summary-num">{{ totalConRequisitos() }}</span>
+          </div>
+        </div>
+      }
       @if (canCrear()) {
       <button mat-flat-button color="primary" class="btn-nuevo" (click)="abrirFormulario()">
         <mat-icon>add</mat-icon> Nueva Modalidad
       </button>
       }
     </div>
+  </div>
+
+  <div class="filters-bar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Buscar modalidad</mat-label>
+      <input matInput placeholder="Nombre de la modalidad..." [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)">
+      @if (terminoBusqueda()) {
+        <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
   </div>
 
   @if (isLoading()) {
@@ -33,9 +68,10 @@
     </div>
   } @else {
     <div class="entity-table">
-      @for (m of activas; track m.id_modalidad_academica) {
+      @for (m of activas; track m.id_modalidad_academica; let i = $index) {
         <div class="entity-row">
           <div class="entity-main">
+            <span class="entity-numero">{{ i + 1 }}</span>
             <div class="entity-icon active">
               <mat-icon>school</mat-icon>
             </div>
@@ -71,9 +107,10 @@
         </div>
 
         @if (showInactivos()) {
-          @for (m of inactivas; track m.id_modalidad_academica) {
+          @for (m of inactivas; track m.id_modalidad_academica; let i = $index) {
             <div class="entity-row inactive">
               <div class="entity-main">
+                <span class="entity-numero">{{ i + 1 }}</span>
                 <div class="entity-icon">
                   <mat-icon>school</mat-icon>
                 </div>

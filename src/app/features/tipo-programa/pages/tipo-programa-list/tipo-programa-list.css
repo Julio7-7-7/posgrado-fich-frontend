@@ -1,13 +1,108 @@
-.page-container {
-  max-width: 1920px;
+/* ─── Encabezado estilo tarjeta (banda + hairline) ─── */
+.header-card {
+  position: relative;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--fich-bg-card) 0%, var(--fich-feature-programa-light) 130%);
+  border: 1px solid var(--fich-border-light);
+  box-shadow: var(--fich-shadow-sm);
+  overflow: hidden;
+  margin-bottom: 24px;
 }
 
-.header-section {
+.header-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 8px;
+  background: linear-gradient(180deg, var(--fich-feature-programa), var(--fich-primary-dark));
+}
+
+.header-card-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 20px;
   flex-wrap: wrap;
+  padding: 18px 26px 18px 34px;
+}
+
+.header-card-title {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-icon {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
+  color: white;
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.header-icon mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.header-card-top h2 {
+  margin: 0;
+}
+
+.header-card-top .subtitle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: var(--fich-text-secondary);
+}
+
+.header-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.summary-stat {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--fich-radius-md);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-primary-dark));
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.summary-stat mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.summary-num {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: white;
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+}
+
+.btn-nuevo {
+  margin-left: auto;
 }
 
 .filters-bar {
@@ -15,8 +110,8 @@
 }
 
 .search-field {
-  flex: 1;
-  max-width: 880px;
+  width: 100%;
+  max-width: 480px;
 }
 
 ::ng-deep .search-field .mat-mdc-text-field-wrapper {
@@ -70,7 +165,7 @@
   margin: 0 !important;
 }
 
-.mat-column-id {
+.mat-column-numero {
   width: 60px;
 }
 
@@ -117,7 +212,7 @@ th.mat-mdc-header-cell.sortable-active:hover {
 }
 
 th.mat-mdc-header-cell.sorted {
-  color: var(--fich-feature-tipo-programa);
+  color: var(--fich-feature-programa);
 }
 
 th.mat-mdc-header-cell mat-icon {
@@ -130,7 +225,7 @@ th.mat-mdc-header-cell mat-icon {
 }
 
 th.mat-mdc-header-cell.sorted mat-icon {
-  color: var(--fich-feature-tipo-programa);
+  color: var(--fich-feature-programa);
 }
 
 td.mat-mdc-cell {
@@ -139,11 +234,19 @@ td.mat-mdc-cell {
   border-bottom: 1px solid var(--fich-border-light);
 }
 
-tr.mat-mdc-row:hover {
+tr.mat-mdc-row:nth-child(even) {
   background-color: var(--fich-bg-hover);
 }
 
-.id-cell {
+tr.mat-mdc-row.clickable-row {
+  cursor: pointer;
+}
+
+tr.mat-mdc-row:hover {
+  background-color: var(--fich-primary-light);
+}
+
+.numero-cell {
   font-family: 'Roboto Mono', monospace;
   font-weight: 600;
   color: var(--fich-primary-dark);

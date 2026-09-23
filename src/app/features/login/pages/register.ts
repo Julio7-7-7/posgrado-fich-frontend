@@ -11,6 +11,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../../core/services/auth.service';
+import { LOGO_UPGC } from '../../../core/utils/imagenes';
 
 const MIN_EDAD_ANIOS = 3;
 
@@ -31,6 +32,7 @@ export class RegisterComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private snackBar = inject(MatSnackBar);
+  readonly LOGO_UPGC = LOGO_UPGC;
 
   loading = false;
   inscribirId: number | null = null;

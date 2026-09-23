@@ -10,6 +10,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../../../core/services/auth.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { NAV_MODULES, NavModuleGroup, NavItem } from '../../../core/config/nav.config';
+import { LOGO_UPGC } from '../../../core/utils/imagenes';
 
 @Component({
   selector: 'app-navbar',
@@ -25,6 +26,7 @@ export class NavbarComponent implements OnDestroy {
   router = inject(Router);
   auth = inject(AuthService);
   theme = inject(ThemeService);
+  readonly LOGO_UPGC = LOGO_UPGC;
 
   openModule = signal<string | null>(null);
   menuAbierto = signal(false);

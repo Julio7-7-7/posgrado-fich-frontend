@@ -1,5 +1,9 @@
 .header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-tipo-programa), #a78bfa);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
+}
+
+.header-icon-badge mat-icon {
+  color: var(--fich-feature-programa);
 }
 
 mat-dialog-content { padding: 16px 24px; }
@@ -32,7 +36,7 @@ mat-dialog-content { padding: 16px 24px; }
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: var(--fich-feature-tipo-programa);
+  color: var(--fich-feature-programa);
 }
 
 .section-hint {
@@ -43,38 +47,59 @@ mat-dialog-content { padding: 16px 24px; }
 
 .chips-container {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 8px;
 }
 
 .chip-option {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 6px 14px 6px 6px;
   border: 1px solid var(--fich-border);
-  border-radius: 8px;
+  border-radius: var(--fich-radius-full);
   cursor: pointer;
   transition: all var(--fich-transition);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--fich-text-secondary);
 }
 
 .chip-option:hover {
   background: var(--fich-bg-subtle);
-  border-color: var(--fich-feature-tipo-programa);
+  border-color: var(--fich-feature-programa);
 }
 
 .chip-option.selected {
-  background: var(--fich-feature-tipo-programa-light);
-  border-color: var(--fich-feature-tipo-programa);
-  color: var(--fich-feature-tipo-programa);
+  background: var(--fich-feature-programa-light);
+  border-color: var(--fich-feature-programa);
+  color: var(--fich-feature-programa);
+  font-weight: 700;
 }
 
-.chip-option mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+.chip-badge {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fich-feature-programa);
+  color: white;
+}
+
+.chip-badge.empty {
+  background: transparent;
+  border: 1.5px solid var(--fich-border-strong);
+}
+
+.chip-badge mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
 }
 
 .empty-hint {

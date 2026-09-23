@@ -1,18 +1,23 @@
 <div class="page-container">
 
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="irAtras()" class="back-btn">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h2>Disposición de Horas</h2>
-        <p class="subtitle">{{ tipoProgramaNombre() || 'Tipo de programa' }} — cómo se calculan horas académicas y créditos</p>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="irAtras()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>calculate</mat-icon>
+        </div>
+        <div>
+          <h2>Disposición de Horas</h2>
+          <p class="subtitle">{{ tipoProgramaNombre() || 'Tipo de programa' }} — cómo se calculan horas académicas y créditos</p>
+        </div>
       </div>
+      <button mat-flat-button color="primary" (click)="abrirForm()" [disabled]="formVisible()">
+        <mat-icon>add</mat-icon> Nueva configuración
+      </button>
     </div>
-    <button mat-flat-button color="primary" (click)="abrirForm()" [disabled]="formVisible()">
-      <mat-icon>add</mat-icon> Nueva configuración
-    </button>
   </div>
 
   @if (formVisible()) {

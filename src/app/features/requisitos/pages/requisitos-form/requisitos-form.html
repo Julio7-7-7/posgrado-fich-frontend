@@ -1,6 +1,9 @@
 <div class="dialog-header">
   <div class="header-icon">
-    <mat-icon>{{ esEdicion ? 'edit' : 'add' }}</mat-icon>
+    <mat-icon>checklist</mat-icon>
+    <span class="header-icon-badge">
+      <mat-icon>{{ esEdicion ? 'edit' : 'add' }}</mat-icon>
+    </span>
   </div>
   <div>
     <h2 mat-dialog-title>{{ esEdicion ? 'Editar Requisito' : 'Nuevo Requisito' }}</h2>

@@ -1,19 +1,9 @@
 <div class="dashboard">
   <header class="dash-header">
     <div class="dash-header-left">
-      <h1 class="dash-title">Panel de Control</h1>
+      <h1 class="dash-title">{{ saludo }}@if (nombreUsuario()) {, {{ nombreUsuario() }}}</h1>
+      <p class="dash-frase">{{ fraseDelDia }}</p>
       <time class="dash-date">{{ fechaHoy }}</time>
-    </div>
-    <div class="dash-actions">
-      <button mat-stroked-button class="quick-btn" (click)="abrirNuevoPrograma()">
-        <mat-icon>add</mat-icon> Programa
-      </button>
-      <button mat-stroked-button class="quick-btn" routerLink="/docentes/nuevo">
-        <mat-icon>add</mat-icon> Docente
-      </button>
-      <button mat-stroked-button class="quick-btn" routerLink="/ediciones/nueva">
-        <mat-icon>add</mat-icon> Edición
-      </button>
     </div>
   </header>
 
@@ -58,10 +48,6 @@
                     <span class="cg-edicion-meta">
                       {{ e.semestre }}-{{ e.anio }} · {{ e.modalidad }}
                     </span>
-                    <span class="cg-edicion-fechas">
-                      <mat-icon>date_range</mat-icon>
-                      {{ convertirFecha(e.fecha_inicio_edicion) }} — {{ convertirFecha(e.fecha_fin_edicion) }}
-                    </span>
                     <span [class]="'cg-estado cg-estado--' + e.estado">{{ estadoEdicionLabel(e.estado) }}</span>
                   </div>
 
@@ -73,34 +59,37 @@
                     >
                       <div class="cg-en-curso-head">
                         <span class="cg-chip cg-chip--{{ faseDe(m) }}">M{{ m.orden }}<i>{{ chipCronograma(m) }}</i></span>
-                        <h4 class="cg-en-curso-title">{{ m.nombre }}@if (m.sigla) {<span class="cg-en-curso-sigla"> · {{ m.sigla }}</span>}</h4>
-                        <span class="cg-en-curso-cursados" matTooltip="Módulos ya cursados de la edición">
-                          <mat-icon>task_alt</mat-icon>
-                          {{ modulosCursados(e) }}<span class="cg-en-curso-cursados-total">/{{ e.modulos.length }}</span>
-                        </span>
                         <mat-icon class="cg-en-curso-go">chevron_right</mat-icon>
                       </div>
 
+                      <h4 class="cg-en-curso-title">{{ m.nombre }}@if (m.sigla) {<span class="cg-en-curso-sigla"> · {{ m.sigla }}</span>}</h4>
+
+                      <span class="cg-en-curso-cursados" matTooltip="Módulos ya cursados de la edición">
+                        <mat-icon>task_alt</mat-icon>
+                        {{ modulosCursados(e) }}<span class="cg-en-curso-cursados-total">/{{ e.modulos.length }}</span> cursados
+                      </span>
+
                       @let pct = progresoModuloActivo(m);
                       @if (pct !== null) {
-                        <div class="cg-en-curso-track">
-                          <div class="cg-en-curso-fill cg-en-curso-fill--{{ faseDe(m) }}" [style.width.%]="pct"></div>
+                        <div class="cg-en-curso-progreso">
+                          <div class="cg-en-curso-track">
+                            <div class="cg-en-curso-fill cg-en-curso-fill--{{ faseDe(m) }}" [style.width.%]="pct"></div>
+                          </div>
+                          <span class="cg-en-curso-pct">{{ pct }}%</span>
                         </div>
                         <div class="cg-en-curso-meta">
                           <span>
                             <mat-icon>play_circle</mat-icon>
-                            {{ convertirFecha(m.fecha_inicio) }}
+                            Inicio <strong>{{ convertirFecha(m.fecha_inicio) }}</strong>
                           </span>
                           <span>
                             <mat-icon>flag</mat-icon>
-                            {{ convertirFecha(m.fecha_fin) }}
+                            Fin <strong>{{ convertirFecha(m.fecha_fin) }}</strong>
                           </span>
-                          <span class="cg-en-curso-pct">{{ pct }}%</span>
                         </div>
                       } @else {
                         <div class="cg-en-curso-meta">
                           <span>{{ m.modalidad_dictado ? (m.modalidad_dictado.charAt(0).toUpperCase() + m.modalidad_dictado.slice(1)) : 'Módulo en curso' }}</span>
-                          <span class="cg-en-curso-pct">—</span>
                         </div>
                       }
                     </div>

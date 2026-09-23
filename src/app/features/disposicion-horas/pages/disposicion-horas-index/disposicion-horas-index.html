@@ -1,0 +1,75 @@
+<div class="page-container">
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>calculate</mat-icon>
+        </div>
+        <div>
+          <h2>Disposición de Horas</h2>
+          <p class="subtitle">Elegí un tipo de programa para ver o configurar cómo se calculan sus horas académicas</p>
+        </div>
+      </div>
+      @if (!isLoading()) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>category</mat-icon>
+            <span class="summary-label">Tipo{{ totalTipos() === 1 ? '' : 's' }} de programa</span>
+            <span class="summary-num">{{ totalTipos() }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>toggle_on</mat-icon>
+            <span class="summary-label">Activo{{ totalActivos() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalActivos() }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Filtrar por nombre...</mat-label>
+      <input matInput [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)" placeholder="Ej: Doctorado">
+      @if (terminoBusqueda()) {
+        <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40" color="primary"></mat-spinner>
+      <p>Cargando tipos de programa...</p>
+    </div>
+  } @else {
+    <div class="tipos-grid">
+      @for (tipo of lista(); track tipo.id_tipo_programa; let i = $index) {
+        <div class="tipo-card" [class.inactivo]="tipo.estado === 'inactivo'" (click)="irADetalle(tipo)">
+          <span class="entity-numero">{{ i + 1 }}</span>
+          <div class="tipo-icon">
+            <mat-icon>calculate</mat-icon>
+          </div>
+          <div class="tipo-info">
+            <h3>{{ tipo.nombre }}</h3>
+            <span class="tipo-meta">
+              {{ tipo.duracion_minima_meses ? tipo.duracion_minima_meses + ' meses mín.' : 'Sin duración mínima' }}
+            </span>
+          </div>
+          <span class="estado-chip" [class]="tipo.estado">
+            {{ tipo.estado === 'activo' ? 'Activo' : 'Inactivo' }}
+          </span>
+          <mat-icon class="chevron">chevron_right</mat-icon>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          <mat-icon>search_off</mat-icon>
+          <p>No se encontraron tipos de programa.</p>
+        </div>
+      }
+    </div>
+  }
+</div>
