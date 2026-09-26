@@ -3,43 +3,17 @@
   padding: 24px;
 }
 
-.header-section {
-  margin-bottom: 24px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.header-left { flex: 1; }
-
-.header-section h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-section h1 mat-icon { color: var(--fich-primary); }
-
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--fich-text-muted);
-  font-size: 0.85rem;
-}
-
 .solicitudes-btn {
   flex-shrink: 0;
-  margin-top: 4px;
 }
 
-.header-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-  margin-top: 4px;
+/* El subtítulo sin tope de ancho competía por espacio horizontal con las
+   burbujas + buscador + botón Solicitudes en la misma fila — el conjunto
+   no entraba y el último elemento (Solicitudes) caía a una 2ª línea,
+   dando la falsa impresión de que el buscador no estaba en el header.
+   Topeado para que envuelva a 2 líneas en vez de forzar 1 línea larga. */
+.header-card-top .subtitle {
+  max-width: 380px;
 }
 
 .loading-state, .empty-state {
@@ -65,64 +39,63 @@
 
 .ediciones-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
 }
 
 .edicion-card {
+  position: relative;
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color var(--fich-transition), box-shadow var(--fich-transition), transform var(--fich-transition);
   display: flex;
   flex-direction: column;
 }
 
 .edicion-card:hover {
-  border-color: var(--fich-primary);
-  box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+  border-color: var(--fich-feature-inscripciones, #4f46e5);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
   transform: translateY(-2px);
 }
 
-.edicion-card:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-}
-
 .card-foto {
-  width: 100%;
-  height: 160px;
-  background: linear-gradient(135deg, var(--fich-feature-alumno-light, #ecfeff), #cffafe);
+  position: relative;
+  height: 128px;
+  background: linear-gradient(135deg, var(--fich-bg-subtle), var(--fich-border-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .card-foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: filter 0.25s ease;
 }
 
-.card-foto-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--fich-feature-alumno-light, #ecfeff), #cffafe);
+.card-foto > mat-icon {
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
+  color: var(--fich-feature-inscripciones, #4f46e5);
+  opacity: 0.35;
+  transition: filter 0.25s ease;
 }
 
-.card-foto-placeholder mat-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
-  color: var(--fich-feature-alumno, #0e7490);
-  opacity: 0.5;
+.edicion-card:hover .card-foto img,
+.edicion-card:hover .card-foto > mat-icon {
+  filter: blur(3px);
 }
 
 .card-content {
-  padding: 14px 18px 18px;
+  padding: 11px 14px 14px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -132,7 +105,6 @@
 .card-top {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 4px;
 }
 
 .estado-chip {
@@ -163,42 +135,112 @@
   margin-bottom: 12px;
 }
 
-.meta-tag {
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--fich-bg-subtle);
+/* ─── Barra "Ver Inscripciones": aparece/desaparece con hover, cubre el pie de la tarjeta ─── */
+.card-hover-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  /* Navy fijo (Regla 1) — antes usaba el color de feature (índigo), que se
+     leía más pálido/"opaco" contra el navy fijo que usan el resto de las
+     tarjetas del sistema (programa-explorer). */
+  background: var(--fich-feature-programa);
+  color: white;
+  font-weight: 700;
+  font-size: 0.82rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-hover-actions mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.edicion-card:hover .card-hover-actions,
+.edicion-card:focus-within .card-hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .card-hover-actions {
+    display: none;
+  }
+}
+
+.stagger-list > * {
+  animation: card-in 0.25s ease both;
+}
+
+/* ─── Finalizadas / Históricas: colapsable, igual patrón que Documentación ─── */
+.colapsable-section {
+  margin-top: 8px;
+  border-top: 1px dashed var(--fich-border-strong);
+  padding-top: 14px;
+}
+
+.colapsable-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
   color: var(--fich-text-secondary);
+  padding: 6px 10px;
+  border-radius: 8px;
 }
 
-.meta-tag.tipo { background: #ede9fe; color: var(--fich-est-reprogramado); }
-.meta-tag.gestion { background: var(--fich-est-programado-border); color: #1e40af; }
-.meta-tag.modalidad { background: var(--fich-feature-docente-light, #f0fdfa); color: var(--fich-feature-docente, #0f766e); }
-
-.action-btn {
-  width: 100%;
-  height: 38px;
-  font-size: 0.82rem !important;
-  border-radius: 8px !important;
-  margin-top: auto;
+.colapsable-head:hover {
+  background: var(--fich-bg-subtle);
 }
 
-.action-btn mat-icon {
-  font-size: 18px;
-  margin-right: 4px;
+.colapsable-head .chevron {
+  transition: transform 0.2s;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
 }
 
-/* ===== Búsqueda global de alumno (cubre todas sus inscripciones) ===== */
-
-.busqueda-section {
-  margin-bottom: 20px;
+.colapsable-head .chevron.open {
+  transform: rotate(180deg);
 }
 
-.busqueda-field {
-  width: 100%;
-  max-width: 560px;
-  display: block;
+.edicion-card.finalizada {
+  filter: saturate(0.6);
+  opacity: 0.9;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== Búsqueda global de alumno (el buscador vive DENTRO del header-card) ===== */
+
+.busqueda-state,
+.busqueda-vacia,
+.resultados-panel {
+  margin-top: 16px;
 }
 
 .busqueda-state {
