@@ -1,12 +1,16 @@
-/* ─── Header ─── */
+/* ─── Header (patrón global .dialog-header/.header-icon, Regla 4) ─── */
 
 .dialog-header {
-  display: flex;
-  align-items: flex-start;
+  /* justify-content:space-between (no está en el global): esta cabecera
+     además lleva el botón "Aprobar todo" a la derecha, necesidad real de
+     este diálogo, no un capricho de estilo. */
   justify-content: space-between;
-  gap: 12px;
-  padding: 20px 24px 0;
   flex-wrap: wrap;
+}
+
+.header-info {
+  min-width: 0;
+  flex: 1;
 }
 
 .header-right {
@@ -18,34 +22,6 @@
 
 .aprobar-todo-btn {
   white-space: nowrap;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-width: 0;
-}
-
-.avatar-lg {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--fich-feature-documentacion), #38bdf8);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-
-.header-info h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--fich-text);
 }
 
 .header-meta {
