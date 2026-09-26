@@ -1,0 +1,84 @@
+<div class="page-container">
+
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="irAtras()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>checklist</mat-icon>
+        </div>
+        <div>
+          <h2>Requisitos de Solicitudes</h2>
+          <p class="subtitle">{{ tipo()?.label || 'Tipo de solicitud' }} — documentos requeridos para este tipo</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40" color="primary"></mat-spinner>
+      <p>Cargando configuración...</p>
+    </div>
+  } @else {
+    <div class="detail-card">
+      <div class="config-list">
+        @if (items().length === 0) {
+          <div class="config-empty">
+            <mat-icon>playlist_remove</mat-icon>
+            <p>Sin requisitos configurados para {{ tipo()?.label?.toLowerCase() }}.</p>
+          </div>
+        } @else {
+          @for (req of items(); track req.id_solicitud_requisito) {
+            <div class="config-item">
+              <div class="item-avatar">
+                <mat-icon>description</mat-icon>
+              </div>
+              <div class="item-info">
+                <span class="item-name">{{ req.requisito_nombre }}</span>
+                @if (descripcionDe(req.id_requisito)) {
+                  <span class="item-desc">{{ descripcionDe(req.id_requisito) }}</span>
+                }
+              </div>
+              <button mat-icon-button class="action-icon deactivate-icon"
+                      (click)="quitar(req)" matTooltip="Quitar requisito">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
+          }
+        }
+      </div>
+
+      @if (requisitosDisponibles().length > 0) {
+        <div class="add-row">
+          <mat-form-field appearance="outline" class="add-select" subscriptSizing="dynamic">
+            <mat-icon matPrefix>playlist_add</mat-icon>
+            <mat-select placeholder="Agregar requisito del catálogo..."
+                        [value]="seleccionAgregar()"
+                        (selectionChange)="seleccionAgregar.set($event.value)">
+              @for (req of requisitosDisponibles(); track req.id_requisito) {
+                <mat-option [value]="req.id_requisito">
+                  <div class="opt-wrap">
+                    <span class="opt-name">{{ req.nombre }}</span>
+                    @if (req.descripcion) { <span class="opt-desc">{{ req.descripcion }}</span> }
+                  </div>
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button mat-flat-button class="add-btn" [disabled]="!seleccionAgregar()"
+                  (click)="agregar()">
+            <mat-icon>add</mat-icon> Agregar
+          </button>
+        </div>
+      } @else {
+        <div class="all-added">
+          <mat-icon>check_circle</mat-icon>
+          <span>Todos los requisitos del catálogo ya están configurados para este tipo.</span>
+        </div>
+      }
+    </div>
+  }
+</div>

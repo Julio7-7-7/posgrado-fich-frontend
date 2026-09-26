@@ -189,8 +189,8 @@ export const NAV_MODULES: NavModuleGroup[] = [
         icon: 'checklist',
         feature: 'solicitudes',
         permiso: 'alumnos.editar',
-        kind: 'component',
-        load: () => import('../../features/inscripciones/pages/gestionar-requisitos-incorporacion/gestionar-requisitos-incorporacion').then(m => m.GestionarRequisitosIncorporacionComponent),
+        kind: 'children',
+        load: () => import('../../features/inscripciones/routes/requisitos-incorporacion.routes').then(m => m.REQUISITOS_INCORPORACION_ROUTES),
       },
       {
         path: '/solicitudes',
