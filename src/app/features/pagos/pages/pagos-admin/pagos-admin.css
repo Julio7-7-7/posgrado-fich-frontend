@@ -143,19 +143,6 @@
   margin-bottom: 12px;
 }
 
-.meta-tag {
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--fich-bg-subtle);
-  color: var(--fich-text-secondary);
-}
-
-.meta-tag.tipo { background: #ede9fe; color: var(--fich-est-reprogramado); }
-.meta-tag.gestion { background: var(--fich-est-programado-border); color: #1e40af; }
-.meta-tag.modalidad { background: var(--fich-feature-docente-light, #f0fdfa); color: var(--fich-feature-docente, #0f766e); }
-
 .action-btn {
   width: 100%;
   height: 38px;
