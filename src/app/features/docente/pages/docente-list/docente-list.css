@@ -24,13 +24,29 @@
   min-width: 900px;
 }
 
+/* El correo es el texto más largo de la tabla y no tiene espacios para
+   poder envolver (un email no rompe línea) — sin tope, empuja la tabla
+   entera a scroll horizontal (prohibido). Se trunca con ellipsis, igual
+   que .name-cell/.titulo-cell ya hacen con nombre/título. */
 .email-cell {
+  display: block;
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--fich-text-secondary);
   font-size: 0.85rem;
 }
 
+/* Grado es columna corta y sorteable — el ícono de orden no debe caer a una
+   segunda línea debajo de la etiqueta (se ve encimado y angosta la columna
+   sin necesidad). Ancho acotado a ESTA tabla, no es una regla global. */
+.full-width-table .mat-column-grado {
+  white-space: nowrap;
+}
+
 .titulo-cell {
-  max-width: 220px;
+  max-width: 190px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -40,6 +56,7 @@
   font-weight: 600;
   color: var(--fich-feature-docente);
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .ext-badge {
@@ -50,6 +67,11 @@
   background: var(--fich-bg-subtle);
   padding: 2px 6px;
   border-radius: 4px;
+  white-space: nowrap;
+}
+
+.cell-muted {
+  color: var(--fich-text-faint);
 }
 
 .dictando-badge {
