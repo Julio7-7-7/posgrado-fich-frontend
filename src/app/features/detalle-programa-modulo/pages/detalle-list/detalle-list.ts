@@ -47,7 +47,7 @@ export class DetalleListComponent implements OnInit {
   nombreCompleto = nombreCompleto;
 
   puedeVerNotas = computed(() => this.auth.hasPermiso('notas.ver'));
-  canEditar = computed(() => this.auth.hasPermiso('modulos.editar'));
+  canEditar = computed(() => this.auth.hasPermiso('programacion_modulo.editar'));
   puedeVerContrataciones = computed(() => this.auth.hasPermiso('contrataciones.ver'));
 
   idEdicion = signal<number>(0);

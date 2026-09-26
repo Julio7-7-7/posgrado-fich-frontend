@@ -11,13 +11,13 @@ export const DETALLE_ROUTES: Routes = [
     path: 'gestionar/:detalleId',
     loadComponent: () =>
       import('../pages/detalle-gestionar/detalle-gestionar').then(m => m.DetalleGestionarComponent),
-    canActivate: [permisoGuard('modulos.editar')],
+    canActivate: [permisoGuard('programacion_modulo.editar')],
   },
   {
     path: 'editar/:detalleId',
     loadComponent: () =>
       import('../pages/detalle-form/detalle-form').then(m => m.DetalleFormComponent),
-    canActivate: [permisoGuard('modulos.editar')],
+    canActivate: [permisoGuard('programacion_modulo.editar')],
   },
   {
     path: 'historial/:detalleId',
