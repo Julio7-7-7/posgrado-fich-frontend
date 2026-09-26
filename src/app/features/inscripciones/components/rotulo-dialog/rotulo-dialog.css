@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--fich-feature-inscripciones), #6366f1);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
   color: #fff;
   flex-shrink: 0;
 }

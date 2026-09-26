@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +11,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { InscripcionEdicionService } from '../../services/inscripcion-edicion.service';
 import { RotuloDialogComponent } from '../../components/rotulo-dialog/rotulo-dialog';
 import { EditarInscripcionDialogComponent } from '../../components/editar-inscripcion-dialog/editar-inscripcion-dialog';
@@ -23,6 +25,7 @@ import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { PrintListaComponent } from '../../../imprimibles/lista-inscritos/print-lista';
+import { InscribirAlumnoComponent } from '../inscribir-alumno/inscribir-alumno';
 
 @Component({
   selector: 'app-inscripciones-edicion',
@@ -31,8 +34,8 @@ import { PrintListaComponent } from '../../../imprimibles/lista-inscritos/print-
     CommonModule, FormsModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
     MatProgressSpinnerModule, MatFormFieldModule, MatInputModule,
-    MatSnackBarModule, MatDialogModule, EdicionContextoComponent,
-    PrintListaComponent,
+    MatSnackBarModule, MatDialogModule, MatTableModule, MatPaginatorModule,
+    EdicionContextoComponent, PrintListaComponent,
   ],
   templateUrl: './inscripcion-edicion.html',
   styleUrl: './inscripcion-edicion.css',
@@ -69,7 +72,21 @@ export class InscripcionesEdicionComponent implements OnInit {
 
   SIN_CARRERA = '__sin_carrera__';
 
+  openFiltro = signal<'estado' | 'modalidad' | 'carrera' | null>(null);
+
+  toggleFiltroPanel(key: 'estado' | 'modalidad' | 'carrera', event: MouseEvent): void {
+    event.stopPropagation();
+    this.openFiltro.set(this.openFiltro() === key ? null : key);
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.openFiltro.set(null);
+  }
+
   sortableKeys = ['alumno', 'ci', 'registro', 'descuento', 'modalidad', 'carrera', 'modulo', 'docs', 'estado'];
+
+  columnas = ['numero', 'alumno', 'ci', 'registro', 'form', 'descuento', 'celular', 'modalidad', 'carrera', 'modulo', 'docs', 'estado', 'acciones'];
 
   estados = [
     { codigo: 'postulante', label: 'postulantes' },
@@ -86,15 +103,12 @@ export class InscripcionesEdicionComponent implements OnInit {
   perPageOptions = [10, 20, 50, 100];
 
   total = computed(() => this.items().length);
-  totalPages = computed(() => Math.max(1, Math.ceil(this.items().length / this.perPage())));
   sortedItems = computed(() => this.sortItemsBy(this.items()));
   paginatedItems = computed(() => {
     const start = this.page() * this.perPage();
     return this.sortedItems().slice(start, start + this.perPage());
   });
   startIndex = computed(() => this.items().length === 0 ? 0 : this.page() * this.perPage() + 1);
-  endIndex = computed(() => Math.min((this.page() + 1) * this.perPage(), this.items().length));
-  pagesArr = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i));
 
   countPorEstado = computed(() => {
     const counts: Record<string, number> = {};
@@ -182,7 +196,7 @@ export class InscripcionesEdicionComponent implements OnInit {
     return sortItems(items, accessors[key] || accessors['alumno'], dir);
   }
 
-  onSort(key: string): void {
+  ordenarPor(key: string): void {
     if (this.sortKey() === key) {
       this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
     } else {
@@ -193,8 +207,12 @@ export class InscripcionesEdicionComponent implements OnInit {
   }
 
   sortIcon(key: string): string {
-    if (this.sortKey() !== key) return 'unfold_more';
+    if (this.sortKey() !== key) return 'swap_vert';
     return this.sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward';
+  }
+
+  sortClase(key: string): string {
+    return this.sortKey() === key ? `sorted ${this.sortDir()}` : '';
   }
 
   aplicarFiltros(): void {
@@ -251,29 +269,19 @@ export class InscripcionesEdicionComponent implements OnInit {
     this.aplicarFiltros();
   }
 
-  nextPage(): void {
-    if (this.page() < this.totalPages() - 1) this.page.update(p => p + 1);
-  }
-
-  prevPage(): void {
-    if (this.page() > 0) this.page.update(p => p - 1);
-  }
-
-  cambiarPerPage(n: number): void {
-    this.perPage.set(n);
-    this.page.set(0);
-  }
-
-  volver(): void {
-    this.navBack.retornar(['/inscripciones']);
+  onPageChange(event: PageEvent): void {
+    this.page.set(event.pageIndex);
+    this.perPage.set(event.pageSize);
   }
 
   irAInscribir(): void {
-    this.router.navigate(['/inscripciones', this.idEdicion, 'inscribir']);
-  }
-
-  iniciales(item: InscripcionEdicionItem): string {
-    return (item.alumno.nombre[0] + item.alumno.apellido[0]).toUpperCase();
+    const ref = this.dialog.open(InscribirAlumnoComponent, {
+      data: { idEdicion: this.idEdicion },
+      width: '900px',
+      maxWidth: '95vw',
+      autoFocus: false,
+    });
+    ref.afterClosed().subscribe(() => this.cargarDatos());
   }
 
   ciConExpedido(item: InscripcionEdicionItem): string {
