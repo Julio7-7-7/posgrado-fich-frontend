@@ -1,7 +1,3 @@
-.header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-usuarios), var(--fich-feature-documentacion, var(--fich-info, #0369a1)));
-}
-
 mat-dialog-content { padding: 16px 24px; }
 
 .section-header {

@@ -1,11 +1,3 @@
-.header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
-}
-
-.header-icon-badge mat-icon {
-  color: var(--fich-feature-programa);
-}
-
 mat-dialog-content { padding: 16px 24px; }
 
 .field { margin-bottom: 4px; }
