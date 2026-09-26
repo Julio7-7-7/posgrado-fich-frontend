@@ -1,3 +1,5 @@
+import { ControlDocumentacionResponse } from '../../documentacion/models/documentacion.model';
+
 export interface AlumnoBasico {
   id_alumno: number;
   nombre: string;
@@ -63,9 +65,11 @@ export interface InscripcionTranscript {
   programa_nombre: string;
   modalidad_nombre: string;
   carrera_nombre?: string | null;
+  foto?: string | null;
   modulo_inicio: number;
   modulos: ModuloTranscript[];
   promedio: number | null;
+  control_documentacion: ControlDocumentacionResponse[];
   migrado_a_edicion_numero: number | null;
   migrado_a_edicion_anio: number | null;
   migrado_a_edicion_semestre: number | null;
