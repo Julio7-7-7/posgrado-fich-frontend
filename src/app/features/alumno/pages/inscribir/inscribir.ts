@@ -210,6 +210,7 @@ export class InscribirComponent implements OnInit {
 
     this.detalleService.getMisInscripciones().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (insc) => this.inscripciones.set(insc),
+      error: () => { this.inscripciones.set([]); onComplete(); },
       complete: onComplete,
     });
   }
