@@ -44,56 +44,37 @@
         <p>No hay programas en curso disponibles para incorporación.</p>
       </div>
     } @else {
-      <div class="table-section">
-        <table mat-table class="full-width-table" [dataSource]="ediciosEnCurso()">
-
-          <ng-container matColumnDef="numero">
-            <th mat-header-cell *matHeaderCellDef class="col-center">N°</th>
-            <td mat-cell *matCellDef="let ed; let i = index" class="col-center">
-              <span class="num-badge">{{ i + 1 }}</span>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="programa">
-            <th mat-header-cell *matHeaderCellDef>Programa</th>
-            <td mat-cell *matCellDef="let ed">
-              <div class="tbl-programa">
-                <span class="tbl-programa-nombre">{{ programaNombre(ed) }}</span>
-                <span class="tbl-programa-chips">
-                  @if (tipoPrograma(ed)) {
-                    <span class="meta-tag tipo">{{ tipoPrograma(ed) }}</span>
-                  }
-                  @if (ed.modalidad) {
-                    <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
-                  }
-                </span>
+      <div class="ediciones-grid stagger-list">
+        @for (ed of ediciosEnCurso(); track ed.id_programa_version_edicion) {
+          <div class="edicion-card" (click)="seleccionarEdicion(ed)">
+            <div class="card-foto">
+              @if (ed.programa_version.foto) {
+                <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
+              } @else {
+                <mat-icon>how_to_reg</mat-icon>
+              }
+            </div>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="estado-chip" [class]="estadoClass(ed.estado)">{{ estadoLabel(ed.estado) }}</span>
               </div>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="edicion">
-            <th mat-header-cell *matHeaderCellDef class="col-center">Edición</th>
-            <td mat-cell *matCellDef="let ed" class="col-center">Ed. {{ ed.edicion }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="gestion">
-            <th mat-header-cell *matHeaderCellDef class="col-center">Gestión</th>
-            <td mat-cell *matCellDef="let ed" class="col-center">{{ ed.semestre }}-{{ ed.anio }}</td>
-          </ng-container>
-
-          <ng-container matColumnDef="estado">
-            <th mat-header-cell *matHeaderCellDef class="col-center">Estado</th>
-            <td mat-cell *matCellDef="let ed" class="col-center">
-              <span class="estado-pill en-curso">En curso</span>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="columnasEdiciones"></tr>
-          <tr mat-row *matRowDef="let row; columns: columnasEdiciones"
-              class="clickable-row"
-              (click)="seleccionarEdicion(row)"
-              matTooltip="Incorporar alumnos en esta edición"></tr>
-        </table>
+              <h3 class="card-title">{{ programaNombre(ed) }}</h3>
+              <div class="card-meta">
+                @if (tipoPrograma(ed)) {
+                  <span class="meta-tag tipo">{{ tipoPrograma(ed) }}</span>
+                }
+                <span class="meta-tag gestion">{{ gestionLabel(ed) }}</span>
+                @if (ed.modalidad) {
+                  <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
+                }
+              </div>
+            </div>
+            <div class="card-hover-actions">
+              Ver Incorporaciones
+              <mat-icon>open_in_new</mat-icon>
+            </div>
+          </div>
+        }
       </div>
     }
 
@@ -103,6 +84,113 @@
                           layout="card"
                           [titulo]="'Incorporaciones en esta edición'"></app-edicion-contexto>
 
+    <div class="form-card">
+      <div class="campo">
+        <label>Alumno</label>
+        <div class="campo-fila">
+          @if (alumnoSeleccionado()) {
+            <div class="alumno-chip">
+              <span class="alumno-chip-avatar">{{ alumnoSeleccionado()!.nombre[0] }}{{ alumnoSeleccionado()!.apellido[0] }}</span>
+              <span>{{ nombreCompleto(alumnoSeleccionado()!) }} &middot; {{ alumnoSeleccionado()!.ci || alumnoSeleccionado()!.correo }}</span>
+              <button mat-icon-button (click)="quitarAlumno()" matTooltip="Cambiar alumno">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+          } @else {
+            <mat-form-field appearance="outline" class="full-width autocomplete-field">
+              <mat-icon matPrefix>search</mat-icon>
+              <mat-label>Buscar por nombre, CI o correo</mat-label>
+              <input matInput placeholder="Ej: Juana Pérez" [formControl]="busquedaControl" [matAutocomplete]="autoAlumno">
+              @if (buscando()) {
+                <mat-spinner matSuffix diameter="18"></mat-spinner>
+              }
+            </mat-form-field>
+            <mat-autocomplete #autoAlumno="matAutocomplete" class="searchable-panel"
+                              (optionSelected)="seleccionarAlumno($event.option.value)">
+              @if ((busquedaControl.value ?? '').trim().length >= 2 && (filteredResultados$ | async)?.length === 0 && !buscando()) {
+                <mat-option disabled class="no-results">
+                  <mat-icon>search_off</mat-icon> Sin resultados
+                </mat-option>
+              }
+              @for (a of filteredResultados$ | async; track a.id_alumno) {
+                <mat-option [value]="a" class="option-item">
+                  <div class="option-alumno">
+                    <span class="option-alumno-avatar">{{ a.nombre[0] }}{{ a.apellido[0] }}</span>
+                    <div class="option-alumno-info">
+                      <span class="option-alumno-nombre">{{ nombreCompleto(a) }}</span>
+                      <span class="option-alumno-meta">{{ a.ci || '—' }} &middot; {{ a.correo }}</span>
+                    </div>
+                  </div>
+                </mat-option>
+              }
+            </mat-autocomplete>
+          }
+
+          <div class="tm-filtro-wrap">
+            <button type="button" class="filtro-trigger" [class.active]="filtroCarrera() != null"
+                    (click)="toggleFiltroCarrera($event)" matTooltip="Filtrar trámites por carrera">
+              <mat-icon>category</mat-icon>
+              Carrera
+              @if (filtroCarrera() != null) {
+                <span class="filtro-badge">{{ tramitesFiltrados().length }}</span>
+              }
+              <mat-icon class="filtro-chevron" [class.open]="filtroAbierto()">arrow_drop_down</mat-icon>
+            </button>
+
+            @if (filtroAbierto()) {
+              <div class="filtro-dropdown">
+                <span class="filtro-grupo-label">Carrera</span>
+                <div class="filtros-chips">
+                  <button type="button" class="stat-chip" [class.active]="filtroCarrera() == null"
+                          (click)="setFiltroCarrera(null)">Todas</button>
+                  @for (c of carreras(); track c.id_carrera) {
+                    <button type="button" class="stat-chip" [class.active]="filtroCarrera() === c.id_carrera"
+                            (click)="setFiltroCarrera(c.id_carrera)">{{ c.nombre }}</button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (alumnoSeleccionado()) {
+        <div class="campo">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Modalidad académica</mat-label>
+            <mat-select [ngModel]="selectedModalidad()" (ngModelChange)="selectedModalidad.set($event)">
+              @for (m of modalidades(); track m.id_modalidad_academica) {
+                <mat-option [value]="m.id_modalidad_academica">{{ m.nombre_modalidad }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        @if (esEducacionContinua()) {
+          <div class="campo">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Carrera de origen</mat-label>
+              <mat-select [ngModel]="selectedCarrera()" (ngModelChange)="selectedCarrera.set($event)">
+                @for (c of carreras(); track c.id_carrera) {
+                  <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
+
+        <div class="acciones">
+          <button mat-flat-button color="primary" [disabled]="!puedeEnviar() || enviando()" (click)="enviar()">
+            @if (enviando()) {
+              <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+              Solicitar incorporación
+            }
+          </button>
+        </div>
+      }
+    </div>
+
     @if (cargandoSolicitudesEdicion()) {
       <div class="loading-state small">
         <mat-spinner diameter="24"></mat-spinner>
@@ -110,14 +198,16 @@
       </div>
     } @else if (enTramite().length > 0) {
       <div class="seccion-tramite">
-        <div class="seccion-tramite-titulo">
-          <mat-icon>hourglass_top</mat-icon>
-          <h3>En trámite en esta edición</h3>
-          <span class="seccion-count">{{ enTramite().length }}</span>
-        </div>
-
         <div class="table-section">
-          <table mat-table class="full-width-table" [dataSource]="enTramite()">
+          <div class="seccion-tramite-titulo">
+            <mat-icon>hourglass_top</mat-icon>
+            <h3>En trámite en esta edición</h3>
+            <span class="seccion-count">{{ tramitesFiltrados().length }}</span>
+          </div>
+
+          <div class="table-round">
+            @if (tramitesFiltrados().length > 0) {
+            <table mat-table class="full-width-table" [dataSource]="tramitesFiltrados()">
 
             <ng-container matColumnDef="numero">
               <th mat-header-cell *matHeaderCellDef class="col-center">N°</th>
@@ -162,104 +252,22 @@
               </td>
             </ng-container>
 
-            <ng-container matColumnDef="acciones">
-              <th mat-header-cell *matHeaderCellDef class="col-center">Acciones</th>
-              <td mat-cell *matCellDef="let s" class="col-center">
-                <button mat-flat-button color="primary" class="tramite-continuar-btn"
-                        (click)="$event.stopPropagation(); continuarSolicitud(s)">
-                  Continuar
-                  <mat-icon>arrow_forward</mat-icon>
-                </button>
-              </td>
-            </ng-container>
-
             <tr mat-header-row *matHeaderRowDef="columnasTramites"></tr>
             <tr mat-row *matRowDef="let row; columns: columnasTramites"
                 class="clickable-row"
                 (click)="continuarSolicitud(row)"
                 matTooltip="Continuar solicitud"></tr>
-          </table>
+            </table>
+            } @else {
+            <div class="tm-filtro-vacio">
+              <mat-icon>filter_alt_off</mat-icon>
+              <span>No hay trámites de <strong>{{ filtroCarreraNombre() }}</strong> en esta edición.</span>
+              <button mat-stroked-button (click)="setFiltroCarrera(null)">Quitar filtro</button>
+            </div>
+            }
+          </div>
         </div>
       </div>
     }
-
-    <div class="form-card">
-      <div class="campo">
-        <label>Alumno</label>
-        @if (alumnoSeleccionado()) {
-          <div class="alumno-chip">
-            <span class="alumno-chip-avatar">{{ alumnoSeleccionado()!.nombre[0] }}{{ alumnoSeleccionado()!.apellido[0] }}</span>
-            <span>{{ nombreCompleto(alumnoSeleccionado()!) }} &middot; {{ alumnoSeleccionado()!.ci || alumnoSeleccionado()!.correo }}</span>
-            <button mat-icon-button (click)="quitarAlumno()" matTooltip="Cambiar alumno">
-              <mat-icon>close</mat-icon>
-            </button>
-          </div>
-        } @else {
-          <mat-form-field appearance="outline" class="full-width autocomplete-field">
-            <mat-icon matPrefix>search</mat-icon>
-            <mat-label>Buscar por nombre, CI o correo</mat-label>
-            <input matInput placeholder="Ej: Juana Pérez" [formControl]="busquedaControl" [matAutocomplete]="autoAlumno">
-            @if (buscando()) {
-              <mat-spinner matSuffix diameter="18"></mat-spinner>
-            }
-          </mat-form-field>
-          <mat-autocomplete #autoAlumno="matAutocomplete" class="searchable-panel"
-                            (optionSelected)="seleccionarAlumno($event.option.value)">
-            @if ((busquedaControl.value ?? '').trim().length >= 2 && (filteredResultados$ | async)?.length === 0 && !buscando()) {
-              <mat-option disabled class="no-results">
-                <mat-icon>search_off</mat-icon> Sin resultados
-              </mat-option>
-            }
-            @for (a of filteredResultados$ | async; track a.id_alumno) {
-              <mat-option [value]="a" class="option-item">
-                <div class="option-alumno">
-                  <span class="option-alumno-avatar">{{ a.nombre[0] }}{{ a.apellido[0] }}</span>
-                  <div class="option-alumno-info">
-                    <span class="option-alumno-nombre">{{ nombreCompleto(a) }}</span>
-                    <span class="option-alumno-meta">{{ a.ci || '—' }} &middot; {{ a.correo }}</span>
-                  </div>
-                </div>
-              </mat-option>
-            }
-          </mat-autocomplete>
-        }
-      </div>
-
-      @if (alumnoSeleccionado()) {
-        <div class="campo">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Modalidad académica</mat-label>
-            <mat-select [ngModel]="selectedModalidad()" (ngModelChange)="selectedModalidad.set($event)">
-              @for (m of modalidades(); track m.id_modalidad_academica) {
-                <mat-option [value]="m.id_modalidad_academica">{{ m.nombre_modalidad }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        @if (esEducacionContinua()) {
-          <div class="campo">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Carrera de origen</mat-label>
-              <mat-select [ngModel]="selectedCarrera()" (ngModelChange)="selectedCarrera.set($event)">
-                @for (c of carreras(); track c.id_carrera) {
-                  <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-        }
-
-        <div class="acciones">
-          <button mat-flat-button color="primary" [disabled]="!puedeEnviar() || enviando()" (click)="enviar()">
-            @if (enviando()) {
-              <mat-spinner diameter="18"></mat-spinner>
-            } @else {
-              Solicitar incorporación
-            }
-          </button>
-        </div>
-      }
-    </div>
   }
 </div>
