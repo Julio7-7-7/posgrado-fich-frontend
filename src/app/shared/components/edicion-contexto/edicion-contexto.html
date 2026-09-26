@@ -13,8 +13,18 @@
     @if (layout === 'card') {
       <div class="bcx-card">
         <div class="bcx-card-spine"></div>
-        <mat-icon class="bcx-card-seal">workspace_premium</mat-icon>
+        @if (ctx.foto) {
+          <img class="bcx-card-foto" [src]="getFotoUrl(ctx.foto)" alt="" />
+        } @else {
+          <mat-icon class="bcx-card-seal">workspace_premium</mat-icon>
+        }
         <div class="bcx-card-body">
+          @if (titulo) {
+            <div class="bcx-card-titulo">
+              <mat-icon>{{ tituloIcon }}</mat-icon>
+              <span>{{ titulo }}</span>
+            </div>
+          }
           @if (ctx.tipoPrograma) {
             <span class="bcx-card-eyebrow">{{ ctx.tipoPrograma }}</span>
           }

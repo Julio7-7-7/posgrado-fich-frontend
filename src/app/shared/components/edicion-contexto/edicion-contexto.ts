@@ -2,6 +2,7 @@ import { Component, Input, OnInit, signal, computed, inject } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { EdicionService } from '../../../features/edicion/services/edicion.service';
+import { mediaUrl } from '../../../core/services/media.service';
 
 @Component({
   selector: 'app-edicion-contexto',
@@ -13,12 +14,14 @@ import { EdicionService } from '../../../features/edicion/services/edicion.servi
 export class EdicionContextoComponent implements OnInit {
   @Input({ required: true }) idEdicion = 0;
   @Input() layout: 'inline' | 'stacked' | 'card' = 'inline';
+  @Input() titulo: string | null = null;
+  @Input() tituloIcon = 'how_to_reg';
 
   private edicionService = inject(EdicionService);
 
   cargando = signal(true);
   error = signal(false);
-  datos = signal<{ programa: string; tipoPrograma: string | null; version: number; codigo: string | null; codigoCompuesto: string | null; edicion: number; anio: number | null; semestre: number | null; estado: string } | null>(null);
+  datos = signal<{ programa: string; tipoPrograma: string | null; version: number; codigo: string | null; codigoCompuesto: string | null; edicion: number; anio: number | null; semestre: number | null; estado: string; foto: string | null } | null>(null);
 
   contexto = computed(() => this.datos());
 
@@ -41,6 +44,7 @@ export class EdicionContextoComponent implements OnInit {
           anio: ed.anio ?? null,
           semestre: ed.semestre ?? null,
           estado: ed.estado,
+          foto: pv?.foto ?? null,
         });
         this.cargando.set(false);
       },
@@ -63,5 +67,9 @@ export class EdicionContextoComponent implements OnInit {
 
   estadoClass(estado: string): string {
     return `est-${estado}`;
+  }
+
+  getFotoUrl(foto: string): string {
+    return mediaUrl(foto);
   }
 }
