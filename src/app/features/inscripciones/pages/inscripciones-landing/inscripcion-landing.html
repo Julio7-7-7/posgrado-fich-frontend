@@ -1,29 +1,46 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <h1><mat-icon>how_to_reg</mat-icon> Gestión de Inscripciones</h1>
-      <p class="subtitle">Seleccione una edición para ver y gestionar las inscripciones de sus alumnos</p>
-    </div>
-    <div class="header-actions">
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>how_to_reg</mat-icon>
+        </div>
+        <div>
+          <h2>Gestión de Inscripciones</h2>
+          <p class="subtitle">Seleccione una edición para ver y gestionar las inscripciones de sus alumnos</p>
+        </div>
+      </div>
+      @if (!isLoading()) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>event</mat-icon>
+            <span class="summary-label">Edicione{{ ediciones().length === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ ediciones().length }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>bolt</mat-icon>
+            <span class="summary-label">En curso</span>
+            <span class="summary-num">{{ totalEnCurso() }}</span>
+          </div>
+        </div>
+      }
+      <mat-form-field appearance="outline" class="header-search" matTooltip="Por apellido, nombre o C.I. — cubre todas sus inscripciones">
+        <mat-icon matPrefix>search</mat-icon>
+        <input #busquedaInput matInput placeholder="Buscar alumno..."
+               (input)="onBusqueda($event)" [value]="busqueda()" autocomplete="off" />
+        @if (busqueda().length > 0) {
+          <button matSuffix mat-icon-button (click)="limpiarBusqueda()" matTooltip="Limpiar búsqueda" type="button">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
       <button mat-stroked-button class="solicitudes-btn" (click)="irASolicitudes()">
         <mat-icon>inbox</mat-icon> Solicitudes
       </button>
     </div>
   </div>
 
-  <div class="busqueda-section">
-    <mat-form-field appearance="outline" class="busqueda-field">
-      <mat-icon matPrefix>search</mat-icon>
-      <input #busquedaInput matInput placeholder="Buscar alumno por apellido, nombre o C.I. — cubre todas sus inscripciones"
-             (input)="onBusqueda($event)" [value]="busqueda()" autocomplete="off" />
-      @if (busqueda().length > 0) {
-        <button matSuffix mat-icon-button (click)="limpiarBusqueda()" matTooltip="Limpiar búsqueda" type="button">
-          <mat-icon>close</mat-icon>
-        </button>
-      }
-    </mat-form-field>
-
-    @if (buscando()) {
+  @if (buscando()) {
       <div class="busqueda-state">
         <mat-spinner diameter="22"></mat-spinner>
         <span>Buscando...</span>
@@ -62,7 +79,6 @@
         </div>
       }
     }
-  </div>
 
   @if (isLoading()) {
     <div class="loading-state">
@@ -70,23 +86,21 @@
       <span>Cargando ediciones...</span>
     </div>
   } @else {
-    @if (ediciones().length === 0) {
+    @if (edicionesActivas().length === 0 && edicionesFinalizadas().length === 0) {
       <div class="empty-state">
         <mat-icon>school</mat-icon>
         <h4>No hay ediciones disponibles</h4>
         <p>No se encontraron ediciones para gestionar inscripciones</p>
       </div>
     } @else {
-      <div class="ediciones-grid">
-        @for (ed of ediciones(); track ed.id_programa_version_edicion) {
+      <div class="ediciones-grid stagger-list">
+        @for (ed of edicionesActivas(); track ed.id_programa_version_edicion) {
           <div class="edicion-card" (click)="irAInscripciones(ed)">
             <div class="card-foto">
               @if (ed.programa_version.foto) {
                 <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
               } @else {
-                <div class="card-foto-placeholder">
-                  <mat-icon>how_to_reg</mat-icon>
-                </div>
+                <mat-icon>how_to_reg</mat-icon>
               }
             </div>
             <div class="card-content">
@@ -101,13 +115,55 @@
                   <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
                 }
               </div>
-              <button mat-flat-button color="primary" class="action-btn">
-                <mat-icon>arrow_forward</mat-icon> Ver Inscripciones
-              </button>
+            </div>
+            <div class="card-hover-actions">
+              Ver Inscripciones
+              <mat-icon>open_in_new</mat-icon>
             </div>
           </div>
         }
       </div>
+
+      @if (edicionesFinalizadas().length > 0) {
+        <div class="colapsable-section">
+          <button class="colapsable-head" (click)="verFinalizadas.set(!verFinalizadas())" type="button">
+            <mat-icon [class.open]="verFinalizadas()" class="chevron">expand_more</mat-icon>
+            <span>Finalizadas / Históricas ({{ edicionesFinalizadas().length }})</span>
+          </button>
+          @if (verFinalizadas()) {
+            <div class="ediciones-grid stagger-list">
+              @for (ed of edicionesFinalizadas(); track ed.id_programa_version_edicion) {
+                <div class="edicion-card finalizada" (click)="irAInscripciones(ed)">
+                  <div class="card-foto">
+                    @if (ed.programa_version.foto) {
+                      <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
+                    } @else {
+                      <mat-icon>how_to_reg</mat-icon>
+                    }
+                  </div>
+                  <div class="card-content">
+                    <div class="card-top">
+                      <span class="estado-chip" [class]="estadoClass(ed.estado)">{{ estadoLabel(ed.estado) }}</span>
+                    </div>
+                    <h3 class="card-title">{{ programaNombre(ed) }}</h3>
+                    <div class="card-meta">
+                      <span class="meta-tag tipo">{{ tipoPrograma(ed) }}</span>
+                      <span class="meta-tag gestion">{{ gestionLabel(ed) }}</span>
+                      @if (ed.modalidad) {
+                        <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
+                      }
+                    </div>
+                  </div>
+                  <div class="card-hover-actions">
+                    Ver Inscripciones
+                    <mat-icon>open_in_new</mat-icon>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
     }
   }
 </div>
