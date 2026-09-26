@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,6 +28,7 @@ import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.m
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { SolicitudConDetalle } from '../../../alumno/models/solicitud-incorporacion.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { mediaUrl } from '../../../../core/services/media.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { extraerMensajeError, extraerSolicitudExistente } from '../../../../core/utils/error-utils';
 import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog/tramite-info-dialog';
@@ -86,8 +87,37 @@ export class IncorporacionIndexComponent implements OnInit {
 
   ediciosEnCurso = computed(() => this.ediciones().filter(e => e.estado === 'en_curso'));
 
-  columnasEdiciones = ['numero', 'programa', 'edicion', 'gestion', 'estado'];
-  columnasTramites = ['numero', 'alumno', 'estado', 'docs', 'fecha', 'acciones'];
+  columnasTramites = ['numero', 'alumno', 'estado', 'docs', 'fecha'];
+
+  filtroCarrera = signal<number | null>(null);
+  filtroAbierto = signal(false);
+
+  tramitesFiltrados = computed(() => {
+    const idCarrera = this.filtroCarrera();
+    if (idCarrera == null) return this.enTramite();
+    return this.enTramite().filter((s) => s.incorporacion?.id_carrera === idCarrera);
+  });
+
+  filtroCarreraNombre = computed(() => {
+    const idCarrera = this.filtroCarrera();
+    if (idCarrera == null) return '';
+    return this.carreras().find((c) => c.id_carrera === idCarrera)?.nombre ?? 'esa carrera';
+  });
+
+  toggleFiltroCarrera(event: Event): void {
+    event.stopPropagation();
+    this.filtroAbierto.update((v) => !v);
+  }
+
+  setFiltroCarrera(idCarrera: number | null): void {
+    this.filtroCarrera.set(idCarrera);
+    this.filtroAbierto.set(false);
+  }
+
+  @HostListener('document:click')
+  cerrarFiltroCarrera(): void {
+    this.filtroAbierto.set(false);
+  }
 
   programaNombre(ed: ProgramaVersionEdicion): string {
     return ed.programa_version?.programa?.nombre_programa || 'Programa sin nombre';
@@ -95,6 +125,37 @@ export class IncorporacionIndexComponent implements OnInit {
 
   tipoPrograma(ed: ProgramaVersionEdicion): string {
     return ed.programa_version?.programa?.tipo_programa?.nombre || '';
+  }
+
+  gestionLabel(ed: ProgramaVersionEdicion): string {
+    return ['Ed. ' + ed.edicion, ed.anio].join(' — ') || 'Sin gestión';
+  }
+
+  estadoClass(estado: string): string {
+    const map: Record<string, string> = {
+      programado: 'estado-programado',
+      en_curso: 'estado-en_curso',
+      reprogramado: 'estado-reprogramado',
+    };
+    return map[estado] ?? '';
+  }
+
+  estadoLabel(estado: string): string {
+    const map: Record<string, string> = {
+      programado: 'Programado',
+      en_curso: 'En Curso',
+      reprogramado: 'Reprogramado',
+      finalizado: 'Finalizado',
+    };
+    return map[estado] ?? estado;
+  }
+
+  getFotoUrl(foto: string | null): string {
+    return mediaUrl(foto);
+  }
+
+  onImgError(event: Event): void {
+    (event.target as HTMLImageElement).style.display = 'none';
   }
 
   modalidadSeleccionada = computed(() => {
