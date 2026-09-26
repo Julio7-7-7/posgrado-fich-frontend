@@ -11,18 +11,6 @@
   border-bottom: 1px solid var(--fich-border);
 }
 
-.header-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--fich-feature-certificados-notas, #d97706), var(--fich-warning, #b45309));
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
 .dialog-header h2 {
   margin: 0;
   font-size: 1.1rem;
