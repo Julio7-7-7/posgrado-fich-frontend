@@ -3,29 +3,6 @@
   padding: 24px;
 }
 
-.header-section {
-  margin-bottom: 24px;
-}
-
-.header-section h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-section h1 mat-icon {
-  color: var(--fich-primary);
-}
-
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--fich-text-muted);
-  font-size: 0.88rem;
-}
-
 .loading-state,
 .empty-state {
   display: flex;
@@ -61,32 +38,29 @@
 
 .ediciones-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
 }
 
 /* ─── Card ─── */
 
 .edicion-card {
+  position: relative;
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light);
   border-radius: 12px;
   overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color var(--fich-transition), box-shadow var(--fich-transition), transform var(--fich-transition);
   display: flex;
   flex-direction: column;
 }
 
 .edicion-card:hover {
-  border-color: var(--fich-border);
+  border-color: var(--fich-feature-documentacion, #0369a1);
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
   transform: translateY(-2px);
-}
-
-.edicion-card:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
 /* ─── Resaltado al llegar desde "Requiere tu atención" (documentos sin revisar) ─── */
@@ -117,40 +91,41 @@
 /* ─── Foto ─── */
 
 .card-foto {
-  width: 100%;
-  height: 160px;
-  background: linear-gradient(135deg, var(--fich-primary-lighter), var(--fich-est-convocatoria-border));
-  overflow: hidden;
   position: relative;
+  height: 128px;
+  background: linear-gradient(135deg, var(--fich-bg-subtle), var(--fich-border-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .card-foto img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: filter 0.25s ease;
 }
 
-.card-foto-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--fich-primary-lighter), var(--fich-est-convocatoria-border));
+.card-foto > mat-icon {
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
+  color: var(--fich-feature-documentacion, #0369a1);
+  opacity: 0.35;
+  transition: filter 0.25s ease;
 }
 
-.card-foto-placeholder mat-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
-  color: var(--fich-primary);
-  opacity: 0.5;
+.edicion-card:hover .card-foto img,
+.edicion-card:hover .card-foto > mat-icon {
+  filter: blur(3px);
 }
 
 /* ─── Content ─── */
 
 .card-content {
-  padding: 14px 18px 18px;
+  padding: 11px 14px 14px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -198,22 +173,34 @@
   padding-top: 14px;
 }
 
-/* ===== Búsqueda global de alumno (cubre todas sus inscripciones) ===== */
+/* ===== Búsqueda global de alumno (cubre todas sus inscripciones) =====
+   El input del buscador vive en el header-card (clase global .header-search,
+   Regla 8); acá queda solo el panel de estados/resultados, alineado a la
+   derecha bajo el buscador, y solo se renderiza con búsqueda activa. */
 
 .busqueda-section {
+  width: 100%;
   margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
-.busqueda-field {
-  width: 100%;
-  max-width: 560px;
-  display: block;
+.busqueda-section > * {
+  width: min(560px, 100%);
+}
+
+/* Header con buscador: cap del subtítulo para que título + burbujas + buscador
+   entren en una sola fila (mismo fix que inscripciones-landing). */
+.header-card-top .subtitle {
+  max-width: 380px;
 }
 
 .busqueda-state {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: 10px;
   padding: 14px 16px;
   color: var(--fich-text-secondary);
   font-size: 0.85rem;
@@ -223,6 +210,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-top: 10px;
   padding: 20px 16px;
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light);
@@ -390,11 +378,6 @@
   opacity: 0.9;
 }
 
-.edicion-card.finalizada .revisar-btn {
-  background: var(--fich-bg-subtle);
-  color: var(--fich-text-secondary);
-}
-
 .card-title {
   margin: 0;
   font-size: 1.05rem;
@@ -403,47 +386,66 @@
   line-height: 1.3;
 }
 
-.card-tipo {
-  font-size: 0.78rem;
-  color: var(--fich-text-muted);
-  font-weight: 500;
-}
-
 .card-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 6px;
   margin-top: 6px;
   margin-bottom: 12px;
 }
 
-.meta-item {
-  display: inline-flex;
+/* ─── Barra "Revisar/Ver documentación": aparece con hover, cubre el pie de la tarjeta ─── */
+.card-hover-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
-  color: var(--fich-text-secondary);
+  justify-content: center;
+  gap: 8px;
+  background: var(--fich-feature-programa);
+  color: white;
+  font-weight: 700;
+  font-size: 0.82rem;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.meta-item mat-icon {
-  font-size: 15px;
-  width: 15px;
-  height: 15px;
-  color: var(--fich-text-muted);
+.card-hover-actions mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
 }
 
-.revisar-btn {
-  width: 100%;
-  height: 38px;
-  border-radius: 8px !important;
-  font-weight: 600 !important;
-  font-size: 0.85rem !important;
-  margin-top: auto;
+.edicion-card:hover .card-hover-actions,
+.edicion-card:focus-within .card-hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
-.revisar-btn mat-icon {
-  margin-right: 6px;
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+@media (hover: none) {
+  .card-hover-actions {
+    display: none;
+  }
+}
+
+.stagger-list > * {
+  animation: card-in 0.25s ease both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

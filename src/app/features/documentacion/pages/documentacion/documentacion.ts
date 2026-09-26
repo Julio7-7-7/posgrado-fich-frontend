@@ -71,6 +71,8 @@ export class DocumentacionComponent implements OnInit {
     this.ediciones().filter(e => e.estado === 'finalizado' || e.es_historico)
   );
 
+  totalEnCurso = computed(() => this.ediciones().filter(e => e.estado === 'en_curso').length);
+
   ngOnInit(): void {
     const vieneDeAtencion = this.route.snapshot.queryParamMap.get('atencion') === '1';
 
