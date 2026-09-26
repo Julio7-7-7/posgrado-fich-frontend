@@ -70,7 +70,7 @@
 
         <ng-container matColumnDef="numero">
           <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
-          <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"> {{ pageIndex() * pageSize() + i + 1 }} </td>
+          <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"><span class="num-badge">{{ pageIndex() * pageSize() + i + 1 }}</span></td>
         </ng-container>
 
         <ng-container matColumnDef="nombre">
@@ -88,27 +88,35 @@
         <ng-container matColumnDef="expedido">
           <th mat-header-cell *matHeaderCellDef class="col-center"> Ext. </th>
           <td mat-cell *matCellDef="let element" class="col-center">
-            <span class="ext-badge">{{ element.expedido || '---' }}</span>
+            @if (element.expedido) {
+              <span class="ext-badge">{{ element.expedido }}</span>
+            } @else {
+              <span class="cell-muted">—</span>
+            }
           </td>
         </ng-container>
 
         <ng-container matColumnDef="correo">
           <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('correo')" [class]="'sortable-active ' + sortClase('correo')"> Correo <mat-icon>{{ sortIcon('correo') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element">
-            <span class="email-cell">{{ element.correo }}</span>
+            <span class="email-cell" [title]="element.correo">{{ element.correo }}</span>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="grado">
           <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('grado')" [class]="'col-center sortable-active ' + sortClase('grado')"> Grado <mat-icon>{{ sortIcon('grado') }}</mat-icon></th>
           <td mat-cell *matCellDef="let element" class="col-center">
-            <span class="grado-badge">{{ element.grado || '---' }}</span>
+            @if (element.grado) {
+              <span class="grado-badge">{{ element.grado }}</span>
+            } @else {
+              <span class="cell-muted">—</span>
+            }
           </td>
         </ng-container>
 
         <ng-container matColumnDef="titulo">
           <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('titulo')" [class]="'sortable-active ' + sortClase('titulo')"> Título <mat-icon>{{ sortIcon('titulo') }}</mat-icon></th>
-          <td mat-cell *matCellDef="let element" class="titulo-cell"> {{ element.titulo || '---' }} </td>
+          <td mat-cell *matCellDef="let element" class="titulo-cell" [title]="element.titulo || ''"> {{ element.titulo || '—' }} </td>
         </ng-container>
 
         <ng-container matColumnDef="estado">
@@ -176,7 +184,7 @@
 
             <ng-container matColumnDef="numero">
               <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
-              <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"> {{ i + 1 }} </td>
+              <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"><span class="num-badge">{{ i + 1 }}</span></td>
             </ng-container>
 
             <ng-container matColumnDef="nombre">
@@ -194,27 +202,35 @@
             <ng-container matColumnDef="expedido">
               <th mat-header-cell *matHeaderCellDef class="col-center"> Ext. </th>
               <td mat-cell *matCellDef="let element" class="col-center">
-                <span class="ext-badge">{{ element.expedido || '---' }}</span>
+                @if (element.expedido) {
+                  <span class="ext-badge">{{ element.expedido }}</span>
+                } @else {
+                  <span class="cell-muted">—</span>
+                }
               </td>
             </ng-container>
 
             <ng-container matColumnDef="correo">
               <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('correo')" [class]="'sortable-active ' + sortClase('correo')"> Correo <mat-icon>{{ sortIcon('correo') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element">
-                <span class="email-cell">{{ element.correo }}</span>
+                <span class="email-cell" [title]="element.correo">{{ element.correo }}</span>
               </td>
             </ng-container>
 
             <ng-container matColumnDef="grado">
               <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('grado')" [class]="'col-center sortable-active ' + sortClase('grado')"> Grado <mat-icon>{{ sortIcon('grado') }}</mat-icon></th>
               <td mat-cell *matCellDef="let element" class="col-center">
-                <span class="grado-badge">{{ element.grado || '---' }}</span>
+                @if (element.grado) {
+                  <span class="grado-badge">{{ element.grado }}</span>
+                } @else {
+                  <span class="cell-muted">—</span>
+                }
               </td>
             </ng-container>
 
             <ng-container matColumnDef="titulo">
               <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('titulo')" [class]="'sortable-active ' + sortClase('titulo')"> Título <mat-icon>{{ sortIcon('titulo') }}</mat-icon></th>
-              <td mat-cell *matCellDef="let element" class="titulo-cell"> {{ element.titulo || '---' }} </td>
+              <td mat-cell *matCellDef="let element" class="titulo-cell" [title]="element.titulo || ''"> {{ element.titulo || '—' }} </td>
             </ng-container>
 
             <ng-container matColumnDef="estado">
