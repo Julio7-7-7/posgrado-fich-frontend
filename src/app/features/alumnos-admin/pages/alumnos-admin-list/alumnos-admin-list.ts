@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,22 +10,26 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { AlumnosAdminService } from '../../services/alumnos-admin.service';
 import { AlumnoAdmin } from '../../models/alumnos-admin.model';
+import { AlumnoAdminFormComponent } from '../alumno-admin-form/alumno-admin-form';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { AuthService } from '../../../../core/services/auth.service';
-
-const PAGE_SIZE = 20;
+import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 
 @Component({
   selector: 'app-alumnos-admin-list',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterLink,
+    CommonModule, FormsModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
     MatProgressSpinnerModule,
     MatFormFieldModule, MatInputModule, MatSelectModule,
+    MatTableModule, MatPaginatorModule, MatDialogModule,
   ],
   templateUrl: './alumnos-admin-list.html',
   styleUrl: './alumnos-admin-list.css',
@@ -33,9 +37,12 @@ const PAGE_SIZE = 20;
 export class AlumnosAdminListComponent implements OnInit {
   private service = inject(AlumnosAdminService);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
   private navBack = inject(NavigationBackService);
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
+
+  nombreCompleto = nombreCompleto;
 
   canCrear = computed(() => this.auth.hasPermiso('alumnos.crear'));
   canEditar = computed(() => this.auth.hasPermiso('alumnos.editar'));
@@ -49,14 +56,15 @@ export class AlumnosAdminListComponent implements OnInit {
   filterSemestre: number | null = null;
   aniosDisponibles = signal<number[]>([]);
   pageIndex = signal(0);
+  pageSize = signal(20);
 
   sortKey = signal<string | null>(null);
   sortDir = signal<SortDir>('asc');
 
-  readonly PAGE_SIZE = PAGE_SIZE;
+  columnas: string[] = ['numero', 'alumno', 'ci', 'registro', 'genero', 'ingreso', 'celular', 'acciones'];
 
-  totalPaginas = computed(() => Math.max(1, Math.ceil(this.filteredAlumnos().length / PAGE_SIZE)));
-  paginasArr = computed(() => Array.from({ length: this.totalPaginas() }, (_, i) => i));
+  totalAlumnos = computed(() => this.alumnos().length);
+  totalConRegistro = computed(() => this.alumnos().filter(a => a.numero_registro).length);
 
   sortedAlumnos = computed(() => {
     const key = this.sortKey();
@@ -65,12 +73,9 @@ export class AlumnosAdminListComponent implements OnInit {
   });
 
   paginatedAlumnos = computed(() => {
-    const start = this.pageIndex() * PAGE_SIZE;
-    return this.sortedAlumnos().slice(start, start + PAGE_SIZE);
+    const start = this.pageIndex() * this.pageSize();
+    return this.sortedAlumnos().slice(start, start + this.pageSize());
   });
-
-  rangeStart = computed(() => this.filteredAlumnos().length === 0 ? 0 : this.pageIndex() * PAGE_SIZE + 1);
-  rangeEnd = computed(() => Math.min((this.pageIndex() + 1) * PAGE_SIZE, this.filteredAlumnos().length));
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -82,7 +87,6 @@ export class AlumnosAdminListComponent implements OnInit {
     this.service.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: data => {
         this.alumnos.set(data);
-        this.filteredAlumnos.set(data);
         this.isLoading.set(false);
         this.extraerAnios(data);
         this.filtrar();
@@ -145,8 +149,9 @@ export class AlumnosAdminListComponent implements OnInit {
     this.filtrar();
   }
 
-  irAPagina(p: number): void {
-    this.pageIndex.set(Math.max(0, Math.min(p, this.totalPaginas() - 1)));
+  onPageChange(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
   }
 
   private valorDeOrden(a: AlumnoAdmin, col: string): unknown {
@@ -155,7 +160,7 @@ export class AlumnosAdminListComponent implements OnInit {
       case 'ci': return a.ci || a.pasaporte || '';
       case 'registro': return a.numero_registro || '';
       case 'genero': return a.genero || '';
-      case 'fecha': return a.created_at;
+      case 'ingreso': return a.created_at;
       case 'celular': return a.celular || '';
       default: return '';
     }
@@ -185,13 +190,22 @@ export class AlumnosAdminListComponent implements OnInit {
     this.router.navigate(['/estudiantes', a.id_alumno, 'situacion']);
   }
 
-  irAEditar(a: AlumnoAdmin): void {
-    this.navBack.setReturn(this.router.url);
-    this.router.navigate(['/estudiantes/editar', a.id_alumno]);
+  abrirFormulario(alumno?: AlumnoAdmin): void {
+    const ref = this.dialog.open(AlumnoAdminFormComponent, {
+      width: '820px',
+      maxWidth: '95vw',
+      data: alumno ?? null,
+    });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(r => {
+      if (r) this.cargarDatos();
+    });
   }
 
-  iniciales(a: AlumnoAdmin): string {
-    return (a.nombre[0] + a.apellido[0]).toUpperCase();
+  formatoFecha(iso: string): string {
+    const d = new Date(iso);
+    return isNaN(d.getTime())
+      ? '—'
+      : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
   }
 
   generoClase(genero: string | null): string {

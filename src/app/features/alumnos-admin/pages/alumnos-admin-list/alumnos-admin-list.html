@@ -1,20 +1,44 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <div class="header-icon">
-        <mat-icon>school</mat-icon>
+
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div>
+          <h2>Gestión de Alumnos</h2>
+          <p class="subtitle">Directorio de estudiantes registrados en el sistema</p>
+        </div>
       </div>
-      <div>
-        <h1>Alumnos</h1>
-        <p class="subtitle">Directorio de estudiantes registrados en el sistema</p>
-      </div>
-    </div>
-    <div class="header-right">
-      @if (!isLoading() && !error()) {
-        <span class="total-count">{{ filteredAlumnos().length }} alumno{{ filteredAlumnos().length !== 1 ? 's' : '' }}</span>
+      @if (!isLoading()) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>people</mat-icon>
+            <span class="summary-label">Alumno{{ totalAlumnos() === 1 ? '' : 's' }}</span>
+            <span class="summary-num">{{ totalAlumnos() }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>badge</mat-icon>
+            <span class="summary-label">Con registro</span>
+            <span class="summary-num">{{ totalConRegistro() }}</span>
+          </div>
+        </div>
+        <mat-form-field appearance="outline" class="header-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput
+                 [ngModel]="searchText()"
+                 (ngModelChange)="onSearch($event)"
+                 placeholder="Buscar por nombre, CI, correo...">
+          @if (searchText()) {
+            <button mat-icon-button matSuffix (click)="onSearch('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
       }
       @if (canCrear()) {
-        <button mat-raised-button color="primary" routerLink="nuevo" class="btn-nuevo">
+        <button mat-raised-button color="primary" (click)="abrirFormulario()" class="btn-nuevo">
           <mat-icon>add</mat-icon>
           <span>Nuevo Estudiante</span>
         </button>
@@ -24,30 +48,19 @@
 
   @if (isLoading()) {
     <div class="loading-state">
-      <mat-spinner diameter="40"></mat-spinner>
-      <p>Cargando alumnos...</p>
+      <mat-spinner diameter="50" color="primary"></mat-spinner>
+      <p>Sincronizando datos con el servidor...</p>
     </div>
   } @else if (error()) {
     <div class="empty-state error">
       <mat-icon>error_outline</mat-icon>
-      <span class="empty-title">{{ error() }}</span>
+      <h4>{{ error() }}</h4>
       <button mat-stroked-button color="primary" (click)="cargarDatos()">
         <mat-icon>refresh</mat-icon> Reintentar
       </button>
     </div>
   } @else {
     <div class="filters-bar">
-      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-        <mat-icon matPrefix>search</mat-icon>
-        <mat-label>Buscar por nombre, CI o correo...</mat-label>
-        <input matInput [value]="searchText()" (input)="onSearch($any($event.target).value)">
-        @if (searchText()) {
-          <button matSuffix mat-icon-button (click)="onSearch('')">
-            <mat-icon>close</mat-icon>
-          </button>
-        }
-      </mat-form-field>
-
       <mat-form-field appearance="outline" class="period-field" subscriptSizing="dynamic">
         <mat-label>Año</mat-label>
         <mat-select [(ngModel)]="filterAnio" (selectionChange)="onPeriodoChange()">
@@ -72,107 +85,93 @@
       <div class="empty-state">
         <mat-icon>people</mat-icon>
         @if (searchText()) {
-          <span class="empty-title">Sin resultados</span>
-          <span class="empty-sub">No se encontraron alumnos para "{{ searchText() }}"</span>
+          <h4>Sin resultados</h4>
+          <p>No se encontraron alumnos para "{{ searchText() }}"</p>
         } @else {
-          <span class="empty-title">No hay alumnos registrados</span>
-          <span class="empty-sub">Los alumnos se crean automáticamente al inscribirse</span>
+          <h4>No hay alumnos registrados</h4>
+          <p>Los alumnos se crean automáticamente al inscribirse</p>
         }
       </div>
     } @else {
-      <div class="table-wrap">
-        <table class="alumnos-table">
-          <thead>
-            <tr>
-              <th class="col-alumno" (click)="ordenarPor('nombre')" [class]="sortClase('nombre')">
-                <span>Alumno</span>
-                <mat-icon>{{ sortIcon('nombre') }}</mat-icon>
-              </th>
-              <th (click)="ordenarPor('ci')" [class]="sortClase('ci')">
-                <span>C.I.</span>
-                <mat-icon>{{ sortIcon('ci') }}</mat-icon>
-              </th>
-              <th (click)="ordenarPor('registro')" [class]="sortClase('registro')">
-                <span>Registro</span>
-                <mat-icon>{{ sortIcon('registro') }}</mat-icon>
-              </th>
-              <th (click)="ordenarPor('genero')" [class]="sortClase('genero')">
-                <span>G&eacute;nero</span>
-                <mat-icon>{{ sortIcon('genero') }}</mat-icon>
-              </th>
-              <th (click)="ordenarPor('fecha')" [class]="sortClase('fecha')">
-                <span>Ingreso</span>
-                <mat-icon>{{ sortIcon('fecha') }}</mat-icon>
-              </th>
-              <th (click)="ordenarPor('celular')" [class]="sortClase('celular')">
-                <span>Celular</span>
-                <mat-icon>{{ sortIcon('celular') }}</mat-icon>
-              </th>
-              <th class="col-accion">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (a of paginatedAlumnos(); track a.id_alumno) {
-              <tr>
-                <td class="col-alumno">
-                  <div class="td-alumno-cell">
-                    <span class="alumno-avatar">{{ iniciales(a) }}</span>
-                    <div class="td-alumno-info">
-                      <span class="alumno-nombre">{{ a.apellido }} {{ a.nombre }}</span>
-                      <span class="alumno-email">{{ a.correo }}</span>
-                    </div>
-                  </div>
-                </td>
-                <td class="mono">{{ a.ci || a.pasaporte || '&mdash;' }}</td>
-                <td>
-                  @if (a.numero_registro) {
-                    <span class="reg-chip">{{ a.numero_registro }}</span>
-                  } @else {
-                    <span class="cell-muted">&mdash;</span>
-                  }
-                </td>
-                <td>
-                  @if (a.genero) {
-                    <span class="genero-pill" [class]="generoClase(a.genero)">{{ a.genero }}</span>
-                  } @else {
-                    <span class="cell-muted">&mdash;</span>
-                  }
-                </td>
-                <td>{{ a.created_at | date:'dd/MM/yyyy' }}</td>
-                <td>
-                  {{ a.celular || '&mdash;' }}
-                </td>
-                <td class="col-accion">
-                  <div class="acciones-wrap">
-                    <button mat-stroked-button class="situacion-btn" (click)="irASituacion(a)">
-                      <mat-icon>school</mat-icon> Situaci&oacute;n
-                    </button>
-                    @if (canEditar()) {
-                      <button mat-icon-button color="primary" (click)="irAEditar(a)" matTooltip="Editar">
-                        <mat-icon>edit</mat-icon>
-                      </button>
-                    }
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      <div class="table-section">
+        <table mat-table [dataSource]="paginatedAlumnos()" class="full-width-table">
 
-      <div class="table-footer">
-        <span>{{ rangeStart() }}–{{ rangeEnd() }} de {{ filteredAlumnos().length }}</span>
-        <div class="footer-actions">
-          <button mat-icon-button [disabled]="pageIndex() === 0" (click)="irAPagina(pageIndex() - 1)">
-            <mat-icon>chevron_left</mat-icon>
-          </button>
-          @for (p of paginasArr(); track p) {
-            <button class="page-dot" [class.active]="p === pageIndex()" (click)="irAPagina(p)">{{ p + 1 }}</button>
-          }
-          <button mat-icon-button [disabled]="pageIndex() >= totalPaginas() - 1" (click)="irAPagina(pageIndex() + 1)">
-            <mat-icon>chevron_right</mat-icon>
-          </button>
-        </div>
+          <ng-container matColumnDef="numero">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+            <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"><span class="num-badge">{{ pageIndex() * pageSize() + i + 1 }}</span></td>
+          </ng-container>
+
+          <ng-container matColumnDef="alumno">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('nombre')" [class]="'sortable-active ' + sortClase('nombre')"> Alumno <mat-icon>{{ sortIcon('nombre') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="td-alumno-cell">
+              <div class="td-alumno-info">
+                <span class="alumno-nombre">{{ nombreCompleto(element) }}</span>
+                <span class="alumno-email">{{ element.correo }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="ci">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('ci')" [class]="'col-center sortable-active ' + sortClase('ci')"> C.I. <mat-icon>{{ sortIcon('ci') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ element.ci || element.pasaporte || '—' }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="registro">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('registro')" [class]="'col-center sortable-active ' + sortClase('registro')"> Registro <mat-icon>{{ sortIcon('registro') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center">
+              @if (element.numero_registro) {
+                <span class="reg-num">{{ element.numero_registro }}</span>
+              } @else {
+                <span class="cell-muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="genero">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('genero')" [class]="'col-center sortable-active ' + sortClase('genero')"> Género <mat-icon>{{ sortIcon('genero') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center">
+              @if (element.genero) {
+                <span class="genero-pill" [class]="generoClase(element.genero)">{{ element.genero }}</span>
+              } @else {
+                <span class="cell-muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="ingreso">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('ingreso')" [class]="'col-center sortable-active ' + sortClase('ingreso')"> Ingreso <mat-icon>{{ sortIcon('ingreso') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ formatoFecha(element.created_at) }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="celular">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('celular')" [class]="'col-center sortable-active ' + sortClase('celular')"> Celular <mat-icon>{{ sortIcon('celular') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ element.celular || '—' }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Acciones </th>
+            <td mat-cell *matCellDef="let element" class="col-center">
+              @if (canEditar()) {
+                <button mat-icon-button color="primary"
+                        (click)="abrirFormulario(element); $event.stopPropagation()"
+                        [matTooltip]="'Editar ' + nombreCompleto(element)">
+                  <mat-icon>edit</mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;" class="clickable-row"
+              (click)="irASituacion(row)"></tr>
+        </table>
+        <mat-paginator [length]="filteredAlumnos().length"
+                       [pageSize]="pageSize()"
+                       [pageIndex]="pageIndex()"
+                       [pageSizeOptions]="[10, 20, 50]"
+                       (page)="onPageChange($event)"
+                       showFirstLastButtons>
+        </mat-paginator>
       </div>
     }
   }
