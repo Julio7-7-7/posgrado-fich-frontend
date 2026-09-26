@@ -1,6 +1,5 @@
 import { Component, OnInit, signal, inject, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -20,7 +19,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { AuthService } from '../../../../core/services/auth.service';
 import { AdministrativoService } from '../../services/administrativo.service';
 import { Administrativo } from '../../models/administrativo.model';
-import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { AdministrativoFormComponent } from '../administrativo-form/administrativo-form';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 
@@ -29,7 +28,6 @@ import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     FormsModule,
     MatTableModule,
     MatPaginatorModule,
@@ -50,9 +48,7 @@ export class AdministrativoListComponent implements OnInit {
   private service = inject(AdministrativoService);
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
-  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
-  private navBack = inject(NavigationBackService);
   private auth = inject(AuthService);
 
   canCrear = computed(() => this.auth.hasPermiso('administrativos.crear'));
@@ -79,7 +75,7 @@ export class AdministrativoListComponent implements OnInit {
   totalAdministrativos = computed(() => this.listaTotal().length);
   totalActivos = computed(() => this.listaTotal().filter(a => a.estado === 'activo').length);
 
-  columnas: string[] = ['id', 'nombre', 'ci', 'cargo', 'correo', 'estado'];
+  columnas: string[] = ['numero', 'nombre', 'ci', 'cargo', 'correo', 'estado'];
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -103,7 +99,6 @@ export class AdministrativoListComponent implements OnInit {
   private valorDeOrden(a: Administrativo, col: string): unknown {
     switch (col) {
       case 'nombre': return `${a.apellido} ${a.nombre}`;
-      case 'id': return a.id_administrativo;
       case 'ci': return a.ci;
       case 'cargo': return a.cargo ?? '';
       case 'correo': return a.correo;
@@ -149,9 +144,15 @@ export class AdministrativoListComponent implements OnInit {
     });
   }
 
-  irAEditar(id: number): void {
-    this.navBack.setReturn(this.router.url);
-    this.router.navigate(['/administrativos/editar', id]);
+  abrirFormulario(admin?: Administrativo): void {
+    const ref = this.dialog.open(AdministrativoFormComponent, {
+      width: '820px',
+      maxWidth: '95vw',
+      data: admin ?? null,
+    });
+    ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(r => {
+      if (r) this.cargarDatos();
+    });
   }
 
   onPageChange(event: PageEvent): void {
