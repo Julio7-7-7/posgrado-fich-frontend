@@ -1,17 +1,22 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="irAtras()" class="back-btn">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h2>Ruta Documental — {{ tipoProgramaNombre() }}</h2>
-        <p class="subtitle">Requisitos exigidos para contratar un docente de este tipo de programa</p>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="irAtras()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>route</mat-icon>
+        </div>
+        <div>
+          <h2>Ruta Documental</h2>
+          <p class="subtitle">{{ tipoProgramaNombre() }} — requisitos exigidos para contratar un docente</p>
+        </div>
       </div>
+      @if (guardando()) {
+        <mat-spinner diameter="22" color="primary"></mat-spinner>
+      }
     </div>
-    @if (guardando()) {
-      <mat-spinner diameter="22" color="primary"></mat-spinner>
-    }
   </div>
 
   @if (loading()) {
