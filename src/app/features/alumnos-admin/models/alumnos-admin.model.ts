@@ -2,6 +2,7 @@ export interface AlumnoAdmin {
   id_alumno: number;
   ci: string | null;
   pasaporte: string | null;
+  expedido: string | null;
   nombre: string;
   apellido: string;
   numero_registro: string | null;
@@ -32,6 +33,7 @@ export interface AlumnoAdminCreate {
 export interface AlumnoAdminUpdate {
   ci?: string | null;
   pasaporte?: string | null;
+  expedido?: string | null;
   nombre?: string;
   apellido?: string;
   fecha_nacimiento?: string | null;
