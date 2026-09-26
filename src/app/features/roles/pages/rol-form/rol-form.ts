@@ -85,8 +85,10 @@ export class RolFormComponent implements OnInit {
     const prefixLabel: Record<string, string> = {
       dashboard: 'Dashboard',
       programas: 'Programas',
+      versiones: 'Versiones',
       ediciones: 'Ediciones',
       modulos: 'Módulos',
+      programacion_modulo: 'Programación de Módulos',
       docentes: 'Docentes',
       contrataciones: 'Contrataciones',
       horarios: 'Horarios',
