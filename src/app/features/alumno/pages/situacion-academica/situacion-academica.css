@@ -26,40 +26,62 @@
 
 /* Hero */
 .situacion-hero {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
+  gap: 18px;
+  padding: 22px 24px;
   border-radius: 16px;
-  background: linear-gradient(180deg, var(--fich-feature-alumno-light, var(--fich-feature-alumno-light, #ecfeff)), transparent);
-  border: 1px solid var(--fich-border);
-  box-shadow: var(--fich-shadow-sm);
+  background: linear-gradient(120deg, var(--fich-feature-programa, #1e3a8a) 0%, #312e81 100%);
+  box-shadow: var(--fich-shadow-md, 0 6px 20px rgba(30, 58, 138, 0.18));
+  overflow: hidden;
+}
+
+.hero-capa {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 90% -20%, rgba(255, 255, 255, 0.14), transparent 55%);
+  pointer-events: none;
 }
 
 .sa-avatar {
   flex: 0 0 auto;
-  width: 56px;
-  height: 56px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, var(--fich-feature-alumno, #0e7490), var(--fich-feature-docente, #0f766e));
+  color: var(--fich-feature-programa, #1e3a8a);
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
   letter-spacing: 0.5px;
 }
 
 .sa-datos {
+  position: relative;
   min-width: 0;
 }
 
-.sa-datos h2 {
-  margin: 0 0 8px;
-  font-size: 1.15rem;
+.sa-rol {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--fich-text);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.sa-datos h2 {
+  margin: 0 0 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .sa-chips {
@@ -73,24 +95,25 @@
   align-items: center;
   gap: 5px;
   font-size: 0.78rem;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 999px;
-  background: var(--fich-bg-card, #fff);
-  border: 1px solid var(--fich-border);
-  color: var(--fich-text-secondary);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  backdrop-filter: blur(3px);
 }
 
 .sa-chip mat-icon {
   font-size: 15px;
   width: 15px;
   height: 15px;
-  color: var(--fich-feature-alumno);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .sa-chip.sa-promedio {
-  border-color: var(--fich-feature-alumno);
-  color: var(--fich-feature-alumno);
-  font-weight: 600;
+  border-color: #fca5a5;
+  background: rgba(220, 38, 38, 0.32);
+  font-weight: 700;
 }
 
 /* Grid de programas */
@@ -101,11 +124,11 @@
 }
 
 .sa-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
   text-align: left;
-  padding: 16px 16px 0;
+  overflow: hidden;
   border-radius: 14px;
   border: 1px solid var(--fich-border);
   background: var(--fich-bg-card, #fff);
@@ -115,10 +138,102 @@
   font-family: inherit;
 }
 
-.sa-card:hover {
+.sa-card:hover,
+.sa-card:focus-visible {
   transform: translateY(-2px);
-  border-color: var(--fich-feature-alumno);
-  box-shadow: 0 8px 20px rgba(14, 116, 144, 0.15);
+  border-color: var(--fich-feature-programa);
+  box-shadow: 0 8px 20px rgba(30, 58, 138, 0.16);
+}
+
+.sa-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px 16px;
+}
+
+.card-foto {
+  position: relative;
+  height: 128px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fich-bg-subtle);
+  overflow: hidden;
+}
+
+.card-foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(30, 58, 138, 0.05), transparent 55%);
+  pointer-events: none;
+}
+
+.card-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.25s ease;
+}
+
+.card-foto > mat-icon {
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
+  color: var(--fich-feature-programa);
+  opacity: 0.35;
+}
+
+.sa-card:hover .card-foto img,
+.sa-card:focus-visible .card-foto img {
+  filter: blur(3px);
+}
+
+.sa-card:hover .card-foto > mat-icon,
+.sa-card:focus-visible .card-foto > mat-icon {
+  filter: blur(3px);
+}
+
+.card-hover-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--fich-feature-programa, #1e3a8a);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 2;
+}
+
+.card-hover-actions mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+}
+
+.sa-card:hover .card-hover-actions,
+.sa-card:focus-visible .card-hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .card-hover-actions {
+    display: none;
+  }
 }
 
 .sa-card-head {
@@ -165,7 +280,7 @@
   font-size: 16px;
   width: 16px;
   height: 16px;
-  color: var(--fich-feature-alumno);
+  color: var(--fich-feature-programa);
 }
 
 .sa-meta {
@@ -211,7 +326,7 @@
 .sa-stat-num {
   font-size: 0.98rem;
   font-weight: 700;
-  color: var(--fich-feature-alumno);
+  color: var(--fich-feature-programa);
   font-variant-numeric: tabular-nums;
 }
 
@@ -230,33 +345,8 @@
 .sa-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--fich-feature-alumno, #0e7490), var(--fich-feature-docente, #0f766e));
+  background: linear-gradient(90deg, var(--fich-feature-programa, #1e3a8a), var(--fich-feature-docente, #0f766e));
   transition: width 0.3s ease;
-}
-
-.sa-cta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-  padding: 10px 0;
-  margin-left: -16px;
-  margin-right: -16px;
-  border-top: 1px solid var(--fich-border);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--fich-feature-alumno);
-}
-
-.sa-cta mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  transition: transform 0.18s ease;
-}
-
-.sa-card:hover .sa-cta mat-icon {
-  transform: translateX(3px);
 }
 
 @media (max-width: 480px) {
