@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -9,14 +9,15 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatTableModule } from '@angular/material/table';
 import { DocumentacionService } from '../../services/documentacion.service';
 import {
   PostulanteResponse,
   RequisitoColumn,
 } from '../../models/documentacion.model';
 import { DocMatrizDialogComponent } from '../doc-matriz-dialog/doc-matriz-dialog';
-import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
-import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { DocAprobacionComponent } from '../doc-aprobacion/doc-aprobacion';
+import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { EdicionService } from '../../../edicion/services/edicion.service';
@@ -51,7 +52,7 @@ function esCarta(requisitoNombre: string): boolean {
     MatIconModule, MatButtonModule, MatTooltipModule,
     MatProgressSpinnerModule, MatProgressBarModule,
     MatSnackBarModule, MatDialogModule, EdicionContextoComponent,
-    PrintMatrizDocComponent,
+    PrintMatrizDocComponent, MatTableModule,
   ],
   templateUrl: './doc-matriz.html',
   styleUrl: './doc-matriz.css',
@@ -60,7 +61,6 @@ export class DocMatrizComponent implements OnInit {
   private service = inject(DocumentacionService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private navBack = inject(NavigationBackService);
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
@@ -76,6 +76,8 @@ export class DocMatrizComponent implements OnInit {
   postulantes = signal<PostulanteResponse[]>([]);
   allPostulantes = signal<PostulanteResponse[]>([]);
   grupos = signal<GrupoModalidad[]>([]);
+  gruposRetirados = signal<GrupoModalidad[]>([]);
+  showRetirados = signal(false);
   isLoading = signal(true);
   filtroEstado = signal('');
   filtroModalidad = signal<number | ''>('');
@@ -84,9 +86,11 @@ export class DocMatrizComponent implements OnInit {
   edicionData = signal<ProgramaVersionEdicion | null>(null);
 
   total = computed(() => this.postulantes().length);
-  gruposImpresion = computed(() =>
-    this.grupos().map(g => ({ ...g, postulantes: this.alumnosOrdenados(g) })),
-  );
+  totalRetirados = computed(() => this.gruposRetirados().reduce((acc, g) => acc + g.postulantes.length, 0));
+  gruposImpresion = computed(() => {
+    const todos = this.agruparPorModalidad(this.postulantes());
+    return todos.map(g => ({ ...g, postulantes: this.alumnosOrdenados(g) }));
+  });
   countSinAvance = computed(() => this.allPostulantes().filter(p => p.docs_completados === 0).length);
   countEnRevision = computed(() => this.allPostulantes().filter(p => p.docs_completados > 0 && p.docs_completados < p.docs_total).length);
   countAprobados = computed(() => this.allPostulantes().filter(p => p.docs_completados === p.docs_total && p.docs_total > 0).length);
@@ -127,6 +131,18 @@ export class DocMatrizComponent implements OnInit {
 
   tieneFiltros = computed(() => !!this.filtroEstado() || this.filtroModalidad() !== '' || this.filtroCarrera() !== '');
 
+  openFiltro = signal<'estado' | 'modalidad' | 'carrera' | null>(null);
+
+  toggleFiltroPanel(key: 'estado' | 'modalidad' | 'carrera', event: MouseEvent): void {
+    event.stopPropagation();
+    this.openFiltro.set(this.openFiltro() === key ? null : key);
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.openFiltro.set(null);
+  }
+
   ngOnInit(): void {
     this.idEdicion = Number(this.route.snapshot.paramMap.get('idEdicion'));
     if (!this.idEdicion) {
@@ -154,7 +170,7 @@ export class DocMatrizComponent implements OnInit {
     });
   }
 
-  private agruparPorModalidad(data: PostulanteResponse[]): void {
+  private agruparPorModalidad(data: PostulanteResponse[]): GrupoModalidad[] {
     const map = new Map<number, { nombre: string; postulantes: PostulanteResponse[] }>();
 
     for (const p of data) {
@@ -185,7 +201,11 @@ export class DocMatrizComponent implements OnInit {
       });
     }
 
-    this.grupos.set(result);
+    return result;
+  }
+
+  columnasDe(grupo: GrupoModalidad): string[] {
+    return ['numero', 'alumno', 'estado', ...grupo.requisitos.map(r => 'req_' + r.id), 'progreso'];
   }
 
   aplicarFiltro(): void {
@@ -210,11 +230,12 @@ export class DocMatrizComponent implements OnInit {
     });
 
     this.postulantes.set(filtered);
-    this.agruparPorModalidad(filtered);
+    this.grupos.set(this.agruparPorModalidad(filtered.filter(p => p.estado !== 'retirado')));
+    this.gruposRetirados.set(this.agruparPorModalidad(filtered.filter(p => p.estado === 'retirado')));
   }
 
   onFiltroEstado(value: string): void {
-    this.filtroEstado.set(value);
+    this.filtroEstado.set(this.filtroEstado() === value ? '' : value);
     this.aplicarFiltro();
   }
 
@@ -254,10 +275,6 @@ export class DocMatrizComponent implements OnInit {
   progresoPct(p: PostulanteResponse): number {
     if (p.docs_total === 0) return 0;
     return Math.round((p.docs_completados / p.docs_total) * 100);
-  }
-
-  iniciales(p: PostulanteResponse): string {
-    return inicialesNombre(p.alumno);
   }
 
   nombrePostulante(p: PostulanteResponse): string {
@@ -348,7 +365,8 @@ export class DocMatrizComponent implements OnInit {
       p.id_detalle_programa_alumno === updated.id_detalle_programa_alumno ? updated : p
     );
     this.postulantes.set(current);
-    this.agruparPorModalidad(current);
+    this.grupos.set(this.agruparPorModalidad(current.filter(p => p.estado !== 'retirado')));
+    this.gruposRetirados.set(this.agruparPorModalidad(current.filter(p => p.estado === 'retirado')));
   }
 
   sinCarreraConst = SIN_CARRERA;
@@ -379,12 +397,24 @@ export class DocMatrizComponent implements OnInit {
     window.print();
   }
 
-  volver(): void {
-    this.navBack.retornar(['/documentacion']);
+  irAAprobacion(): void {
+    const ref = this.dialog.open(DocAprobacionComponent, {
+      data: { idEdicion: this.idEdicion },
+      width: '980px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '90vh',
+      autoFocus: false,
+    });
+    ref.afterClosed().subscribe(() => this.recargar());
   }
 
-  irAAprobacion(): void {
-    this.navBack.setReturn(this.router.url);
-    this.router.navigate(['/documentacion', this.idEdicion, 'aprobar']);
+  private recargar(): void {
+    this.service.getPostulantesPorEdicion(this.idEdicion).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: data => {
+        this.allPostulantes.set(data);
+        this.aplicarFiltro();
+      },
+      error: () => {},
+    });
   }
 }
