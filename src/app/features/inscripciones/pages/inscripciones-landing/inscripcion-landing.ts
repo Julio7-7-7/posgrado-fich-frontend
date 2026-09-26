@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, DestroyRef, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -45,6 +45,16 @@ export class InscripcionesLandingComponent implements OnInit {
 
   ediciones = signal<ProgramaVersionEdicionResponse[]>([]);
   isLoading = signal(true);
+  verFinalizadas = signal(false);
+  totalEnCurso = computed(() => this.ediciones().filter(e => e.estado === 'en_curso').length);
+
+  edicionesActivas = computed(() =>
+    this.ediciones().filter(e => e.estado !== 'finalizado' && !e.es_historico)
+  );
+
+  edicionesFinalizadas = computed(() =>
+    this.ediciones().filter(e => e.estado === 'finalizado' || e.es_historico)
+  );
 
   busqueda = signal('');
   resultados = signal<BusquedaPostulanteItem[]>([]);

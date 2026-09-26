@@ -184,7 +184,7 @@ export class LoginComponent implements OnInit {
 
   getRolLabel(nombre: string): string {
     const labels: Record<string, string> = {
-      'adm_informatico': 'Administrador',
+      'adm_informatico': 'Administrativo Informático',
       'adm_legal': 'Adm. Legal',
       'adm_contable': 'Adm. Contable',
       'adm_director': 'Director',

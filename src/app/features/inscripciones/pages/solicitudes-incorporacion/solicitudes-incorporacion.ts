@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,9 +7,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatBadgeModule } from '@angular/material/badge';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { InscripcionEdicionService } from '../../services/inscripcion-edicion.service';
 import { SolicitudConDetalle, SolicitudAdminItem, TipoSolicitud } from '../../../alumno/models/solicitud-incorporacion.model';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
@@ -24,216 +27,272 @@ import { coincideNombre } from '../../../../core/utils/nombre-utils';
   imports: [
     CommonModule, FormsModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
-    MatProgressSpinnerModule, MatBadgeModule, MatSnackBarModule, MatDialogModule,
+    MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule,
+    MatTableModule, MatPaginatorModule, MatFormFieldModule, MatInputModule,
   ],
   template: `
     <div class="page-container">
-      <div class="header-section">
-        <div class="header-left">
-          <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a inscripciones">
-            <mat-icon>arrow_back</mat-icon>
-          </button>
-          <div>
-            <h1><mat-icon>school</mat-icon> Solicitudes</h1>
-            <p class="subtitle">Gestionar solicitudes de incorporación, migración y reincorporación</p>
+
+      <div class="header-card">
+        <div class="header-card-top">
+          <div class="header-card-title">
+            <div class="header-icon">
+              <mat-icon>swap_horiz</mat-icon>
+            </div>
+            <div>
+              <h2>Solicitudes</h2>
+              <p class="subtitle">Gestionar solicitudes de incorporación, migración y reincorporación</p>
+            </div>
           </div>
-        </div>
-        <div class="header-right">
-          @if (total() > 0) {
-            <span class="total-count">{{ startIndex() }}&ndash;{{ endIndex() }} de {{ total() }} solicitud{{ total() !== 1 ? 'es' : '' }}</span>
-          } @else {
-            <span class="total-count">0 solicitudes</span>
+          @if (!isLoading()) {
+            <div class="header-card-stats">
+              <div class="summary-stat">
+                <mat-icon>swap_horiz</mat-icon>
+                <span class="summary-label">Solicitudes</span>
+                <span class="summary-num">{{ allItems().length }}</span>
+              </div>
+              <div class="summary-stat stat-clickable" (click)="onFiltroEstado('pendiente')"
+                   matTooltip="Ver solicitudes pendientes">
+                <mat-icon>schedule</mat-icon>
+                <span class="summary-label">Pendientes</span>
+                <span class="summary-num">{{ countPendientes() }}</span>
+              </div>
+            </div>
           }
         </div>
       </div>
 
-      <div class="busqueda-row">
-        <div class="busqueda-field">
-          <mat-icon>search</mat-icon>
-          <input #busquedaInput type="text" placeholder="Buscar estudiante por nombre, apellido o C.I. — en todas las solicitudes"
-                 [ngModel]="busquedaTexto()" (ngModelChange)="onBusquedaTexto($event)" autocomplete="off" />
-          @if (busquedaTexto().length > 0) {
-            <button class="busqueda-clear" (click)="limpiarBusquedaTexto()" matTooltip="Limpiar búsqueda" type="button">
+      <div class="control-panel">
+        <div class="control-panel-top">
+          <div class="filtro-trigger-wrap">
+            <button type="button" class="filtro-trigger" [class.active]="!!filtroTipo()"
+                    (click)="toggleFiltroPanel('tipo', $event)">
+              <mat-icon>category</mat-icon>
+              <span>Tipo</span>
+              @if (filtroTipo()) { <span class="filtro-badge">1</span> }
+              <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'tipo'">expand_more</mat-icon>
+            </button>
+            @if (openFiltro() === 'tipo') {
+              <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                <div class="filtros-chips">
+                  <div class="stat-chip chip-incorporacion" [class.active]="filtroTipo() === 'incorporacion'"
+                       (click)="onFiltroTipo('incorporacion')">
+                    <mat-icon>school</mat-icon>
+                    <span>{{ countIncorporaciones() }} Incorporación</span>
+                  </div>
+                  <div class="stat-chip chip-migracion" [class.active]="filtroTipo() === 'migracion'"
+                       (click)="onFiltroTipo('migracion')">
+                    <mat-icon>swap_horiz</mat-icon>
+                    <span>{{ countMigraciones() }} Migración</span>
+                  </div>
+                  <div class="stat-chip chip-reincorporacion" [class.active]="filtroTipo() === 'reincorporacion'"
+                       (click)="onFiltroTipo('reincorporacion')">
+                    <mat-icon>restart_alt</mat-icon>
+                    <span>{{ countReincorporaciones() }} Reincorporación</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="filtro-trigger-wrap">
+            <button type="button" class="filtro-trigger" [class.active]="!!filtroEstado()"
+                    (click)="toggleFiltroPanel('estado', $event)">
+              <mat-icon>check_circle</mat-icon>
+              <span>Estado</span>
+              @if (filtroEstado()) { <span class="filtro-badge">1</span> }
+              <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'estado'">expand_more</mat-icon>
+            </button>
+            @if (openFiltro() === 'estado') {
+              <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                <div class="filtros-chips">
+                  <div class="stat-chip chip-borrador" [class.active]="filtroEstado() === 'borrador'"
+                       (click)="onFiltroEstado('borrador')">
+                    <mat-icon>edit_note</mat-icon>
+                    <span>{{ countBorradores() }} Borrador</span>
+                  </div>
+                  <div class="stat-chip chip-pendiente" [class.active]="filtroEstado() === 'pendiente'"
+                       (click)="onFiltroEstado('pendiente')">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ countPendientes() }} Pendientes</span>
+                  </div>
+                  <div class="stat-chip chip-aprobado" [class.active]="filtroEstado() === 'aprobado'"
+                       (click)="onFiltroEstado('aprobado')">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>{{ countAprobados() }} Aprobadas</span>
+                  </div>
+                  <div class="stat-chip chip-rechazado" [class.active]="filtroEstado() === 'rechazado'"
+                       (click)="onFiltroEstado('rechazado')">
+                    <mat-icon>cancel</mat-icon>
+                    <span>{{ countRechazadas() }} Rechazadas</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="filtro-trigger-wrap">
+            <button type="button" class="filtro-trigger" [class.active]="creadoPorMi()"
+                    (click)="toggleFiltroPanel('autor', $event)">
+              <mat-icon>person</mat-icon>
+              <span>Autor</span>
+              @if (creadoPorMi()) { <span class="filtro-badge">1</span> }
+              <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'autor'">expand_more</mat-icon>
+            </button>
+            @if (openFiltro() === 'autor') {
+              <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                <div class="filtros-chips">
+                  <div class="stat-chip chip-autor" [class.active]="!creadoPorMi()"
+                       (click)="onFiltroAutor('todas')">
+                    <mat-icon>people</mat-icon>
+                    <span>Todas</span>
+                  </div>
+                  <div class="stat-chip chip-autor-mi" [class.active]="creadoPorMi()"
+                       (click)="onFiltroAutor('mi')">
+                    <mat-icon>person</mat-icon>
+                    <span>Creadas por mí</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (tieneFiltros()) {
+            <button class="clear-filter" (click)="limpiarFiltros()">
               <mat-icon>close</mat-icon>
+              Limpiar
             </button>
           }
-        </div>
-      </div>
 
-      <div class="stats-row">
-        <div class="stat-chip incorporacion" (click)="onFiltroTipo('incorporacion')"
-             [class.active]="filtroTipo() === 'incorporacion'">
-          <mat-icon>school</mat-icon>
-          <span>{{ countIncorporaciones() }} incorporación</span>
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput placeholder="Buscar por nombre, apellido o C.I. en todas las solicitudes"
+                   [value]="busquedaTexto()"
+                   (input)="onBusquedaTexto($any($event.target).value)" />
+          </mat-form-field>
         </div>
-        <div class="stat-chip migracion" (click)="onFiltroTipo('migracion')"
-             [class.active]="filtroTipo() === 'migracion'">
-          <mat-icon>swap_horiz</mat-icon>
-          <span>{{ countMigraciones() }} migración</span>
-        </div>
-        <div class="stat-chip reincorporacion" (click)="onFiltroTipo('reincorporacion')"
-             [class.active]="filtroTipo() === 'reincorporacion'">
-          <mat-icon>restart_alt</mat-icon>
-          <span>{{ countReincorporaciones() }} reincorporación</span>
-        </div>
-        <span class="filter-sep">·</span>
-        <div class="stat-chip borrador" (click)="onFiltroEstado('borrador')"
-             [class.active]="filtroEstado() === 'borrador'">
-          <mat-icon>edit_note</mat-icon>
-          <span>{{ countBorradores() }} borrador</span>
-        </div>
-        <div class="stat-chip pendiente" (click)="onFiltroEstado('pendiente')"
-             [class.active]="filtroEstado() === 'pendiente'">
-          <mat-icon>schedule</mat-icon>
-          <span>{{ countPendientes() }} pendientes</span>
-        </div>
-        <div class="stat-chip aceptado" (click)="onFiltroEstado('aprobado')"
-             [class.active]="filtroEstado() === 'aprobado'">
-          <mat-icon>check_circle</mat-icon>
-          <span>{{ countAprobados() }} aprobadas</span>
-        </div>
-        <div class="stat-chip rechazado" (click)="onFiltroEstado('rechazado')"
-             [class.active]="filtroEstado() === 'rechazado'">
-          <mat-icon>cancel</mat-icon>
-          <span>{{ countRechazadas() }} rechazadas</span>
-        </div>
-        <span class="filter-sep">·</span>
-        <div class="stat-chip creado-por-mi" (click)="toggleCreadoPorMi()"
-             [class.active]="creadoPorMi()">
-          <mat-icon>person</mat-icon>
-          <span>Creadas por mí</span>
-        </div>
-        @if (filtroTipo() || filtroEstado() || creadoPorMi() || busquedaTexto()) {
-          <button class="clear-filter" (click)="limpiarFiltros()">
-            <mat-icon>close</mat-icon>
-            Limpiar
-          </button>
-        }
       </div>
 
       @if (isLoading()) {
         <div class="loading-state">
-          <mat-spinner diameter="36"></mat-spinner>
+          <mat-spinner diameter="40"></mat-spinner>
           <span>Cargando solicitudes...</span>
         </div>
       } @else if (items().length === 0) {
         <div class="empty-state">
-          <mat-icon>inbox</mat-icon>
+          <mat-icon>swap_horiz</mat-icon>
           <h4>No hay solicitudes</h4>
-          <p>{{ (filtroTipo() || filtroEstado() || busquedaTexto()) ? 'No se encontraron solicitudes con estos filtros.' : 'No hay solicitudes registradas.' }}</p>
+          <p>{{ tieneFiltros() ? 'No se encontraron solicitudes con estos filtros.' : 'No hay solicitudes registradas.' }}</p>
         </div>
       } @else {
-        <div class="table-container">
-          <table class="solicitudes-table">
-            <thead>
-              <tr>
-                <th class="col-alumno"><button class="sort-btn" [class.active]="sortKey() === 'alumno'" (click)="onSort('alumno')">Alumno <mat-icon>{{ sortIcon('alumno') }}</mat-icon></button></th>
-                <th class="col-solicitud"><button class="sort-btn" [class.active]="sortKey() === 'solicitud'" (click)="onSort('solicitud')">Solicitud <mat-icon>{{ sortIcon('solicitud') }}</mat-icon></button></th>
-                <th class="col-docs"><button class="sort-btn" [class.active]="sortKey() === 'docs'" (click)="onSort('docs')">Docs <mat-icon>{{ sortIcon('docs') }}</mat-icon></button></th>
-                <th class="col-estado"><button class="sort-btn" [class.active]="sortKey() === 'estado'" (click)="onSort('estado')">Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></button></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of paginatedItems(); track item.id) {
-                <tr class="table-row" [class.pending-row]="item.estado === 'pendiente'"
-                    (click)="abrirDetalle(item)">
-                  <td class="col-alumno">
-                    <div class="alumno-cell">
-                      <div class="avatar-sm" [class]="'avatar-' + item.tipo">{{ iniciales(item) }}</div>
-                      <div class="alumno-info">
-                        <span class="alumno-name">{{ item.alumno_nombre }} {{ item.alumno_apellido }}</span>
-                        <span class="alumno-ci">{{ item.alumno_ci || '&mdash;' }}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="col-solicitud">
-                    <div class="solicitud-cell">
-                      <div class="solicitud-top">
-                        <span class="tipo-badge" [class]="'tipo-' + item.tipo">{{ tipoLabel(item) }}</span>
-                        <span class="prog-name">{{ item.programa_nombre || 'Sin programa' }}</span>
-                      </div>
-                      <span class="solicitud-meta">
-                        @if (item.edicion_numero) { Ed. {{ item.edicion_numero }} &mdash; {{ item.edicion_semestre }}-{{ item.edicion_anio }} &middot; }
-                        {{ convertirFecha(item.created_at) }}
-                      </span>
-                    </div>
-                  </td>
-                  <td class="col-docs">
-                    <div class="docs-cell">
-                      @if (item.documentos && item.documentos.length > 0) {
-                        <div class="doc-dots">
-                          @for (doc of item.documentos; track $index) {
-                            <span class="doc-dot" [class.uploaded]="!!doc.url_documento"
-                                  [matTooltip]="(doc.nombre_requisito || 'Documento') + (doc.url_documento ? ' — recibido' : ' — pendiente')"></span>
-                          }
-                        </div>
-                        <span class="doc-text">{{ docsSubidos(item) }}/{{ item.documentos.length }}</span>
-                      } @else {
-                        <span class="no-docs">&mdash;</span>
+        <div class="table-section">
+          <table mat-table [dataSource]="paginatedItems()" class="full-width-table">
+
+            <ng-container matColumnDef="numero">
+              <th mat-header-cell *matHeaderCellDef class="numero-cell col-center"> N° </th>
+              <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center">
+                <span class="num-badge">{{ startIndex() + i }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="alumno">
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('alumno')" [class]="'sortable-active ' + sortClase('alumno')"> Alumno <mat-icon>{{ sortIcon('alumno') }}</mat-icon></th>
+              <td mat-cell *matCellDef="let item">
+                <div class="alumno-cell">
+                  <div class="alumno-info">
+                    <span class="alumno-name" [title]="(item.alumno_nombre || '') + ' ' + (item.alumno_apellido || '')">{{ item.alumno_nombre }} {{ item.alumno_apellido }}</span>
+                    <span class="alumno-ci">{{ item.alumno_ci || '—' }}</span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="solicitud">
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('solicitud')" [class]="'sortable-active ' + sortClase('solicitud')"> Solicitud <mat-icon>{{ sortIcon('solicitud') }}</mat-icon></th>
+              <td mat-cell *matCellDef="let item">
+                <div class="solicitud-cell">
+                  <div class="solicitud-top">
+                    <span class="tipo-badge" [class]="'tipo-' + item.tipo">{{ tipoLabel(item) }}</span>
+                    <span class="prog-name" [title]="item.programa_nombre || ''">{{ item.programa_nombre || 'Sin programa' }}</span>
+                  </div>
+                  <span class="solicitud-meta">
+                    @if (item.edicion_numero) { Ed. {{ item.edicion_numero }} — {{ item.edicion_semestre }}-{{ item.edicion_anio }} · }
+                    {{ convertirFecha(item.created_at) }}
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="docs">
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('docs')" [class]="'col-center sortable-active ' + sortClase('docs')"> Docs <mat-icon>{{ sortIcon('docs') }}</mat-icon></th>
+              <td mat-cell *matCellDef="let item" class="col-center">
+                <div class="docs-cell">
+                  @if (item.documentos && item.documentos.length > 0) {
+                    <div class="doc-dots">
+                      @for (doc of item.documentos; track $index) {
+                        <span class="doc-dot" [class.uploaded]="!!doc.url_documento"
+                              [matTooltip]="(doc.nombre_requisito || 'Documento') + (doc.url_documento ? ' — recibido' : ' — pendiente')"></span>
                       }
                     </div>
-                  </td>
-                  <td class="col-estado" (click)="$event.stopPropagation()">
-                    @if (item.estado === 'borrador') {
-                      <span class="estado-badge badge-borrador">
-                        <mat-icon>edit_note</mat-icon>
-                        <span>borrador</span>
-                      </span>
-                    } @else if (item.estado === 'pendiente') {
-                      <div class="action-btns">
-                        @if (puedeAprobar()) {
-                          <button class="btn-icon btn-reject" (click)="rechazar(item)" matTooltip="Rechazar solicitud">
-                            <mat-icon>close</mat-icon>
-                          </button>
-                          <button class="btn-icon btn-approve" (click)="aprobar(item)" matTooltip="Revisar y aprobar">
-                            <mat-icon>check</mat-icon>
-                          </button>
-                        } @else {
-                          <span class="estado-badge badge-pendiente">
-                            <mat-icon>schedule</mat-icon>
-                            <span>pendiente</span>
-                          </span>
-                        }
-                      </div>
-                    } @else if (item.estado === 'aprobado') {
-                      <span class="estado-badge badge-aprobado">
-                        <mat-icon>check_circle</mat-icon>
-                        <span>aprobado</span>
-                      </span>
-                    } @else {
-                      <span class="estado-badge badge-rechazado">
-                        <mat-icon>cancel</mat-icon>
-                        <span>rechazado</span>
-                      </span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-          <div class="paginator">
-            <div class="paginator-info">
-              {{ startIndex() }}&ndash;{{ endIndex() }} de {{ total() }}
-            </div>
-            <div class="paginator-controls">
-              <button class="paginator-btn" (click)="prevPage()" [disabled]="page() === 0" matTooltip="Anterior">
-                <mat-icon>chevron_left</mat-icon>
-              </button>
-              @for (p of pagesArr(); track $index) {
-                <button class="paginator-page" [class.active]="p === page()" (click)="page.set(p)">
-                  {{ p + 1 }}
-                </button>
-              }
-              <button class="paginator-btn" (click)="nextPage()" [disabled]="page() >= totalPages() - 1" matTooltip="Siguiente">
-                <mat-icon>chevron_right</mat-icon>
-              </button>
-              <select class="paginator-perpage" [ngModel]="perPage()" (ngModelChange)="cambiarPerPage($event)">
-                @for (opt of perPageOptions; track opt) {
-                  <option [value]="opt">{{ opt }} por p&aacute;g.</option>
+                    <span class="doc-text">{{ docsSubidos(item) }}/{{ item.documentos.length }}</span>
+                  } @else {
+                    <span class="no-docs">—</span>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('estado')" [class]="'col-center sortable-active ' + sortClase('estado')"> Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></th>
+              <td mat-cell *matCellDef="let item" class="col-center" (click)="$event.stopPropagation()">
+                @if (item.estado === 'borrador') {
+                  <span class="estado-badge badge-borrador">
+                    <mat-icon>edit_note</mat-icon>
+                    <span>borrador</span>
+                  </span>
+                } @else if (item.estado === 'pendiente') {
+                  @if (puedeAprobar()) {
+                    <div class="action-btns">
+                      <button class="btn-icon btn-reject" (click)="rechazar(item)" matTooltip="Rechazar solicitud">
+                        <mat-icon>close</mat-icon>
+                      </button>
+                      <button class="btn-icon btn-approve" (click)="aprobar(item)" matTooltip="Revisar y aprobar">
+                        <mat-icon>check</mat-icon>
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="estado-badge badge-pendiente">
+                      <mat-icon>schedule</mat-icon>
+                      <span>pendiente</span>
+                    </span>
+                  }
+                } @else if (item.estado === 'aprobado') {
+                  <span class="estado-badge badge-aprobado">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>aprobado</span>
+                  </span>
+                } @else {
+                  <span class="estado-badge badge-rechazado">
+                    <mat-icon>cancel</mat-icon>
+                    <span>rechazado</span>
+                  </span>
                 }
-              </select>
-            </div>
-          </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnas;" class="clickable-row"
+                [class.pending-row]="row.estado === 'pendiente'"
+                matTooltip="Revisar solicitud"
+                (click)="abrirDetalle(row)"></tr>
+          </table>
+          <mat-paginator [length]="total()"
+                         [pageSize]="perPage()"
+                         [pageIndex]="page()"
+                         [pageSizeOptions]="perPageOptions"
+                         (page)="onPageChange($event)"
+                         showFirstLastButtons>
+          </mat-paginator>
         </div>
       }
     </div>
@@ -260,23 +319,23 @@ export class SolicitudesIncorporacionComponent implements OnInit {
   filtroTipo = signal<TipoSolicitud | ''>('');
   creadoPorMi = signal(false);
   busquedaTexto = signal('');
+  openFiltro = signal<'' | 'tipo' | 'estado' | 'autor'>('');
+
+  columnas = ['numero', 'alumno', 'solicitud', 'docs', 'estado'];
 
   page = signal(0);
   perPage = signal(20);
-  perPageOptions = [10, 20, 50];
+  perPageOptions = [10, 20, 50, 100];
   sortKey = signal<string>('fecha');
   sortDir = signal<SortDir>('desc');
 
   total = computed(() => this.items().length);
-  totalPages = computed(() => Math.max(1, Math.ceil(this.items().length / this.perPage())));
   sortedItems = computed(() => this.sortItemsBy(this.items()));
   paginatedItems = computed(() => {
     const start = this.page() * this.perPage();
     return this.sortedItems().slice(start, start + this.perPage());
   });
   startIndex = computed(() => this.items().length === 0 ? 0 : this.page() * this.perPage() + 1);
-  endIndex = computed(() => Math.min((this.page() + 1) * this.perPage(), this.items().length));
-  pagesArr = computed(() => Array.from({ length: this.totalPages() }, (_, i) => i));
 
   countIncorporaciones = computed(() => this.allItems().filter(i => i.tipo === 'incorporacion').length);
   countMigraciones = computed(() => this.allItems().filter(i => i.tipo === 'migracion').length);
@@ -290,8 +349,24 @@ export class SolicitudesIncorporacionComponent implements OnInit {
     this.cargarTodas();
   }
 
-  toggleCreadoPorMi(): void {
-    this.creadoPorMi.update(v => !v);
+  toggleFiltroPanel(key: 'tipo' | 'estado' | 'autor', $event: MouseEvent): void {
+    $event.stopPropagation();
+    this.openFiltro.set(this.openFiltro() === key ? '' : key);
+  }
+
+  @HostListener('document:click')
+  cerrarPaneles(): void {
+    this.openFiltro.set('');
+  }
+
+  tieneFiltros(): boolean {
+    return !!this.filtroTipo() || !!this.filtroEstado() || this.creadoPorMi() || !!this.busquedaTexto();
+  }
+
+  onFiltroAutor(value: 'todas' | 'mi'): void {
+    const mi = value === 'mi';
+    if (this.creadoPorMi() === mi) return;
+    this.creadoPorMi.set(mi);
     this.cargarTodas();
   }
 
@@ -369,11 +444,6 @@ export class SolicitudesIncorporacionComponent implements OnInit {
     this.aplicarFiltros();
   }
 
-  limpiarBusquedaTexto(): void {
-    this.busquedaTexto.set('');
-    this.aplicarFiltros();
-  }
-
   onFiltroTipo(value: TipoSolicitud | ''): void {
     this.filtroTipo.set(this.filtroTipo() === value ? '' : value);
     this.aplicarFiltros();
@@ -394,17 +464,9 @@ export class SolicitudesIncorporacionComponent implements OnInit {
     if (habiaCreadoPorMi) this.cargarTodas();
   }
 
-  nextPage(): void {
-    if (this.page() < this.totalPages() - 1) this.page.update(p => p + 1);
-  }
-
-  prevPage(): void {
-    if (this.page() > 0) this.page.update(p => p - 1);
-  }
-
-  cambiarPerPage(n: number): void {
-    this.perPage.set(n);
-    this.page.set(0);
+  onPageChange(event: PageEvent): void {
+    this.page.set(event.pageIndex);
+    this.perPage.set(event.pageSize);
   }
 
   sortItemsBy(items: SolicitudAdminItem[]): SolicitudAdminItem[] {
@@ -420,7 +482,7 @@ export class SolicitudesIncorporacionComponent implements OnInit {
     return sortItems(items, accessors[key] || accessors['fecha'], dir);
   }
 
-  onSort(key: string): void {
+  ordenarPor(key: string): void {
     if (this.sortKey() === key) {
       this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
     } else {
@@ -430,18 +492,13 @@ export class SolicitudesIncorporacionComponent implements OnInit {
     this.page.set(0);
   }
 
+  sortClase(key: string): string {
+    return this.sortKey() === key ? `sorted ${this.sortDir()}` : '';
+  }
+
   sortIcon(key: string): string {
-    if (this.sortKey() !== key) return 'unfold_more';
+    if (this.sortKey() !== key) return 'swap_vert';
     return this.sortDir() === 'asc' ? 'arrow_upward' : 'arrow_downward';
-  }
-
-  volver(): void {
-    this.navBack.retornar(['/inscripciones']);
-  }
-
-  irARevisar(item: SolicitudAdminItem): void {
-    this.navBack.setReturn(this.router.url);
-    this.router.navigate(['/solicitudes', item.id, 'revisar']);
   }
 
   tipoLabel(item: SolicitudAdminItem): string {
@@ -451,12 +508,6 @@ export class SolicitudesIncorporacionComponent implements OnInit {
       case 'reincorporacion': return 'Reincorporación';
       default: return item.tipo;
     }
-  }
-
-  iniciales(item: SolicitudAdminItem): string {
-    const n = item.alumno_nombre || '?';
-    const a = item.alumno_apellido || '';
-    return (n[0] + a[0]).toUpperCase();
   }
 
   convertirFecha(fecha: string): string {

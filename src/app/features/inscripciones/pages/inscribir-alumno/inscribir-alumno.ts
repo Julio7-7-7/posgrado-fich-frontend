@@ -2,7 +2,8 @@ import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angula
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -40,16 +41,17 @@ function normalizar(v: string): string {
   selector: 'app-inscribir-alumno',
   standalone: true,
   imports: [
-    CommonModule, FormsModule, RouterModule,
+    CommonModule, FormsModule,
     MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatDatepickerModule, MatDividerModule,
-    MatTooltipModule, MatProgressSpinnerModule, MatSnackBarModule,
+    MatTooltipModule, MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule,
   ],
   templateUrl: './inscribir-alumno.html',
   styleUrl: './inscribir-alumno.css',
 })
 export class InscribirAlumnoComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+  private dialogRef = inject(MatDialogRef<InscribirAlumnoComponent>);
+  private data = inject<{ idEdicion: number }>(MAT_DIALOG_DATA);
   private router = inject(Router);
   private alumnoService = inject(AlumnoService);
   private modalidadService = inject(ModalidadAcademicaService);
@@ -158,7 +160,21 @@ export class InscribirAlumnoComponent implements OnInit {
     return this.alumnosVisibles().slice(start, start + ITEMS_POR_PAGINA);
   });
 
-  paginasArr = computed(() => Array.from({ length: this.totalPaginas() }, (_, i) => i));
+  paginasVisibles = computed<(number | null)[]>(() => {
+    const total = this.totalPaginas();
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i);
+    const actual = this.paginaActual();
+    const set = new Set<number>([0, total - 1, actual - 1, actual, actual + 1]);
+    const sorted = [...set].filter(p => p >= 0 && p < total).sort((a, b) => a - b);
+    const res: (number | null)[] = [];
+    let prev = -2;
+    for (const p of sorted) {
+      if (p - prev > 1) res.push(null);
+      res.push(p);
+      prev = p;
+    }
+    return res;
+  });
 
   esEnCurso = computed(() => this.edicion()?.estado === 'en_curso');
 
@@ -197,8 +213,9 @@ export class InscribirAlumnoComponent implements OnInit {
   });
 
   ngOnInit() {
-    const idEdicion = Number(this.route.snapshot.paramMap.get('idEdicion'));
+    const idEdicion = this.data?.idEdicion;
     if (!idEdicion) {
+      this.dialogRef.close();
       this.router.navigate(['/inscripciones']);
       return;
     }
@@ -213,6 +230,7 @@ export class InscribirAlumnoComponent implements OnInit {
         this.cargarInscritos();
       },
       error: () => {
+        this.dialogRef.close();
         this.snackBar.open('Edición no encontrada', 'Cerrar', { duration: 3000 });
         this.router.navigate(['/inscripciones']);
       },
@@ -388,11 +406,20 @@ export class InscribirAlumnoComponent implements OnInit {
     const idTipoPrograma = ed.programa_version?.programa?.id_tipo_programa;
     this.modalidadService.getAll(idTipoPrograma).pipe(
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(m => this.modalidades.set(m));
+    ).subscribe({
+      next: m => this.modalidades.set(m),
+      // Sin esto, un 403 (rol sin modalidades_academicas.ver) deja el select
+      // de modalidad vacío sin ningún aviso — pasó con Adm Académico
+      // (bug real 2026-09-25). Nunca fallar en silencio un catálogo.
+      error: () => this.snackBar.open('No se pudieron cargar las modalidades académicas — contactá al administrador (permiso faltante)', 'Cerrar', { duration: 5000 }),
+    });
 
     this.descuentoService.getAll(idTipoPrograma).pipe(
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe(d => this.tiposDescuento.set(d));
+    ).subscribe({
+      next: d => this.tiposDescuento.set(d),
+      error: () => this.snackBar.open('No se pudieron cargar los tipos de descuento — contactá al administrador (permiso faltante)', 'Cerrar', { duration: 5000 }),
+    });
   }
 
   onBusqueda(valor: string) {
@@ -577,10 +604,21 @@ export class InscribirAlumnoComponent implements OnInit {
   }
 
   irAEdition() {
+    this.dialogRef.close();
     const ed = this.edicion();
     if (ed) {
       this.router.navigate(['/inscripciones', ed.id_programa_version_edicion]);
     }
+  }
+
+  irASolicitudes(): void {
+    this.dialogRef.close();
+    this.router.navigate(['/solicitudes']);
+  }
+
+  cerrar(): void {
+    if (this.cargandoEdicion() || this.inscribiendo()) return;
+    this.dialogRef.close();
   }
 
   irANuevaInscripcion() {

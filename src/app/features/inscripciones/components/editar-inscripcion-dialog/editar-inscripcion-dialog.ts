@@ -137,15 +137,15 @@ export class EditarInscripcionDialogComponent implements OnInit {
 
     this.modalidadService.getAll().subscribe({
       next: (m) => this.modalidades.set(m.filter(x => x.estado === 'activo')),
-      error: () => {},
+      error: () => this.snackbar.open('No se pudieron cargar las modalidades académicas (permiso faltante)', 'Cerrar', { duration: 4000 }),
     });
     this.carreraService.getAll(true).subscribe({
       next: (c) => this.carreras.set(c),
-      error: () => {},
+      error: () => this.snackbar.open('No se pudieron cargar las carreras (permiso faltante)', 'Cerrar', { duration: 4000 }),
     });
     this.descuentoService.getAll().subscribe({
       next: (t) => this.descuentos.set(t.filter(x => x.estado === 'activo')),
-      error: () => {},
+      error: () => this.snackbar.open('No se pudieron cargar los tipos de descuento (permiso faltante)', 'Cerrar', { duration: 4000 }),
     });
   }
 

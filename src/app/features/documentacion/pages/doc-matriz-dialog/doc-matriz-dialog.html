@@ -1,17 +1,17 @@
 <div class="dialog-header">
-  <div class="header-left">
-    <div class="avatar-lg">{{ iniciales }}</div>
-    <div class="header-info">
-      <h2 mat-dialog-title>{{ nombreCompleto }}</h2>
-      <div class="header-meta">
-        @if (p.alumno?.ci) {
-          <span class="meta-chip"><mat-icon>badge</mat-icon> CI: {{ p.alumno!.ci }}</span>
-        }
-        @if (p.alumno?.correo) {
-          <span class="meta-chip"><mat-icon>email</mat-icon> {{ p.alumno!.correo }}</span>
-        }
-        <span class="estado-pill" [class]="estadoClass(p.estado)">{{ estadoLabel(p.estado) }}</span>
-      </div>
+  <div class="header-icon">
+    <mat-icon>fact_check</mat-icon>
+  </div>
+  <div class="header-info">
+    <h2 mat-dialog-title>{{ nombreCompleto }}</h2>
+    <div class="header-meta">
+      @if (p.alumno?.ci) {
+        <span class="meta-chip"><mat-icon>badge</mat-icon> CI: {{ p.alumno!.ci }}</span>
+      }
+      @if (p.alumno?.correo) {
+        <span class="meta-chip"><mat-icon>email</mat-icon> {{ p.alumno!.correo }}</span>
+      }
+      <span class="estado-pill" [class]="estadoClass(p.estado)">{{ estadoLabel(p.estado) }}</span>
     </div>
   </div>
   <div class="header-right">

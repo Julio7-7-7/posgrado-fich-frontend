@@ -1,58 +1,86 @@
 <div class="page-container">
-  <div class="page-toolbar">
-    <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-    <div class="toolbar-titulo">
-      <h1>Revisar solicitud</h1>
-      <p class="subtitle">Revisa los documentos y aprueba la solicitud</p>
-    </div>
-  </div>
-
   @if (isLoading()) {
     <div class="loading-state">
       <mat-spinner diameter="40"></mat-spinner>
       <span>Cargando solicitud...</span>
     </div>
   } @else if (solicitud(); as sol) {
-    <div class="hero-card"
-         [class.hero-reincorporacion]="esReincorporacion()"
-         [class.hero-migracion]="esMigracion()"
-         [class.hero-incorporacion]="!esMigracion() && !esReincorporacion()">
-      <div class="hero-accent"></div>
-      <div class="hero-content">
-        <div class="hero-avatar">{{ iniciales }}</div>
-        <div class="hero-info">
-          <span class="hero-eyebrow">{{ esReincorporacion() ? 'Reincorporación' : (esMigracion() ? 'Migración' : 'Incorporación') }}</span>
-          <h2>{{ nombreCompleto }}</h2>
-          <div class="hero-chips">
-            @if (sol.alumno_ci) {
-              <span class="hero-chip"><mat-icon>badge</mat-icon> {{ sol.alumno_ci }}</span>
-            }
-            @if (datosAlumno()?.numero_registro) {
-              <span class="hero-chip"><mat-icon>tag</mat-icon> N&deg; {{ datosAlumno()?.numero_registro }}</span>
-            }
-            <span class="hero-chip"><mat-icon>school</mat-icon> {{ sol.programa_nombre }}</span>
-            @if (sol.edicion_numero) {
-              <span class="hero-chip"><mat-icon>event</mat-icon> Ed. {{ sol.edicion_numero }} &mdash; {{ semestreLabel(sol.edicion_semestre) }}-{{ sol.edicion_anio }}</span>
-            }
-            @if (sol.creado_por) {
-              <span class="hero-chip"><mat-icon>person_add</mat-icon> Iniciada por {{ sol.creado_por }}</span>
-            }
+    <div class="header-card">
+      <div class="header-card-top">
+        <div class="header-card-title">
+          <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver" matTooltipPosition="above">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <div class="header-icon">
+            <mat-icon>{{ esMigracion() ? 'swap_horiz' : (esReincorporacion() ? 'replay' : 'person_add') }}</mat-icon>
+          </div>
+          <div>
+            <h2>Revisar solicitud</h2>
+            <p class="subtitle">Revisa los documentos y aprueba la solicitud</p>
           </div>
         </div>
-        <span class="estado-pill" [class]="estadoClass(sol.estado)">
-          <mat-icon>
-            @switch (sol.estado) {
-              @case ('borrador') { edit_note }
-              @case ('pendiente') { schedule }
-              @case ('aceptado') { check_circle }
-              @case ('aprobado') { check_circle }
-              @default { cancel }
-            }
-          </mat-icon>
-          {{ sol.estado }}
-        </span>
+        <div class="header-card-stats">
+          <span class="estado-pill" [class]="estadoClass(sol.estado)">
+            <mat-icon>
+              @switch (sol.estado) {
+                @case ('borrador') { edit_note }
+                @case ('pendiente') { schedule }
+                @case ('aceptado') { check_circle }
+                @case ('aprobado') { check_circle }
+                @default { cancel }
+              }
+            </mat-icon>
+            {{ sol.estado }}
+          </span>
+          <div class="summary-stat">
+            <mat-icon>description</mat-icon>
+            <span class="summary-label">Documentos</span>
+            <span class="summary-num">{{ docsSubidos() }}/{{ sol.documentos.length || 0 }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>school</mat-icon>
+            <span class="summary-label">Inscripciones</span>
+            <span class="summary-num">{{ inscripcionesHistorial().length }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alumno-card">
+      <div class="alumno-avatar">{{ iniciales }}</div>
+      <div class="alumno-info">
+        <span class="alumno-eyebrow">{{ esReincorporacion() ? 'Reincorporación' : (esMigracion() ? 'Migración' : 'Incorporación') }}</span>
+        <h2>{{ nombreCompleto }}</h2>
+        <div class="alumno-detalles">
+          @if (sol.alumno_ci) {
+            <div class="alumno-detalle">
+              <span class="alumno-detalle-label"><mat-icon>badge</mat-icon> C.I.</span>
+              <span class="alumno-detalle-value">{{ sol.alumno_ci }}</span>
+            </div>
+          }
+          @if (datosAlumno()?.numero_registro) {
+            <div class="alumno-detalle">
+              <span class="alumno-detalle-label"><mat-icon>tag</mat-icon> N&deg; de registro</span>
+              <span class="alumno-detalle-value">{{ datosAlumno()?.numero_registro }}</span>
+            </div>
+          }
+          <div class="alumno-detalle">
+            <span class="alumno-detalle-label"><mat-icon>school</mat-icon> Programa</span>
+            <span class="alumno-detalle-value">{{ sol.programa_nombre }}</span>
+          </div>
+          @if (sol.edicion_numero) {
+            <div class="alumno-detalle">
+              <span class="alumno-detalle-label"><mat-icon>event</mat-icon> Edici&oacute;n</span>
+              <span class="alumno-detalle-value">Ed. {{ sol.edicion_numero }} &mdash; {{ semestreLabel(sol.edicion_semestre) }}-{{ sol.edicion_anio }}</span>
+            </div>
+          }
+          @if (sol.creado_por) {
+            <div class="alumno-detalle">
+              <span class="alumno-detalle-label"><mat-icon>person_add</mat-icon> Solicitud iniciada por</span>
+              <span class="alumno-detalle-value">{{ sol.creado_por }}</span>
+            </div>
+          }
+        </div>
       </div>
     </div>
 
@@ -65,36 +93,6 @@
         </div>
       </div>
     }
-
-    <div class="stats-strip">
-      <div class="stat-card">
-        <div class="stat-icon" [style.background]="'#6366f115'" [style.color]="'#6366f1'">
-          <mat-icon>description</mat-icon>
-        </div>
-        <div class="stat-info">
-          <strong>{{ docsSubidos() }}/{{ sol.documentos.length || 0 }}</strong>
-          <span>documentos subidos</span>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" [style.background]="'#0d948815'" [style.color]="'#0d9488'">
-          <mat-icon>school</mat-icon>
-        </div>
-        <div class="stat-info">
-          <strong>{{ inscripcionesHistorial().length }}</strong>
-          <span>inscripciones previas</span>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon" [style.background]="'#f59e0b15'" [style.color]="'#d97706'">
-          <mat-icon>swap_horiz</mat-icon>
-        </div>
-        <div class="stat-info">
-          <strong>{{ historial().length }}</strong>
-          <span>movimientos</span>
-        </div>
-      </div>
-    </div>
 
     <div class="content-grid">
       <div class="left-column">

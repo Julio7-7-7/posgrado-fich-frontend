@@ -1,14 +1,18 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
-import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { TipoProgramaService } from '../../../tipo-programa/services/tipo-programa.service';
 import { TipoPrograma } from '../../../tipo-programa/models/tipo-programa.model';
@@ -18,7 +22,9 @@ import { TipoProgramaRequisitoService } from '../../services/tipo-programa-requi
   selector: 'app-ruta-documental-index',
   standalone: true,
   imports: [
-    CommonModule, MatCardModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule,
+    CommonModule, FormsModule,
+    MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressSpinnerModule,
+    MatTableModule, MatTooltipModule,
   ],
   templateUrl: './ruta-documental-index.html',
   styleUrl: './ruta-documental-index.css',
@@ -31,14 +37,16 @@ export class RutaDocumentalIndexComponent implements OnInit {
 
   tipos = signal<TipoPrograma[]>([]);
   conteos = signal<Record<number, number>>({});
+  terminoBusqueda = signal('');
   loading = signal(true);
+
+  columnas: string[] = ['numero', 'nombre', 'requisitos', 'estado'];
 
   ngOnInit(): void {
     this.tipoProgramaService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (data) => {
-        const activos = data.filter(t => t.estado === 'activo');
-        this.tipos.set(activos);
-        this.cargarConteos(activos);
+        this.tipos.set(data);
+        this.cargarConteos(data);
       },
       error: () => this.loading.set(false),
     });
@@ -67,6 +75,16 @@ export class RutaDocumentalIndexComponent implements OnInit {
   conteoDe(tipo: TipoPrograma): number {
     return this.conteos()[tipo.id_tipo_programa] ?? 0;
   }
+
+  lista = computed(() => {
+    const busqueda = this.terminoBusqueda().toLowerCase();
+    return this.tipos()
+      .filter(t => t.nombre.toLowerCase().includes(busqueda))
+      .sort((a, b) => {
+        if (a.estado !== b.estado) return a.estado === 'activo' ? -1 : 1;
+        return a.nombre.localeCompare(b.nombre);
+      });
+  });
 
   totalTipos = computed(() => this.tipos().length);
   totalConfigurados = computed(() => {

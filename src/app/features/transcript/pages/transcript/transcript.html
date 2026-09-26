@@ -1,12 +1,17 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h1><mat-icon>school</mat-icon> Resumen Acad&eacute;mico</h1>
-        <p class="subtitle">El recorrido del alumno: situaci&oacute;n, m&oacute;dulos y ediciones cursadas</p>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div>
+          <h2>Resumen Acad&eacute;mico</h2>
+          <p class="subtitle">El recorrido del alumno: situaci&oacute;n, m&oacute;dulos y ediciones cursadas</p>
+        </div>
       </div>
     </div>
   </div>
@@ -366,6 +371,69 @@
               }
             </div>
           }
+        </section>
+      }
+
+      <!-- ═══════════ 7 · DOCUMENTACIÓN ═══════════ -->
+      @if (documentacionInscripcion().length > 0) {
+        <section class="card-block doc-card">
+          <div class="sec-head">
+            <span class="section-kicker">7 · Documentación presentada</span>
+            @if (lastInscripcion(); as ins) {
+              <span class="section-guide">{{ ins.programa_nombre }} &middot; Ed. {{ ins.edicion_numero }} ({{ semestreLabel(ins.edicion_semestre) }} {{ ins.edicion_anio }})</span>
+            }
+          </div>
+
+          <div class="doc-list">
+            @for (doc of documentacionInscripcion(); track doc.id_control_documentacion) {
+              <div class="doc-item">
+                <div class="doc-main">
+                  <span class="doc-requisito">
+                    {{ doc.requisito_nombre || ('Requisito #' + doc.id_requisito) }}
+                  </span>
+                  <span class="doc-badge" [class]="'badge-' + (doc.estado || 'pendiente')">
+                    <mat-icon>{{ docEstadoIcon(doc.estado) }}</mat-icon>
+                    {{ docEstadoLabel(doc.estado) }}
+                  </span>
+                  @if (doc.obligatorio) {
+                    <span class="doc-obl"><mat-icon>star</mat-icon>Obligatorio</span>
+                  }
+                </div>
+
+                <div class="doc-meta">
+                  <span class="doc-meta-item">
+                    <mat-icon>event</mat-icon>
+                    <span class="doc-meta-label">Entrega</span>
+                    {{ fechaDoc(doc.fecha_entrega) }}
+                  </span>
+                  @if (doc.fecha_revision) {
+                    <span class="doc-meta-item">
+                      <mat-icon>fact_check</mat-icon>
+                      <span class="doc-meta-label">Revisión</span>
+                      {{ fechaDoc(doc.fecha_revision) }}
+                    </span>
+                    <span class="doc-meta-item">
+                      <mat-icon>person</mat-icon>
+                      <span class="doc-meta-label">Revisado por</span>
+                      {{ nombreRevisor(doc.revisado_por ?? null) }}
+                    </span>
+                  }
+                  @if (doc.url_documento) {
+                    <a class="doc-ver-link" [href]="doc.url_documento" target="_blank" rel="noopener">
+                      <mat-icon>open_in_new</mat-icon>Ver documento
+                    </a>
+                  }
+                </div>
+
+                @if (doc.observaciones) {
+                  <div class="doc-obs">
+                    <mat-icon>notes</mat-icon>
+                    <span>{{ doc.observaciones }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
         </section>
       }
     }

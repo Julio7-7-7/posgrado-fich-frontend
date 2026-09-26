@@ -1,23 +1,21 @@
 import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 
+import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 
 import { AlumnosAdminService } from '../../services/alumnos-admin.service';
-import { AlumnoAdminCreate } from '../../models/alumnos-admin.model';
+import { AlumnoAdmin, AlumnoAdminCreate } from '../../models/alumnos-admin.model';
 import { AlumnoBuscarResponse } from '../../../alumno/models/alumno.model';
 
 const CAMPOS_PERSONA = ['ci', 'pasaporte', 'expedido', 'nombre', 'apellido', 'genero', 'celular', 'correo'] as const;
@@ -29,13 +27,11 @@ const CAMPOS_PERSONA = ['ci', 'pasaporte', 'expedido', 'nombre', 'apellido', 'ge
     CommonModule,
     ReactiveFormsModule,
     FormsModule,
-    RouterLink,
+    MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    MatCardModule,
-    MatDividerModule,
     MatIconModule,
     MatSnackBarModule,
     MatProgressSpinnerModule,
@@ -47,15 +43,14 @@ const CAMPOS_PERSONA = ['ci', 'pasaporte', 'expedido', 'nombre', 'apellido', 'ge
 export class AlumnoAdminFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private service = inject(AlumnosAdminService);
-  private router = inject(Router);
-  private route = inject(ActivatedRoute);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
+  private dialogRef = inject(MatDialogRef<AlumnoAdminFormComponent>);
+
+  data: AlumnoAdmin | null = inject(MAT_DIALOG_DATA);
 
   form: FormGroup;
-  idEditando: number | null = null;
   loading = signal(false);
-  cargandoDatos = signal(false);
 
   private busqueda$ = new Subject<string>();
   private busquedaSeq = 0;
@@ -69,16 +64,16 @@ export class AlumnoAdminFormComponent implements OnInit {
 
   constructor() {
     this.form = this.fb.group({
-      ci: [''],
-      pasaporte: [''],
-      expedido: [null],
-      nombre: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      apellido: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      genero: [null],
-      celular: [null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],
-      correo: ['', [Validators.required, Validators.email]],
-      fecha_nacimiento: [null],
-      direccion: [null],
+      ci: [this.data?.ci ?? ''],
+      pasaporte: [this.data?.pasaporte ?? ''],
+      expedido: [this.data?.expedido ?? null],
+      nombre: [this.data?.nombre ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      apellido: [this.data?.apellido ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+      genero: [this.data?.genero ?? null],
+      celular: [this.data?.celular ?? null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],
+      correo: [this.data?.correo ?? '', [Validators.required, Validators.email]],
+      fecha_nacimiento: [this.data?.fecha_nacimiento ? new Date(this.data.fecha_nacimiento) : null],
+      direccion: [this.data?.direccion ?? null],
     });
   }
 
@@ -97,12 +92,7 @@ export class AlumnoAdminFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.idEditando = +id;
-      this.cargarDatosParaEditar(this.idEditando);
-      return;
-    }
+    if (this.data) return;
 
     this.busqueda$.pipe(
       takeUntilDestroyed(this.destroyRef),
@@ -165,24 +155,6 @@ export class AlumnoAdminFormComponent implements OnInit {
     this.confirmarVinculo.set(false);
   }
 
-  private cargarDatosParaEditar(id: number) {
-    this.cargandoDatos.set(true);
-    this.service.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (data) => {
-        this.form.patchValue({
-          ...data,
-          fecha_nacimiento: data.fecha_nacimiento ? new Date(data.fecha_nacimiento) : null,
-        });
-        this.cargandoDatos.set(false);
-      },
-      error: () => {
-        this.cargandoDatos.set(false);
-        this.snackbar.open('Error al cargar los datos del registro', 'Cerrar', { duration: 4000 });
-        this.router.navigate(['/estudiantes']);
-      }
-    });
-  }
-
   private fechaNacimientoIso(): string | null {
     const d = this.form.getRawValue().fecha_nacimiento;
     if (!d) return null;
@@ -194,7 +166,7 @@ export class AlumnoAdminFormComponent implements OnInit {
 
   guardar() {
     if (this.form.invalid) return;
-    if (!this.idEditando && !this.form.getRawValue().ci && !this.form.getRawValue().pasaporte) {
+    if (!this.data && !this.form.getRawValue().ci && !this.form.getRawValue().pasaporte) {
       this.snackbar.open('Indicá al menos CI o pasaporte', 'Cerrar', { duration: 4000 });
       return;
     }
@@ -206,18 +178,18 @@ export class AlumnoAdminFormComponent implements OnInit {
       confirmar_vinculo: this.confirmarVinculo(),
     } as AlumnoAdminCreate;
 
-    const peticion = this.idEditando
-      ? this.service.update(this.idEditando, datos)
+    const peticion = this.data
+      ? this.service.update(this.data.id_alumno, datos)
       : this.service.create(datos);
 
     peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (actualizado) => {
         this.loading.set(false);
-        const mensaje = this.idEditando
+        const mensaje = this.data
           ? 'Estudiante actualizado con éxito'
           : 'Estudiante creado con éxito';
         this.snackbar.open(mensaje, 'OK', { duration: 3000 });
-        this.router.navigate(['/estudiantes'], { replaceUrl: true });
+        this.dialogRef.close(actualizado);
       },
       error: (err) => {
         this.loading.set(false);

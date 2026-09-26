@@ -4,28 +4,101 @@
   padding: 24px;
 }
 
-/* ─── Header ─── */
+/* ─── Header: app-edicion-contexto layout="card" + fila de acciones ─── */
 
-.header-section { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.header-section-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.header-left { display: flex; align-items: center; gap: 12px; }
-.back-btn { margin-right: 2px; }
+app-edicion-contexto { display: block; margin-bottom: 16px; }
 
-.header-section h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
+/* Panel único, UNA sola fila: triggers de filtro (dropdown estilo navbar,
+   Regla 11 FrontendDesignUPGC) + limpiar + acciones. */
+.control-panel {
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 14px;
+}
+
+.control-panel-top {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.header-section h1 mat-icon { color: var(--fich-primary); }
+.control-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
 
-.subtitle {
-  margin: 2px 0 0;
-  color: var(--fich-text-muted);
-  font-size: 0.85rem;
+.filtro-trigger-wrap { position: relative; }
+
+.filtro-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.filtro-trigger mat-icon:first-child { font-size: 17px; width: 17px; height: 17px; color: var(--fich-text-muted); }
+.filtro-trigger:hover { background: var(--fich-bg-hover); }
+.filtro-trigger.active {
+  background: var(--fich-feature-documentacion-light, var(--fich-primary-light));
+  border-color: var(--fich-feature-documentacion, var(--fich-primary));
+  color: var(--fich-feature-documentacion, var(--fich-primary));
+}
+.filtro-trigger.active mat-icon:first-child { color: inherit; }
+
+.filtro-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--fich-feature-documentacion, var(--fich-primary));
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.filtro-chevron {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.15s;
+}
+.filtro-chevron.open { transform: rotate(180deg); }
+
+.filtro-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 280px;
+  max-width: 420px;
+  padding: 12px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 12px;
+  box-shadow: var(--fich-shadow-md, 0 8px 24px rgba(15, 23, 42, 0.16));
+}
+
+.filtros-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 /* ─── States ─── */
@@ -51,15 +124,7 @@
 .empty-state h4 { margin: 0; font-weight: 600; color: var(--fich-text-secondary); }
 .empty-state p { margin: 0; color: var(--fich-text-muted); font-size: 0.85rem; }
 
-/* ─── Filter Chips ─── */
-
-.stats-row {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  align-items: center;
-}
+/* ─── Filter Chips (dentro de .filtro-dropdown) ─── */
 
 .stat-chip {
   display: inline-flex;
@@ -126,27 +191,6 @@
 }
 .clear-filter:hover { background: var(--fich-border-light); color: var(--fich-text); }
 .clear-filter mat-icon { font-size: 14px; width: 14px; height: 14px; }
-
-.filter-extra { align-items: center; padding-bottom: 4px; }
-
-.filter-group-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--fich-text-muted);
-}
-.filter-group-label mat-icon { font-size: 15px; width: 15px; height: 15px; }
-
-.filter-group-sep {
-  width: 1px;
-  height: 22px;
-  background: var(--fich-border);
-  margin: 0 4px;
-}
 
 .stat-chip.chip-modalidad {
   background: var(--fich-feature-edicion-light, var(--fich-primary-light, #eef2ff));
@@ -223,106 +267,44 @@
   border-radius: 10px;
 }
 
-/* ─── Table ─── */
+/* ─── Table (mat-table, patrón .full-width-table global) ─── */
 
-.table-wrap {
-  border: 1px solid var(--fich-border-light);
-  border-radius: 12px;
+.table-section {
   background: var(--fich-bg-card);
+  border-radius: var(--fich-radius-lg);
+  border: 1px solid var(--fich-border-light);
+  overflow: hidden;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  box-shadow: var(--fich-shadow-lg);
 }
 
-.matriz-table {
+/* Override local del cap global de 1240px (Regla 1.58/1.59): esta matriz
+   tiene el N° dinámico de columnas de documento por requisito, así que la
+   tabla respira un poco más que el estándar — el cap SIEMPRE va sobre el
+   contenedor de tabla (`.table-section`), nunca sobre `.page-container. */
+.page-container .table-section {
+  max-width: 1360px;
+  margin-inline: auto;
+}
+
+.full-width-table {
   width: 100%;
   min-width: 900px;
-  border-collapse: collapse;
-  font-size: 0.85rem;
   table-layout: fixed;
 }
 
-.matriz-table thead {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-}
-
-.matriz-table th {
-  background: var(--fich-bg-subtle);
-  color: var(--fich-text-muted);
-  font-weight: 600;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 12px 14px;
-  text-align: left;
-  border-bottom: 1px solid var(--fich-border-light);
+/* Ancho local: la columna Alumno crece, Estado/Progreso/documentos quedan
+   angostos — cada tabla tiene su propio N° dinámico de columnas de
+   documento (una por requisito de esa modalidad), por eso .doc-col en vez
+   de una variable compartida (Regla 1.58: solo N°/Estado/Acciones son
+   conceptualmente equivalentes entre TODAS las tablas del sistema). */
+.full-width-table .mat-column-alumno { width: 28%; }
+.full-width-table .mat-column-progreso { width: 130px; }
+.full-width-table .doc-col {
+  max-width: 90px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.matriz-table th.sortable-active {
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.matriz-table th.sortable-active:hover {
-  background: var(--fich-bg-active);
-}
-
-.matriz-table th.sorted,
-.matriz-table th.sorted span {
-  color: var(--fich-feature-documentacion);
-}
-
-.matriz-table th mat-icon {
-  font-size: 15px;
-  width: 15px;
-  height: 15px;
-  vertical-align: text-bottom;
-  margin-left: 4px;
-  color: var(--fich-text-faint);
-}
-
-.matriz-table th.sorted mat-icon {
-  color: var(--fich-feature-documentacion);
-}
-
-.matriz-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--fich-border-light);
-  vertical-align: middle;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.matriz-table tbody tr {
-  cursor: pointer;
-  transition: background 0.12s;
-}
-
-.matriz-table tbody tr:hover {
-  background: var(--fich-bg-hover);
-}
-
-.matriz-table tbody tr.retirado {
-  opacity: 0.55;
-}
-
-/* ─── Column widths ─── */
-
-.col-alumno { width: 22%; }
-.col-estado { width: 12%; }
-.col-doc { text-align: center; }
-.col-progreso { width: 14%; }
-.col-num {
-  width: 42px;
-  text-align: center;
-  color: var(--fich-text-muted);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ─── Alumno cell ─── */
@@ -332,20 +314,6 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-}
-
-.avatar-sm {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--fich-feature-docente, #0f766e), #14b8a6);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.72rem;
-  flex-shrink: 0;
 }
 
 .alumno-text {
@@ -463,6 +431,45 @@
   white-space: nowrap;
   min-width: 30px;
   text-align: right;
+}
+
+/* ─── Retirados: colapsable, oculto hasta desplegar (mismo patrón que
+   "Finalizadas / Históricas" de inscripciones-landing) ─── */
+
+.colapsable-section {
+  margin-top: 20px;
+  border-top: 1px dashed var(--fich-border-strong);
+  padding-top: 14px;
+}
+
+.colapsable-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--fich-text-secondary);
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.colapsable-head:hover {
+  background: var(--fich-bg-subtle);
+}
+
+.colapsable-head .chevron {
+  transition: transform 0.2s;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.colapsable-head .chevron.open {
+  transform: rotate(180deg);
 }
 
 /* ===== Impresión: matriz de documentación =====

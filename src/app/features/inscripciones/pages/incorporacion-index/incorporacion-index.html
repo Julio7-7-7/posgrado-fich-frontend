@@ -1,21 +1,4 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      @if (edicionSeleccionada()) {
-        <button mat-icon-button (click)="volverAEdiciones()" class="back-btn" matTooltip="Volver a ediciones">
-          <mat-icon>arrow_back</mat-icon>
-        </button>
-      } @else {
-        <button mat-icon-button (click)="irASolicitudes()" class="back-btn" matTooltip="Volver a solicitudes">
-          <mat-icon>arrow_back</mat-icon>
-        </button>
-      }
-      <div>
-        <h1><mat-icon>school</mat-icon> Índice de Incorporaciones</h1>
-        <p class="subtitle">Incorporar un alumno sin historial previo a un programa en curso</p>
-      </div>
-    </div>
-  </div>
 
   @if (cargandoEdicionSeleccionada()) {
     <div class="loading-state">
@@ -23,6 +6,33 @@
       <span>Cargando edición...</span>
     </div>
   } @else if (!edicionSeleccionada()) {
+
+    <div class="header-card">
+      <div class="header-card-top">
+        <div class="header-card-title">
+          <div class="header-icon">
+            <mat-icon>how_to_reg</mat-icon>
+          </div>
+          <div>
+            <h2>Incorporaciones</h2>
+            <p class="subtitle">Seleccione la edición donde incorporará a un alumno</p>
+          </div>
+        </div>
+        @if (!cargandoEdiciones()) {
+          <div class="header-card-stats">
+            <div class="summary-stat">
+              <mat-icon>bolt</mat-icon>
+              <span class="summary-label">En curso</span>
+              <span class="summary-num">{{ ediciosEnCurso().length }}</span>
+            </div>
+          </div>
+        }
+        <button mat-stroked-button class="solicitudes-btn" (click)="irASolicitudes()">
+          <mat-icon>inbox</mat-icon> Solicitudes
+        </button>
+      </div>
+    </div>
+
     @if (cargandoEdiciones()) {
       <div class="loading-state">
         <mat-spinner diameter="36"></mat-spinner>
@@ -31,44 +41,67 @@
     } @else if (ediciosEnCurso().length === 0) {
       <div class="empty-state">
         <mat-icon>inbox</mat-icon>
-        <h4>No hay ediciones en curso</h4>
         <p>No hay programas en curso disponibles para incorporación.</p>
       </div>
     } @else {
-      <div class="ediciones-grid">
-        @for (ed of ediciosEnCurso(); track ed.id_programa_version_edicion) {
-          <div class="edicion-card" (click)="seleccionarEdicion(ed)">
-            <div class="card-foto">
-              @if (ed.programa_version?.foto) {
-                <img [src]="getFotoUrl(ed.programa_version?.foto)" (error)="onImgError($event)" alt="Foto" />
-              } @else {
-                <div class="card-foto-placeholder">
-                  <mat-icon>school</mat-icon>
-                </div>
-              }
-            </div>
-            <div class="card-content">
-              <div class="card-top">
-                <span class="estado-chip">en curso</span>
-              </div>
-              <h3 class="card-title">{{ ed.programa_version?.programa?.nombre_programa }}</h3>
-              <div class="card-meta">
-                <span class="meta-item">
-                  <mat-icon>event</mat-icon>
-                  Ed. {{ ed.edicion }} — {{ ed.semestre }}-{{ ed.anio }}
+      <div class="table-section">
+        <table mat-table class="full-width-table" [dataSource]="ediciosEnCurso()">
+
+          <ng-container matColumnDef="numero">
+            <th mat-header-cell *matHeaderCellDef class="col-center">N°</th>
+            <td mat-cell *matCellDef="let ed; let i = index" class="col-center">
+              <span class="num-badge">{{ i + 1 }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="programa">
+            <th mat-header-cell *matHeaderCellDef>Programa</th>
+            <td mat-cell *matCellDef="let ed">
+              <div class="tbl-programa">
+                <span class="tbl-programa-nombre">{{ programaNombre(ed) }}</span>
+                <span class="tbl-programa-chips">
+                  @if (tipoPrograma(ed)) {
+                    <span class="meta-tag tipo">{{ tipoPrograma(ed) }}</span>
+                  }
+                  @if (ed.modalidad) {
+                    <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
+                  }
                 </span>
               </div>
-              <button mat-flat-button color="primary" class="revisar-btn">
-                <mat-icon>person_add</mat-icon>
-                Buscar alumno para incorporar
-              </button>
-            </div>
-          </div>
-        }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="edicion">
+            <th mat-header-cell *matHeaderCellDef class="col-center">Edición</th>
+            <td mat-cell *matCellDef="let ed" class="col-center">Ed. {{ ed.edicion }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="gestion">
+            <th mat-header-cell *matHeaderCellDef class="col-center">Gestión</th>
+            <td mat-cell *matCellDef="let ed" class="col-center">{{ ed.semestre }}-{{ ed.anio }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef class="col-center">Estado</th>
+            <td mat-cell *matCellDef="let ed" class="col-center">
+              <span class="estado-pill en-curso">En curso</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnasEdiciones"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnasEdiciones"
+              class="clickable-row"
+              (click)="seleccionarEdicion(row)"
+              matTooltip="Incorporar alumnos en esta edición"></tr>
+        </table>
       </div>
     }
+
   } @else {
-    <app-edicion-contexto [idEdicion]="edicionSeleccionada()!.id_programa_version_edicion" layout="inline"></app-edicion-contexto>
+
+    <app-edicion-contexto [idEdicion]="edicionSeleccionada()!.id_programa_version_edicion"
+                          layout="card"
+                          [titulo]="'Incorporaciones en esta edición'"></app-edicion-contexto>
 
     @if (cargandoSolicitudesEdicion()) {
       <div class="loading-state small">
@@ -77,40 +110,75 @@
       </div>
     } @else if (enTramite().length > 0) {
       <div class="seccion-tramite">
-        <h3 class="seccion-tramite-titulo">
+        <div class="seccion-tramite-titulo">
           <mat-icon>hourglass_top</mat-icon>
-          En trámite en esta edición
+          <h3>En trámite en esta edición</h3>
           <span class="seccion-count">{{ enTramite().length }}</span>
-        </h3>
-        <div class="tramite-grid">
-          @for (s of enTramite(); track s.id_solicitud) {
-            <div class="tramite-card" (click)="continuarSolicitud(s)">
-              <div class="tramite-card-top">
-                <span class="tramite-avatar">{{ iniciales(s) }}</span>
+        </div>
+
+        <div class="table-section">
+          <table mat-table class="full-width-table" [dataSource]="enTramite()">
+
+            <ng-container matColumnDef="numero">
+              <th mat-header-cell *matHeaderCellDef class="col-center">N°</th>
+              <td mat-cell *matCellDef="let s; let i = index" class="col-center">
+                <span class="num-badge">{{ i + 1 }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="alumno">
+              <th mat-header-cell *matHeaderCellDef>Alumno</th>
+              <td mat-cell *matCellDef="let s">
+                <div class="tbl-alumno">
+                  <span class="tbl-alumno-nombre">{{ s.alumno_nombre }} {{ s.alumno_apellido }}</span>
+                  <span class="cell-muted">{{ s.alumno_ci || 'Sin CI registrado' }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef class="col-center">Estado</th>
+              <td mat-cell *matCellDef="let s" class="col-center">
                 <span class="tramite-badge" [class.pendiente]="s.estado === 'pendiente'">
                   <mat-icon>{{ s.estado === 'pendiente' ? 'schedule' : 'edit_note' }}</mat-icon>
                   {{ estadoTramiteLabel(s.estado) }}
                 </span>
-              </div>
-              <h4 class="tramite-nombre">{{ s.alumno_nombre }} {{ s.alumno_apellido }}</h4>
-              <span class="tramite-ci">{{ s.alumno_ci || 'Sin CI registrado' }}</span>
-              <div class="tramite-progreso">
-                <div class="tramite-progreso-bar">
-                  <div class="tramite-progreso-fill" [style.width.%]="s.docs_total ? (s.docs_completados! / s.docs_total!) * 100 : 0"></div>
-                </div>
-                <span class="tramite-docs">{{ s.docs_completados }}/{{ s.docs_total }} documentos</span>
-              </div>
-              <span class="tramite-fecha">
-                <mat-icon>event</mat-icon>
-                Iniciada el {{ formatFecha(s.created_at) }}{{ s.creado_por ? ' · ' + s.creado_por : '' }}
-              </span>
-              <button mat-flat-button color="primary" class="tramite-continuar-btn"
-                      (click)="$event.stopPropagation(); continuarSolicitud(s)">
-                Continuar
-                <mat-icon>arrow_forward</mat-icon>
-              </button>
-            </div>
-          }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="docs">
+              <th mat-header-cell *matHeaderCellDef class="col-center">Docs.</th>
+              <td mat-cell *matCellDef="let s" class="col-center">
+                <span class="tramite-docs">{{ s.docs_completados ?? 0 }}/{{ s.docs_total ?? 0 }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="fecha">
+              <th mat-header-cell *matHeaderCellDef>Iniciada</th>
+              <td mat-cell *matCellDef="let s">
+                <span class="tramite-fecha">
+                  {{ formatFecha(s.created_at) }}{{ s.creado_por ? ' · ' + s.creado_por : '' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef class="col-center">Acciones</th>
+              <td mat-cell *matCellDef="let s" class="col-center">
+                <button mat-flat-button color="primary" class="tramite-continuar-btn"
+                        (click)="$event.stopPropagation(); continuarSolicitud(s)">
+                  Continuar
+                  <mat-icon>arrow_forward</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnasTramites"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnasTramites"
+                class="clickable-row"
+                (click)="continuarSolicitud(row)"
+                matTooltip="Continuar solicitud"></tr>
+          </table>
         </div>
       </div>
     }

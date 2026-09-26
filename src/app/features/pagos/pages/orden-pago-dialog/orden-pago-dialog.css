@@ -15,7 +15,7 @@ h2[mat-dialog-title] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--fich-feature-pagos), #166534);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
   color: #fff;
 }
 

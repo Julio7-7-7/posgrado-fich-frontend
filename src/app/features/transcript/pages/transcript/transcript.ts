@@ -12,6 +12,7 @@ import { InscripcionEdicionService } from '../../../inscripciones/services/inscr
 import { NotaService } from '../../../notas/services/nota.service';
 import { PagoService } from '../../../pagos/services/pago.service';
 import { TranscriptResponse, InscripcionTranscript, ModuloTranscript } from '../../../inscripciones/models/inscripcion-edicion.model';
+import { ControlDocumentacionResponse } from '../../../documentacion/models/documentacion.model';
 import { HistorialMovimiento } from '../../../notas/models/nota.model';
 import { TranscriptPagosResponse, TranscriptPagosInscripcion } from '../../../pagos/models/pago.model';
 import { clasificarNota } from '../../../../core/utils/nota-utils';
@@ -85,6 +86,10 @@ export class TranscriptComponent implements OnInit {
     }
     return pagos.inscripciones[pagos.inscripciones.length - 1] ?? null;
   });
+
+  documentacionInscripcion = computed<ControlDocumentacionResponse[]>(() =>
+    this.lastInscripcion()?.control_documentacion ?? []
+  );
 
   movimientosFiltrados = computed<HistorialMovimiento[]>(() => {
     const movs = this.movimientos();
@@ -299,6 +304,34 @@ export class TranscriptComponent implements OnInit {
       graduado: 'Graduado',
     };
     return map[estado] || estado;
+  }
+
+  docEstadoLabel(estado: string): string {
+    const map: Record<string, string> = {
+      aceptado: 'Aprobado',
+      rechazado: 'Rechazado',
+      entregado: 'En revisión',
+      pendiente: 'Pendiente',
+    };
+    return map[estado] || estado;
+  }
+
+  docEstadoIcon(estado: string): string {
+    const map: Record<string, string> = {
+      pendiente: 'radio_button_unchecked',
+      entregado: 'schedule',
+      aceptado: 'check_circle',
+      rechazado: 'cancel',
+    };
+    return map[estado] || 'help_outline';
+  }
+
+  fechaDoc(iso: string | null): string {
+    return this.fechaPago(iso ?? '');
+  }
+
+  nombreRevisor(revisadoPor: string | null): string {
+    return revisadoPor || '—';
   }
 
   semestreLabel(s: number | null): string {

@@ -1,12 +1,3 @@
-.header-icon {
-  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
-  color: white;
-}
-
-.header-icon-badge mat-icon {
-  color: var(--fich-feature-programa);
-}
-
 /* El ancho real lo fija dialog.open({ width: '820px' }) en cada llamador —
    acá NUNCA un min-width mayor a eso, o vuelve el scroll horizontal (pasó:
    el panel de Material quedaba en su default de 560px mientras esta regla

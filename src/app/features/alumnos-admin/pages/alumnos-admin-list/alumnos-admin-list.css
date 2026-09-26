@@ -1,231 +1,29 @@
 :host { display: block; }
 
-.page-container {
-  padding: var(--fich-space-lg);
-  width: 90%;
-  max-width: 1560px;
-  margin: 0 auto;
+.table-section {
+  background: var(--fich-bg-card);
+  border-radius: var(--fich-radius-lg);
+  border: 1px solid var(--fich-border-light);
+  overflow: hidden;
+  box-shadow: var(--fich-shadow-lg);
 }
 
-/* Header */
-.header-section {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--fich-space-lg);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.header-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--fich-feature-alumno), #0891b2);
-  color: #fff;
-  box-shadow: 0 6px 16px rgba(14, 116, 144, 0.28);
-}
-
-.header-icon mat-icon {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
-}
-
-.header-left h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--fich-text);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.subtitle { font-size: 0.85rem; color: var(--fich-text-secondary); margin: 2px 0 0; }
-
-.total-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.82rem;
-  color: var(--fich-feature-alumno);
-  background: var(--fich-feature-alumno-light);
-  border: 1px solid color-mix(in srgb, var(--fich-feature-alumno) 18%, transparent);
-  padding: 5px 12px;
-  border-radius: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.total-count::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--fich-feature-alumno);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fich-feature-alumno) 18%, transparent);
-}
-
-/* Filters */
-.filters-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-  align-items: flex-start;
-}
-
-.search-field { flex: 1; }
+/* Año/Semestre — filtros avanzados en su fila propia debajo del header
+   (excepción Regla 8: el buscador vive en el header, este panel no se mueve) */
 .period-field { width: 140px; }
 
-/* Loading */
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 60px 0;
-  color: var(--fich-text-secondary);
+/* Celda Alumno (nombre + correo apilados) */
+.full-width-table .mat-column-alumno {
+  width: 30%;
 }
 
-/* Empty */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 60px 16px;
-  color: var(--fich-text-secondary);
-}
-
-.empty-state mat-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
-  color: var(--fich-text-faint);
-}
-
-.empty-title {
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--fich-text);
-}
-
-.empty-sub {
-  font-size: 0.85rem;
-  color: var(--fich-text-secondary);
-}
-
-.empty-state.error mat-icon { color: var(--fich-danger); }
-
-/* Table */
-.table-wrap {
-  overflow-x: auto;
-  background: var(--fich-bg-card);
-  border: 1px solid var(--fich-border);
-  border-radius: 16px;
-  box-shadow: var(--fich-shadow-sm);
-}
-
-.alumnos-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  min-width: 860px;
-}
-
-.alumnos-table thead th {
-  position: relative;
-  padding: 12px 14px;
-  text-align: left;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: var(--fich-text-secondary);
-  background: var(--fich-bg-hover);
-  border-bottom: 1px solid var(--fich-border);
-  white-space: nowrap;
-  cursor: default;
-  user-select: none;
-}
-
-.alumnos-table thead th.mat-icon-fix { line-height: 1; }
-
-.alumnos-table tbody td {
-  padding: 11px 14px;
-  font-size: 0.85rem;
-  color: var(--fich-text);
-  border-bottom: 1px solid var(--fich-border-light, #e9edf4);
-  vertical-align: middle;
-}
-
-.alumnos-table tbody tr:last-child td { border-bottom: none; }
-
-.alumnos-table tbody tr {
-  transition: background 0.15s ease;
-}
-
-.alumnos-table tbody tr:hover {
-  background: var(--fich-bg-active);
-}
-
-/* Sortable headers */
-.alumnos-table thead th.sortable-active {
-  cursor: pointer;
-}
-
-.alumnos-table thead th.sorted { cursor: pointer; }
-
-.alumnos-table thead th.sorted span {
-  color: var(--fich-feature-alumno);
-}
-
-.alumnos-table thead th mat-icon {
-  font-size: 15px;
-  width: 15px;
-  height: 15px;
-  vertical-align: text-bottom;
-  color: var(--fich-text-faint);
-}
-
-.alumnos-table thead th.sorted mat-icon {
-  color: var(--fich-feature-alumno);
-}
-
-/* Column: alumno */
-.col-alumno { width: 30%; }
-
-.alumnos-table tbody td.col-alumno {
-  display: table-cell;
-}
-
+/* El <td> NUNCA lleva display:flex — un <td> deja de participar en el
+   cálculo de ancho de columna de la tabla (auto-layout) si se le saca de
+   table-cell, y el header (372px) queda desalineado del cuerpo (111px):
+   el nombre se trunca aunque sobre espacio real (bug real, 2026-09-25).
+   El flex va en el wrapper interno (.td-alumno-info), nunca en el <td>. */
 .td-alumno-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.alumno-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--fich-feature-alumno), #06b6d4);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-  flex-shrink: 0;
-  box-shadow: 0 4px 10px rgba(14, 116, 144, 0.28);
+  min-width: 0;
 }
 
 .td-alumno-info {
@@ -237,7 +35,7 @@
 
 .alumno-nombre {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--fich-text);
   white-space: nowrap;
   overflow: hidden;
@@ -252,26 +50,11 @@
   text-overflow: ellipsis;
 }
 
-/* Mono cells */
-.mono {
+/* Registro — número en fuente mono, texto plano sin caja */
+.reg-num {
   font-family: var(--fich-font-mono, ui-monospace, monospace);
-  font-size: 0.8rem;
-  color: var(--fich-text-secondary);
-}
-
-/* Registro chip */
-.reg-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 8px;
-  font-family: var(--fich-font-mono, ui-monospace, monospace);
-  font-size: 0.74rem;
-  font-weight: 600;
-  background: var(--fich-feature-alumno-light);
-  border: 1px solid color-mix(in srgb, var(--fich-feature-alumno) 24%, transparent);
-  color: var(--fich-feature-alumno);
+  font-size: 0.78rem;
+  color: var(--fich-text);
   white-space: nowrap;
 }
 
@@ -288,8 +71,8 @@
 }
 
 .genero-pill.masculino {
-  background: var(--fich-feature-alumno-light);
-  color: var(--fich-feature-alumno);
+  background: var(--fich-feature-solicitudes-light);
+  color: var(--fich-feature-solicitudes);
 }
 
 .genero-pill.femenino {
@@ -297,89 +80,15 @@
   color: #be185d;
 }
 
-.cell-muted { color: var(--fich-text-faint); }
-
-/* Situación action */
-.col-accion { text-align: right; width: 168px; }
-
-.acciones-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-}
-
-.situacion-btn {
-  font-size: 0.78rem;
-  line-height: 32px;
-  border-color: color-mix(in srgb, var(--fich-feature-alumno) 35%, transparent);
-  color: var(--fich-feature-alumno);
-}
-
-.situacion-btn mat-icon {
-  font-size: 17px;
-  width: 17px;
-  height: 17px;
-}
-
-.situacion-btn:hover {
-  border-color: var(--fich-feature-alumno);
-  background: var(--fich-feature-alumno-light);
-}
-
-/* Pagination footer */
-.table-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
-  padding: 10px 14px;
-  font-size: 0.78rem;
-  color: var(--fich-text-faint);
-  background: var(--fich-bg-card);
-  border: 1px solid var(--fich-border);
-  border-radius: 12px;
-  box-shadow: var(--fich-shadow-sm);
-}
-
-.footer-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.footer-actions button[mat-icon-button] {
-  width: 28px;
-  height: 28px;
-  line-height: 28px;
-}
-
-.footer-actions button[mat-icon-button] mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-.page-dot {
-  min-width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
+.genero-pill:not(.masculino):not(.femenino) {
+  background: var(--fich-bg-subtle);
   color: var(--fich-text-secondary);
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s;
 }
 
-.page-dot:hover { background: var(--fich-bg-active); }
-.page-dot.active { background: var(--fich-feature-alumno); color: white; }
+.cell-muted { color: var(--fich-text-faint); }
 
 /* Responsive */
 @media (max-width: 640px) {
-  .page-container { width: 100%; padding: var(--fich-space-md) 12px; }
   .filters-bar { flex-direction: column; }
-  .search-field, .period-field { width: 100%; }
-  .header-section { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .period-field { width: 100%; }
 }

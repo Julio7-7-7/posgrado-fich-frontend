@@ -1,35 +1,52 @@
-:host {
-  display: block;
+/* El ancho real lo fija dialog.open({ width: '820px' }) en cada llamador —
+   acá NUNCA un min-width mayor a eso, o vuelve el scroll horizontal. */
+mat-dialog-content {
+  padding: 16px 24px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
-.alumno-admin-form-page {
-  max-width: 1240px;
-  animation: pageFadeIn 0.3s ease;
+.field { margin-bottom: 20px; }
+.full-width { width: 100%; }
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.form-row mat-form-field { flex: 1; min-width: 0; }
+
+mat-dialog-actions {
+  padding: 12px 24px 20px;
 }
 
-@keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+mat-dialog-actions button mat-spinner {
+  display: inline-block;
+  margin-right: 6px;
 }
 
-.alumno-admin-form-page .header-section h2 {
-  color: var(--fich-text);
+mat-form-field mat-icon[matPrefix] {
+  color: var(--fich-text-faint);
+  margin-right: 10px;
+  transform: scale(0.95);
 }
 
-.alumno-admin-form-page .header-section p {
-  color: var(--fich-text-muted);
+::ng-deep .mat-mdc-form-field-focused mat-icon[matPrefix] {
+  color: var(--fich-feature-programa) !important;
 }
 
-/* ─── Card de búsqueda ─── */
+/* ─── Card de búsqueda (solo en alta) ─── */
 .buscar-card {
   margin-bottom: 20px;
   padding: 20px 24px;
-  border-radius: var(--fich-radius-lg) !important;
-  border: 1px solid color-mix(in srgb, var(--fich-feature-alumno) 18%, transparent) !important;
+  border-radius: var(--fich-radius-lg);
+  border: 1px solid color-mix(in srgb, var(--fich-feature-programa) 18%, transparent);
   background:
-    linear-gradient(180deg, var(--fich-feature-alumno-light) 0%, transparent 90%),
-    var(--fich-bg-card) !important;
-  box-shadow: var(--fich-shadow-sm) !important;
+    linear-gradient(180deg, var(--fich-feature-programa-light) 0%, transparent 90%),
+    var(--fich-bg-card);
+  box-shadow: var(--fich-shadow-sm);
 }
 
 .buscar-head {
@@ -46,9 +63,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--fich-feature-alumno), #0891b2);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
   color: #fff;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--fich-feature-alumno) 30%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--fich-feature-programa) 30%, transparent);
 }
 
 .buscar-head-icon mat-icon {
@@ -140,8 +157,8 @@
 }
 
 .buscar-row:hover {
-  border-color: var(--fich-feature-alumno);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--fich-feature-alumno) 14%, transparent);
+  border-color: var(--fich-feature-programa);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--fich-feature-programa) 14%, transparent);
   transform: translateY(-1px);
 }
 
@@ -153,12 +170,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--fich-feature-alumno), #06b6d4);
+  background: linear-gradient(135deg, var(--fich-feature-programa), var(--fich-danger));
   color: #fff;
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.5px;
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--fich-feature-alumno) 25%, transparent);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--fich-feature-programa) 25%, transparent);
 }
 
 .buscar-info {
@@ -208,10 +225,10 @@
   gap: 4px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--fich-feature-alumno);
+  color: var(--fich-feature-programa);
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--fich-feature-alumno-light);
+  background: var(--fich-feature-programa-light);
   white-space: nowrap;
 }
 
@@ -227,7 +244,7 @@
 }
 
 .buscar-row:hover .buscar-go {
-  color: var(--fich-feature-alumno);
+  color: var(--fich-feature-programa);
   transform: translateX(2px);
 }
 
@@ -239,14 +256,14 @@
   padding: 14px 20px;
   margin-bottom: 20px;
   border-radius: var(--fich-radius-md);
-  border: 1px solid color-mix(in srgb, var(--fich-feature-alumno) 30%, transparent);
-  background: var(--fich-feature-alumno-light);
+  border: 1px solid color-mix(in srgb, var(--fich-feature-programa) 30%, transparent);
+  background: var(--fich-feature-programa-light);
   box-shadow: var(--fich-shadow-sm);
 }
 
 .vinculo-banner mat-icon {
   flex: 0 0 auto;
-  color: var(--fich-feature-alumno);
+  color: var(--fich-feature-programa);
 }
 
 .vinculo-banner p {
@@ -257,61 +274,24 @@
 }
 
 .vinculo-banner strong {
-  color: var(--fich-feature-alumno);
+  color: var(--fich-feature-programa);
 }
 
 .vinculo-banner button {
   flex: 0 0 auto;
-  border-color: var(--fich-feature-alumno) !important;
-  color: var(--fich-feature-alumno) !important;
+  border-color: var(--fich-feature-programa) !important;
+  color: var(--fich-feature-programa) !important;
 }
 
 .vinculo-banner button mat-icon {
   color: inherit;
 }
 
-/* ─── Formulario ─── */
-.form-card {
-  border-top: 4px solid var(--fich-feature-alumno) !important;
-}
-
-.form-card .form-header h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-mat-form-field mat-icon[matPrefix] {
-  color: var(--fich-text-faint);
-  margin-right: 10px;
-  transform: scale(0.95);
-}
-
-::ng-deep .mat-mdc-form-field-focused mat-icon[matPrefix] {
-  color: var(--fich-feature-alumno) !important;
-}
-
-::ng-deep .mat-mdc-form-field-subscript-wrapper {
-  padding-left: 4px !important;
-}
-
-.form-actions .btn-guardar {
-  background-color: var(--fich-feature-alumno) !important;
-}
-
-@media (max-width: 640px) {
-  .form-page {
-    padding: 16px 12px;
-    align-items: flex-start;
-  }
-
-  .form-card {
-    border-radius: var(--fich-radius-lg) !important;
-    padding: 8px;
-  }
+@media (max-width: 720px) {
+  mat-dialog-content { min-width: 0; max-width: none; }
 
   .form-row {
-    grid-template-columns: 1fr;
+    flex-direction: column;
     gap: 12px;
   }
 
