@@ -14,6 +14,7 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatTableModule } from '@angular/material/table';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { AlumnoService } from '../../../alumno/services/alumno.service';
@@ -27,7 +28,7 @@ import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.m
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { SolicitudConDetalle } from '../../../alumno/models/solicitud-incorporacion.model';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
-import { mediaUrl } from '../../../../core/services/media.service';
+import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { extraerMensajeError, extraerSolicitudExistente } from '../../../../core/utils/error-utils';
 import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog/tramite-info-dialog';
 
@@ -38,7 +39,7 @@ import { TramiteInfoDialogComponent } from '../../components/tramite-info-dialog
     CommonModule, FormsModule, ReactiveFormsModule,
     MatIconModule, MatButtonModule, MatTooltipModule, MatFormFieldModule,
     MatInputModule, MatSelectModule, MatAutocompleteModule, MatProgressSpinnerModule,
-    MatSnackBarModule, MatDialogModule, EdicionContextoComponent,
+    MatSnackBarModule, MatDialogModule, MatTableModule, EdicionContextoComponent,
   ],
   templateUrl: './incorporacion-index.html',
   styleUrl: './incorporacion-index.css',
@@ -55,6 +56,7 @@ export class IncorporacionIndexComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private navBack = inject(NavigationBackService);
 
   nombreCompleto = nombreCompleto;
 
@@ -83,6 +85,17 @@ export class IncorporacionIndexComponent implements OnInit {
   );
 
   ediciosEnCurso = computed(() => this.ediciones().filter(e => e.estado === 'en_curso'));
+
+  columnasEdiciones = ['numero', 'programa', 'edicion', 'gestion', 'estado'];
+  columnasTramites = ['numero', 'alumno', 'estado', 'docs', 'fecha', 'acciones'];
+
+  programaNombre(ed: ProgramaVersionEdicion): string {
+    return ed.programa_version?.programa?.nombre_programa || 'Programa sin nombre';
+  }
+
+  tipoPrograma(ed: ProgramaVersionEdicion): string {
+    return ed.programa_version?.programa?.tipo_programa?.nombre || '';
+  }
 
   modalidadSeleccionada = computed(() => {
     const modId = this.selectedModalidad();
@@ -176,6 +189,7 @@ export class IncorporacionIndexComponent implements OnInit {
   }
 
   seleccionarEdicion(ed: ProgramaVersionEdicion): void {
+    this.navBack.setReturn(this.router.url);
     this.router.navigate(['/incorporaciones', ed.id_programa_version_edicion]);
   }
 
@@ -193,13 +207,8 @@ export class IncorporacionIndexComponent implements OnInit {
   }
 
   continuarSolicitud(s: SolicitudConDetalle): void {
+    this.navBack.setReturn(this.router.url);
     this.router.navigate(['/solicitudes', s.id_solicitud, 'revisar']);
-  }
-
-  iniciales(s: SolicitudConDetalle): string {
-    const n = s.alumno_nombre || '?';
-    const a = s.alumno_apellido || '';
-    return (n[0] + (a[0] || '')).toUpperCase();
   }
 
   estadoTramiteLabel(estado: string): string {
@@ -209,10 +218,6 @@ export class IncorporacionIndexComponent implements OnInit {
   formatFecha(fecha: string): string {
     if (!fecha) return '—';
     return new Date(fecha).toLocaleDateString('es-BO', { day: '2-digit', month: 'short', year: 'numeric' });
-  }
-
-  volverAEdiciones(): void {
-    this.router.navigate(['/incorporaciones']);
   }
 
   seleccionarAlumno(a: Alumno): void {
@@ -288,14 +293,7 @@ export class IncorporacionIndexComponent implements OnInit {
   }
 
   irASolicitudes(): void {
+    this.navBack.setReturn(this.router.url);
     this.router.navigate(['/solicitudes']);
-  }
-
-  getFotoUrl(foto: string | null | undefined): string {
-    return mediaUrl(foto ?? null);
-  }
-
-  onImgError(event: Event): void {
-    (event.target as HTMLImageElement).style.display = 'none';
   }
 }
