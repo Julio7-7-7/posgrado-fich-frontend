@@ -1,29 +1,118 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h1><mat-icon>table_chart</mat-icon> Matriz de Documentación</h1>
-        <p class="subtitle">Vista general de documentación por postulante — hacé click en una fila para revisar</p>
-        <app-edicion-contexto [idEdicion]="idEdicion" />
+  <app-edicion-contexto [idEdicion]="idEdicion" layout="card"
+                        [titulo]="'Matriz de Documentación'" [tituloIcon]="'table_chart'" />
+
+  @if (!isLoading() && allPostulantes().length > 0) {
+    <div class="control-panel">
+      <div class="control-panel-top">
+        <div class="filtro-trigger-wrap">
+          <button type="button" class="filtro-trigger" [class.active]="!!filtroEstado()"
+                  (click)="toggleFiltroPanel('estado', $event)">
+            <mat-icon>fact_check</mat-icon>
+            <span>Estado</span>
+            @if (filtroEstado()) { <span class="filtro-badge">1</span> }
+            <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'estado'">expand_more</mat-icon>
+          </button>
+          @if (openFiltro() === 'estado') {
+            <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+              <div class="filtros-chips">
+                <div class="stat-chip sin-avance" (click)="onFiltroEstado('sin_avance')"
+                     [class.active]="filtroEstado() === 'sin_avance'">
+                  <mat-icon>radio_button_unchecked</mat-icon>
+                  <span>{{ countSinAvance() }} sin avance</span>
+                </div>
+                <div class="stat-chip en-revision" (click)="onFiltroEstado('en_revision')"
+                     [class.active]="filtroEstado() === 'en_revision'">
+                  <mat-icon>schedule</mat-icon>
+                  <span>{{ countEnRevision() }} en revisión</span>
+                </div>
+                <div class="stat-chip aprobados" (click)="onFiltroEstado('aprobados')"
+                     [class.active]="filtroEstado() === 'aprobados'">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>{{ countAprobados() }} aprobados</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (modalidadesDisponibles().length > 1) {
+          <div class="filtro-trigger-wrap">
+            <button type="button" class="filtro-trigger" [class.active]="filtroModalidad() !== ''"
+                    (click)="toggleFiltroPanel('modalidad', $event)">
+              <mat-icon>school</mat-icon>
+              <span>Modalidad</span>
+              @if (filtroModalidad() !== '') { <span class="filtro-badge">1</span> }
+              <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'modalidad'">expand_more</mat-icon>
+            </button>
+            @if (openFiltro() === 'modalidad') {
+              <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                <div class="filtros-chips">
+                  @for (mod of modalidadesDisponibles(); track mod.id) {
+                    <div class="stat-chip chip-modalidad" (click)="onFiltroModalidad(mod.id)"
+                         [class.active]="filtroModalidad() === mod.id">
+                      <span>{{ mod.count }} {{ mod.nombre }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
+          <div class="filtro-trigger-wrap">
+            <button type="button" class="filtro-trigger" [class.active]="!!filtroCarrera()"
+                    (click)="toggleFiltroPanel('carrera', $event)">
+              <mat-icon>account_balance</mat-icon>
+              <span>Carrera</span>
+              @if (filtroCarrera()) { <span class="filtro-badge">1</span> }
+              <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'carrera'">expand_more</mat-icon>
+            </button>
+            @if (openFiltro() === 'carrera') {
+              <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                <div class="filtros-chips">
+                  @for (car of carrerasDisponibles().carreras; track car.nombre) {
+                    <div class="stat-chip chip-carrera" (click)="onFiltroCarrera(car.nombre)"
+                         [class.active]="filtroCarrera() === car.nombre">
+                      <span>{{ car.count }} {{ car.nombre }}</span>
+                    </div>
+                  }
+                  @if (carrerasDisponibles().sinCarrera > 0) {
+                    <div class="stat-chip chip-sin-carrera" (click)="onFiltroCarrera(sinCarreraConst)"
+                         [class.active]="filtroCarrera() === sinCarreraConst">
+                      <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (tieneFiltros()) {
+          <button class="clear-filter" (click)="limpiarFiltros()">
+            <mat-icon>close</mat-icon>
+            Limpiar
+          </button>
+        }
+
+        <div class="control-actions">
+          @if (canAprobar) {
+            <button mat-flat-button color="primary" (click)="irAAprobacion()"
+                    matTooltip="Aprobar documentación requisito por requisito">
+              <mat-icon>approval</mat-icon>
+              Aprobar documentación
+            </button>
+          }
+          <button mat-stroked-button (click)="imprimirMatriz()" matTooltip="Imprimir matriz de documentación">
+            <mat-icon>print</mat-icon>
+            Imprimir
+          </button>
+        </div>
       </div>
     </div>
-    <div class="header-section-actions">
-      @if (canAprobar) {
-        <button mat-flat-button color="primary" (click)="irAAprobacion()"
-                matTooltip="Aprobar documentación requisito por requisito">
-          <mat-icon>approval</mat-icon>
-          Aprobar documentación
-        </button>
-      }
-      <button mat-stroked-button (click)="imprimirMatriz()" matTooltip="Imprimir matriz de documentación">
-        <mat-icon>print</mat-icon>
-        Imprimir
-      </button>
-    </div>
-  </div>
+  }
 
   @if (isLoading()) {
     <div class="loading-state">
@@ -38,137 +127,105 @@
         <p>Los alumnos se inscriben desde el portal de oferta académica</p>
       </div>
     } @else {
-      <div class="stats-row">
-        <div class="stat-chip sin-avance" (click)="onFiltroEstado('sin_avance')"
-             [class.active]="filtroEstado() === 'sin_avance'">
-          <mat-icon>radio_button_unchecked</mat-icon>
-          <span>{{ countSinAvance() }} sin avance</span>
-        </div>
-        <div class="stat-chip en-revision" (click)="onFiltroEstado('en_revision')"
-             [class.active]="filtroEstado() === 'en_revision'">
-          <mat-icon>schedule</mat-icon>
-          <span>{{ countEnRevision() }} en revisión</span>
-        </div>
-        <div class="stat-chip aprobados" (click)="onFiltroEstado('aprobados')"
-             [class.active]="filtroEstado() === 'aprobados'">
-          <mat-icon>check_circle</mat-icon>
-          <span>{{ countAprobados() }} aprobados</span>
-        </div>
-        @if (tieneFiltros()) {
-          <button class="clear-filter" (click)="limpiarFiltros()">
-            <mat-icon>close</mat-icon>
-            Limpiar
-          </button>
-        }
-      </div>
-
-      @if (modalidadesDisponibles().length > 1 || carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
-      <div class="stats-row filter-extra">
-        @if (modalidadesDisponibles().length > 1) {
-          <span class="filter-group-label"><mat-icon>school</mat-icon> Modalidad</span>
-          @for (mod of modalidadesDisponibles(); track mod.id) {
-            <div class="stat-chip chip-modalidad" (click)="onFiltroModalidad(mod.id)"
-                 [class.active]="filtroModalidad() === mod.id">
-              <span>{{ mod.count }} {{ mod.nombre }}</span>
-            </div>
-          }
-        }
-        @if (modalidadesDisponibles().length > 1 && carrerasDisponibles().carreras.length + (carrerasDisponibles().sinCarrera > 0 ? 1 : 0) > 0) {
-          <span class="filter-group-sep"></span>
-        }
-        @if (carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
-          <span class="filter-group-label"><mat-icon>account_balance</mat-icon> Carrera</span>
-          @for (car of carrerasDisponibles().carreras; track car.nombre) {
-            <div class="stat-chip chip-carrera" (click)="onFiltroCarrera(car.nombre)"
-                 [class.active]="filtroCarrera() === car.nombre">
-              <span>{{ car.count }} {{ car.nombre }}</span>
-            </div>
-          }
-          @if (carrerasDisponibles().sinCarrera > 0) {
-            <div class="stat-chip chip-sin-carrera" (click)="onFiltroCarrera(sinCarreraConst)"
-                 [class.active]="filtroCarrera() === sinCarreraConst">
-              <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
-            </div>
-          }
-        }
-      </div>
-    }
-
       @for (grupo of grupos(); track grupo.id_modalidad) {
-        <div class="modalidad-section">
-          <div class="section-header">
-            <div class="section-icon" [attr.data-modalidad]="grupo.id_modalidad">
-              <mat-icon>school</mat-icon>
-            </div>
-            <div class="section-text">
-              <h3>{{ grupo.nombre }}</h3>
-              <span class="section-count">{{ grupo.postulantes.length }} alumno{{ grupo.postulantes.length !== 1 ? 's' : '' }}</span>
-            </div>
-          </div>
+        <ng-container *ngTemplateOutlet="tablaModalidad; context: { $implicit: grupo }" />
+      }
 
-          <div class="table-wrap">
-            <table class="matriz-table">
-              <thead>
-                <tr>
-                  <th class="col-num">#</th>
-                  <th class="col-alumno" (click)="ordenarPorNombre(grupo.id_modalidad)" [class]="sortClaseNombre(grupo.id_modalidad)">
-                    Alumno <mat-icon>{{ sortIconNombre(grupo.id_modalidad) }}</mat-icon>
-                  </th>
-                  <th class="col-estado">Estado</th>
-                  @for (req of grupo.requisitos; track req.id) {
-                    <th class="col-doc">{{ req.nombre }}</th>
-                  }
-                  <th class="col-progreso">Progreso</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (p of alumnosOrdenados(grupo); track p.id_detalle_programa_alumno; let i = $index) {
-                  <tr class="matriz-row" [class.retirado]="p.estado === 'retirado'"
-                      (click)="openDetail(p, $event, grupo.requisitos)">
-                    <td class="col-num">{{ i + 1 }}</td>
-                    <td class="col-alumno">
-                      <div class="alumno-cell">
-                        <div class="avatar-sm">{{ iniciales(p) }}</div>
-                        <div class="alumno-text">
-                          <span class="alumno-nombre">{{ nombrePostulante(p) }}</span>
-                          <span class="alumno-ci">CI: {{ p.alumno?.ci || '—' }}</span>
-                        </div>
-                        @if (tipoCarta(p)) {
-                          <span class="incorporado-tag" [matTooltip]="'Solicitud de ' + tipoCarta(p)">
-                            <mat-icon>swap_horiz</mat-icon>
-                            {{ tipoCarta(p) }}
-                          </span>
-                        }
-                      </div>
-                    </td>
-                    <td class="col-estado">
-                      <span class="estado-pill" [class]="estadoClass(p.estado)">{{ estadoLabel(p.estado) }}</span>
-                    </td>
-                    @for (req of grupo.requisitos; track req.id) {
-                      @let estado = getCeldaEstado(p, req.id);
-                      <td class="col-doc" [class]="'cell-' + estado">
-                        <mat-icon class="cell-icon">{{ cellIcon(estado) }}</mat-icon>
-                      </td>
-                    }
-                    <td class="col-progreso">
-                      <div class="progress-cell">
-                        <div class="progress-bar">
-                          <div class="progress-fill" [style.width.%]="progresoPct(p)"
-                               [class.complete]="progresoPct(p) === 100"></div>
-                        </div>
-                        <span class="progress-label">{{ p.docs_completados }}/{{ p.docs_total }}</span>
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+      @if (gruposRetirados().length > 0) {
+        <div class="colapsable-section">
+          <button class="colapsable-head" (click)="showRetirados.set(!showRetirados())" type="button">
+            <mat-icon [class.open]="showRetirados()" class="chevron">expand_more</mat-icon>
+            <span>Retirados ({{ totalRetirados() }})</span>
+          </button>
+          @if (showRetirados()) {
+            @for (grupo of gruposRetirados(); track grupo.id_modalidad) {
+              <ng-container *ngTemplateOutlet="tablaModalidad; context: { $implicit: grupo }" />
+            }
+          }
         </div>
       }
     }
   }
 </div>
+
+<ng-template #tablaModalidad let-grupo>
+  <div class="modalidad-section">
+    <div class="section-header">
+      <div class="section-icon" [attr.data-modalidad]="grupo.id_modalidad">
+        <mat-icon>school</mat-icon>
+      </div>
+      <div class="section-text">
+        <h3>{{ grupo.nombre }}</h3>
+        <span class="section-count">{{ grupo.postulantes.length }} alumno{{ grupo.postulantes.length !== 1 ? 's' : '' }}</span>
+      </div>
+    </div>
+
+    <div class="table-section">
+      <table mat-table [dataSource]="alumnosOrdenados(grupo)" class="full-width-table">
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+          <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center">
+            <span class="num-badge">{{ i + 1 }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="alumno">
+          <th mat-header-cell *matHeaderCellDef (click)="ordenarPorNombre(grupo.id_modalidad)" [class]="sortClaseNombre(grupo.id_modalidad)">
+            Alumno <mat-icon>{{ sortIconNombre(grupo.id_modalidad) }}</mat-icon>
+          </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="alumno-cell">
+              <div class="alumno-text">
+                <span class="alumno-nombre">{{ nombrePostulante(element) }}</span>
+                <span class="alumno-ci">CI: {{ element.alumno?.ci || '—' }}</span>
+              </div>
+              @if (tipoCarta(element)) {
+                <span class="incorporado-tag" [matTooltip]="'Solicitud de ' + tipoCarta(element)">
+                  <mat-icon>swap_horiz</mat-icon>
+                  {{ tipoCarta(element) }}
+                </span>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+          <td mat-cell *matCellDef="let element" class="col-center">
+            <span class="estado-pill" [class]="estadoClass(element.estado)">{{ estadoLabel(element.estado) }}</span>
+          </td>
+        </ng-container>
+
+        @for (req of grupo.requisitos; track req.id) {
+          <ng-container [matColumnDef]="'req_' + req.id">
+            <th mat-header-cell *matHeaderCellDef class="col-center doc-col" [title]="req.nombre"> {{ req.nombre }} </th>
+            <td mat-cell *matCellDef="let element" class="col-center doc-col">
+              @let estado = getCeldaEstado(element, req.id);
+              <mat-icon class="cell-icon" [class]="'cell-' + estado">{{ cellIcon(estado) }}</mat-icon>
+            </td>
+          </ng-container>
+        }
+
+        <ng-container matColumnDef="progreso">
+          <th mat-header-cell *matHeaderCellDef> Progreso </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="progress-cell">
+              <div class="progress-bar">
+                <div class="progress-fill" [style.width.%]="progresoPct(element)"
+                     [class.complete]="progresoPct(element) === 100"></div>
+              </div>
+              <span class="progress-label">{{ element.docs_completados }}/{{ element.docs_total }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnasDe(grupo)"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnasDe(grupo);" class="clickable-row"
+            (click)="openDetail(row, $event, grupo.requisitos)"></tr>
+      </table>
+    </div>
+  </div>
+</ng-template>
 
 <div class="print-area matriz-print-area">
   <app-print-matriz-doc
