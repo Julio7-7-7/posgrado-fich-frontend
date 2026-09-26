@@ -1,154 +1,148 @@
-.page-container {
-  width: 90%; max-width: 1920px;  margin: 0 auto;
-  padding: 24px;
+/* Header-card, burbujas, estado-pill base, back-btn y loading-state: heredados
+   del bloque global de styles.css (Regla 0 de FrontendDesignUPGC — no se
+   redeclaran acá). Solo viven en esta pagina las variantes claras del
+   estado (la base global no define fondo/borde) y la tarjeta de alumno
+   (diseño hero antiguo, recoloreada a la paleta fich del skill actual). */
+
+.estado-pill.pill-pendiente {
+  background: var(--fich-est-pendiente-bg);
+  border: 1px solid var(--fich-est-pendiente-border);
+  color: #92400e;
 }
 
-/* Page toolbar */
-.page-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-.back-btn {
+.estado-pill.pill-borrador {
   background: var(--fich-bg-subtle);
   border: 1px solid var(--fich-border-light);
+  color: var(--fich-text-secondary);
 }
 
-.toolbar-titulo h1 {
-  margin: 0;
-  font-size: 1.35rem;
-  font-weight: 700;
+.estado-pill.pill-aceptado,
+.estado-pill.pill-aprobado {
+  background: var(--fich-success-lighter);
+  border: 1px solid var(--fich-success);
+  color: var(--fich-success);
 }
 
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--fich-text-muted);
-  font-size: 0.85rem;
+.estado-pill.pill-rechazado {
+  background: var(--fich-danger-lighter);
+  border: 1px solid var(--fich-danger);
+  color: var(--fich-danger);
 }
 
-/* Hero card */
-.hero-card {
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  color: white;
-  margin-bottom: 20px;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
-}
-
-.hero-incorporacion { background: linear-gradient(135deg, var(--fich-feature-home, #1e3a8a), #3b82f6); }
-.hero-migracion { background: linear-gradient(135deg, var(--fich-feature-docente, #0f766e), #2dd4bf); }
-.hero-reincorporacion { background: linear-gradient(135deg, var(--fich-primary-hover), var(--fich-est-reprogramado)); }
-
-.hero-accent {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.18) 0%, transparent 40%),
-    radial-gradient(circle at 15% 90%, rgba(255, 255, 255, 0.1) 0%, transparent 45%);
-  pointer-events: none;
-}
-
-.hero-content {
-  position: relative;
+/* Tarjeta del alumno (diseño hero antiguo: avatar + eyebrow + nombre grande
+   + chips), recoloreada con la paleta del skill actual (light, acento
+   solicitudes). Complementa al header-card: el nombre y el tipo viven acá. */
+.alumno-card {
   display: flex;
   align-items: center;
   gap: 18px;
-  padding: 26px 30px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light);
+  border-radius: var(--fich-radius-lg);
+  box-shadow: var(--fich-shadow-lg);
 }
 
-.hero-avatar {
-  width: 68px;
-  height: 68px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.22);
-  border: 2px solid rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(4px);
-  color: white;
+.alumno-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 16px;
+  background: var(--fich-primary-light);
+  color: var(--fich-feature-solicitudes, #2563eb);
+  font-size: 1.35rem;
   font-weight: 800;
-  font-size: 1.5rem;
   flex-shrink: 0;
 }
 
-.hero-info {
+.alumno-info {
   flex: 1;
   min-width: 0;
 }
 
-.hero-eyebrow {
+.alumno-eyebrow {
+  display: block;
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
-  opacity: 0.85;
+  color: var(--fich-feature-solicitudes, #2563eb);
 }
 
-.hero-info h2 {
-  margin: 2px 0 8px;
-  font-size: 1.5rem;
+.alumno-info h2 {
+  margin: 2px 0 10px;
+  font-size: 1.4rem;
   font-weight: 700;
-  color: white;
+  color: var(--fich-text);
 }
 
-.hero-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.hero-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  padding: 3px 10px;
+/* Cuadrito de datos del alumno: etiqueta + valor, mitad y mitad, en bloque */
+.alumno-detalles {
+  max-width: 640px;
+  margin-top: 14px;
+  border: 1px solid var(--fich-border-light);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.18);
-  color: white;
+  background: var(--fich-bg-subtle);
+  overflow: hidden;
 }
 
-.hero-chip mat-icon {
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
+.alumno-detalle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
 }
 
-.estado-pill {
+.alumno-detalle + .alumno-detalle {
+  border-top: 1px solid var(--fich-border-light);
+}
+
+.alumno-detalle-label {
+  flex: 1 1 50%;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  min-width: 0;
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 6px 16px;
-  border-radius: 20px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  background: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  color: var(--fich-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alumno-detalle-label mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
+  color: var(--fich-feature-solicitudes, #2563eb);
 }
 
-.estado-pill mat-icon {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
+.alumno-detalle-value {
+  flex: 1 1 50%;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--fich-text);
+  overflow-wrap: anywhere;
 }
 
-.pill-pendiente { color: #92400e; }
-.pill-borrador { color: var(--fich-text-muted, #64748b); }
-.pill-aceptado { color: var(--fich-success); }
-.pill-aprobado { color: var(--fich-success); }
-.pill-rechazado { color: var(--fich-danger); }
-
-@media (max-width: 720px) {
-  .hero-content { flex-wrap: wrap; }
-  .estado-pill { margin-left: 86px; }
+@media (max-width: 640px) {
+  .alumno-card {
+    align-items: flex-start;
+  }
+  .alumno-detalle {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 16px;
+  }
 }
 
 /* Motivo card */
@@ -189,69 +183,6 @@
   font-weight: 500;
   color: #78350f;
   line-height: 1.5;
-}
-
-/* Stats strip */
-.stats-strip {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 20px;
-}
-
-@media (max-width: 720px) {
-  .stats-strip { grid-template-columns: 1fr; }
-}
-
-.stat-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  background: var(--fich-bg-card);
-  border: 1px solid var(--fich-border-light);
-  border-radius: 12px;
-}
-
-.stat-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.stat-icon mat-icon {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
-}
-
-.stat-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-info strong {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--fich-text);
-}
-
-.stat-info span {
-  font-size: 0.78rem;
-  color: var(--fich-text-muted);
-}
-
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 80px 0;
-  color: var(--fich-text-muted);
 }
 
 /* Content Grid */
