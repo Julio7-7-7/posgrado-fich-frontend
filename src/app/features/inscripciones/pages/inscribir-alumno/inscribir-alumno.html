@@ -1,15 +1,20 @@
-<div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="irAEdition()" class="back-btn" matTooltip="Volver a inscripciones">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h1><mat-icon>person_add</mat-icon> {{ esEnCurso() ? 'Incorporar Alumno' : 'Inscribir Alumno' }}</h1>
-        <p class="subtitle">{{ esEnCurso() ? 'Incorporación directa desde administración' : 'Inscripción directa desde administración' }}</p>
-      </div>
-    </div>
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>person_add</mat-icon>
+    <span class="header-icon-badge">
+      @if (esEnCurso()) { <mat-icon>swap_horiz</mat-icon> } @else { <mat-icon>add</mat-icon> }
+    </span>
   </div>
+  <div>
+    <h2 mat-dialog-title>{{ esEnCurso() ? 'Incorporar Alumno' : 'Inscribir Alumno' }}</h2>
+    <p class="header-sub">{{ esEnCurso() ? 'Incorporación directa desde administración' : 'Inscripción directa desde administración' }}</p>
+  </div>
+  <button mat-icon-button type="button" class="close-btn" matTooltip="Cerrar" (click)="cerrar()" [disabled]="cargandoEdicion() || inscribiendo()">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="inscribir-dialog-content">
 
   @if (cargandoEdicion()) {
     <div class="loading-state">
@@ -167,8 +172,12 @@
                     <button mat-icon-button [disabled]="paginaActual() === 0" (click)="irAPagina(paginaActual() - 1)">
                       <mat-icon>chevron_left</mat-icon>
                     </button>
-                    @for (p of paginasArr(); track p) {
-                      <button class="page-dot" [class.active]="p === paginaActual()" (click)="irAPagina(p)">{{ p + 1 }}</button>
+                    @for (p of paginasVisibles(); track $index) {
+                      @if (p === null) {
+                        <span class="page-ellipsis">…</span>
+                      } @else {
+                        <button class="page-dot" [class.active]="p === paginaActual()" (click)="irAPagina(p)">{{ p + 1 }}</button>
+                      }
                     }
                     <button mat-icon-button [disabled]="paginaActual() >= totalPaginas() - 1" (click)="irAPagina(paginaActual() + 1)">
                       <mat-icon>chevron_right</mat-icon>
@@ -521,7 +530,7 @@
             <h2>Inscripción registrada</h2>
             <p class="success-detail">
               El alumno fue inscrito directamente en la edición. Ya puede ver su inscripción en
-              <a routerLink="/inscripciones/{{ edicion()?.id_programa_version_edicion }}">Inscripciones de la edición</a>.
+              <button type="button" class="success-link" (click)="irAEdition()">Inscripciones de la edición</button>.
             </p>
             <div class="resumen-card">
               <div class="resumen-row">
@@ -552,8 +561,8 @@
           } @else {
             <h2>Incorporación registrada</h2>
             <p class="success-detail">
-              Se creó la solicitud <strong>PENDIENTE</strong>. Ahora podés subir la documentación y aprobarla desde
-              <a routerLink="/solicitudes">Solicitudes</a>.
+              Se creó la solicitud <strong>PENDIENTE</strong>. Ahora puede subir la documentación y aprobarla desde
+              <button type="button" class="success-link" (click)="irASolicitudes()">Solicitudes</button>.
             </p>
             <div class="resumen-card">
               <div class="resumen-row">
@@ -580,7 +589,7 @@
                 <mat-icon>person_add</mat-icon>
                 Incorporar otro
               </button>
-              <button mat-flat-button color="primary" routerLink="/solicitudes">
+              <button mat-flat-button color="primary" (click)="irASolicitudes()">
                 <mat-icon>description</mat-icon>
                 Ir a Solicitudes
               </button>
@@ -590,4 +599,4 @@
       </div>
     }
   }
-</div>
+</mat-dialog-content>
