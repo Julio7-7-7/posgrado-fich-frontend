@@ -1,19 +1,17 @@
-<div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a la matriz">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h1><mat-icon>approval</mat-icon> Aprobación de Documentación</h1>
-        <p class="subtitle">Revisá requisito por requisito y aprobá de una sola vez los que selecciones</p>
-      </div>
-    </div>
-    <div class="header-section-actions">
-      <span class="edicion-chip">Edición #{{ idEdicion }}</span>
-    </div>
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>approval</mat-icon>
   </div>
+  <div class="header-info">
+    <h2 mat-dialog-title>Aprobación de Documentación</h2>
+    <p class="header-sub">Revisá requisito por requisito y aprobá de una sola vez los que selecciones</p>
+  </div>
+  <button mat-icon-button class="close-btn" (click)="close()" matTooltip="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
 
+<mat-dialog-content class="aprobacion-dialog-content">
   @if (isLoading()) {
     <div class="loading-state">
       <mat-spinner diameter="40"></mat-spinner>
@@ -27,64 +25,107 @@
         <p>Los alumnos se inscriben desde el portal de oferta académica</p>
       </div>
     } @else {
-      <div class="stats-row">
-        <div class="stat-chip sin-avance" (click)="filtroEstado.set('sin_avance')"
-             [class.active]="filtroEstado() === 'sin_avance'">
-          <mat-icon>radio_button_unchecked</mat-icon>
-          <span>{{ countSinAvance() }} sin avance</span>
-        </div>
-        <div class="stat-chip en-revision" (click)="filtroEstado.set('en_revision')"
-             [class.active]="filtroEstado() === 'en_revision'">
-          <mat-icon>schedule</mat-icon>
-          <span>{{ countEnRevision() }} en revisión</span>
-        </div>
-        <div class="stat-chip aprobados" (click)="filtroEstado.set('aprobados')"
-             [class.active]="filtroEstado() === 'aprobados'">
-          <mat-icon>check_circle</mat-icon>
-          <span>{{ countAprobados() }} aprobados</span>
-        </div>
-        @if (tieneFiltros()) {
-          <button class="clear-filter" (click)="limpiarFiltros()">
-            <mat-icon>close</mat-icon>
-            Limpiar
-          </button>
-        }
-        <div class="search-box">
-          <mat-icon>search</mat-icon>
-          <input [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)"
-                 placeholder="Buscar alumno o CI..." />
+      <div class="control-panel">
+        <div class="control-panel-top">
+          <div class="filtro-trigger-wrap">
+            <button type="button" class="filtro-trigger" [class.active]="!!filtroEstado()"
+                    (click)="toggleFiltroPanel('estado', $event)">
+              <mat-icon>fact_check</mat-icon>
+              <span>Estado</span>
+              @if (filtroEstado()) { <span class="filtro-badge">1</span> }
+              <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'estado'">expand_more</mat-icon>
+            </button>
+            @if (openFiltro() === 'estado') {
+              <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                <div class="filtros-chips">
+                  <div class="stat-chip sin-avance" (click)="onFiltroEstado('sin_avance')"
+                       [class.active]="filtroEstado() === 'sin_avance'">
+                    <mat-icon>radio_button_unchecked</mat-icon>
+                    <span>{{ countSinAvance() }} sin avance</span>
+                  </div>
+                  <div class="stat-chip en-revision" (click)="onFiltroEstado('en_revision')"
+                       [class.active]="filtroEstado() === 'en_revision'">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ countEnRevision() }} en revisión</span>
+                  </div>
+                  <div class="stat-chip aprobados" (click)="onFiltroEstado('aprobados')"
+                       [class.active]="filtroEstado() === 'aprobados'">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>{{ countAprobados() }} aprobados</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (modalidadesDisponibles().length > 1) {
+            <div class="filtro-trigger-wrap">
+              <button type="button" class="filtro-trigger" [class.active]="filtroModalidad() !== null"
+                      (click)="toggleFiltroPanel('modalidad', $event)">
+                <mat-icon>school</mat-icon>
+                <span>Modalidad</span>
+                @if (filtroModalidad() !== null) { <span class="filtro-badge">1</span> }
+                <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'modalidad'">expand_more</mat-icon>
+              </button>
+              @if (openFiltro() === 'modalidad') {
+                <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                  <div class="filtros-chips">
+                    @for (mod of modalidadesDisponibles(); track mod.id) {
+                      <div class="stat-chip chip-modalidad" (click)="onFiltroModalidad(mod.id)"
+                           [class.active]="filtroModalidad() === mod.id">
+                        <span>{{ mod.count }} {{ mod.nombre }}</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          @if (carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
+            <div class="filtro-trigger-wrap">
+              <button type="button" class="filtro-trigger" [class.active]="!!filtroCarrera()"
+                      (click)="toggleFiltroPanel('carrera', $event)">
+                <mat-icon>account_balance</mat-icon>
+                <span>Carrera</span>
+                @if (filtroCarrera()) { <span class="filtro-badge">1</span> }
+                <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'carrera'">expand_more</mat-icon>
+              </button>
+              @if (openFiltro() === 'carrera') {
+                <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+                  <div class="filtros-chips">
+                    @for (car of carrerasDisponibles().carreras; track car.nombre) {
+                      <div class="stat-chip chip-carrera" (click)="onFiltroCarrera(car.nombre)"
+                           [class.active]="filtroCarrera() === car.nombre">
+                        <span>{{ car.count }} {{ car.nombre }}</span>
+                      </div>
+                    }
+                    @if (carrerasDisponibles().sinCarrera > 0) {
+                      <div class="stat-chip chip-sin-carrera" (click)="onFiltroCarrera(sinCarreraConst)"
+                           [class.active]="filtroCarrera() === sinCarreraConst">
+                        <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          @if (tieneFiltros()) {
+            <button class="clear-filter" (click)="limpiarFiltros()">
+              <mat-icon>close</mat-icon>
+              Limpiar
+            </button>
+          }
+
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)"
+                   placeholder="Buscar alumno o CI..." />
+          </mat-form-field>
         </div>
       </div>
-
-      @if (modalidadesDisponibles().length > 1 || carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
-        <div class="stats-row filter-extra">
-          @if (modalidadesDisponibles().length > 1) {
-            <span class="filter-group-label"><mat-icon>school</mat-icon> Modalidad</span>
-            @for (mod of modalidadesDisponibles(); track mod.id) {
-              <div class="stat-chip chip-modalidad" (click)="filtroModalidad.set(filtroModalidad() === mod.id ? null : mod.id)"
-                   [class.active]="filtroModalidad() === mod.id">
-                <span>{{ mod.count }} {{ mod.nombre }}</span>
-              </div>
-            }
-          }
-          @if (carrerasDisponibles().carreras.length > 0 || carrerasDisponibles().sinCarrera > 0) {
-            <span class="filter-group-sep"></span>
-            <span class="filter-group-label"><mat-icon>account_balance</mat-icon> Carrera</span>
-            @for (car of carrerasDisponibles().carreras; track car.nombre) {
-              <div class="stat-chip chip-carrera" (click)="filtroCarrera.set(filtroCarrera() === car.nombre ? null : car.nombre)"
-                   [class.active]="filtroCarrera() === car.nombre">
-                <span>{{ car.count }} {{ car.nombre }}</span>
-              </div>
-            }
-            @if (carrerasDisponibles().sinCarrera > 0) {
-              <div class="stat-chip chip-sin-carrera" (click)="filtroCarrera.set(filtroCarrera() === sinCarreraConst ? null : sinCarreraConst)"
-                   [class.active]="filtroCarrera() === sinCarreraConst">
-                <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
-              </div>
-            }
-          }
-        </div>
-      }
 
       @for (grupo of grupos(); track grupo.id_modalidad) {
         <div class="modalidad-section">
@@ -222,7 +263,7 @@
       }
     }
   }
-</div>
+</mat-dialog-content>
 
 @if (canAprobar && seleccionadosCount > 0 && !isLoading()) {
   <div class="seleccion-bar">
@@ -238,3 +279,7 @@
     </button>
   </div>
 }
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Cerrar</button>
+</mat-dialog-actions>

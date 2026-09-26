@@ -1,7 +1,6 @@
-import { Component, OnInit, inject, signal, computed, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, signal, computed, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,14 +9,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { DocumentacionService } from '../../services/documentacion.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { nombreCompleto as nombreCompletoFmt, inicialesNombre } from '../../../../core/utils/nombre-utils';
 import { PostulanteResponse, ControlDocumentacionResponse } from '../../models/documentacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
-import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 
 interface GrupoModalidad {
   id_modalidad: number;
@@ -25,11 +23,15 @@ interface GrupoModalidad {
   postulantes: PostulanteResponse[];
 }
 
+export interface DocAprobacionData {
+  idEdicion: number;
+}
+
 @Component({
   selector: 'app-doc-aprobacion',
   standalone: true,
   imports: [
-    CommonModule, FormsModule,
+    CommonModule, FormsModule, MatDialogModule,
     MatIconModule, MatButtonModule, MatTooltipModule, MatProgressSpinnerModule,
     MatFormFieldModule, MatInputModule, MatSnackBarModule,
   ],
@@ -41,16 +43,32 @@ export class DocAprobacionComponent implements OnInit {
   private auth = inject(AuthService);
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
-  private route = inject(ActivatedRoute);
-  private navBack = inject(NavigationBackService);
   private destroyRef = inject(DestroyRef);
+  dialogRef = inject(MatDialogRef<DocAprobacionComponent>);
+  data = inject<DocAprobacionData>(MAT_DIALOG_DATA);
 
-  idEdicion = this.route.snapshot.paramMap.get('idEdicion') || '';
+  idEdicion = String(this.data.idEdicion);
+
+  openFiltro = signal<'estado' | 'modalidad' | 'carrera' | null>(null);
+
+  toggleFiltroPanel(key: 'estado' | 'modalidad' | 'carrera', event: MouseEvent): void {
+    event.stopPropagation();
+    this.openFiltro.set(this.openFiltro() === key ? null : key);
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.openFiltro.set(null);
+  }
+
+  close(): void {
+    this.dialogRef.close();
+  }
 
   postulantes = signal<PostulanteResponse[]>([]);
   isLoading = signal(true);
 
-  filtroEstado = signal<string>('todos');
+  filtroEstado = signal<string>('');
   filtroModalidad = signal<number | null>(null);
   filtroCarrera = signal<string | null>(null);
   busqueda = signal('');
@@ -141,8 +159,20 @@ export class DocAprobacionComponent implements OnInit {
   countAprobados = computed(() => this.postulantes().filter(p => p.docs_completados === p.docs_total).length);
 
   tieneFiltros = computed(() =>
-    this.filtroEstado() !== 'todos' || this.filtroModalidad() !== null ||
+    !!this.filtroEstado() || this.filtroModalidad() !== null ||
     this.filtroCarrera() !== null || this.busqueda().trim() !== '');
+
+  onFiltroEstado(value: string): void {
+    this.filtroEstado.set(this.filtroEstado() === value ? '' : value);
+  }
+
+  onFiltroModalidad(id: number): void {
+    this.filtroModalidad.set(this.filtroModalidad() === id ? null : id);
+  }
+
+  onFiltroCarrera(nombre: string): void {
+    this.filtroCarrera.set(this.filtroCarrera() === nombre ? null : nombre);
+  }
 
   ngOnInit(): void {
     this.service.getPostulantesPorEdicion(Number(this.idEdicion))
@@ -157,10 +187,6 @@ export class DocAprobacionComponent implements OnInit {
           this.snackbar.open('Error al cargar la documentación', 'Cerrar', { duration: 3000 });
         },
       });
-  }
-
-  volver(): void {
-    this.navBack.retornar(['/documentacion']);
   }
 
   nombrePostulante(p: PostulanteResponse): string {
@@ -400,7 +426,7 @@ export class DocAprobacionComponent implements OnInit {
   }
 
   limpiarFiltros(): void {
-    this.filtroEstado.set('todos');
+    this.filtroEstado.set('');
     this.filtroModalidad.set(null);
     this.filtroCarrera.set(null);
     this.busqueda.set('');
