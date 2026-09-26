@@ -152,6 +152,25 @@
   background: linear-gradient(180deg, var(--fich-primary, #4338ca), var(--fich-primary-dark, #3730a3));
 }
 
+.bcx-card-foto {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 50%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  /* Panel a la derecha (50%, antes 40%) — la máscara antes dejaba
+     transparente el 45% inicial del propio box (dentro de un box ya
+     angosto), así que la porción de foto realmente visible quedaba muy
+     chica pese al width. Fundido más temprano (20%) para que se vea más
+     superficie de foto real dentro del panel más ancho. */
+  mask-image: linear-gradient(125deg, transparent 0%, transparent 20%, black 55%, black 100%);
+  -webkit-mask-image: linear-gradient(125deg, transparent 0%, transparent 20%, black 55%, black 100%);
+}
+
 .bcx-card-seal {
   position: absolute;
   right: -18px;
@@ -179,6 +198,25 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
+  color: var(--fich-primary, #4338ca);
+}
+
+.bcx-card-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fich-primary, #4338ca);
+}
+
+.bcx-card-titulo mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
   color: var(--fich-primary, #4338ca);
 }
 
@@ -233,6 +271,9 @@
   flex-shrink: 0;
   font-size: 0.74rem;
   padding: 6px 16px;
+  /* Delineado blanco: el pill cae sobre la foto; el borde lo despega del fondo */
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
 }
 
 @media (max-width: 640px) {
@@ -243,6 +284,7 @@
     padding: 20px 20px 20px 28px;
   }
   .bcx-card-seal { display: none; }
+  .bcx-card-foto { display: none; }
   .bcx-card-programa { font-size: 1.25rem; }
   .bcx-estado-card { align-self: flex-start; }
 }
