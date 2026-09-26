@@ -25,35 +25,13 @@
   min-width: 760px;
 }
 
-.id-cell {
-  font-family: 'Roboto Mono', monospace;
-  font-weight: 600;
-  color: var(--fich-feature-docente);
-  background: var(--fich-bg-hover);
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-}
-
 .email-cell {
   color: var(--fich-text-secondary);
   font-size: 0.85rem;
 }
 
-.grado-badge {
-  font-weight: 600;
-  color: var(--fich-feature-docente);
-  font-size: 0.85rem;
-}
-
-.ext-badge {
-  font-family: 'Roboto Mono', monospace;
-  font-weight: 700;
-  font-size: 0.8rem;
-  color: var(--fich-text-secondary);
-  background: var(--fich-bg-subtle);
-  padding: 2px 6px;
-  border-radius: 4px;
+.cell-muted {
+  color: var(--fich-text-faint);
 }
 
 .cargo-chip {
@@ -63,9 +41,9 @@
   border-radius: var(--fich-radius-full);
   font-size: 0.75rem;
   font-weight: 700;
-  background: var(--fich-feature-docente-light);
-  color: var(--fich-feature-docente);
-  border: 1px solid color-mix(in srgb, var(--fich-feature-docente) 22%, transparent);
+  background: var(--fich-feature-administrativos-light);
+  color: var(--fich-feature-administrativos);
+  border: 1px solid color-mix(in srgb, var(--fich-feature-administrativos) 22%, transparent);
   white-space: nowrap;
 }
 
