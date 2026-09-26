@@ -7,6 +7,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { InscripcionEdicionService } from '../../../inscripciones/services/inscripcion-edicion.service';
 import { InscripcionTranscript, TranscriptResponse } from '../../../inscripciones/models/inscripcion-edicion.model';
 import { nombreCompleto, inicialesNombre, PersonaNombre } from '../../../../core/utils/nombre-utils';
+import { mediaUrl } from '../../../../core/services/media.service';
 
 @Component({
   selector: 'app-situacion-academica',
@@ -80,6 +81,15 @@ export class SituacionAcademicaComponent implements OnInit {
 
   estadoClass(estado: string): string {
     return 'pill-' + estado;
+  }
+
+  getFotoUrl(foto: string | null | undefined): string {
+    return mediaUrl(foto);
+  }
+
+  onImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img) img.style.display = 'none';
   }
 
   verDetalle(item: InscripcionTranscript): void {
