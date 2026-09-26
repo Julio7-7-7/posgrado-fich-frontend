@@ -105,7 +105,7 @@
                 <span class="version-desc">{{ version.descripcion || 'Sin descripción' }}</span>
               </div>
               <div class="version-actions">
-                @if (canEditar) {
+                @if (canEditarVersion) {
                   <button
                     mat-stroked-button
                     color="primary"
@@ -117,16 +117,18 @@
                     <mat-icon>{{ version.vigente ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
                     <span>{{ version.vigente ? 'Vigente' : 'Marcar vigente' }}</span>
                   </button>
-                  <button mat-stroked-button (click)="nuevaEdicion(version.id_programa_version)" class="head-btn">
-                    <mat-icon>add</mat-icon> Edición
-                  </button>
+                  @if (canCrearEdicion) {
+                    <button mat-stroked-button (click)="nuevaEdicion(version.id_programa_version)" class="head-btn">
+                      <mat-icon>add</mat-icon> Edición
+                    </button>
+                  }
                   <button mat-icon-button matTooltip="Editar versión" (click)="editarVersion(version)" class="head-icon-btn">
                     <mat-icon>edit</mat-icon>
                   </button>
-                  <button mat-icon-button matTooltip="Módulos de la versión" (click)="irAModulosVersion(version.id_programa_version)" class="head-icon-btn">
-                    <mat-icon>menu_book</mat-icon>
-                  </button>
                 }
+                <button mat-icon-button matTooltip="Módulos de la versión" (click)="irAModulosVersion(version.id_programa_version)" class="head-icon-btn">
+                  <mat-icon>menu_book</mat-icon>
+                </button>
               </div>
               <div class="version-stats">
                 <span class="count-chip">
@@ -211,7 +213,7 @@
                   <div class="empty-state mini">
                     <mat-icon>event_busy</mat-icon>
                     <p>Esta versión aún no tiene ediciones.</p>
-                    @if (canEditar) {
+                    @if (canCrearEdicion) {
                       <button mat-stroked-button color="primary" (click)="nuevaEdicion(version.id_programa_version)" class="mini-btn">
                         <mat-icon>add</mat-icon> Edición
                       </button>
@@ -226,7 +228,7 @@
             <mat-icon>layers_clear</mat-icon>
             <h3>Este programa aún no tiene versiones</h3>
             <p>Creá la primera versión para comenzar a organizar las ediciones</p>
-            @if (canEditar) {
+            @if (canCrearVersion) {
               <button mat-raised-button color="primary" (click)="nuevaVersion()">Crear versión</button>
             }
           </div>

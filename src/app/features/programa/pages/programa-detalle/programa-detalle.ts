@@ -65,6 +65,18 @@ export class ProgramaDetalleComponent implements OnInit {
     return this.auth.hasPermiso('programas.editar');
   }
 
+  get canEditarVersion(): boolean {
+    return this.auth.hasPermiso('versiones.editar');
+  }
+
+  get canCrearVersion(): boolean {
+    return this.auth.hasPermiso('versiones.crear');
+  }
+
+  get canCrearEdicion(): boolean {
+    return this.auth.hasPermiso('ediciones.crear');
+  }
+
   get canCargarHistorico(): boolean {
     return this.auth.hasPermiso('carga_historica');
   }
