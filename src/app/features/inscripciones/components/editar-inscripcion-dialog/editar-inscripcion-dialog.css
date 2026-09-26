@@ -1,10 +1,9 @@
-.editar-dialog { padding: 20px 22px 18px; width: min(560px, 100%); max-width: 620px; }
-
-.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.dialog-title { display: flex; gap: 10px; align-items: flex-start; }
-.dialog-title mat-icon { color: var(--fich-feature-inscripciones); font-size: 24px; width: 24px; height: 24px; margin-top: 2px; }
-.dialog-title h2 { margin: 0; font-size: 17px; font-weight: 700; color: var(--fich-text-secondary); }
-.dialog-title p { margin: 3px 0 0; font-size: 12.5px; color: var(--fich-text-faint); }
+/* Header (ícono + badge) usa el patrón global .dialog-header/.header-icon
+   de styles.css (Regla 4 FrontendDesignUPGC) — sin overrides locales.
+   Ancho del diálogo: SIEMPRE lo fija el `dialog.open({width})` del llamador
+   (660px, inscripcion-edicion.ts) — nunca una regla local, mismo criterio
+   que docente-form (Regla 9). */
+.editar-dialog-content { width: 100%; box-sizing: border-box; overflow-x: hidden; }
 
 .dialog-nota {
   display: flex; align-items: flex-start; gap: 8px;
@@ -36,7 +35,9 @@
 
 .motivo-requerido { font-size: 11px; color: var(--fich-danger); }
 
-.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
-.btn-guardar { background: var(--fich-feature-inscripciones); color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+/* .btn-guardar: color base vía color="primary" (Material) + efectos
+   globales de styles.css — sin override local de color (Regla del
+   btn-guardar fijo, ver historial 2026-09-23). */
+.btn-guardar { display: inline-flex; align-items: center; gap: 6px; }
 .btn-guardar mat-spinner { margin-right: 6px; }
 .btn-guardar[disabled] { opacity: .6; }

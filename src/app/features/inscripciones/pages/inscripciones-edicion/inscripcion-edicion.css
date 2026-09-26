@@ -1,82 +1,93 @@
-.page-container {
-  width: 90%; max-width: 1920px;  margin: 0 auto;
-  padding: 24px;
-}
-
-.header-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.back-btn { margin-right: 2px; }
-
-.header-section h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-section h1 mat-icon { color: var(--fich-primary); }
-
-.subtitle {
-  margin: 2px 0 0;
-  color: var(--fich-text-muted);
-  font-size: 0.85rem;
-}
-
 app-edicion-contexto { display: block; margin-bottom: 16px; }
 
-.acciones-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.acciones-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.total-count {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--fich-text-secondary);
-  background: var(--fich-bg-subtle);
-  padding: 6px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--fich-border-light);
-  white-space: nowrap;
-}
-
-/* Panel de filtros: agrupa Estado / Modalidad / Carrera en un solo bloque contenido */
-
-.filtros-panel {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 14px 18px;
+/* Panel único, UNA sola fila: triggers de filtro (dropdown estilo navbar,
+   ver .filtro-trigger) + limpiar + búsqueda + acciones, todo alineado.
+   Sin contador "N-M de T" — no aporta nada accionable al usuario. */
+.control-panel {
+  padding: 10px 14px;
   margin-bottom: 20px;
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light, var(--fich-border));
   border-radius: 14px;
 }
 
-.filtros-grupo {
+.control-panel-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+.control-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* Trigger de filtro por categoría — mismo patrón interactivo que los
+   módulos del navbar (botón + dropdown que despliega hacia abajo,
+   click afuera cierra vía HostListener document:click). */
+.filtro-trigger-wrap { position: relative; }
+
+.filtro-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.filtro-trigger mat-icon:first-child { font-size: 17px; width: 17px; height: 17px; color: var(--fich-text-muted); }
+.filtro-trigger:hover { background: var(--fich-bg-hover); }
+.filtro-trigger.active {
+  background: var(--fich-feature-inscripciones-light, var(--fich-primary-light));
+  border-color: var(--fich-feature-inscripciones, var(--fich-primary));
+  color: var(--fich-feature-inscripciones, var(--fich-primary));
+}
+.filtro-trigger.active mat-icon:first-child { color: inherit; }
+
+.filtro-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--fich-feature-inscripciones, var(--fich-primary));
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.filtro-chevron {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  transition: transform 0.15s;
+}
+.filtro-chevron.open { transform: rotate(180deg); }
+
+.filtro-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 280px;
+  max-width: 420px;
+  padding: 12px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light, var(--fich-border));
+  border-radius: 12px;
+  box-shadow: var(--fich-shadow-md, 0 8px 24px rgba(15, 23, 42, 0.16));
 }
 
 .filtros-chips {
@@ -129,35 +140,6 @@ app-edicion-contexto { display: block; margin-bottom: 16px; }
 .stat-chip.chip-retirado:hover,
 .stat-chip.chip-retirado.active { background: #e5e7eb; box-shadow: 0 0 0 2px var(--fich-text-faint); }
 
-.filter-group-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--fich-text-muted);
-}
-.filter-group-label mat-icon { font-size: 15px; width: 15px; height: 15px; }
-
-.filter-group-sep {
-  width: 1px;
-  height: 22px;
-  flex-shrink: 0;
-  background: var(--fich-border);
-  margin: 0 4px;
-}
-
-/* Carrera: lista sin límite de tamaño → desplegable nativo, evita saturar el panel */
-details.filtros-grupo-detalle summary {
-  cursor: pointer;
-  list-style: revert;
-}
-details.filtros-grupo-detalle summary::marker {
-  color: var(--fich-text-muted);
-}
-
 .stat-chip.chip-modalidad { background: var(--fich-feature-edicion-light, var(--fich-primary-light, #eef2ff)); color: var(--fich-feature-edicion, var(--fich-primary-hover, #4f46e5)); }
 .stat-chip.chip-modalidad:hover,
 .stat-chip.chip-modalidad.active { box-shadow: 0 0 0 2px var(--fich-feature-edicion, var(--fich-primary-hover, #4f46e5)); }
@@ -170,12 +152,22 @@ details.filtros-grupo-detalle summary::marker {
 .stat-chip.chip-sin-carrera:hover,
 .stat-chip.chip-sin-carrera.active { box-shadow: 0 0 0 2px var(--fich-text-faint, #64748b); }
 
+.search-field {
+  flex: 1 1 240px;
+  min-width: 200px;
+  max-width: 480px;
+}
+
+.search-field mat-icon {
+  color: var(--fich-text-muted);
+  margin-right: 8px;
+}
+
 .clear-filter {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 5px 10px;
-  margin-left: auto;
   border-radius: 16px;
   font-size: 0.75rem;
   font-weight: 500;
@@ -188,24 +180,6 @@ details.filtros-grupo-detalle summary::marker {
 }
 .clear-filter:hover { background: var(--fich-border-light); color: var(--fich-text); }
 .clear-filter mat-icon { font-size: 14px; width: 14px; height: 14px; }
-
-/* Filters */
-
-.filters-bar {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 20px;
-  align-items: flex-start;
-}
-
-.search-field {
-  flex: 1;
-}
-
-.search-field mat-icon {
-  color: var(--fich-text-muted);
-  margin-right: 8px;
-}
 
 /* States */
 
@@ -230,73 +204,66 @@ details.filtros-grupo-detalle summary::marker {
 .empty-state h4 { margin: 0; font-weight: 600; color: var(--fich-text-secondary); }
 .empty-state p { margin: 0; color: var(--fich-text-muted); font-size: 0.85rem; }
 
-/* Table */
+/* Table: mat-table estándar (.full-width-table global) dentro de .table-wrapper
+   (SIN cap de 1240px — Regla 10 exime a tableros densos, mismo trato que
+   docente-calificar/edicion-postulantes). 13 columnas no entran legibles en
+   1240px: en vez de forzarlas a un ancho ilegible con ellipsis en todo, se
+   les da el ancho real que necesitan (table-layout:fixed + min-width en la
+   tabla) y se acepta scroll horizontal CONTENIDO a este bloque en viewports
+   angostos — mismo patrón ya usado por Contratación (min-width + overflow-x
+   en el wrapper, nunca en la página). Anchos de columna scoped acá. */
 
-.table-container {
+.table-wrapper {
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light);
   border-radius: 12px;
   overflow-x: auto;
 }
 
-.inscripciones-table {
+.table-wrapper .mat-mdc-paginator {
+  border-top: 1px solid var(--fich-border-light);
+}
+
+.full-width-table {
+  table-layout: fixed;
   width: 100%;
-  min-width: 920px;
-  border-collapse: collapse;
+  min-width: 1360px;
 }
 
-.inscripciones-table th {
-  padding: 12px 16px;
-  text-align: left;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--fich-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid var(--fich-border-light);
-  background: var(--fich-bg-subtle);
+.full-width-table td.mat-mdc-cell {
+  overflow: hidden;
 }
 
-.sort-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: inherit;
-  cursor: pointer;
-  transition: color 0.15s;
+/* Columnas angostas con header sortable: el ícono de orden (swap_vert) cae
+   a una 2ª línea debajo de la etiqueta si la columna no tiene nowrap — el
+   mismo bug ya documentado en la skill (Regla 1.59) para docente-list/Grado,
+   acá pasa en varias por ser todas angostas. */
+.mat-column-ci,
+.mat-column-registro,
+.mat-column-form,
+.mat-column-descuento,
+.mat-column-celular,
+.mat-column-modalidad,
+.mat-column-modulo,
+.mat-column-docs {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.sort-btn:hover,
-.sort-btn.active { color: var(--fich-primary, var(--fich-feature-home, #1e3a8a)); }
-
-.sort-btn mat-icon {
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
-  line-height: 14px;
-}
-
-.sort-btn:not(.active) mat-icon {
-  opacity: 0.45;
-}
-
-.inscripciones-table td {
-  padding: 12px 16px;
-  font-size: 0.85rem;
-  border-bottom: 1px solid var(--fich-border-light);
-}
-
-.table-row:hover { background: var(--fich-bg-subtle); }
-.table-row { cursor: pointer; }
-.table-row:last-child td { border-bottom: none; }
+/* numero/estado/acciones NO se declaran acá — ya son anchos compartidos
+   globales (--table-number-width/-status-width/-actions-width, Regla 1.58);
+   redeclararlos localmente sería duplicar y además pierde por especificidad
+   contra `.full-width-table .mat-column-X` (2 clases > 1). */
+.mat-column-alumno { width: 230px; }
+.mat-column-ci { width: 90px; }
+.mat-column-registro { width: 95px; }
+.mat-column-form { width: 85px; }
+.mat-column-descuento { width: 75px; }
+.mat-column-celular { width: 95px; }
+.mat-column-modalidad { width: 115px; }
+.mat-column-modulo { width: 95px; }
+.mat-column-docs { width: 85px; }
 
 /* Alumno cell */
 
@@ -304,20 +271,6 @@ details.filtros-grupo-detalle summary::marker {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.avatar-sm {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--fich-feature-alumno, #0e7490), #06b6d4);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.7rem;
-  flex-shrink: 0;
 }
 
 .alumno-text {
@@ -377,64 +330,15 @@ details.filtros-grupo-detalle summary::marker {
 .estado-retirado { background: #f3f4f6; color: var(--fich-text-faint); }
 .estado-graduado { background: var(--fich-success-lighter); color: var(--fich-success); }
 
-/* Actions */
+/* Carrera: truncado dentro de su columna */
 
-.acciones-cell {
-  display: flex;
-  gap: 2px;
-}
-
-.action-btn {
-  width: 32px !important;
-  height: 32px !important;
-}
-
-.action-btn mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-
-.transcript-btn {
-  color: var(--fich-primary, var(--fich-primary-hover));
-}
-
-.edit-btn {
-  color: var(--fich-feature-inscripciones, var(--fich-primary-hover, #4f46e5));
-}
-
-.col-acciones {
-  width: 80px;
-  text-align: center;
-}
-
-.col-num {
-  width: 42px;
-  text-align: center;
-  color: var(--fich-text-muted);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
+.mat-column-carrera { width: 120px; }
 
 .col-carrera {
   color: var(--fich-text-secondary);
-  max-width: 200px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.col-celular {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  color: var(--fich-text-secondary);
-}
-
-.col-registro,
-.col-form {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  color: var(--fich-text-secondary);
 }
 
 /* Docs badge */
@@ -462,142 +366,55 @@ details.filtros-grupo-detalle summary::marker {
   background: var(--fich-feature-alumno-light, #ecfeff);
   padding: 2px 8px;
   border-radius: 8px;
-  margin-right: 4px;
-}
-
-.descuento-name {
-  font-size: 0.72rem;
-  color: var(--fich-text-muted);
 }
 
 .no-descuento {
   color: var(--fich-text-muted);
 }
 
-/* Paginator */
+/* Acciones */
 
-.paginator {
+.acciones-cell {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  border-top: 1px solid var(--fich-border-light);
-  background: var(--fich-bg-subtle);
+  gap: 2px;
 }
 
-.paginator-info {
-  font-size: 0.78rem;
-  color: var(--fich-text-muted);
-  font-weight: 500;
+.action-btn {
+  width: 32px !important;
+  height: 32px !important;
 }
 
-.paginator-controls {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.action-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
 }
 
-.paginator-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  border: 1px solid var(--fich-border-light);
-  background: white;
-  color: var(--fich-text);
-  cursor: pointer;
-  transition: all 0.12s;
-}
-.paginator-btn:hover:not(:disabled) { background: var(--fich-border-light); border-color: var(--fich-border); }
-.paginator-btn:disabled { opacity: 0.35; cursor: default; }
-.paginator-btn mat-icon { font-size: 17px; width: 17px; height: 17px; }
-
-.paginator-page {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  height: 30px;
-  padding: 0 5px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--fich-text);
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.12s;
-}
-.paginator-page:hover { background: var(--fich-border-light); }
-.paginator-page.active {
-  background: var(--fich-primary);
-  color: white;
-  font-weight: 600;
-  border-color: var(--fich-primary);
-}
-
-.paginator-perpage {
-  margin-left: 8px;
-  padding: 3px 6px;
-  border: 1px solid var(--fich-border-light);
-  border-radius: 6px;
-  font-size: 0.75rem;
-  color: var(--fich-text);
-  background: white;
-  cursor: pointer;
-  outline: none;
+.edit-btn {
+  color: var(--fich-feature-inscripciones, var(--fich-primary-hover, #4f46e5));
 }
 
 /* Responsive */
 
 @media (max-width: 768px) {
-  .filters-bar {
+  .control-panel-top {
     flex-direction: column;
-  }
-
-  .inscripciones-table .col-ci,
-  .inscripciones-table .col-celular,
-  .inscripciones-table .col-registro,
-  .inscripciones-table .col-form,
-  .inscripciones-table .col-modalidad,
-  .inscripciones-table .col-carrera,
-  .inscripciones-table .col-modulo,
-  .inscripciones-table .col-descuento {
-    display: none;
-  }
-
-  .inscripciones-table { min-width: 640px; }
-
-  .acciones-row {
-    flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 8px;
   }
 
-  .filtros-panel {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
+  .control-actions {
+    margin-left: 0;
   }
 
-  .filter-group-sep {
-    display: none;
-  }
-
-  .filtros-grupo {
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--fich-border-light, var(--fich-border));
-  }
-
-  .filtros-grupo-detalle {
-    border-bottom: none;
-    padding-bottom: 0;
+  .filtro-dropdown {
+    left: 0;
+    right: 0;
+    min-width: 0;
+    max-width: none;
   }
 
   .clear-filter {
-    margin-left: 0;
     align-self: flex-start;
   }
 }

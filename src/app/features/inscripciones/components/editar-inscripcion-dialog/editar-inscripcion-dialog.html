@@ -1,17 +1,18 @@
-<div class="editar-dialog">
-  <div class="dialog-header">
-    <div class="dialog-title">
-      <mat-icon>edit_note</mat-icon>
-      <div>
-        <h2>Corregir inscripción</h2>
-        <p>{{ data.item.alumno.apellido }} {{ data.item.alumno.nombre }} &middot; {{ data.item.alumno.ci }}</p>
-      </div>
-    </div>
-    <button mat-icon-button (click)="cerrar()" matTooltip="Cerrar">
-      <mat-icon>close</mat-icon>
-    </button>
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>edit_note</mat-icon>
+    <span class="header-icon-badge"><mat-icon>edit</mat-icon></span>
   </div>
+  <div>
+    <h2 mat-dialog-title>Corregir inscripción</h2>
+    <p class="header-sub">{{ data.item.alumno.apellido }} {{ data.item.alumno.nombre }} &middot; {{ data.item.alumno.ci }}</p>
+  </div>
+  <button mat-icon-button class="close-btn" (click)="cerrar()" matTooltip="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
 
+<mat-dialog-content class="editar-dialog-content">
   <div class="dialog-nota">
     <mat-icon>history</mat-icon>
     <span>
@@ -117,22 +118,24 @@
       no tenga pagos confirmados. El <strong>motivo es obligatorio</strong> y queda en el historial con tu usuario.
       Si la beca o la modalidad cambian, se recalculan requisitos y descuento autom&aacute;ticamente.
     </p>
-
-    <div class="dialog-actions">
-      <button mat-stroked-button (click)="cerrar()">Cancelar</button>
-      <button mat-flat-button class="btn-guardar" [disabled]="!puedeGuardar || guardando()" (click)="guardar()">
-        @if (guardando()) {
-          <ng-container>
-            <mat-spinner diameter="16"></mat-spinner>
-            Guardando...
-          </ng-container>
-        } @else {
-          <ng-container>
-            <mat-icon>save</mat-icon>
-            Guardar correcci&oacute;n
-          </ng-container>
-        }
-      </button>
-    </div>
   }
-</div>
+</mat-dialog-content>
+
+@if (!isLoading() && detalle()) {
+  <mat-dialog-actions align="end">
+    <button mat-stroked-button (click)="cerrar()">Cancelar</button>
+    <button mat-flat-button color="primary" class="btn-guardar" [disabled]="!puedeGuardar || guardando()" (click)="guardar()">
+      @if (guardando()) {
+        <ng-container>
+          <mat-spinner diameter="16"></mat-spinner>
+          Guardando...
+        </ng-container>
+      } @else {
+        <ng-container>
+          <mat-icon>save</mat-icon>
+          Guardar correcci&oacute;n
+        </ng-container>
+      }
+    </button>
+  </mat-dialog-actions>
+}

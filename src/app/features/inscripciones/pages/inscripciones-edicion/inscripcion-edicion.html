@@ -1,100 +1,113 @@
 <div class="page-container">
-  <div class="header-section">
-    <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-    <h1><mat-icon>how_to_reg</mat-icon> Inscripciones de esta edición</h1>
-  </div>
+  <app-edicion-contexto [idEdicion]="idEdicion" layout="card"
+                        [titulo]="'Inscripciones de esta edición'" [tituloIcon]="'how_to_reg'" />
 
-  <app-edicion-contexto [idEdicion]="idEdicion" layout="card" />
-
-  <div class="acciones-row">
-    @if (total() > 0) {
-      <span class="total-count">{{ startIndex() }}&ndash;{{ endIndex() }} de {{ total() }} inscripción{{ total() !== 1 ? 'es' : '' }}</span>
-    } @else {
-      <span class="total-count">0 inscripciones</span>
-    }
-    <div class="acciones-right">
-      @if (total() > 0) {
-        <button mat-stroked-button (click)="abrirRotulos()" matTooltip="Imprimir rótulos de identificación">
-          <mat-icon>label</mat-icon> Rótulos
+  <div class="control-panel">
+    <div class="control-panel-top">
+      <div class="filtro-trigger-wrap">
+        <button type="button" class="filtro-trigger" [class.active]="!!filtroEstado()"
+                (click)="toggleFiltroPanel('estado', $event)">
+          <mat-icon>category</mat-icon>
+          <span>Estado</span>
+          @if (filtroEstado()) { <span class="filtro-badge">1</span> }
+          <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'estado'">expand_more</mat-icon>
         </button>
-        <button mat-stroked-button (click)="imprimirLista()" matTooltip="Imprimir lista de inscritos">
-          <mat-icon>print</mat-icon> Lista
+        @if (openFiltro() === 'estado') {
+          <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+            <div class="filtros-chips">
+              @for (estado of estados; track estado.codigo) {
+                <div class="stat-chip" [class]="chipClass(estado.codigo)" [class.active]="filtroEstado() === estado.codigo"
+                     (click)="onFiltroEstado(estado.codigo)">
+                  <mat-icon>{{ estadoIcon(estado.codigo) }}</mat-icon>
+                  <span>{{ countPorEstado()[estado.codigo] || 0 }} {{ estado.label }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="filtro-trigger-wrap">
+        <button type="button" class="filtro-trigger" [class.active]="!!filtroModalidad()"
+                (click)="toggleFiltroPanel('modalidad', $event)">
+          <mat-icon>groups</mat-icon>
+          <span>Modalidad</span>
+          @if (filtroModalidad()) { <span class="filtro-badge">1</span> }
+          <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'modalidad'">expand_more</mat-icon>
+        </button>
+        @if (openFiltro() === 'modalidad') {
+          <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+            <div class="filtros-chips">
+              @for (mod of modalidadesDisponibles(); track mod.nombre) {
+                <div class="stat-chip chip-modalidad" [class.active]="filtroModalidad() === mod.nombre"
+                     (click)="onFiltroModalidad(mod.nombre)">
+                  <span>{{ mod.count }} {{ mod.nombre }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="filtro-trigger-wrap">
+        <button type="button" class="filtro-trigger" [class.active]="!!filtroCarrera()"
+                (click)="toggleFiltroPanel('carrera', $event)">
+          <mat-icon>school</mat-icon>
+          <span>Carrera</span>
+          @if (filtroCarrera()) { <span class="filtro-badge">1</span> }
+          <mat-icon class="filtro-chevron" [class.open]="openFiltro() === 'carrera'">expand_more</mat-icon>
+        </button>
+        @if (openFiltro() === 'carrera') {
+          <div class="filtro-dropdown" (click)="$event.stopPropagation()">
+            <div class="filtros-chips">
+              @for (car of carrerasDisponibles().carreras; track car.nombre) {
+                <div class="stat-chip chip-carrera" [class.active]="filtroCarrera() === car.nombre"
+                     (click)="onFiltroCarrera(car.nombre)">
+                  <span>{{ car.count }} {{ car.nombre }}</span>
+                </div>
+              }
+              @if (carrerasDisponibles().sinCarrera > 0) {
+                <div class="stat-chip chip-sin-carrera" [class.active]="filtroCarrera() === SIN_CARRERA"
+                     (click)="onFiltroCarrera(SIN_CARRERA)">
+                  <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (tieneFiltros()) {
+        <button class="clear-filter" (click)="limpiarFiltros()">
+          <mat-icon>close</mat-icon>
+          Limpiar
         </button>
       }
-      @if (puedeInscribir()) {
-        <button mat-flat-button class="btn-nuevo" (click)="irAInscribir()">
-          <mat-icon>person_add</mat-icon>
-          {{ esEnCurso() ? 'Incorporar estudiante' : 'Inscribir alumno' }}
-        </button>
-      }
-    </div>
-  </div>
 
-  <div class="filtros-panel">
-    <div class="filtros-grupo">
-      <span class="filter-group-label"><mat-icon>category</mat-icon> Estado</span>
-      <div class="filtros-chips">
-        @for (estado of estados; track estado.codigo) {
-          <div class="stat-chip" [class]="chipClass(estado.codigo)" [class.active]="filtroEstado() === estado.codigo"
-               (click)="onFiltroEstado(estado.codigo)">
-            <mat-icon>{{ estadoIcon(estado.codigo) }}</mat-icon>
-            <span>{{ countPorEstado()[estado.codigo] || 0 }} {{ estado.label }}</span>
-          </div>
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput placeholder="Buscar por nombre, apellido, CI, correo o teléfono..."
+               [value]="busqueda()"
+               (input)="onBusqueda($any($event.target).value)" />
+      </mat-form-field>
+
+      <div class="control-actions">
+        @if (total() > 0) {
+          <button mat-stroked-button (click)="abrirRotulos()" matTooltip="Imprimir rótulos de identificación">
+            <mat-icon>label</mat-icon> Rótulos
+          </button>
+          <button mat-stroked-button (click)="imprimirLista()" matTooltip="Imprimir lista de inscritos">
+            <mat-icon>print</mat-icon> Lista
+          </button>
+        }
+        @if (puedeInscribir()) {
+          <button mat-flat-button class="btn-nuevo" (click)="irAInscribir()">
+            <mat-icon>person_add</mat-icon>
+            {{ esEnCurso() ? 'Incorporar estudiante' : 'Inscribir alumno' }}
+          </button>
         }
       </div>
     </div>
-
-    <span class="filter-group-sep"></span>
-
-    <div class="filtros-grupo">
-      <span class="filter-group-label"><mat-icon>groups</mat-icon> Modalidad</span>
-      <div class="filtros-chips">
-        @for (mod of modalidadesDisponibles(); track mod.nombre) {
-          <div class="stat-chip chip-modalidad" [class.active]="filtroModalidad() === mod.nombre"
-               (click)="onFiltroModalidad(mod.nombre)">
-            <span>{{ mod.count }} {{ mod.nombre }}</span>
-          </div>
-        }
-      </div>
-    </div>
-
-    <span class="filter-group-sep"></span>
-
-    <details class="filtros-grupo filtros-grupo-detalle" open>
-      <summary class="filter-group-label"><mat-icon>school</mat-icon> Carrera</summary>
-      <div class="filtros-chips">
-        @for (car of carrerasDisponibles().carreras; track car.nombre) {
-          <div class="stat-chip chip-carrera" [class.active]="filtroCarrera() === car.nombre"
-               (click)="onFiltroCarrera(car.nombre)">
-            <span>{{ car.count }} {{ car.nombre }}</span>
-          </div>
-        }
-        @if (carrerasDisponibles().sinCarrera > 0) {
-          <div class="stat-chip chip-sin-carrera" [class.active]="filtroCarrera() === SIN_CARRERA"
-               (click)="onFiltroCarrera(SIN_CARRERA)">
-            <span>{{ carrerasDisponibles().sinCarrera }} Sin carrera</span>
-          </div>
-        }
-      </div>
-    </details>
-
-    @if (tieneFiltros()) {
-      <button class="clear-filter" (click)="limpiarFiltros()">
-        <mat-icon>close</mat-icon>
-        Limpiar
-      </button>
-    }
-  </div>
-
-  <div class="filters-bar">
-    <mat-form-field appearance="outline" class="search-field">
-      <mat-icon matPrefix>search</mat-icon>
-      <input matInput placeholder="Buscar por nombre, apellido, CI, correo o teléfono..."
-             [value]="busqueda()"
-             (input)="onBusqueda($any($event.target).value)" />
-    </mat-form-field>
   </div>
 
   @if (isLoading()) {
@@ -110,106 +123,121 @@
         <p>{{ busqueda() || filtroEstado() ? 'Pruebe con otros filtros de búsqueda' : 'No hay alumnos inscritos en esta edición' }}</p>
       </div>
     } @else {
-      <div class="table-container">
-        <table class="inscripciones-table">
-          <thead>
-            <tr>
-              <th class="col-num">#</th>
-              <th class="col-alumno"><button class="sort-btn" [class.active]="sortKey() === 'alumno'" (click)="onSort('alumno')">Alumno <mat-icon>{{ sortIcon('alumno') }}</mat-icon></button></th>
-              <th class="col-ci"><button class="sort-btn" [class.active]="sortKey() === 'ci'" (click)="onSort('ci')">C.I. <mat-icon>{{ sortIcon('ci') }}</mat-icon></button></th>
-              <th class="col-registro"><button class="sort-btn" [class.active]="sortKey() === 'registro'" (click)="onSort('registro')">N° Registro <mat-icon>{{ sortIcon('registro') }}</mat-icon></button></th>
-              <th class="col-form">N° Form. Descuento</th>
-              <th class="col-descuento"><button class="sort-btn" [class.active]="sortKey() === 'descuento'" (click)="onSort('descuento')">% Descuento <mat-icon>{{ sortIcon('descuento') }}</mat-icon></button></th>
-              <th class="col-celular">N° Celular</th>
-              <th class="col-modalidad"><button class="sort-btn" [class.active]="sortKey() === 'modalidad'" (click)="onSort('modalidad')">Modalidad <mat-icon>{{ sortIcon('modalidad') }}</mat-icon></button></th>
-              <th class="col-carrera"><button class="sort-btn" [class.active]="sortKey() === 'carrera'" (click)="onSort('carrera')">Carrera <mat-icon>{{ sortIcon('carrera') }}</mat-icon></button></th>
-              <th class="col-modulo"><button class="sort-btn" [class.active]="sortKey() === 'modulo'" (click)="onSort('modulo')">Mód. Inicio <mat-icon>{{ sortIcon('modulo') }}</mat-icon></button></th>
-              <th class="col-docs"><button class="sort-btn" [class.active]="sortKey() === 'docs'" (click)="onSort('docs')">Documentos <mat-icon>{{ sortIcon('docs') }}</mat-icon></button></th>
-              <th class="col-estado"><button class="sort-btn" [class.active]="sortKey() === 'estado'" (click)="onSort('estado')">Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></button></th>
-              <th class="col-acciones">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of paginatedItems(); track item.id_detalle_programa_alumno) {
-              <tr class="table-row" (click)="verTranscript(item)">
-                <td class="col-num">{{ startIndex() + $index }}</td>
-                <td class="col-alumno">
-                  <div class="alumno-cell">
-                    <div class="avatar-sm">{{ iniciales(item) }}</div>
-                    <div class="alumno-text">
-                      <span class="alumno-nombre">{{ nombreCompleto(item.alumno) }}</span>
-                      @if (item.es_incorporacion) {
-                        <span class="incorporacion-tag">Incorporación</span>
-                      }
-                      <span class="alumno-correo">{{ item.alumno.correo || '' }}</span>
-                    </div>
-                  </div>
-                </td>
-                <td class="col-ci">{{ ciConExpedido(item) }}</td>
-                <td class="col-registro">{{ numeroRegistro(item) }}</td>
-                <td class="col-form">{{ item.numero_formulario_descuento || '—' }}</td>
-                <td class="col-descuento">
-                  @if (item.descuento_aplicado > 0) {
-                    <span class="descuento-badge">{{ item.descuento_aplicado }}%</span>
-                  } @else {
-                    <span class="no-descuento">—</span>
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="paginatedItems()" class="full-width-table">
+
+          <ng-container matColumnDef="numero">
+            <th mat-header-cell *matHeaderCellDef class="numero-cell col-center"> N° </th>
+            <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center">
+              <span class="num-badge">{{ startIndex() + i }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="alumno">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('alumno')" [class]="'sortable-active ' + sortClase('alumno')"> Alumno <mat-icon>{{ sortIcon('alumno') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element">
+              <div class="alumno-cell">
+                <div class="alumno-text">
+                  <span class="alumno-nombre" [title]="nombreCompleto(element.alumno)">{{ nombreCompleto(element.alumno) }}</span>
+                  @if (element.es_incorporacion) {
+                    <span class="incorporacion-tag">Incorporación</span>
                   }
-                </td>
-                <td class="col-celular">{{ item.alumno.celular || '—' }}</td>
-                <td class="col-modalidad">{{ item.modalidad }}</td>
-                <td class="col-carrera">{{ item.carrera || '—' }}</td>
-                <td class="col-modulo">{{ item.modulo_inicio }}</td>
-                <td class="col-docs">
-                  <span class="docs-badge" [class.complete]="item.docs_completados === item.docs_total && item.docs_total > 0">
-                    {{ item.docs_completados }}/{{ item.docs_total }}
-                  </span>
-                </td>
-                <td class="col-estado">
-                  <span class="estado-pill" [class]="estadoClass(item.estado)">
-                    {{ estadoLabel(item.estado) }}
-                  </span>
-                </td>
-                <td class="col-acciones">
-                  <div class="acciones-cell">
-                    @if (puedeCorregir(item)) {
-                      <button mat-icon-button class="action-btn edit-btn"
-                              (click)="$event.stopPropagation(); editarInscripcion(item)" matTooltip="Corregir inscripción (modalidad, beca, carrera) — hasta el primer pago">
-                        <mat-icon>edit_note</mat-icon>
-                      </button>
-                    }
-                    <button mat-icon-button class="action-btn transcript-btn"
-                            (click)="$event.stopPropagation(); verTranscript(item)" matTooltip="Ver resumen académico del alumno">
-                      <mat-icon>school</mat-icon>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-        <div class="paginator">
-          <div class="paginator-info">
-            {{ startIndex() }}&ndash;{{ endIndex() }} de {{ total() }}
-          </div>
-          <div class="paginator-controls">
-            <button class="paginator-btn" (click)="prevPage()" [disabled]="page() === 0" matTooltip="Anterior">
-              <mat-icon>chevron_left</mat-icon>
-            </button>
-            @for (p of pagesArr(); track $index) {
-              <button class="paginator-page" [class.active]="p === page()" (click)="page.set(p)">
-                {{ p + 1 }}
-              </button>
-            }
-            <button class="paginator-btn" (click)="nextPage()" [disabled]="page() >= totalPages() - 1" matTooltip="Siguiente">
-              <mat-icon>chevron_right</mat-icon>
-            </button>
-            <select class="paginator-perpage" [ngModel]="perPage()" (ngModelChange)="cambiarPerPage($event)">
-              @for (opt of perPageOptions; track opt) {
-                <option [value]="opt">{{ opt }} por p&aacute;g.</option>
+                  <span class="alumno-correo" [title]="element.alumno.correo || ''">{{ element.alumno.correo || '' }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="ci">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('ci')" [class]="'col-center sortable-active ' + sortClase('ci')"> C.I. <mat-icon>{{ sortIcon('ci') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ ciConExpedido(element) }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="registro">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('registro')" [class]="'col-center sortable-active ' + sortClase('registro')"> Registro <mat-icon>{{ sortIcon('registro') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ numeroRegistro(element) }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="form">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> N° Form. </th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ element.numero_formulario_descuento || '—' }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="descuento">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('descuento')" [class]="'col-center sortable-active ' + sortClase('descuento')"> % Desc. <mat-icon>{{ sortIcon('descuento') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center">
+              @if (element.descuento_aplicado > 0) {
+                <span class="descuento-badge">{{ element.descuento_aplicado }}%</span>
+              } @else {
+                <span class="no-descuento">—</span>
               }
-            </select>
-          </div>
-        </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="celular">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Celular </th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ element.alumno.celular || '—' }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="modalidad">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('modalidad')" [class]="'col-center sortable-active ' + sortClase('modalidad')"> Modalidad <mat-icon>{{ sortIcon('modalidad') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center" [title]="element.modalidad"> {{ element.modalidad }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="carrera">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('carrera')" [class]="'sortable-active ' + sortClase('carrera')"> Carrera <mat-icon>{{ sortIcon('carrera') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-carrera" [title]="element.carrera || ''"> {{ element.carrera || '—' }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="modulo">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('modulo')" [class]="'col-center sortable-active ' + sortClase('modulo')"> Módulo <mat-icon>{{ sortIcon('modulo') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center"> {{ element.modulo_inicio }} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="docs">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('docs')" [class]="'col-center sortable-active ' + sortClase('docs')"> Docs. <mat-icon>{{ sortIcon('docs') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center">
+              <span class="docs-badge" [class.complete]="element.docs_completados === element.docs_total && element.docs_total > 0">
+                {{ element.docs_completados }}/{{ element.docs_total }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('estado')" [class]="'col-center sortable-active ' + sortClase('estado')"> Estado <mat-icon>{{ sortIcon('estado') }}</mat-icon></th>
+            <td mat-cell *matCellDef="let element" class="col-center">
+              <span class="estado-pill" [class]="estadoClass(element.estado)">
+                {{ estadoLabel(element.estado) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Acciones </th>
+            <td mat-cell *matCellDef="let element" class="col-center">
+              <div class="acciones-cell">
+                @if (puedeCorregir(element)) {
+                  <button mat-icon-button class="action-btn edit-btn"
+                          (click)="$event.stopPropagation(); editarInscripcion(element)" matTooltip="Corregir inscripción (modalidad, beca, carrera) — hasta el primer pago">
+                    <mat-icon>edit_note</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;" class="clickable-row"
+              matTooltip="Ver resumen académico"
+              (click)="verTranscript(row)"></tr>
+        </table>
+        <mat-paginator [length]="total()"
+                       [pageSize]="perPage()"
+                       [pageIndex]="page()"
+                       [pageSizeOptions]="perPageOptions"
+                       (page)="onPageChange($event)"
+                       showFirstLastButtons>
+        </mat-paginator>
       </div>
     }
   }
