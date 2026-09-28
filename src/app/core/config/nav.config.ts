@@ -1,4 +1,4 @@
-export type NavModule = 'inicio' | 'programas' | 'docentes' | 'docente' | 'estudiantes' | 'notas' | 'pagos' | 'reportes' | 'sistema' | 'administrativos' | 'oferta';
+export type NavModule = 'inicio' | 'usuarios' | 'programas' | 'docentes' | 'catalogos' | 'inscripcion' | 'admision' | 'notas' | 'economico' | 'reportes' | 'backup' | 'docente' | 'oferta';
 
 export interface NavItem {
   path: string;
@@ -20,6 +20,12 @@ export interface NavModuleGroup {
   items: NavItem[];
 }
 
+// Agrupamiento fuente: tabla de casos de uso por módulo (Usuarios, Programas, Docentes,
+// Documentación, Inscripción, Admisión, Notas, Económico, Reportes, Backup). Un caso de uso
+// solo tiene botón propio si es alcanzable directamente; lo que requiere pasar antes por otra
+// pantalla (Versión, Módulo, Edición, Programación de Módulo, Horario de Módulo — todos bajo
+// Programa; Orden de Pago — bajo Pagos; Consultar Resumen Académico — bajo Estudiante) no
+// aparece en el navbar.
 export const NAV_MODULES: NavModuleGroup[] = [
   {
     key: 'inicio',
@@ -35,6 +41,41 @@ export const NAV_MODULES: NavModuleGroup[] = [
         permiso: 'dashboard.ver',
         exact: true,
         build: false,
+      },
+    ],
+  },
+  {
+    key: 'usuarios',
+    label: 'Usuarios',
+    icon: 'manage_accounts',
+    permiso: 'roles.gestionar',
+    items: [
+      {
+        path: '/roles',
+        label: 'Roles',
+        icon: 'shield',
+        feature: 'roles',
+        permiso: 'roles.gestionar',
+        kind: 'component',
+        load: () => import('../../features/roles/pages/roles-list/roles-list').then(m => m.RolesListComponent),
+      },
+      {
+        path: '/usuarios',
+        label: 'Usuarios',
+        icon: 'group',
+        feature: 'usuarios',
+        permiso: 'usuarios.gestionar',
+        kind: 'component',
+        load: () => import('../../features/usuarios/pages/usuarios-list/usuarios-list').then(m => m.UsuariosListComponent),
+      },
+      {
+        path: '/administrativos',
+        label: 'Administrativos',
+        icon: 'badge',
+        feature: 'administrativos',
+        permiso: 'administrativos.ver',
+        kind: 'children',
+        load: () => import('../../features/administrativos/routes/administrativo.routes').then(m => m.ADMINISTRATIVO_ROUTES),
       },
     ],
   },
@@ -71,39 +112,6 @@ export const NAV_MODULES: NavModuleGroup[] = [
         kind: 'children',
         load: () => import('../../features/disposicion-horas/routes/disposicion-horas.routes').then(m => m.DISPOSICION_HORAS_ROUTES),
       },
-      {
-        path: '/requisitos',
-        label: 'Requisitos',
-        icon: 'checklist',
-        feature: 'requisitos',
-        permiso: 'requisitos.ver',
-        build: false,
-      },
-      {
-        path: '/modalidades',
-        label: 'Modalidades',
-        icon: 'account_balance',
-        feature: 'modalidades',
-        permiso: 'modalidades_academicas.ver',
-        build: false,
-      },
-      {
-        path: '/carreras',
-        label: 'Carreras',
-        icon: 'account_balance',
-        feature: 'carreras',
-        permiso: 'carreras.ver',
-        build: false,
-      },
-      {
-        path: '/descuentos',
-        label: 'Descuentos',
-        icon: 'local_offer',
-        feature: 'descuentos',
-        permiso: 'tipos_descuento.ver',
-        kind: 'component',
-        load: () => import('../../features/tipo-descuento/pages/tipo-descuento-list/tipo-descuento-list').then(m => m.TipoDescuentoListComponent),
-      },
     ],
   },
   {
@@ -139,21 +147,54 @@ export const NAV_MODULES: NavModuleGroup[] = [
         kind: 'children',
         load: () => import('../../features/ruta-documental-docentes/routes/ruta-documental-docentes.routes').then(m => m.RUTA_DOCUMENTAL_DOCENTES_ROUTES),
       },
+    ],
+  },
+  {
+    key: 'catalogos',
+    label: 'Documentación',
+    icon: 'checklist',
+    permiso: 'requisitos.ver',
+    items: [
       {
-        path: '/administrativos',
-        label: 'Administrativos',
-        icon: 'badge',
-        feature: 'administrativos',
-        permiso: 'administrativos.ver',
+        path: '/requisitos',
+        label: 'Requisitos',
+        icon: 'checklist',
+        feature: 'requisitos',
+        permiso: 'requisitos.ver',
+        build: false,
+      },
+      {
+        path: '/modalidades',
+        label: 'Modalidades',
+        icon: 'account_balance',
+        feature: 'modalidades',
+        permiso: 'modalidades_academicas.ver',
+        build: false,
+      },
+      {
+        path: '/descuentos',
+        label: 'Descuentos',
+        icon: 'local_offer',
+        feature: 'descuentos',
+        permiso: 'tipos_descuento.ver',
+        kind: 'component',
+        load: () => import('../../features/tipo-descuento/pages/tipo-descuento-list/tipo-descuento-list').then(m => m.TipoDescuentoListComponent),
+      },
+      {
+        path: '/requisitos-incorporacion',
+        label: 'Tipos de Solicitud',
+        icon: 'swap_horiz',
+        feature: 'solicitudes',
+        permiso: 'alumnos.editar',
         kind: 'children',
-        load: () => import('../../features/administrativos/routes/administrativo.routes').then(m => m.ADMINISTRATIVO_ROUTES),
+        load: () => import('../../features/inscripciones/routes/requisitos-incorporacion.routes').then(m => m.REQUISITOS_INCORPORACION_ROUTES),
       },
     ],
   },
   {
-    key: 'estudiantes',
-    label: 'Estudiantes',
-    icon: 'people',
+    key: 'inscripcion',
+    label: 'Inscripción',
+    icon: 'how_to_reg',
     permiso: 'alumnos.ver',
     items: [
       {
@@ -175,31 +216,12 @@ export const NAV_MODULES: NavModuleGroup[] = [
         load: () => import('../../features/inscripciones/routes/inscripciones.routes').then(m => m.INSCRIPCIONES_ROUTES),
       },
       {
-        path: '/documentacion',
-        label: 'Documentación',
-        icon: 'description',
-        feature: 'documentacion',
-        permiso: 'documentos.revisar',
-        kind: 'children',
-        load: () => import('../../features/documentacion/routes/documentacion.routes').then(m => m.DOCUMENTACION_ROUTES),
-      },
-      {
-        path: '/requisitos-incorporacion',
-        label: 'Requisitos de Solicitudes',
-        icon: 'checklist',
-        feature: 'solicitudes',
-        permiso: 'alumnos.editar',
-        kind: 'children',
-        load: () => import('../../features/inscripciones/routes/requisitos-incorporacion.routes').then(m => m.REQUISITOS_INCORPORACION_ROUTES),
-      },
-      {
-        path: '/solicitudes',
-        label: 'Solicitudes',
-        icon: 'swap_horiz',
-        feature: 'solicitudes',
-        permiso: 'alumnos.ver',
-        kind: 'component',
-        load: () => import('../../features/inscripciones/pages/solicitudes-incorporacion/solicitudes-incorporacion').then(m => m.SolicitudesIncorporacionComponent),
+        path: '/carreras',
+        label: 'Carreras',
+        icon: 'account_balance',
+        feature: 'carreras',
+        permiso: 'carreras.ver',
+        build: false,
       },
       {
         path: '/incorporaciones',
@@ -227,6 +249,32 @@ export const NAV_MODULES: NavModuleGroup[] = [
         permiso: 'alumnos.editar',
         kind: 'children',
         load: () => import('../../features/inscripciones/routes/migracion.routes').then(m => m.MIGRACION_ROUTES),
+      },
+    ],
+  },
+  {
+    key: 'admision',
+    label: 'Admisión',
+    icon: 'fact_check',
+    permiso: 'documentos.revisar',
+    items: [
+      {
+        path: '/documentacion',
+        label: 'Control de Documentación',
+        icon: 'description',
+        feature: 'documentacion',
+        permiso: 'documentos.revisar',
+        kind: 'children',
+        load: () => import('../../features/documentacion/routes/documentacion.routes').then(m => m.DOCUMENTACION_ROUTES),
+      },
+      {
+        path: '/solicitudes',
+        label: 'Solicitudes',
+        icon: 'gavel',
+        feature: 'solicitudes',
+        permiso: 'alumnos.ver',
+        kind: 'component',
+        load: () => import('../../features/inscripciones/pages/solicitudes-incorporacion/solicitudes-incorporacion').then(m => m.SolicitudesIncorporacionComponent),
       },
     ],
   },
@@ -266,8 +314,8 @@ export const NAV_MODULES: NavModuleGroup[] = [
     ],
   },
   {
-    key: 'pagos',
-    label: 'Pagos',
+    key: 'economico',
+    label: 'Económico',
     icon: 'payments',
     permiso: 'pagos.ver',
     items: [
@@ -336,29 +384,11 @@ export const NAV_MODULES: NavModuleGroup[] = [
     ],
   },
   {
-    key: 'sistema',
-    label: 'Sistema',
-    icon: 'settings',
-    permiso: 'roles.gestionar',
+    key: 'backup',
+    label: 'Backup',
+    icon: 'backup',
+    permiso: 'backups.ver',
     items: [
-      {
-        path: '/roles',
-        label: 'Roles',
-        icon: 'shield',
-        feature: 'roles',
-        permiso: 'roles.gestionar',
-        kind: 'component',
-        load: () => import('../../features/roles/pages/roles-list/roles-list').then(m => m.RolesListComponent),
-      },
-      {
-        path: '/usuarios',
-        label: 'Usuarios',
-        icon: 'group',
-        feature: 'usuarios',
-        permiso: 'usuarios.gestionar',
-        kind: 'component',
-        load: () => import('../../features/usuarios/pages/usuarios-list/usuarios-list').then(m => m.UsuariosListComponent),
-      },
       {
         path: '/backups',
         label: 'Backups',
