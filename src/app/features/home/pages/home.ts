@@ -50,9 +50,26 @@ export class HomeComponent implements OnInit {
   ordenesPendientesCobro = signal(0);
   atencionCargando = signal(true);
 
+  // Cada tarjeta de "Requiere tu atención" solo tiene sentido para quien
+  // tiene algo que ver con ese dominio — a alguien sin relación con pagos
+  // (ej. Adm Académico) no le sirve de nada, y sí le suma ruido/estrés, ver
+  // "7 órdenes de pago sin cobrar" que no puede ni le corresponde resolver.
+  // Mismo permiso que ya usa nav.config.ts para la ruta de cada ítem.
+  puedeVerSolicitudes = computed(() => this.auth.hasPermiso('alumnos.ver'));
+  puedeVerDocumentacion = computed(() => this.auth.hasPermiso('documentos.revisar'));
+  puedeVerContrataciones = computed(() => this.auth.hasPermiso('contrataciones.ver'));
+  puedeVerPagos = computed(() => this.auth.hasPermiso('pagos.ver'));
+
+  tieneAlgunaCategoriaAtencion = computed(() =>
+    this.puedeVerSolicitudes() || this.puedeVerDocumentacion()
+    || this.puedeVerContrataciones() || this.puedeVerPagos()
+  );
+
   totalAtencion = computed(() =>
-    this.solicitudesPendientes() + this.documentacionPendiente()
-    + this.contratacionesPendientes() + this.ordenesPendientesCobro()
+    (this.puedeVerSolicitudes() ? this.solicitudesPendientes() : 0)
+    + (this.puedeVerDocumentacion() ? this.documentacionPendiente() : 0)
+    + (this.puedeVerContrataciones() ? this.contratacionesPendientes() : 0)
+    + (this.puedeVerPagos() ? this.ordenesPendientesCobro() : 0)
   );
 
   cronograma = signal<CronogramaEdicion[]>([]);

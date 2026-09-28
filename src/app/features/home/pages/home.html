@@ -121,57 +121,71 @@
           <h2><mat-icon>notifications_active</mat-icon> Requiere tu atención</h2>
         </div>
 
-        @if (atencionCargando()) {
+        @if (!tieneAlgunaCategoriaAtencion()) {
+          <div class="atencion-allclear">
+            <mat-icon>celebration</mat-icon>
+            <span>Nada pendiente para tu rol por acá.</span>
+          </div>
+        } @else if (atencionCargando()) {
           <div class="atencion-list">
-            @for (n of [0,1,2,3]; track n) {
-              <div class="atencion-skeleton"></div>
-            }
+            @if (puedeVerSolicitudes()) { <div class="atencion-skeleton"></div> }
+            @if (puedeVerDocumentacion()) { <div class="atencion-skeleton"></div> }
+            @if (puedeVerContrataciones()) { <div class="atencion-skeleton"></div> }
+            @if (puedeVerPagos()) { <div class="atencion-skeleton"></div> }
           </div>
         } @else {
           <div class="atencion-list">
-            <a class="atencion-item atencion-item--solicitudes" [class.is-ok]="solicitudesPendientes() === 0" routerLink="/solicitudes">
-              <div class="atencion-item-icon">
-                @if (solicitudesPendientes() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>assignment_late</mat-icon> }
-              </div>
-              <div class="atencion-item-body">
-                <span class="atencion-item-value">{{ solicitudesPendientes() }}</span>
-                <span class="atencion-item-label">{{ solicitudesPendientes() === 1 ? 'solicitud pendiente de revisar' : 'solicitudes pendientes de revisar' }}</span>
-              </div>
-              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
-            </a>
+            @if (puedeVerSolicitudes()) {
+              <a class="atencion-item atencion-item--solicitudes" [class.is-ok]="solicitudesPendientes() === 0" routerLink="/solicitudes">
+                <div class="atencion-item-icon">
+                  @if (solicitudesPendientes() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>assignment_late</mat-icon> }
+                </div>
+                <div class="atencion-item-body">
+                  <span class="atencion-item-value">{{ solicitudesPendientes() }}</span>
+                  <span class="atencion-item-label">{{ solicitudesPendientes() === 1 ? 'solicitud pendiente de revisar' : 'solicitudes pendientes de revisar' }}</span>
+                </div>
+                <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+              </a>
+            }
 
-            <a class="atencion-item atencion-item--documentacion" [class.is-ok]="documentacionPendiente() === 0" routerLink="/documentacion" [queryParams]="{ atencion: 1 }">
-              <div class="atencion-item-icon">
-                @if (documentacionPendiente() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>fact_check</mat-icon> }
-              </div>
-              <div class="atencion-item-body">
-                <span class="atencion-item-value">{{ documentacionPendiente() }}</span>
-                <span class="atencion-item-label">{{ documentacionPendiente() === 1 ? 'documento entregado sin revisar' : 'documentos entregados sin revisar' }}</span>
-              </div>
-              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
-            </a>
+            @if (puedeVerDocumentacion()) {
+              <a class="atencion-item atencion-item--documentacion" [class.is-ok]="documentacionPendiente() === 0" routerLink="/documentacion" [queryParams]="{ atencion: 1 }">
+                <div class="atencion-item-icon">
+                  @if (documentacionPendiente() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>fact_check</mat-icon> }
+                </div>
+                <div class="atencion-item-body">
+                  <span class="atencion-item-value">{{ documentacionPendiente() }}</span>
+                  <span class="atencion-item-label">{{ documentacionPendiente() === 1 ? 'documento entregado sin revisar' : 'documentos entregados sin revisar' }}</span>
+                </div>
+                <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+              </a>
+            }
 
-            <a class="atencion-item atencion-item--contrataciones" [class.is-ok]="contratacionesPendientes() === 0" routerLink="/contrataciones">
-              <div class="atencion-item-icon">
-                @if (contratacionesPendientes() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>person_pin</mat-icon> }
-              </div>
-              <div class="atencion-item-body">
-                <span class="atencion-item-value">{{ contratacionesPendientes() }}</span>
-                <span class="atencion-item-label">{{ contratacionesPendientes() === 1 ? 'contratación sin formalizar' : 'contrataciones sin formalizar' }}</span>
-              </div>
-              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
-            </a>
+            @if (puedeVerContrataciones()) {
+              <a class="atencion-item atencion-item--contrataciones" [class.is-ok]="contratacionesPendientes() === 0" routerLink="/contrataciones">
+                <div class="atencion-item-icon">
+                  @if (contratacionesPendientes() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>person_pin</mat-icon> }
+                </div>
+                <div class="atencion-item-body">
+                  <span class="atencion-item-value">{{ contratacionesPendientes() }}</span>
+                  <span class="atencion-item-label">{{ contratacionesPendientes() === 1 ? 'contratación sin formalizar' : 'contrataciones sin formalizar' }}</span>
+                </div>
+                <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+              </a>
+            }
 
-            <a class="atencion-item atencion-item--pagos" [class.is-ok]="ordenesPendientesCobro() === 0" routerLink="/pagos">
-              <div class="atencion-item-icon">
-                @if (ordenesPendientesCobro() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>receipt_long</mat-icon> }
-              </div>
-              <div class="atencion-item-body">
-                <span class="atencion-item-value">{{ ordenesPendientesCobro() }}</span>
-                <span class="atencion-item-label">{{ ordenesPendientesCobro() === 1 ? 'orden de pago sin cobrar' : 'órdenes de pago sin cobrar' }}</span>
-              </div>
-              <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
-            </a>
+            @if (puedeVerPagos()) {
+              <a class="atencion-item atencion-item--pagos" [class.is-ok]="ordenesPendientesCobro() === 0" routerLink="/pagos">
+                <div class="atencion-item-icon">
+                  @if (ordenesPendientesCobro() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>receipt_long</mat-icon> }
+                </div>
+                <div class="atencion-item-body">
+                  <span class="atencion-item-value">{{ ordenesPendientesCobro() }}</span>
+                  <span class="atencion-item-label">{{ ordenesPendientesCobro() === 1 ? 'orden de pago sin cobrar' : 'órdenes de pago sin cobrar' }}</span>
+                </div>
+                <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+              </a>
+            }
           </div>
 
           @if (totalAtencion() === 0) {
