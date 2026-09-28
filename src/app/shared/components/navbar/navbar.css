@@ -90,11 +90,15 @@
   flex: 0 0 auto;
 }
 
+/* Rail de íconos: con 11 módulos, una etiqueta de texto en cada uno no
+   entraba ni en escritorio ancho (1920px se desbordaba). El nombre del
+   módulo queda en el tooltip (hover) y como header del dropdown — igual de
+   descubrible, sin competir por espacio horizontal. */
 .module-trigger {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 2px;
+  padding: 8px 10px;
   border-radius: 999px;
   font-weight: 500;
   font-size: 0.82rem;
@@ -133,7 +137,7 @@
 }
 
 .module-label {
-  color: inherit;
+  display: none;
 }
 
 .module-chevron {
@@ -167,6 +171,27 @@
 @keyframes dropdown-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.module-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--fich-border-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--fich-text-x-faint);
+}
+
+.module-dropdown-header mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--fich-text-x-faint);
 }
 
 .dropdown-item {
@@ -425,7 +450,7 @@
   color: var(--fich-danger) !important;
 }
 
-@media (max-width: 1500px) {
+@media (max-width: 900px) {
   .nav-hamburger {
     display: inline-flex;
   }
