@@ -12,6 +12,22 @@
   z-index: 100;
 }
 
+/* Identidad de marca: línea de acento en el primary del sistema (el mismo
+   índigo que ya usan botones/links/focus en toda la app — no un color nuevo).
+   El fondo de la barra se mantiene neutro a propósito: cada feature ya tiene
+   su propio color (material-theme.scss); pintar además la barra global
+   competiría con esa paleta en vez de sumar identidad. */
+.navbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--fich-primary), var(--fich-primary-hover));
+  opacity: 0.9;
+}
+
 :host ::ng-deep .navbar {
   --mat-toolbar-container-text-color: var(--fich-text);
 }
@@ -77,12 +93,71 @@
 }
 
 /* ─── Module-based Navigation ─── */
+/* Con 11 módulos, etiqueta + ícono no entra siempre en una sola línea sin
+   scroll (se desbordaba incluso a 1920px con padding holgado). En vez de
+   esconder el nombre (regla: el nombre va SIEMPRE al lado del ícono, no solo
+   al desplegar), la fila scrollea horizontal cuando no entra — como una
+   tira de pestañas — y el hamburguesa queda solo para mobile/tablet real. */
+.nav-modules-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .nav-modules {
   display: flex;
   align-items: center;
   gap: 2px;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fich-border) transparent;
+  scroll-behavior: smooth;
+}
+
+/* Flechas de scroll: solo aparecen cuando hay contenido oculto en esa
+   dirección (el signal canScrollLeft/canScrollRight las controla desde el
+   componente). El degradado hacia el fondo de la barra avisa "hay más"
+   incluso antes de que el usuario note la flecha. */
+.nav-scroll-btn {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  display: flex;
+  align-items: center;
+  border: none;
+  cursor: pointer;
+  z-index: 5;
+  color: var(--fich-text-muted);
+}
+.nav-scroll-btn:hover {
+  color: var(--fich-primary);
+}
+.nav-scroll-left {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(90deg, var(--fich-bg-card) 55%, transparent);
+}
+.nav-scroll-right {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(270deg, var(--fich-bg-card) 55%, transparent);
+}
+
+.nav-modules::-webkit-scrollbar {
+  height: 4px;
+}
+.nav-modules::-webkit-scrollbar-thumb {
+  background: var(--fich-border);
+  border-radius: 4px;
+}
+.nav-modules::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .nav-module {
@@ -90,18 +165,14 @@
   flex: 0 0 auto;
 }
 
-/* Rail de íconos: con 11 módulos, una etiqueta de texto en cada uno no
-   entraba ni en escritorio ancho (1920px se desbordaba). El nombre del
-   módulo queda en el tooltip (hover) y como header del dropdown — igual de
-   descubrible, sin competir por espacio horizontal. */
 .module-trigger {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 8px 10px;
+  gap: 6px;
+  padding: 6px 12px;
   border-radius: 999px;
   font-weight: 500;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   height: 36px;
   white-space: nowrap;
   background: var(--fich-bg-subtle);
@@ -115,11 +186,15 @@
   border-color: var(--fich-border);
 }
 
+/* Activo = fondo sólido en el primary del sistema (mismo índigo de botones y
+   links en toda la app), no solo un tinte claro — da más peso visual a
+   "dónde estoy parado" dentro de una fila de 11 módulos. */
 .module-trigger-active {
-  background: var(--fich-primary-light) !important;
-  border-color: var(--fich-primary-lighter) !important;
-  color: var(--fich-primary);
+  background: var(--fich-primary) !important;
+  border-color: var(--fich-primary) !important;
+  color: white;
   font-weight: 600;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--fich-primary) 35%, transparent);
 }
 
 .module-icon {
@@ -130,14 +205,17 @@
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.module-trigger:hover .module-icon,
-.module-trigger-active .module-icon {
+.module-trigger:hover .module-icon {
   color: var(--fich-primary);
   transform: scale(1.1);
 }
 
+.module-trigger-active .module-icon {
+  color: white;
+}
+
 .module-label {
-  display: none;
+  color: inherit;
 }
 
 .module-chevron {
@@ -149,8 +227,50 @@
   margin-left: -2px;
 }
 
+.module-trigger-active .module-chevron {
+  color: white;
+}
+
 .chevron-open {
   transform: rotate(180deg);
+}
+
+/* Módulos de un solo ítem (Inicio, Backup) son un <a> directo, no pasan por
+   .module-trigger — sin esto se quedaban sin ningún estado activo. */
+a.nav-module {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.8rem;
+  height: 36px;
+  white-space: nowrap;
+  background: var(--fich-bg-subtle);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  color: inherit;
+}
+
+a.nav-module:hover {
+  background: var(--fich-bg-hover);
+}
+a.nav-module:hover .module-icon {
+  color: var(--fich-primary);
+  transform: scale(1.1);
+}
+
+a.nav-module.nav-active,
+a.nav-module.nav-module-active {
+  background: var(--fich-primary);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--fich-primary) 35%, transparent);
+}
+a.nav-module.nav-active .module-icon,
+a.nav-module.nav-module-active .module-icon {
+  color: white;
 }
 
 /* ─── Dropdown ─── */
