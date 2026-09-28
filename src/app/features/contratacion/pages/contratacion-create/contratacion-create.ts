@@ -108,6 +108,7 @@ export class ContratacionCreateComponent implements OnInit {
         this.programas.set(data.filter(p => p.estado === 'activo'));
         this.verificarCarga();
       },
+      error: () => this.verificarCarga(),
     });
 
     this.versionService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -115,6 +116,7 @@ export class ContratacionCreateComponent implements OnInit {
         this.versiones.set(data);
         this.verificarCarga();
       },
+      error: () => this.verificarCarga(),
     });
 
     this.edicionService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -122,6 +124,7 @@ export class ContratacionCreateComponent implements OnInit {
         this.ediciones.set(data);
         this.verificarCarga();
       },
+      error: () => this.verificarCarga(),
     });
 
     this.docenteService.getAll('activo').pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -129,6 +132,7 @@ export class ContratacionCreateComponent implements OnInit {
         this.docentes.set(data);
         this.verificarCarga();
       },
+      error: () => this.verificarCarga(),
     });
 
     this.filteredProgramas$ = this.programaControl.valueChanges.pipe(
