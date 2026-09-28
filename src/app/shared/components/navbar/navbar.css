@@ -168,8 +168,11 @@
 /* Pills sobre la barra morada: translúcidas en blanco cuando están inactivas,
    y BLANCO SÓLIDO con texto morado cuando están activas — el color que más
    contraste da y el que más clara deja "dónde estoy parado" entre 11 módulos.
-   Layout en columna (ícono arriba, nombre al medio, flechita abajo) en vez
-   de fila — pedido explícito, no el orden horizontal de antes.
+   Layout en fila: ícono → nombre → flechita (chevron apuntando hacia abajo,
+   `expand_more`, girado 180° cuando el dropdown está abierto) — NO apilado
+   verticalmente, esa fue una lectura equivocada de un pedido anterior;
+   "flechita para abajo" describe que la flecha apunta hacia abajo, no que
+   va debajo del texto.
    El color del texto en `.module-trigger-active` lleva !important: sin eso,
    `.module-trigger:hover` (clase+pseudoclase, más específico que una sola
    clase) le ganaba la cascada en el instante mismo de hacer click — el
@@ -178,16 +181,13 @@
    reportado: "al seleccionar un módulo se queda blanco, no se ve nada"). */
 .module-trigger {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 6px 10px;
-  min-width: 64px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
   font-weight: 500;
-  font-size: 0.68rem;
-  height: 56px;
+  font-size: 0.8rem;
+  height: 36px;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -211,9 +211,9 @@
 }
 
 .module-icon {
-  font-size: 19px;
-  width: 19px;
-  height: 19px;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
   color: inherit;
   transition: transform 0.2s ease, color 0.2s ease;
 }
@@ -224,16 +224,16 @@
 
 .module-label {
   color: inherit;
-  line-height: 1.1;
 }
 
 .module-chevron {
-  font-size: 14px;
-  width: 14px;
-  height: 14px;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
   color: inherit;
   opacity: 0.8;
   transition: transform 0.2s ease;
+  margin-left: -2px;
 }
 
 .chevron-open {
@@ -241,20 +241,16 @@
 }
 
 /* Módulos de un solo ítem (Inicio, Backup) son un <a> directo, no pasan por
-   .module-trigger — sin esto se quedaban sin ningún estado activo. Mismo
-   layout en columna, sin flechita (no despliegan nada). */
+   .module-trigger — sin esto se quedaban sin ningún estado activo. */
 a.nav-module {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 6px 10px;
-  min-width: 64px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
   font-weight: 500;
-  font-size: 0.68rem;
-  height: 56px;
+  font-size: 0.8rem;
+  height: 36px;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.16);
