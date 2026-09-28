@@ -1,15 +1,13 @@
-/* Identidad de marca de la barra: azul (el mismo navy de --fich-feature-programa,
-   dominante) degradando hacia el morado del sistema (--fich-primary, el
-   índigo de botones/links en toda la app) — vertical, con el azul cubriendo
-   la mayor parte de la altura y el morado asomando solo hacia el borde
-   inferior, no un 50/50. Valores fijos (no los tokens reactivos al tema):
-   esos se aclaran en dark mode para contraste contra card oscura, pero acá
-   pintan una barra completa que necesita quedar oscura en los dos temas. */
+/* Identidad de marca de la barra: solo el morado del sistema (--fich-primary,
+   el índigo de botones/links en toda la app) — se probó un degradado
+   azul→morado y se descartó, queda un solo color sólido. Valor fijo (no el
+   token reactivo al tema): se aclara en dark mode para contraste contra card
+   oscura, pero acá pinta una barra completa que necesita quedar oscura en
+   los dos temas. */
 .navbar {
-  --navbar-blue: #1e3a8a;
   --navbar-purple: #4338ca;
   height: 76px;
-  background: linear-gradient(180deg, var(--navbar-blue) 0%, var(--navbar-blue) 60%, var(--navbar-purple) 100%);
+  background: var(--navbar-purple);
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
@@ -167,20 +165,29 @@
   flex: 0 0 auto;
 }
 
-/* Pills sobre la barra navy→rojo: translúcidas en blanco cuando están
-   inactivas (quedan legibles en cualquier punto del degradado sin perseguir
-   un color exacto), y BLANCO SÓLIDO con texto navy cuando están activas —
-   es el color que más contraste da contra la barra y el que más clara deja
-   "dónde estoy parado" entre 11 módulos. */
+/* Pills sobre la barra morada: translúcidas en blanco cuando están inactivas,
+   y BLANCO SÓLIDO con texto morado cuando están activas — el color que más
+   contraste da y el que más clara deja "dónde estoy parado" entre 11 módulos.
+   Layout en columna (ícono arriba, nombre al medio, flechita abajo) en vez
+   de fila — pedido explícito, no el orden horizontal de antes.
+   El color del texto en `.module-trigger-active` lleva !important: sin eso,
+   `.module-trigger:hover` (clase+pseudoclase, más específico que una sola
+   clase) le ganaba la cascada en el instante mismo de hacer click — el
+   mouse queda arriba del botón recién seleccionado, dispara :hover, y el
+   texto/ícono volvían a blanco sobre el fondo blanco activo (bug real
+   reportado: "al seleccionar un módulo se queda blanco, no se ve nada"). */
 .module-trigger {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  min-width: 64px;
+  border-radius: 14px;
   font-weight: 500;
-  font-size: 0.8rem;
-  height: 36px;
+  font-size: 0.68rem;
+  height: 56px;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -198,15 +205,15 @@
 .module-trigger-active {
   background: white !important;
   border-color: white !important;
-  color: var(--navbar-blue);
+  color: var(--navbar-purple) !important;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .module-icon {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
   color: inherit;
   transition: transform 0.2s ease, color 0.2s ease;
 }
@@ -217,16 +224,16 @@
 
 .module-label {
   color: inherit;
+  line-height: 1.1;
 }
 
 .module-chevron {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
   color: inherit;
   opacity: 0.8;
   transition: transform 0.2s ease;
-  margin-left: -2px;
 }
 
 .chevron-open {
@@ -234,16 +241,20 @@
 }
 
 /* Módulos de un solo ítem (Inicio, Backup) son un <a> directo, no pasan por
-   .module-trigger — sin esto se quedaban sin ningún estado activo. */
+   .module-trigger — sin esto se quedaban sin ningún estado activo. Mismo
+   layout en columna, sin flechita (no despliegan nada). */
 a.nav-module {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 10px;
+  min-width: 64px;
+  border-radius: 14px;
   font-weight: 500;
-  font-size: 0.8rem;
-  height: 36px;
+  font-size: 0.68rem;
+  height: 56px;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -263,9 +274,9 @@ a.nav-module:hover .module-icon {
 
 a.nav-module.nav-active,
 a.nav-module.nav-module-active {
-  background: white;
-  border-color: white;
-  color: var(--navbar-blue);
+  background: white !important;
+  border-color: white !important;
+  color: var(--navbar-purple) !important;
   font-weight: 700;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
