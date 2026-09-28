@@ -238,6 +238,14 @@
   gap: 6px;
 }
 
+/* El <span> que envuelve el chevron (ver comentario arriba) es inline por
+   defecto y su mat-icon hijo quedaba anclado arriba en vez de centrado en
+   la línea del texto — inline-flex + align-items:center lo centra. */
+.module-chevron-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
 .module-chevron {
   font-size: 18px;
   width: 18px;
