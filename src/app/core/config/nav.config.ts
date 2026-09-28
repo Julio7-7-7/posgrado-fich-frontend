@@ -216,8 +216,8 @@ export const NAV_MODULES: NavModuleGroup[] = [
         icon: 'restart_alt',
         feature: 'solicitudes',
         permiso: 'alumnos.editar',
-        kind: 'component',
-        load: () => import('../../features/inscripciones/pages/candidatos-reincorporacion/candidatos-reincorporacion').then(m => m.CandidatosReincorporacionComponent),
+        kind: 'children',
+        load: () => import('../../features/inscripciones/routes/reincorporacion.routes').then(m => m.REINCORPORACION_ROUTES),
       },
       {
         path: '/migraciones',
@@ -225,8 +225,8 @@ export const NAV_MODULES: NavModuleGroup[] = [
         icon: 'sync_alt',
         feature: 'solicitudes',
         permiso: 'alumnos.editar',
-        kind: 'component',
-        load: () => import('../../features/inscripciones/pages/candidatos-migracion/candidatos-migracion').then(m => m.CandidatosMigracionComponent),
+        kind: 'children',
+        load: () => import('../../features/inscripciones/routes/migracion.routes').then(m => m.MIGRACION_ROUTES),
       },
     ],
   },
@@ -298,13 +298,40 @@ export const NAV_MODULES: NavModuleGroup[] = [
     permiso: 'reportes.ver',
     items: [
       {
-        path: '/reportes',
-        label: 'Reportes de Gestión',
-        icon: 'monitoring',
-        feature: 'reportes',
+        path: '/reportes/economico',
+        label: 'Reporte Económico',
+        icon: 'payments',
+        feature: 'reportes-economico',
         permiso: 'reportes.ver',
         kind: 'children',
-        load: () => import('../../features/reportes/routes/reportes.routes').then(m => m.REPORTES_ROUTES),
+        load: () =>
+          import('../../features/reportes-economico/routes/reportes-economico.routes').then(
+            m => m.REPORTES_ECONOMICO_ROUTES,
+          ),
+      },
+      {
+        path: '/reportes/poblacion',
+        label: 'Reporte de Población',
+        icon: 'groups',
+        feature: 'reportes-poblacion',
+        permiso: 'reportes.ver',
+        kind: 'children',
+        load: () =>
+          import('../../features/reportes-poblacion/routes/reportes-poblacion.routes').then(
+            m => m.REPORTES_POBLACION_ROUTES,
+          ),
+      },
+      {
+        path: '/reportes/rendimiento',
+        label: 'Reporte de Rendimiento',
+        icon: 'insights',
+        feature: 'reportes-rendimiento',
+        permiso: 'reportes.ver',
+        kind: 'children',
+        load: () =>
+          import('../../features/reportes-rendimiento/routes/reportes-rendimiento.routes').then(
+            m => m.REPORTES_RENDIMIENTO_ROUTES,
+          ),
       },
     ],
   },

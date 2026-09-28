@@ -1,10 +1,33 @@
 <div class="page-container">
-  <div class="header-section">
-    <h1><mat-icon>grading</mat-icon> Gestión de Notas</h1>
-    <p class="subtitle">Seleccione una edición para gestionar las notas de los alumnos</p>
-    <button mat-stroked-button class="informe-btn" (click)="abrirInformeNotas()" type="button">
-      <mat-icon>summarize</mat-icon> Informe de Notas
-    </button>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>grading</mat-icon>
+        </div>
+        <div>
+          <h2>Gestión de Notas</h2>
+          <p class="subtitle">Seleccione una edición para gestionar las notas de los alumnos</p>
+        </div>
+      </div>
+      @if (!isLoading()) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>check_circle_outline</mat-icon>
+            <span class="summary-label">Activas</span>
+            <span class="summary-num">{{ activas().length }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>history</mat-icon>
+            <span class="summary-label">Finalizadas</span>
+            <span class="summary-num">{{ finalizadas().length }}</span>
+          </div>
+        </div>
+      }
+      <button mat-stroked-button class="informe-btn" (click)="abrirInformeNotas()" type="button">
+        <mat-icon>summarize</mat-icon> Informe de Notas
+      </button>
+    </div>
   </div>
 
   @if (isLoading()) {
@@ -20,16 +43,14 @@
         <p>No se encontraron ediciones para gestionar notas</p>
       </div>
     } @else {
-      <div class="ediciones-grid">
+      <div class="ediciones-grid stagger-list">
         @for (ed of activas(); track ed.id_programa_version_edicion) {
           <div class="edicion-card" (click)="irANotas(ed)">
             <div class="card-foto">
               @if (ed.programa_version.foto) {
                 <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
               } @else {
-                <div class="card-foto-placeholder">
-                  <mat-icon>grading</mat-icon>
-                </div>
+                <mat-icon>grading</mat-icon>
               }
             </div>
             <div class="card-content">
@@ -44,9 +65,10 @@
                   <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
                 }
               </div>
-              <button mat-flat-button color="primary" class="action-btn">
-                <mat-icon>arrow_forward</mat-icon> Ver Notas
-              </button>
+            </div>
+            <div class="card-hover-actions">
+              Ver Notas
+              <mat-icon>open_in_new</mat-icon>
             </div>
           </div>
         }
@@ -59,16 +81,14 @@
             <span>Finalizadas / Históricas ({{ finalizadas().length }})</span>
           </button>
           @if (verFinalizadas()) {
-            <div class="ediciones-grid">
+            <div class="ediciones-grid stagger-list">
               @for (ed of finalizadas(); track ed.id_programa_version_edicion) {
                 <div class="edicion-card finalizada" (click)="irANotas(ed)">
                   <div class="card-foto">
                     @if (ed.programa_version.foto) {
                       <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
                     } @else {
-                      <div class="card-foto-placeholder">
-                        <mat-icon>grading</mat-icon>
-                      </div>
+                      <mat-icon>grading</mat-icon>
                     }
                   </div>
                   <div class="card-content">
@@ -83,9 +103,10 @@
                         <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
                       }
                     </div>
-                    <button mat-flat-button class="action-btn readonly-btn">
-                      <mat-icon>visibility</mat-icon> Ver Notas
-                    </button>
+                  </div>
+                  <div class="card-hover-actions">
+                    Ver Notas
+                    <mat-icon>open_in_new</mat-icon>
                   </div>
                 </div>
               }

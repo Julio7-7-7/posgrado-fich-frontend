@@ -52,34 +52,38 @@
         <span class="alumno-eyebrow">{{ esReincorporacion() ? 'Reincorporación' : (esMigracion() ? 'Migración' : 'Incorporación') }}</span>
         <h2>{{ nombreCompleto }}</h2>
         <div class="alumno-detalles">
-          @if (sol.alumno_ci) {
+          <div class="alumno-detalle-grupo">
+            @if (sol.alumno_ci) {
+              <div class="alumno-detalle">
+                <span class="alumno-detalle-label"><mat-icon>badge</mat-icon> C.I.</span>
+                <span class="alumno-detalle-value">{{ sol.alumno_ci }}</span>
+              </div>
+            }
+            @if (datosAlumno()?.numero_registro) {
+              <div class="alumno-detalle">
+                <span class="alumno-detalle-label"><mat-icon>tag</mat-icon> N&deg; de registro</span>
+                <span class="alumno-detalle-value">{{ datosAlumno()?.numero_registro }}</span>
+              </div>
+            }
             <div class="alumno-detalle">
-              <span class="alumno-detalle-label"><mat-icon>badge</mat-icon> C.I.</span>
-              <span class="alumno-detalle-value">{{ sol.alumno_ci }}</span>
+              <span class="alumno-detalle-label"><mat-icon>school</mat-icon> Programa</span>
+              <span class="alumno-detalle-value">{{ sol.programa_nombre }}</span>
             </div>
-          }
-          @if (datosAlumno()?.numero_registro) {
-            <div class="alumno-detalle">
-              <span class="alumno-detalle-label"><mat-icon>tag</mat-icon> N&deg; de registro</span>
-              <span class="alumno-detalle-value">{{ datosAlumno()?.numero_registro }}</span>
-            </div>
-          }
-          <div class="alumno-detalle">
-            <span class="alumno-detalle-label"><mat-icon>school</mat-icon> Programa</span>
-            <span class="alumno-detalle-value">{{ sol.programa_nombre }}</span>
           </div>
-          @if (sol.edicion_numero) {
-            <div class="alumno-detalle">
-              <span class="alumno-detalle-label"><mat-icon>event</mat-icon> Edici&oacute;n</span>
-              <span class="alumno-detalle-value">Ed. {{ sol.edicion_numero }} &mdash; {{ semestreLabel(sol.edicion_semestre) }}-{{ sol.edicion_anio }}</span>
-            </div>
-          }
-          @if (sol.creado_por) {
-            <div class="alumno-detalle">
-              <span class="alumno-detalle-label"><mat-icon>person_add</mat-icon> Solicitud iniciada por</span>
-              <span class="alumno-detalle-value">{{ sol.creado_por }}</span>
-            </div>
-          }
+          <div class="alumno-detalle-grupo">
+            @if (sol.edicion_numero) {
+              <div class="alumno-detalle">
+                <span class="alumno-detalle-label"><mat-icon>event</mat-icon> Edici&oacute;n</span>
+                <span class="alumno-detalle-value">Ed. {{ sol.edicion_numero }} &mdash; {{ semestreLabel(sol.edicion_semestre) }}-{{ sol.edicion_anio }}</span>
+              </div>
+            }
+            @if (sol.creado_por) {
+              <div class="alumno-detalle">
+                <span class="alumno-detalle-label"><mat-icon>person_add</mat-icon> Solicitud iniciada por</span>
+                <span class="alumno-detalle-value">{{ sol.creado_por }}</span>
+              </div>
+            }
+          </div>
         </div>
       </div>
     </div>

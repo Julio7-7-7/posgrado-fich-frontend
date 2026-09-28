@@ -1,10 +1,11 @@
 import { Routes } from '@angular/router';
 import { permisoGuard } from '../../../core/guards/auth.guard';
 
-export const REPORTES_ROUTES: Routes = [
+export const REPORTES_POBLACION_ROUTES: Routes = [
   {
     path: '',
-    loadComponent: () => import('../pages/reportes/reportes').then(m => m.ReportesComponent),
+    loadComponent: () =>
+      import('../pages/reporte-poblacion/reporte-poblacion').then(m => m.ReportePoblacionComponent),
     canActivate: [permisoGuard('reportes.ver')],
   },
 ];

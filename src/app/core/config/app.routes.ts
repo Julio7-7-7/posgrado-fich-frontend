@@ -92,6 +92,11 @@ export const routes: Routes = [
       import('../../features/alumno/pages/situacion-academica/situacion-admin-page').then(m => m.SituacionAdminPageComponent),
     canActivate: [permisoGuard('alumnos.ver')],
   },
+  {
+    path: 'reportes',
+    redirectTo: 'reportes/economico',
+    pathMatch: 'full',
+  },
   ...buildNavRoutes(),
   { path: '**', redirectTo: '' },
 ];

@@ -29,7 +29,7 @@
   font-weight: 700;
   background: var(--fich-feature-certificados-notas-light);
   color: var(--fich-feature-certificados-notas);
-  border: 1px solid #f3e2bd;
+  border: 1px solid var(--fich-warning-border);
 }
 
 .toolbar-edicion {

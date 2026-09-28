@@ -1,0 +1,243 @@
+<div class="page-container">
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div>
+          <h2>Reporte Económico</h2>
+          <p class="subtitle">{{ subtitulo() }}</p>
+        </div>
+      </div>
+      @if (!cargando() && datos(); as d) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>trending_up</mat-icon>
+            <span class="summary-label">Ingresos</span>
+            <span class="summary-num">{{ fmtBs(d.ingresos.total) }}</span>
+          </div>
+          <div class="summary-stat">
+            <mat-icon>account_balance</mat-icon>
+            <span class="summary-label">Deuda</span>
+            <span class="summary-num">{{ fmtBs(d.deuda.total) }}</span>
+          </div>
+          <button mat-raised-button color="primary" class="btn-nuevo" [disabled]="!puedeImprimir()"
+            (click)="imprimir()">
+            <mat-icon>print</mat-icon> Imprimir
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (opciones(); as o) {
+    <app-reporte-filtros [filtros]="filtros()" (filtrosChange)="filtros.set($event)" (cambio)="onFiltrosCambio()" [opciones]="o" />
+  }
+
+  @if (error(); as msg) {
+    <div class="empty-state error">
+      <mat-icon>error_outline</mat-icon>
+      <h4>No se pudo generar el reporte</h4>
+      <p>{{ msg }}</p>
+    </div>
+  } @else if (cargando()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40" color="primary"></mat-spinner>
+      <p>Generando reporte económico…</p>
+    </div>
+  } @else if (datos(); as d) {
+    <section class="kpis-strip">
+      <div class="kpi-card">
+        <span class="kpi-icon success"><mat-icon>payments</mat-icon></span>
+        <div><b>{{ fmtBs(d.ingresos.total) }}</b><span>Ingresos del periodo</span></div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-icon danger"><mat-icon>account_balance</mat-icon></span>
+        <div><b>{{ fmtBs(d.deuda.total) }}</b><span>Deuda pendiente</span></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head"><h3>Ingresos mensuales</h3></div>
+        @if (d.ingresos.por_mes.length) {
+          <div class="chart-wrap">
+            <canvas #canvas></canvas>
+          </div>
+        } @else {
+          <div class="panel-vacio">Sin pagos confirmados en el periodo.</div>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>Resumen por programa</h3>
+          <span class="panel-meta">{{ porPrograma().length }} programas</span>
+        </div>
+        @if (porPrograma().length) {
+          <div class="table-box">
+            <table mat-table [dataSource]="porPrograma()" class="full-width-table">
+              <ng-container matColumnDef="programa">
+                <th mat-header-cell *matHeaderCellDef> Programa </th>
+                <td mat-cell *matCellDef="let row" class="name-cell">{{ row.programa }}</td>
+              </ng-container>
+              <ng-container matColumnDef="ingresos">
+                <th mat-header-cell *matHeaderCellDef class="col-num"> Ingresos (Bs) </th>
+                <td mat-cell *matCellDef="let row" class="col-num positiva">{{ fmtBs(row.ingresos) }}</td>
+              </ng-container>
+              <ng-container matColumnDef="deuda">
+                <th mat-header-cell *matHeaderCellDef class="col-num"> Deuda (Bs) </th>
+                <td mat-cell *matCellDef="let row" class="col-num danger">{{ fmtBs(row.deuda) }}</td>
+              </ng-container>
+              <ng-container matColumnDef="deudores">
+                <th mat-header-cell *matHeaderCellDef class="col-num"> Deudores </th>
+                <td mat-cell *matCellDef="let row" class="col-num">{{ row.deudores }}</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columnasResumen"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnasResumen"></tr>
+            </table>
+          </div>
+        } @else {
+          <div class="panel-vacio">Sin movimientos en el periodo.</div>
+        }
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head">
+          <h3>Deuda por carrera</h3>
+          <span class="panel-meta">Click para filtrar los deudores</span>
+        </div>
+        @if (d.deudores_por_carrera.length) {
+          <div class="table-box">
+            <table mat-table [dataSource]="d.deudores_por_carrera" class="full-width-table">
+              <ng-container matColumnDef="carrera">
+                <th mat-header-cell *matHeaderCellDef> Carrera </th>
+                <td mat-cell *matCellDef="let row" class="name-cell">{{ row.carrera }}</td>
+              </ng-container>
+              <ng-container matColumnDef="cantidad">
+                <th mat-header-cell *matHeaderCellDef class="col-num"> Deudores </th>
+                <td mat-cell *matCellDef="let row" class="col-num">{{ row.cantidad }}</td>
+              </ng-container>
+              <ng-container matColumnDef="deuda">
+                <th mat-header-cell *matHeaderCellDef class="col-num"> Deuda (Bs) </th>
+                <td mat-cell *matCellDef="let row" class="col-num danger">{{ fmtBs(row.deuda) }}</td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columnasCarrera"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnasCarrera" class="clickable-row"
+                [class.fila-activa]="carreraSeleccionada() === row.carrera"
+                (click)="filtrarPorCarrera(row.carrera)"></tr>
+            </table>
+          </div>
+        } @else {
+          <div class="panel-vacio">No hay deudores en el periodo.</div>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>Distribución de la deuda</h3>
+        </div>
+        @if (d.deudores_por_carrera.length) {
+          <div class="chart-wrap">
+            <canvas #canvasDeuda></canvas>
+          </div>
+        } @else {
+          <div class="panel-vacio">No hay deudores en el periodo.</div>
+        }
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head panel-head-deudores">
+        <h3>Deudores</h3>
+        <div class="panel-acciones">
+          @if (carreraSeleccionada(); as c) {
+            <button mat-stroked-button class="chip-filtro" (click)="filtrarPorCarrera(c)">
+              <mat-icon>filter_alt</mat-icon> {{ c }}
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="header-search">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput [ngModel]="busqueda()" (ngModelChange)="onBusqueda($event)"
+              placeholder="Buscar alumno, CI o teléfono...">
+            @if (busqueda()) {
+              <button mat-icon-button matSuffix (click)="onBusqueda('')">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+        </div>
+      </div>
+
+      @if (totalDeudores() === 0) {
+        <div class="panel-vacio">No hay deudores que coincidan con el filtro.</div>
+      } @else {
+        <div class="table-box">
+          <table mat-table [dataSource]="deudoresPagina()" class="full-width-table">
+            <ng-container matColumnDef="alumno">
+              <th mat-header-cell *matHeaderCellDef>
+                <button class="th-orden" (click)="ordenarPor('nombre')">
+                  Alumno
+                  @if (orden() === 'nombre') { <mat-icon>arrow_downward</mat-icon> }
+                </button>
+              </th>
+              <td mat-cell *matCellDef="let row" class="name-cell">
+                <div class="celda-doble">
+                  <span class="celda-titulo">{{ nombre(row) }}</span>
+                  <span class="celda-sub">{{ row.ci ?? 'Sin CI' }}</span>
+                </div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="carrera">
+              <th mat-header-cell *matHeaderCellDef> Carrera </th>
+              <td mat-cell *matCellDef="let row">{{ row.carrera ?? 'Sin carrera' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="programa">
+              <th mat-header-cell *matHeaderCellDef> Programa </th>
+              <td mat-cell *matCellDef="let row">{{ row.programa }}</td>
+            </ng-container>
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+              <td mat-cell *matCellDef="let row" class="col-center">
+                <span class="estado-pill" [class]="'estado-pill ' + row.estado">{{ row.estado | titlecase }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="contacto">
+              <th mat-header-cell *matHeaderCellDef> Contacto </th>
+              <td mat-cell *matCellDef="let row">
+                <div class="celda-doble">
+                  <span>{{ row.celular ?? 'Sin celular' }}</span>
+                  <span class="celda-sub">{{ row.correo ?? 'Sin correo' }}</span>
+                </div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="saldo">
+              <th mat-header-cell *matHeaderCellDef class="col-num">
+                <button class="th-orden th-orden-num" (click)="ordenarPor('saldo')">
+                  Saldo
+                  @if (orden() === 'saldo') { <mat-icon>arrow_downward</mat-icon> }
+                </button>
+              </th>
+              <td mat-cell *matCellDef="let row" class="col-num danger">{{ fmtBs(row.saldo) }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columnasDeudor"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnasDeudor"></tr>
+          </table>
+        </div>
+        <div class="panel-foot">
+          <span>
+            {{ inicioIndice() }}–{{ inicioIndice() + deudoresPagina().length - 1 }} de
+            {{ totalDeudores() }} deudores · saldo {{ fmtBs(saldoFiltrado()) }}
+          </span>
+          <mat-paginator [length]="totalDeudores()" [pageSize]="perPage()" [pageIndex]="page()"
+            [pageSizeOptions]="perPageOptions" (page)="onPageChange($event)" showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      }
+    </section>
+  }
+</div>

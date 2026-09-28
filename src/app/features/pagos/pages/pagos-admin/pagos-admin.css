@@ -1,55 +1,13 @@
-.page-container {
-  width: 90%; max-width: 1920px;  margin: 0 auto;
-  padding: 24px;
-}
-
-.header-section { margin-bottom: 24px; }
-
-.header-section h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-section h1 mat-icon { color: var(--fich-primary); }
-
-.subtitle {
-  margin: 4px 0 0;
-  color: var(--fich-text-muted);
-  font-size: 0.85rem;
-}
-
-.loading-state, .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 56px 20px;
-  background: var(--fich-bg-card);
-  border-radius: 12px;
-  border: 1px solid var(--fich-border-light);
-}
-
-.empty-state mat-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
-  opacity: 0.3;
-}
-
-.empty-state h4 { margin: 0; font-weight: 600; color: var(--fich-text-secondary); }
-.empty-state p { margin: 0; color: var(--fich-text-muted); font-size: 0.85rem; }
+.header-card-top .subtitle { max-width: 420px; }
 
 .ediciones-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
 }
 
 .edicion-card {
+  position: relative;
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light);
   border-radius: 12px;
@@ -61,7 +19,7 @@
 }
 
 .edicion-card:hover {
-  border-color: var(--fich-primary);
+  border-color: var(--fich-feature-pagos, #15803d);
   box-shadow: 0 6px 20px rgba(0,0,0,0.07);
   transform: translateY(-2px);
 }
@@ -72,9 +30,13 @@
 }
 
 .card-foto {
+  position: relative;
   width: 100%;
-  height: 160px;
-  background: linear-gradient(135deg, var(--fich-warning-lighter), var(--fich-est-pendiente-border));
+  height: 128px;
+  background: linear-gradient(135deg, var(--fich-bg-subtle), var(--fich-border-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 
@@ -82,27 +44,25 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: filter 0.2s ease;
 }
 
-.card-foto-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, var(--fich-warning-lighter), var(--fich-est-pendiente-border));
+.card-foto > mat-icon {
+  font-size: 38px;
+  width: 38px;
+  height: 38px;
+  color: var(--fich-feature-pagos, #15803d);
+  opacity: 0.35;
+  transition: filter 0.2s ease;
 }
 
-.card-foto-placeholder mat-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
-  color: var(--fich-warning);
-  opacity: 0.5;
+.edicion-card:hover .card-foto img,
+.edicion-card:hover .card-foto > mat-icon {
+  filter: blur(3px);
 }
 
 .card-content {
-  padding: 14px 18px 18px;
+  padding: 11px 14px 14px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -143,17 +103,42 @@
   margin-bottom: 12px;
 }
 
-.action-btn {
-  width: 100%;
-  height: 38px;
-  font-size: 0.82rem !important;
-  border-radius: 8px !important;
-  margin-top: auto;
+.card-hover-actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--fich-feature-programa, #1e3a8a);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 2;
 }
 
-.action-btn mat-icon {
+.card-hover-actions mat-icon {
   font-size: 18px;
-  margin-right: 4px;
+  width: 18px;
+  height: 18px;
+}
+
+.edicion-card:hover .card-hover-actions,
+.edicion-card:focus-within .card-hover-actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .card-hover-actions { display: none; }
 }
 
 .colapsable-section {
@@ -196,24 +181,9 @@
   opacity: 0.9;
 }
 
-.edicion-card.finalizada .action-btn {
-  background: var(--fich-bg-subtle);
-  color: var(--fich-text-secondary);
-}
-
 .estado-finalizado { background: var(--fich-bg-subtle); color: var(--fich-text-secondary); }
 
 /* ===== Búsqueda global de alumno ===== */
-
-.busqueda-section {
-  margin-bottom: 20px;
-}
-
-.busqueda-field {
-  width: 100%;
-  max-width: 560px;
-  display: block;
-}
 
 .busqueda-state {
   display: flex;

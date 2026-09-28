@@ -1,37 +1,28 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
-        <mat-icon>arrow_back</mat-icon>
+  <app-edicion-contexto [idEdicion]="idEdicion" layout="card" [titulo]="'Notas en esta edición'">
+  </app-edicion-contexto>
+
+  <div class="control-panel">
+    @if (puedeVerInformes()) {
+      <button mat-stroked-button (click)="verInforme()" matTooltip="Generar informe de notas de la edición">
+        <mat-icon>summarize</mat-icon>
+        Informe de Notas
       </button>
-      <div>
-        <h1><mat-icon>grading</mat-icon> Notas por Edición</h1>
-        <p class="subtitle">Planilla de calificaciones de los alumnos</p>
-        <app-edicion-contexto [idEdicion]="idEdicion" />
-      </div>
-    </div>
-    <div class="header-right">
-      @if (puedeVerInformes()) {
-        <button mat-stroked-button (click)="verInforme()" matTooltip="Generar informe de notas de la edición">
-          <mat-icon>summarize</mat-icon>
-          Informe de Notas
-        </button>
-        <button mat-stroked-button (click)="verCertificados()" matTooltip="Emitir certificados de notas de la edición">
-          <mat-icon>workspace_premium</mat-icon>
-          Certificados de Notas
-        </button>
-        <button mat-stroked-button (click)="imprimir()" matTooltip="Imprimir planilla de calificaciones">
-          <mat-icon>print</mat-icon>
-          Imprimir
-        </button>
-      }
-      @if (alumnos().length > 0) {
-        <button mat-stroked-button class="sort-toggle" (click)="toggleOrden()" matTooltip="Alternar orden alfabético">
-          <mat-icon>{{ nombreDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
-          Orden alfabético
-        </button>
-      }
-    </div>
+      <button mat-stroked-button (click)="verCertificados()" matTooltip="Emitir certificados de notas de la edición">
+        <mat-icon>workspace_premium</mat-icon>
+        Certificados de Notas
+      </button>
+      <button mat-stroked-button (click)="imprimir()" matTooltip="Imprimir planilla de calificaciones">
+        <mat-icon>print</mat-icon>
+        Imprimir
+      </button>
+    }
+    @if (alumnos().length > 0) {
+      <button mat-stroked-button class="sort-toggle" (click)="toggleOrden()" matTooltip="Alternar orden alfabético">
+        <mat-icon>{{ nombreDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+        Orden alfabético
+      </button>
+    }
   </div>
 
   @if (isLoading()) {
@@ -62,6 +53,7 @@
         <table class="matriz">
           <thead>
             <tr class="thead-group">
+              <th class="col-num-head" rowspan="2"><span class="th-num-label">N°</span></th>
               <th class="col-alumno" rowspan="2" [style.width]="alumnoWidth()">
                 <span class="th-alumno-label">
                   <mat-icon class="th-alumno-icon">person_outline</mat-icon>
@@ -90,8 +82,9 @@
             </tr>
           </thead>
           <tbody>
-            @for (a of activos(); track a.id_detalle_programa_alumno) {
+            @for (a of activos(); track a.id_detalle_programa_alumno; let i = $index) {
               <tr>
+                <td class="col-num"><span class="num-badge">{{ i + 1 }}</span></td>
                 <td class="col-alumno" [style.width]="alumnoWidth()">
                   <span class="alumno-cell" [class.clickable]="puedeVerAlumnos()"
                         (click)="puedeVerAlumnos() && verTranscript(a)"
@@ -148,6 +141,7 @@
               <table class="matriz">
                 <thead>
                   <tr>
+                    <th class="col-num-head"><span class="th-num-label">N°</span></th>
                     <th class="col-alumno" [style.width]="alumnoWidth()"><span class="th-alumno-label">Alumno</span></th>
                     @for (m of modulos(); track m.id_detalle_programa_modulo) {
                       <th class="col-mod" [attr.data-dpm]="m.id_detalle_programa_modulo"
@@ -162,8 +156,9 @@
                   </tr>
                 </thead>
                 <tbody>
-                  @for (a of retirados(); track a.id_detalle_programa_alumno) {
+                  @for (a of retirados(); track a.id_detalle_programa_alumno; let i = $index) {
                     <tr class="row-retirado">
+                      <td class="col-num"><span class="num-badge">{{ i + 1 }}</span></td>
                       <td class="col-alumno" [style.width]="alumnoWidth()">
                         <span class="alumno-cell" [class.clickable]="puedeVerAlumnos()"
                               (click)="puedeVerAlumnos() && verTranscript(a)"

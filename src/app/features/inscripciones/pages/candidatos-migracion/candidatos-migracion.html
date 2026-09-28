@@ -1,146 +1,205 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="irASolicitudes()" class="back-btn" matTooltip="Volver a solicitudes">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        <h1><mat-icon>swap_horiz</mat-icon> Índice de Migraciones</h1>
-        <p class="subtitle">Alumnos con avance en ediciones ya finalizadas que pueden migrar a una edición vigente</p>
-      </div>
-    </div>
-    <span class="total-count">{{ candidatos().length }} candidato{{ candidatos().length !== 1 ? 's' : '' }}</span>
-  </div>
 
-  @if (isLoading()) {
+  @if (isLoading() && candidatos().length === 0) {
     <div class="loading-state">
       <mat-spinner diameter="36"></mat-spinner>
       <span>Cargando candidatos...</span>
     </div>
-  } @else if (candidatos().length === 0) {
-    <div class="empty-state">
-      <mat-icon>inbox</mat-icon>
-      <h4>No hay candidatos</h4>
-      <p>No se encontraron alumnos que cumplan las condiciones para migrar.</p>
+  } @else if (idEdicion()) {
+
+    <app-edicion-contexto [idEdicion]="idEdicion()!"
+                          layout="card"
+                          [titulo]="'Migraciones en esta edición'"></app-edicion-contexto>
+
+    <div class="seccion-tramite">
+      <div class="table-section">
+        <div class="seccion-titulo">
+          <mat-icon>hourglass_top</mat-icon>
+          <h3>En trámite</h3>
+          <span class="seccion-count">{{ enTramite().length }}</span>
+        </div>
+        @if (enTramite().length > 0) {
+          <div class="table-round">
+            <table mat-table class="full-width-table" [dataSource]="enTramite()">
+
+              <ng-container matColumnDef="numero">
+                <th mat-header-cell *matHeaderCellDef class="col-center">N°</th>
+                <td mat-cell *matCellDef="let c; let i = index" class="col-center">
+                  <span class="num-badge">{{ i + 1 }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="alumno">
+                <th mat-header-cell *matHeaderCellDef>Alumno</th>
+                <td mat-cell *matCellDef="let c" class="tbl-alumno">
+                  <span class="alumno-primario">{{ nombreCompleto(c) }}</span>
+                  <span class="alumno-secundario">
+                    {{ c.programa_nombre }} · CI: {{ c.alumno_ci }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef>Estado</th>
+                <td mat-cell *matCellDef="let c">
+                  <span class="tramite-badge">{{ estadoTramiteLabel(c.estado_solicitud_en_curso) }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="docs">
+                <th mat-header-cell *matHeaderCellDef class="col-center">Docs</th>
+                <td mat-cell *matCellDef="let c" class="col-center">
+                  <span class="tramite-docs">{{ c.docs_completados ?? 0 }}/{{ c.docs_total ?? 0 }}</span>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columnasTramites"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnasTramites"
+                  class="clickable-row"
+                  (click)="continuar(row)"
+                  matTooltip="Continuar solicitud"></tr>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state small">
+            <mat-icon>hourglass_empty</mat-icon>
+            <p>No hay trámites en curso en esta edición.</p>
+          </div>
+        }
+      </div>
     </div>
+
+    <div class="seccion-tramite">
+      <div class="table-section">
+        <div class="seccion-titulo">
+          <mat-icon>swap_horiz</mat-icon>
+          <h3>Disponibles</h3>
+          <span class="seccion-count">{{ disponibles().length }}</span>
+        </div>
+        @if (disponibles().length > 0) {
+          <div class="table-round">
+            <table mat-table class="full-width-table" [dataSource]="disponibles()">
+
+              <ng-container matColumnDef="numero">
+                <th mat-header-cell *matHeaderCellDef class="col-center">N°</th>
+                <td mat-cell *matCellDef="let c; let i = index" class="col-center">
+                  <span class="num-badge">{{ i + 1 }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="alumno">
+                <th mat-header-cell *matHeaderCellDef>Alumno</th>
+                <td mat-cell *matCellDef="let c" class="tbl-alumno">
+                  <span class="alumno-primario">{{ nombreCompleto(c) }}</span>
+                  <span class="alumno-secundario">
+                    {{ c.programa_nombre }} · CI: {{ c.alumno_ci }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef class="col-center">Estado</th>
+                <td mat-cell *matCellDef="let c" class="col-center">
+                  <span class="estado-badge">{{ c.dpa_estado }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="acciones">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let c" class="accion-cell">
+                  <button mat-flat-button color="primary" [disabled]="solicitando() === c.id_alumno"
+                          (click)="solicitar(c)" matTooltip="Iniciar la solicitud de migración">
+                    @if (solicitando() === c.id_alumno) {
+                      <mat-spinner diameter="18"></mat-spinner>
+                    } @else {
+                      Solicitar migración
+                    }
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columnasDisponibles"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnasDisponibles"></tr>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state small">
+            <mat-icon>check_circle</mat-icon>
+            <p>Todos los candidatos de esta edición ya tienen un trámite en curso.</p>
+          </div>
+        }
+      </div>
+    </div>
+
   } @else {
 
-    @if (enTramite().length > 0) {
-      <div class="seccion">
-        <h2 class="seccion-titulo">
-          <mat-icon>hourglass_top</mat-icon>
-          En trámite
-          <span class="seccion-count">{{ enTramite().length }}</span>
-        </h2>
-        <div class="table-container en-tramite">
-          <table class="candidatos-table">
-            <thead>
-              <tr>
-                <th>Alumno</th>
-                <th>Programa</th>
-                <th>Edición de origen</th>
-                <th>Progreso</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (c of enTramite(); track c.id_alumno) {
-                <tr>
-                  <td>
-                    <div class="alumno-cell">
-                      <div class="avatar-sm">{{ iniciales(c) }}</div>
-                      <div class="alumno-info">
-                        <span class="alumno-name">{{ c.alumno_nombre }} {{ c.alumno_apellido }}</span>
-                        <span class="alumno-ci">{{ c.alumno_ci || '—' }}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{{ c.programa_nombre || 'Sin programa' }}</td>
-                  <td>
-                    @if (c.edicion_numero) {
-                      Ed. {{ c.edicion_numero }} — {{ c.edicion_semestre }}-{{ c.edicion_anio }}
-                    } @else {
-                      &mdash;
-                    }
-                  </td>
-                  <td>
-                    <span class="tramite-badge" [class.pendiente]="c.estado_solicitud_en_curso === 'pendiente'">
-                      {{ estadoTramiteLabel(c.estado_solicitud_en_curso) }}
-                    </span>
-                    <span class="docs-progreso">{{ c.docs_completados }}/{{ c.docs_total }} documentos</span>
-                  </td>
-                  <td class="col-accion">
-                    <button mat-stroked-button color="primary" (click)="continuar(c)">
-                      Continuar
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+    <div class="header-card">
+      <div class="header-card-top">
+        <div class="header-card-title">
+          <div class="header-icon">
+            <mat-icon>swap_horiz</mat-icon>
+          </div>
+          <div>
+            <h2>Migraciones</h2>
+            <p class="subtitle">Alumnos con avance en ediciones ya finalizadas que pueden migrar a una edición vigente</p>
+          </div>
         </div>
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>person_outline</mat-icon>
+            <span class="summary-label">Candidatos</span>
+            <span class="summary-num">{{ candidatos().length }}</span>
+          </div>
+        </div>
+        <button mat-stroked-button class="solicitudes-btn" (click)="irASolicitudes()">
+          <mat-icon>inbox</mat-icon> Solicitudes
+        </button>
+      </div>
+    </div>
+
+    @if (candidatos().length === 0) {
+      <div class="empty-state">
+        <mat-icon>swap_horiz</mat-icon>
+        <h4>No hay candidatos para migrar</h4>
+        <p>No hay alumnos con avance en ediciones finalizadas que puedan migrar a una edición vigente.</p>
+      </div>
+    } @else {
+      <div class="ediciones-grid stagger-list">
+        @for (g of programasEdicion(); track g.id_programa_version_edicion) {
+          <div class="edicion-card" (click)="seleccionarEdicion(g)">
+            <div class="card-foto">
+              @if (g.foto) {
+                <img [src]="getFotoUrl(g.foto)" (error)="onImgError($event)" alt="Foto" />
+              } @else {
+                <mat-icon>swap_horiz</mat-icon>
+              }
+            </div>
+            <div class="card-content">
+              <div class="card-top">
+                <span class="estado-chip" [class]="estadoClass(g.edicion_estado)">{{ estadoLabel(g.edicion_estado) }}</span>
+              </div>
+              <h3 class="card-title">{{ g.programa_nombre }}</h3>
+              <div class="card-meta">
+                <span class="meta-tag gestion">{{ gestionLabel(g) }}</span>
+              </div>
+              <div class="card-counts">
+                <span class="card-count disponible">
+                  <mat-icon>swap_horiz</mat-icon>
+                  {{ g.disponibles.length }} disponible{{ g.disponibles.length !== 1 ? 's' : '' }}
+                </span>
+                <span class="card-count tramite">
+                  <mat-icon>hourglass_top</mat-icon>
+                  {{ g.enTramite.length }} en trámite
+                </span>
+              </div>
+            </div>
+            <div class="card-hover-actions">
+              Ver Migraciones
+              <mat-icon>open_in_new</mat-icon>
+            </div>
+          </div>
+        }
       </div>
     }
-
-    <div class="seccion">
-      <h2 class="seccion-titulo">
-        <mat-icon>how_to_reg</mat-icon>
-        Disponibles
-        <span class="seccion-count">{{ disponibles().length }}</span>
-      </h2>
-      @if (disponibles().length === 0) {
-        <div class="empty-state small">
-          <mat-icon>check_circle</mat-icon>
-          <p>Todos los candidatos ya tienen un trámite en curso.</p>
-        </div>
-      } @else {
-        <div class="table-container">
-          <table class="candidatos-table">
-            <thead>
-              <tr>
-                <th>Alumno</th>
-                <th>Programa</th>
-                <th>Edición de origen</th>
-                <th>Estado</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (c of disponibles(); track c.id_alumno) {
-                <tr>
-                  <td>
-                    <div class="alumno-cell">
-                      <div class="avatar-sm">{{ iniciales(c) }}</div>
-                      <div class="alumno-info">
-                        <span class="alumno-name">{{ c.alumno_nombre }} {{ c.alumno_apellido }}</span>
-                        <span class="alumno-ci">{{ c.alumno_ci || '—' }}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{{ c.programa_nombre || 'Sin programa' }}</td>
-                  <td>
-                    @if (c.edicion_numero) {
-                      Ed. {{ c.edicion_numero }} — {{ c.edicion_semestre }}-{{ c.edicion_anio }}
-                    } @else {
-                      &mdash;
-                    }
-                  </td>
-                  <td><span class="estado-badge">{{ c.dpa_estado }}</span></td>
-                  <td class="col-accion">
-                    <button mat-flat-button color="primary" [disabled]="solicitando() === c.id_alumno" (click)="solicitar(c)">
-                      @if (solicitando() === c.id_alumno) {
-                        <mat-spinner diameter="18"></mat-spinner>
-                      } @else {
-                        Solicitar migración
-                      }
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </div>
   }
 </div>

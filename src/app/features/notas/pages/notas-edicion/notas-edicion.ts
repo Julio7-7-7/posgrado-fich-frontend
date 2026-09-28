@@ -48,7 +48,7 @@ export class NotasEdicionComponent implements OnInit {
   moduloDestacado = signal<number | null>(null);
 
   puedeVerAlumnos = computed(() => this.auth.hasPermiso('alumnos.ver'));
-  puedeVerInformes = computed(() => this.auth.hasPermiso('pagos.ver'));
+  puedeVerInformes = computed(() => this.auth.hasPermiso('informes_notas.gestionar'));
 
   verInforme(): void {
     this.navBack.setReturn(this.router.url);
@@ -238,7 +238,4 @@ export class NotasEdicionComponent implements OnInit {
     });
   }
 
-  volver(): void {
-    this.navBack.retornar(['/notas']);
   }
-}
