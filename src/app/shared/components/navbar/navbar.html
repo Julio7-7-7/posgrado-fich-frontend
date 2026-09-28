@@ -21,7 +21,13 @@
       </div>
     </div>
 
-    <nav class="nav-modules">
+    <div class="nav-modules-wrap">
+      @if (canScrollLeft()) {
+        <button type="button" class="nav-scroll-btn nav-scroll-left" (click)="scrollNav(-1)" aria-label="Desplazar módulos a la izquierda">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+      }
+      <nav class="nav-modules" #navModulesEl (scroll)="onNavScroll()">
       @for (mod of visibleModules(); track mod.key) {
         @if (mod.items.length === 1) {
           <a
@@ -31,9 +37,6 @@
             [routerLink]="mod.items[0].path"
             [routerLinkActiveOptions]="{ exact: mod.items[0].exact ?? false }"
             routerLinkActive="nav-active"
-            matTooltip="{{ mod.label }}"
-            matTooltipPosition="below"
-            matTooltipClass="nav-module-tooltip"
           >
             <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
             <span class="module-label">{{ mod.label }}</span>
@@ -49,9 +52,6 @@
               mat-button
               class="module-trigger"
               [class.module-trigger-active]="isModuleActive(mod)"
-              matTooltip="{{ mod.label }}"
-              matTooltipPosition="below"
-              matTooltipClass="nav-module-tooltip"
             >
               <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
               <span class="module-label">{{ mod.label }}</span>
@@ -80,7 +80,13 @@
           </div>
         }
       }
-    </nav>
+      </nav>
+      @if (canScrollRight()) {
+        <button type="button" class="nav-scroll-btn nav-scroll-right" (click)="scrollNav(1)" aria-label="Desplazar módulos a la derecha">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      }
+    </div>
 
     <div class="navbar-spacer"></div>
 
