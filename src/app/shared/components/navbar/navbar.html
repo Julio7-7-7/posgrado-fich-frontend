@@ -59,7 +59,12 @@
             </button>
 
             @if (openModule() === mod.key) {
-              <div class="module-dropdown" (click)="$event.stopPropagation()">
+              <div
+                class="module-dropdown"
+                [style.top.px]="dropdownPos()?.top"
+                [style.left.px]="dropdownPos()?.left"
+                (click)="$event.stopPropagation()"
+              >
                 <div class="module-dropdown-header">
                   <mat-icon>{{ mod.icon }}</mat-icon>
                   <span>{{ mod.label }}</span>
