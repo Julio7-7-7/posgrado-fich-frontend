@@ -1,35 +1,32 @@
+/* Identidad de marca: el mismo degradado navy→rojo del header-icon de CADA
+   pantalla del sistema (Regla 2 de FrontendDesignUPGC, `.header-icon`,
+   `styles.css`), llevado a la barra completa — la barra es la única
+   superficie que se ve en TODAS las páginas, así que es donde más rinde la
+   identidad ya establecida en vez de un color nuevo.
+   Valores fijos (NO `var(--fich-feature-programa)`/`var(--fich-danger)`):
+   esos tokens se aclaran en dark mode a propósito para que el ícono siga
+   legible sobre una card oscura — pero acá pintan una barra completa, no un
+   cuadrado de 44px, y necesitan quedar oscuros siempre para que el texto
+   blanco tenga contraste en los dos temas. Mismos hex que Tipo de Programa
+   (la referencia de Regla 1), solo que fijos también en dark mode. */
 .navbar {
+  --navbar-navy: #1e3a8a;
+  --navbar-red: #dc2626;
   height: 76px;
-  background: var(--fich-bg-card);
-  border-bottom: 1px solid var(--fich-border);
+  background: linear-gradient(135deg, var(--navbar-navy), var(--navbar-red));
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   padding: 0 20px;
   gap: 6px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
   position: sticky;
   top: 0;
   z-index: 100;
 }
 
-/* Identidad de marca: línea de acento en el primary del sistema (el mismo
-   índigo que ya usan botones/links/focus en toda la app — no un color nuevo).
-   El fondo de la barra se mantiene neutro a propósito: cada feature ya tiene
-   su propio color (material-theme.scss); pintar además la barra global
-   competiría con esa paleta en vez de sumar identidad. */
-.navbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, var(--fich-primary), var(--fich-primary-hover));
-  opacity: 0.9;
-}
-
 :host ::ng-deep .navbar {
-  --mat-toolbar-container-text-color: var(--fich-text);
+  --mat-toolbar-container-text-color: white;
 }
 
 .navbar-brand {
@@ -43,7 +40,7 @@
   user-select: none;
 }
 .navbar-brand:hover {
-  background: var(--fich-bg-subtle);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .brand-emblem {
@@ -64,7 +61,7 @@
 .brand-divider {
   width: 1px;
   height: 38px;
-  background: var(--fich-border);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .brand-text {
@@ -76,7 +73,7 @@
 .brand-title {
   font-size: 1rem;
   font-weight: 800;
-  color: var(--fich-text);
+  color: white;
   letter-spacing: -0.3px;
   line-height: 1.2;
 }
@@ -84,7 +81,7 @@
 .brand-subtitle {
   font-size: 0.72rem;
   font-weight: 500;
-  color: var(--fich-text-muted);
+  color: rgba(255, 255, 255, 0.75);
   letter-spacing: 0.3px;
 }
 
@@ -115,45 +112,54 @@
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
-  scrollbar-color: var(--fich-border) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
   scroll-behavior: smooth;
 }
 
 /* Flechas de scroll: solo aparecen cuando hay contenido oculto en esa
    dirección (el signal canScrollLeft/canScrollRight las controla desde el
-   componente). El degradado hacia el fondo de la barra avisa "hay más"
-   incluso antes de que el usuario note la flecha. */
+   componente). Con la barra ahora en degradado navy→rojo, un fade a
+   --fich-bg-card (blanco) ya no calza — en vez de perseguir el color exacto
+   del degradado en cada punto, un botón circular flotante translúcido
+   funciona en cualquier fondo. */
 .nav-scroll-btn {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 34px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
+  justify-content: center;
   border: none;
+  border-radius: 50%;
   cursor: pointer;
   z-index: 5;
-  color: var(--fich-text-muted);
+  background: rgba(255, 255, 255, 0.22);
+  color: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: background 0.15s ease;
 }
 .nav-scroll-btn:hover {
-  color: var(--fich-primary);
+  background: rgba(255, 255, 255, 0.34);
+}
+.nav-scroll-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
 }
 .nav-scroll-left {
-  left: 0;
-  justify-content: flex-start;
-  background: linear-gradient(90deg, var(--fich-bg-card) 55%, transparent);
+  left: 2px;
 }
 .nav-scroll-right {
-  right: 0;
-  justify-content: flex-end;
-  background: linear-gradient(270deg, var(--fich-bg-card) 55%, transparent);
+  right: 2px;
 }
 
 .nav-modules::-webkit-scrollbar {
   height: 4px;
 }
 .nav-modules::-webkit-scrollbar-thumb {
-  background: var(--fich-border);
+  background: rgba(255, 255, 255, 0.35);
   border-radius: 4px;
 }
 .nav-modules::-webkit-scrollbar-track {
@@ -165,6 +171,11 @@
   flex: 0 0 auto;
 }
 
+/* Pills sobre la barra navy→rojo: translúcidas en blanco cuando están
+   inactivas (quedan legibles en cualquier punto del degradado sin perseguir
+   un color exacto), y BLANCO SÓLIDO con texto navy cuando están activas —
+   es el color que más contraste da contra la barra y el que más clara deja
+   "dónde estoy parado" entre 11 módulos. */
 .module-trigger {
   display: flex;
   align-items: center;
@@ -175,43 +186,37 @@
   font-size: 0.8rem;
   height: 36px;
   white-space: nowrap;
-  background: var(--fich-bg-subtle);
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
 }
 
 .module-trigger:hover {
-  background: var(--fich-bg-hover);
-  border-color: var(--fich-border);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: white;
 }
 
-/* Activo = fondo sólido en el primary del sistema (mismo índigo de botones y
-   links en toda la app), no solo un tinte claro — da más peso visual a
-   "dónde estoy parado" dentro de una fila de 11 módulos. */
 .module-trigger-active {
-  background: var(--fich-primary) !important;
-  border-color: var(--fich-primary) !important;
-  color: white;
-  font-weight: 600;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--fich-primary) 35%, transparent);
+  background: white !important;
+  border-color: white !important;
+  color: var(--navbar-navy);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .module-icon {
   font-size: 20px;
   width: 20px;
   height: 20px;
-  color: var(--fich-text-muted);
+  color: inherit;
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .module-trigger:hover .module-icon {
-  color: var(--fich-primary);
   transform: scale(1.1);
-}
-
-.module-trigger-active .module-icon {
-  color: white;
 }
 
 .module-label {
@@ -222,13 +227,10 @@
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: var(--fich-text-muted);
+  color: inherit;
+  opacity: 0.8;
   transition: transform 0.2s ease;
   margin-left: -2px;
-}
-
-.module-trigger-active .module-chevron {
-  color: white;
 }
 
 .chevron-open {
@@ -247,37 +249,40 @@ a.nav-module {
   font-size: 0.8rem;
   height: 36px;
   white-space: nowrap;
-  background: var(--fich-bg-subtle);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   text-decoration: none;
-  color: inherit;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 a.nav-module:hover {
-  background: var(--fich-bg-hover);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: white;
 }
 a.nav-module:hover .module-icon {
-  color: var(--fich-primary);
   transform: scale(1.1);
 }
 
 a.nav-module.nav-active,
 a.nav-module.nav-module-active {
-  background: var(--fich-primary);
-  color: white;
-  font-weight: 600;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--fich-primary) 35%, transparent);
-}
-a.nav-module.nav-active .module-icon,
-a.nav-module.nav-module-active .module-icon {
-  color: white;
+  background: white;
+  border-color: white;
+  color: var(--navbar-navy);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 /* ─── Dropdown ─── */
+/* position:fixed + top/left inline calculados desde el rect del trigger
+   (navbar.ts:toggleModule) — no absolute/top:calc(100%+6px) relativo a
+   .nav-module, porque ese ancestro vive dentro de .nav-modules, que scrollea
+   horizontal y por eso mismo queda con overflow-y clipeante (ver comentario
+   en toggleModule). Con position:fixed el dropdown pinta sobre el documento
+   entero, sin que ninguna caja con scroll lo recorte. */
 .module-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
+  position: fixed;
   min-width: 200px;
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border);
@@ -372,15 +377,17 @@ a.nav-module.nav-module-active .module-icon {
   gap: 2px;
   margin-left: 6px;
   padding-left: 10px;
-  border-left: 1px solid var(--fich-border);
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .profile-btn {
-  color: var(--fich-text-muted);
-  transition: color var(--fich-transition);
+  color: rgba(255, 255, 255, 0.9);
+  transition: color var(--fich-transition), background var(--fich-transition);
+  border-radius: 50%;
 }
 .profile-btn:hover {
-  color: var(--fich-primary);
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .profile-btn mat-icon {
@@ -390,11 +397,13 @@ a.nav-module.nav-module-active .module-icon {
 }
 
 .theme-toggle {
-  color: var(--fich-text-muted);
-  transition: color var(--fich-transition), transform var(--fich-transition);
+  color: rgba(255, 255, 255, 0.9);
+  transition: color var(--fich-transition), transform var(--fich-transition), background var(--fich-transition);
+  border-radius: 50%;
 }
 .theme-toggle:hover {
-  color: var(--fich-primary);
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
   transform: rotate(-8deg);
 }
 .theme-toggle mat-icon {
@@ -404,11 +413,11 @@ a.nav-module.nav-module-active .module-icon {
 }
 
 .public-navbar {
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
 }
 
 .login-btn {
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.85rem;
   height: 36px;
   padding: 0 16px;
@@ -416,6 +425,12 @@ a.nav-module.nav-module-active .module-icon {
   display: flex;
   align-items: center;
   gap: 6px;
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+.login-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: white !important;
 }
 
 .login-btn mat-icon {
@@ -427,11 +442,12 @@ a.nav-module.nav-module-active .module-icon {
 /* ─── Responsive: nav hamburger + drawer móvil ─── */
 .nav-hamburger {
   display: none;
-  color: var(--fich-text-muted);
+  color: rgba(255, 255, 255, 0.9);
   margin-right: 2px;
 }
 .nav-hamburger:hover {
-  color: var(--fich-primary);
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .nav-overlay {

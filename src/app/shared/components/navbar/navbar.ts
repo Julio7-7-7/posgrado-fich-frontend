@@ -31,6 +31,7 @@ export class NavbarComponent implements OnDestroy, AfterViewInit {
   @ViewChild('navModulesEl') navModulesEl?: ElementRef<HTMLElement>;
 
   openModule = signal<string | null>(null);
+  dropdownPos = signal<{ top: number; left: number } | null>(null);
   menuAbierto = signal(false);
   canScrollLeft = signal(false);
   canScrollRight = signal(false);
@@ -52,10 +53,15 @@ export class NavbarComponent implements OnDestroy, AfterViewInit {
   @HostListener('window:resize')
   onWindowResize(): void {
     this.updateScrollState();
+    this.openModule.set(null);
   }
 
   onNavScroll(): void {
     this.updateScrollState();
+    // La fila de módulos scrollea horizontal (11 módulos no entran a ningún
+    // ancho razonable) — un dropdown abierto posicionado por rect quedaría
+    // "flotando" desconectado de su trigger si el usuario sigue scrolleando.
+    this.openModule.set(null);
   }
 
   updateScrollState(): void {
@@ -142,7 +148,19 @@ export class NavbarComponent implements OnDestroy, AfterViewInit {
   toggleModule(key: string, event: MouseEvent): void {
     event.stopPropagation();
     event.preventDefault();
-    this.openModule.set(this.openModule() === key ? null : key);
+    if (this.openModule() === key) {
+      this.openModule.set(null);
+      return;
+    }
+    // El dropdown usa position:fixed calculado desde el trigger en vez de
+    // absolute — .nav-modules scrollea horizontal (overflow-x:auto obliga a
+    // overflow-y a comportarse como auto también, CSS no permite un eje
+    // clip y el otro visible en la misma caja), así que un dropdown
+    // absolute quedaba recortado por esa misma caja sin ningún error visible.
+    const trigger = (event.currentTarget as HTMLElement).closest('.nav-module') as HTMLElement;
+    const rect = trigger.getBoundingClientRect();
+    this.dropdownPos.set({ top: rect.bottom + 6, left: rect.left });
+    this.openModule.set(key);
   }
 
   closeModule(): void {
