@@ -21,16 +21,119 @@ export interface OpcionEdicion {
   fecha_fin: string | null;
 }
 
+/** Cabecera plana de edición, con los ids que permiten cascadear programa → versión → edición. */
+export interface EdicionReporte {
+  id_programa_version_edicion: number;
+  id_programa_version: number;
+  id_programa: number | null;
+  programa: string;
+  version: number | null;
+  edicion: number;
+  anio: number;
+  semestre: number;
+  modalidad: string;
+  estado: string;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
+}
+
 export interface OpcionCarrera {
   id_carrera: number;
   nombre: string;
-  sigla: string | null;
+  codigo: string | null;
+}
+
+export interface OpcionModalidad {
+  id_modalidad_academica: number;
+  nombre: string;
 }
 
 export interface OpcionesReportes {
   programas: OpcionPrograma[];
   carreras: OpcionCarrera[];
-  ediciones: OpcionEdicion[];
+  modalidades: OpcionModalidad[];
+  ediciones: EdicionReporte[];
+}
+
+export type PeriodoPreset = 'anual' | 'semestral' | 'rango';
+
+export interface ReporteFiltros {
+  periodo: PeriodoPreset;
+  anio: number;
+  semestre: 1 | 2;
+  desde: Date;
+  hasta: Date;
+  id_carrera: number | null;
+  id_modalidad_academica: number | null;
+  id_programa: number | null;
+  id_version: number | null;
+  id_edicion: number | null;
+}
+
+export interface ReporteParams {
+  desde: string;
+  hasta: string;
+  id_carrera?: number | null;
+  id_modalidad_academica?: number | null;
+  id_programa?: number | null;
+  id_version?: number | null;
+  id_edicion?: number | null;
+}
+
+export function filtrosIniciales(): ReporteFiltros {
+  const hoy = new Date();
+  const anio = hoy.getFullYear();
+  const semestre: 1 | 2 = hoy.getMonth() < 6 ? 1 : 2;
+  return {
+    periodo: 'anual',
+    anio,
+    semestre,
+    desde: new Date(anio, 0, 1),
+    hasta: new Date(anio, 11, 31, 23, 59, 59),
+    id_carrera: null,
+    id_modalidad_academica: null,
+    id_programa: null,
+    id_version: null,
+    id_edicion: null,
+  };
+}
+
+export function aIso(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function aParams(f: ReporteFiltros): ReporteParams {
+  return {
+    desde: aIso(f.desde),
+    hasta: aIso(f.hasta),
+    id_carrera: f.id_carrera,
+    id_modalidad_academica: f.id_modalidad_academica,
+    id_programa: f.id_programa,
+    id_version: f.id_version,
+    id_edicion: f.id_edicion,
+  };
+}
+
+/** Rango que corresponde al preset de periodo (sin tocar los filtros de segmento). */
+export function rangoPreset(f: ReporteFiltros): { desde: Date; hasta: Date } {
+  if (f.periodo === 'anual') {
+    return { desde: new Date(f.anio, 0, 1), hasta: new Date(f.anio, 11, 31, 23, 59, 59) };
+  }
+  if (f.periodo === 'semestral') {
+    const inicio = f.semestre === 1 ? 0 : 6;
+    const fin = f.semestre === 1 ? 5 : 11;
+    return { desde: new Date(f.anio, inicio, 1), hasta: new Date(f.anio, fin, 31, 23, 59, 59) };
+  }
+  return { desde: f.desde, hasta: f.hasta };
+}
+
+/** Quita los filtros en `null` para no mandarlos como `?id_carrera=null`. */
+export function paramsLimpios(params: ReporteParams): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') out[k] = v as string | number;
+  }
+  return out;
 }
 
 export interface SeriePunto {
@@ -51,7 +154,7 @@ export interface PorPrograma {
 export interface Ingresos {
   total: number;
   por_mes: SeriePunto[];
-  por_edicion: PorPrograma[];
+  por_programa: PorPrograma[];
 }
 
 export interface Deudor {
@@ -75,16 +178,18 @@ export interface DeudoresGrupo {
   deudores: Deudor[];
 }
 
-export interface FiltroReportes {
+export interface FiltroAplicado {
   id_carrera: number | null;
+  id_modalidad_academica: number | null;
   id_programa: number | null;
   id_version: number | null;
+  id_edicion: number | null;
 }
 
 export interface ReporteBase {
   desde: string;
   hasta: string;
-  filtro: FiltroReportes;
+  filtro: FiltroAplicado;
 }
 
 export interface ReporteEconomico extends ReporteBase {
@@ -140,7 +245,3 @@ export interface ReporteRendimiento extends ReporteBase {
   aprobados: number;
   reprobados: number;
 }
-
-export type ReporteTab = 'economico' | 'poblacion' | 'rendimiento';
-
-export type PeriodoPreset = 'anual' | 'semestral' | 'rango';

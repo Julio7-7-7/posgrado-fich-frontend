@@ -1,0 +1,148 @@
+<div class="filters-bar">
+  <button mat-stroked-button class="btn-filtros" (click)="toggle()">
+    <mat-icon>tune</mat-icon>
+    Filtros
+    @if (chips().length) {
+      <span class="filtro-badge">{{ chips().length }}</span>
+    }
+  </button>
+
+  <div class="filtros-periodo">
+    <mat-icon>calendar_month</mat-icon>
+    <span>{{ resumenPeriodo() }}</span>
+  </div>
+
+  @if (chips().length) {
+    <div class="filtros-chips">
+      @for (chip of chips(); track chip.label) {
+        <span class="filtro-chip">
+          <b>{{ chip.label }}:</b> {{ chip.valor }}
+          <button mat-icon-button (click)="chip.quitar()" [matTooltip]="'Quitar filtro de ' + chip.label">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+      }
+    </div>
+  }
+
+  <span class="filtros-spacer"></span>
+
+  <button mat-button class="btn-limpiar" [disabled]="!chips().length" (click)="limpiar()">
+    Limpiar filtros
+  </button>
+</div>
+
+@if (abierto()) {
+  <div class="filtros-panel">
+    <div class="filtros-grupo">
+      <span class="filtros-grupo-titulo">
+        <mat-icon>calendar_month</mat-icon> Periodo
+      </span>
+      <div class="filtros-campos">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select [ngModel]="filtros().periodo" (ngModelChange)="cambiarPeriodo($event)">
+            <mat-option value="anual">Anual</mat-option>
+            <mat-option value="semestral">Semestral</mat-option>
+            <mat-option value="rango">Rango de fechas</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        @if (filtros().periodo !== 'rango') {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-corto">
+            <mat-select [ngModel]="filtros().anio" (ngModelChange)="cambiarAnio($event)">
+              @for (a of meses(); track a) {
+                <mat-option [value]="a">{{ a }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+
+        @if (filtros().periodo === 'semestral') {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-corto">
+            <mat-select [ngModel]="filtros().semestre" (ngModelChange)="cambiarSemestre($event)">
+              <mat-option [value]="1">1° Semestre</mat-option>
+              <mat-option [value]="2">2° Semestre</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
+
+        @if (filtros().periodo === 'rango') {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Desde</mat-label>
+            <input matInput [matDatepicker]="dpDesde" [ngModel]="filtros().desde" (ngModelChange)="filtros.update(f => ({ ...f, desde: $event })); cambio.emit()">
+            <mat-datepicker-toggle matSuffix [for]="dpDesde"></mat-datepicker-toggle>
+            <mat-datepicker #dpDesde></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Hasta</mat-label>
+            <input matInput [matDatepicker]="dpHasta" [ngModel]="filtros().hasta" (ngModelChange)="filtros.update(f => ({ ...f, hasta: $event })); cambio.emit()">
+            <mat-datepicker-toggle matSuffix [for]="dpHasta"></mat-datepicker-toggle>
+            <mat-datepicker #dpHasta></mat-datepicker>
+          </mat-form-field>
+        }
+      </div>
+    </div>
+
+    <div class="filtros-grupo">
+      <span class="filtros-grupo-titulo">
+        <mat-icon>school</mat-icon> Programa
+      </span>
+      <div class="filtros-campos">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-ancho">
+          <mat-select [ngModel]="filtros().id_programa ?? 0" (ngModelChange)="cambiarPrograma($event)">
+            <mat-option [value]="0">Todos los programas</mat-option>
+            @for (p of opciones().programas; track p.id_programa) {
+              <mat-option [value]="p.id_programa">{{ p.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-corto">
+          <mat-select [ngModel]="filtros().id_version ?? 0" (ngModelChange)="cambiarVersion($event)"
+            [disabled]="!filtros().id_programa">
+            <mat-option [value]="0">Todas las versiones</mat-option>
+            @for (v of versiones(); track v.id_programa_version) {
+              <mat-option [value]="v.id_programa_version">Versión {{ v.version }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-ancho">
+          <mat-select [ngModel]="filtros().id_edicion ?? 0" (ngModelChange)="cambiarEdicion($event)"
+            [disabled]="!filtros().id_programa">
+            <mat-option [value]="0">Todas las ediciones</mat-option>
+            @for (e of ediciones(); track e.id_programa_version_edicion) {
+              <mat-option [value]="e.id_programa_version_edicion">{{ etiquetaEdicion(e) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="filtros-grupo">
+      <span class="filtros-grupo-titulo">
+        <mat-icon>groups</mat-icon> Población
+      </span>
+      <div class="filtros-campos">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-ancho">
+          <mat-select [ngModel]="filtros().id_carrera ?? 0" (ngModelChange)="cambiarCarrera($event)">
+            <mat-option [value]="0">Todas las carreras</mat-option>
+            @for (c of opciones().carreras; track c.id_carrera) {
+              <mat-option [value]="c.id_carrera">{{ c.codigo ? c.codigo + ' · ' : '' }}{{ c.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-ancho">
+          <mat-select [ngModel]="filtros().id_modalidad_academica ?? 0" (ngModelChange)="cambiarModalidad($event)">
+            <mat-option [value]="0">Todas las modalidades</mat-option>
+            @for (m of opciones().modalidades; track m.id_modalidad_academica) {
+              <mat-option [value]="m.id_modalidad_academica">{{ m.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+}

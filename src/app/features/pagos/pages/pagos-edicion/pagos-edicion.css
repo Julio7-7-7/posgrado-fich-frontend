@@ -1,10 +1,3 @@
-.page-container {
-  width: 90%; max-width: 1920px;  margin: 0 auto;
-  padding: 24px;
-}
-
-.header-section { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
-
 .sort-toggle { font-size: 0.8rem; }
 
 .sort-toggle mat-icon {
@@ -12,21 +5,8 @@
   width: 16px;
   height: 16px;
 }
-.back-btn { margin-right: 2px; }
-
-.header-section h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.header-section h1 mat-icon { color: var(--fich-feature-pagos); }
 
 app-edicion-contexto { display: block; margin-bottom: 16px; }
-
 .acciones-row {
   display: flex;
   align-items: center;
@@ -184,28 +164,7 @@ details.filtros-fila-detalle summary::marker {
 .clear-filter:hover { background: var(--fich-border-light); color: var(--fich-text); }
 .clear-filter mat-icon { font-size: 14px; width: 14px; height: 14px; }
 
-.loading-state, .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 56px 20px;
-  background: var(--fich-bg-card);
-  border-radius: 12px;
-  border: 1px solid var(--fich-border-light);
-}
-
 .empty-state.small { padding: 32px 20px; }
-
-.empty-state mat-icon {
-  font-size: 48px;
-  width: 48px;
-  height: 48px;
-  opacity: 0.3;
-}
-
-.empty-state h4 { margin: 0; font-weight: 600; color: var(--fich-text-secondary); }
-.empty-state p { margin: 0; color: var(--fich-text-muted); font-size: 0.85rem; }
 
 .matriz-leyenda {
   display: flex;

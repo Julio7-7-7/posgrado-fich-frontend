@@ -48,7 +48,7 @@ export class CertificadosListComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
 
-  puedeRegistrar = computed(() => this.auth.hasPermiso('pagos.registrar'));
+  puedeEmitir = computed(() => this.auth.hasPermiso('certificados.gestionar'));
 
   programas = signal<Programa[]>([]);
   versiones = signal<ProgramaVersion[]>([]);
@@ -186,6 +186,16 @@ export class CertificadosListComponent implements OnInit {
 
   verCertificado(cert: CertificadoNotas): void {
     this.router.navigate(['/certificados-notas/preview'], { queryParams: { id: cert.id_certificado } });
+  }
+
+  estadoLabel(estado: string): string {
+    const map: Record<string, string> = {
+      programado: 'Programado',
+      en_curso: 'En curso',
+      reprogramado: 'Reprogramado',
+      finalizado: 'Finalizado',
+    };
+    return map[estado] || estado;
   }
 
   procedenciaLabel(p: string): string {

@@ -1,15 +1,15 @@
 <div class="page-container informe-page">
-  <div class="header-section">
-    <div class="header-left">
-      <div class="title-wrap">
-        <h1>Informes de Notas</h1>
-        <p class="subtitle">Informe de notas por edición: borradores para revisión y emisión oficial con certificados</p>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>description</mat-icon>
+        </div>
+        <div>
+          <h2>Informes de Notas</h2>
+          <p class="subtitle">Informe de notas por edición: borradores para revisión y emisión oficial con certificados</p>
+        </div>
       </div>
-    </div>
-    <div class="header-tags">
-      <span class="permiso-tag" matTooltip="Permiso requerido: pagos.ver">
-        <mat-icon>lock_open</mat-icon> pagos.ver
-      </span>
     </div>
   </div>
 
@@ -234,7 +234,7 @@
                   Generar borrador {{ seleccionModulos().length > 0 ? '(' + seleccionModulos().length + ' mód.)' : '' }}
                 </button>
               } @else {
-                <span class="hint-inline">Requiere permiso pagos.registrar para generar</span>
+                <span class="hint-inline">Requiere permiso informes_notas.gestionar para generar</span>
               }
             </div>
           </div>

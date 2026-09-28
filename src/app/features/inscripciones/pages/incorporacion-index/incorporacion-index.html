@@ -88,44 +88,11 @@
       <div class="campo">
         <label>Alumno</label>
         <div class="campo-fila">
-          @if (alumnoSeleccionado()) {
-            <div class="alumno-chip">
-              <span class="alumno-chip-avatar">{{ alumnoSeleccionado()!.nombre[0] }}{{ alumnoSeleccionado()!.apellido[0] }}</span>
-              <span>{{ nombreCompleto(alumnoSeleccionado()!) }} &middot; {{ alumnoSeleccionado()!.ci || alumnoSeleccionado()!.correo }}</span>
-              <button mat-icon-button (click)="quitarAlumno()" matTooltip="Cambiar alumno">
-                <mat-icon>close</mat-icon>
-              </button>
-            </div>
-          } @else {
-            <mat-form-field appearance="outline" class="full-width autocomplete-field">
-              <mat-icon matPrefix>search</mat-icon>
-              <mat-label>Buscar por nombre, CI o correo</mat-label>
-              <input matInput placeholder="Ej: Juana Pérez" [formControl]="busquedaControl" [matAutocomplete]="autoAlumno">
-              @if (buscando()) {
-                <mat-spinner matSuffix diameter="18"></mat-spinner>
-              }
-            </mat-form-field>
-            <mat-autocomplete #autoAlumno="matAutocomplete" class="searchable-panel"
-                              (optionSelected)="seleccionarAlumno($event.option.value)">
-              @if ((busquedaControl.value ?? '').trim().length >= 2 && (filteredResultados$ | async)?.length === 0 && !buscando()) {
-                <mat-option disabled class="no-results">
-                  <mat-icon>search_off</mat-icon> Sin resultados
-                </mat-option>
-              }
-              @for (a of filteredResultados$ | async; track a.id_alumno) {
-                <mat-option [value]="a" class="option-item">
-                  <div class="option-alumno">
-                    <span class="option-alumno-avatar">{{ a.nombre[0] }}{{ a.apellido[0] }}</span>
-                    <div class="option-alumno-info">
-                      <span class="option-alumno-nombre">{{ nombreCompleto(a) }}</span>
-                      <span class="option-alumno-meta">{{ a.ci || '—' }} &middot; {{ a.correo }}</span>
-                    </div>
-                  </div>
-                </mat-option>
-              }
-            </mat-autocomplete>
-          }
-
+          <div class="seccion-tramite-titulo">
+            <mat-icon>hourglass_top</mat-icon>
+            <h3>En trámite en esta edición</h3>
+            <span class="seccion-count">{{ tramitesFiltrados().length }}</span>
+          </div>
           <div class="tm-filtro-wrap">
             <button type="button" class="filtro-trigger" [class.active]="filtroCarrera() != null"
                     (click)="toggleFiltroCarrera($event)" matTooltip="Filtrar trámites por carrera">
@@ -151,45 +118,25 @@
               </div>
             }
           </div>
+
+          <mat-form-field appearance="outline" class="alumno-search">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput type="search" placeholder="Buscar por alumno o CI"
+                   [ngModel]="busquedaTramite()" (ngModelChange)="busquedaTramite.set($event)">
+            @if (busquedaTramite()) {
+              <button matSuffix mat-icon-button (click)="limpiarBusqueda()" matTooltip="Limpiar búsqueda" type="button">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+          <button mat-flat-button color="primary" class="empezar-btn" (click)="empezarIncorporacion()">
+            <mat-icon>person_add</mat-icon>
+            Empezar incorporación
+          </button>
         </div>
       </div>
 
-      @if (alumnoSeleccionado()) {
-        <div class="campo">
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>Modalidad académica</mat-label>
-            <mat-select [ngModel]="selectedModalidad()" (ngModelChange)="selectedModalidad.set($event)">
-              @for (m of modalidades(); track m.id_modalidad_academica) {
-                <mat-option [value]="m.id_modalidad_academica">{{ m.nombre_modalidad }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
-
-        @if (esEducacionContinua()) {
-          <div class="campo">
-            <mat-form-field appearance="outline" class="full-width">
-              <mat-label>Carrera de origen</mat-label>
-              <mat-select [ngModel]="selectedCarrera()" (ngModelChange)="selectedCarrera.set($event)">
-                @for (c of carreras(); track c.id_carrera) {
-                  <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
-          </div>
-        }
-
-        <div class="acciones">
-          <button mat-flat-button color="primary" [disabled]="!puedeEnviar() || enviando()" (click)="enviar()">
-            @if (enviando()) {
-              <mat-spinner diameter="18"></mat-spinner>
-            } @else {
-              Solicitar incorporación
-            }
-          </button>
-        </div>
-      }
-    </div>
+      </div>
 
     @if (cargandoSolicitudesEdicion()) {
       <div class="loading-state small">
@@ -199,12 +146,6 @@
     } @else if (enTramite().length > 0) {
       <div class="seccion-tramite">
         <div class="table-section">
-          <div class="seccion-tramite-titulo">
-            <mat-icon>hourglass_top</mat-icon>
-            <h3>En trámite en esta edición</h3>
-            <span class="seccion-count">{{ tramitesFiltrados().length }}</span>
-          </div>
-
           <div class="table-round">
             @if (tramitesFiltrados().length > 0) {
             <table mat-table class="full-width-table" [dataSource]="tramitesFiltrados()">
@@ -261,8 +202,8 @@
             } @else {
             <div class="tm-filtro-vacio">
               <mat-icon>filter_alt_off</mat-icon>
-              <span>No hay trámites de <strong>{{ filtroCarreraNombre() }}</strong> en esta edición.</span>
-              <button mat-stroked-button (click)="setFiltroCarrera(null)">Quitar filtro</button>
+              <span>{{ mensajeVacio() }}</span>
+              <button mat-stroked-button (click)="limpiarFiltros()">Quitar filtros</button>
             </div>
             }
           </div>

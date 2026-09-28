@@ -1,54 +1,14 @@
-.page-container {
-  width: 90%; max-width: 1200px; margin: 0 auto;
-  padding: 24px;
-}
-
-.informe-page { max-width: 1200px; }
-
-.header-section {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.header-section h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.header-section h1 mat-icon { color: var(--fich-feature-pagos, #15803d); }
-
-.subtitle {
-  margin: 2px 0 0;
-  color: var(--fich-text-muted, var(--fich-text-faint));
-  font-size: 0.85rem;
-}
-
-.loading-state, .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 60px 20px;
-  color: var(--fich-text-muted, var(--fich-text-faint));
-  text-align: center;
-}
 .loading-state.small { padding: 16px 0; flex-direction: row; gap: 10px; }
+
 .empty-state.inline { padding: 40px 20px; background: var(--fich-bg-card); border: 1px solid var(--fich-border-light); border-radius: 14px; }
-.empty-state mat-icon { font-size: 42px; width: 42px; height: 42px; opacity: 0.5; }
-.empty-state p { margin: 0; font-size: 0.85rem; }
 
 .informe-canvas {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  max-width: 1200px;
+  width: 100%;
+  margin-inline: auto;
 }
 
 .informe-block {

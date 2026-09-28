@@ -34,7 +34,7 @@
    solicitudes). Complementa al header-card: el nombre y el tipo viven acá. */
 .alumno-card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 18px;
   padding: 20px 24px;
   margin-bottom: 20px;
@@ -79,8 +79,10 @@
   color: var(--fich-text);
 }
 
-/* Cuadrito de datos del alumno: etiqueta + valor, mitad y mitad, en bloque */
+/* Cuadrito de datos del alumno: 3 datos con su etiqueta a la izquierda y 2 a la derecha */
 .alumno-detalles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   max-width: 640px;
   margin-top: 14px;
   border: 1px solid var(--fich-border-light);
@@ -89,11 +91,19 @@
   overflow: hidden;
 }
 
+.alumno-detalle-grupo {
+  min-width: 0;
+}
+
+.alumno-detalle-grupo + .alumno-detalle-grupo {
+  border-left: 1px solid var(--fich-border-light);
+}
+
 .alumno-detalle {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 18px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 16px;
 }
 
 .alumno-detalle + .alumno-detalle {
@@ -101,7 +111,6 @@
 }
 
 .alumno-detalle-label {
-  flex: 1 1 50%;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -125,7 +134,6 @@
 }
 
 .alumno-detalle-value {
-  flex: 1 1 50%;
   min-width: 0;
   font-size: 0.88rem;
   font-weight: 600;
@@ -134,14 +142,12 @@
 }
 
 @media (max-width: 640px) {
-  .alumno-card {
-    align-items: flex-start;
-  }
-  .alumno-detalle {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    padding: 10px 16px;
+.alumno-detalles {
+  grid-template-columns: 1fr;
+}
+  .alumno-detalle-grupo + .alumno-detalle-grupo {
+    border-left: none;
+    border-top: 1px solid var(--fich-border-light);
   }
 }
 

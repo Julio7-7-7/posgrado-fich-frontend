@@ -94,6 +94,7 @@ body {
   --fich-warning: #b45309;
   --fich-warning-light: #fffbeb;
   --fich-warning-lighter: #fef3c7;
+  --fich-warning-border: #f3e2bd;
   --fich-danger: #dc2626;
   --fich-danger-light: #fef2f2;
   --fich-danger-lighter: #fee2e2;
@@ -246,6 +247,8 @@ body {
   --fich-feature-pagos-light: #f0fdf4;
   --fich-feature-notas: #9333ea;
   --fich-feature-notas-light: #faf5ff;
+  --fich-feature-informes-notas: #15803d;
+  --fich-feature-informes-notas-light: #f0fdf4;
   --fich-feature-certificados-notas: #d97706;
   --fich-feature-certificados-notas-light: #fffbeb;
   --fich-feature-reportes: #c026d3;
@@ -290,6 +293,7 @@ body {
     --fich-warning: #fbbf24;
     --fich-warning-light: #3a2508;
     --fich-warning-lighter: #57360c;
+    --fich-warning-border: color-mix(in srgb, var(--fich-warning) 38%, var(--fich-bg-card));
     --fich-danger: #f87171;
     --fich-danger-light: #3d111a;
     --fich-danger-lighter: #521c26;
@@ -422,6 +426,8 @@ body {
     --fich-feature-pagos-light: color-mix(in srgb, var(--fich-feature-pagos) 16%, var(--fich-bg-card));
     --fich-feature-notas: #c084fc;
     --fich-feature-notas-light: color-mix(in srgb, var(--fich-feature-notas) 16%, var(--fich-bg-card));
+    --fich-feature-informes-notas: #4ade80;
+    --fich-feature-informes-notas-light: color-mix(in srgb, var(--fich-feature-informes-notas) 16%, var(--fich-bg-card));
     --fich-feature-certificados-notas: #fbbf24;
     --fich-feature-certificados-notas-light: color-mix(in srgb, var(--fich-feature-certificados-notas) 16%, var(--fich-bg-card));
     --fich-feature-reportes: #e879f9;

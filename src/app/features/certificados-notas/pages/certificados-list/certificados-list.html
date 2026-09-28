@@ -1,170 +1,220 @@
-<div class="page-container cert-page">
-  <div class="cert-hero">
-    <div class="hero-left">
-      <div class="hero-icon">
-        <mat-icon>workspace_premium</mat-icon>
+<div class="page-container">
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>badge</mat-icon>
+        </div>
+        <div>
+          <h2>Certificados de Notas</h2>
+          <p class="subtitle">Certificados por edición: revisión, reimpresión y emisión de nuevos certificados</p>
+        </div>
       </div>
-      <div class="hero-text">
-        <h1>Certificados de Notas</h1>
-        <p>Vista por edición. Los certificados de <strong>Educación Continua</strong> se emiten con el informe final; el resto se pueden emitir individualmente.</p>
-      </div>
-    </div>
-    @if (puedeRegistrar()) {
-      <button
-        mat-flat-button
-        color="primary"
-        class="btn-emitir"
-        [disabled]="!selEdicion() || !edicionFinalizada()"
-        (click)="abrirSelector()"
-        type="button"
-      >
-        <mat-icon>add_circle_outline</mat-icon> Emitir nuevo certificado
-      </button>
-    }
-  </div>
-
-  <div class="cascada">
-    <mat-form-field appearance="outline" class="sel">
-      <mat-label>Programa</mat-label>
-      <mat-select [value]="selPrograma()" (selectionChange)="selPrograma.set($event.value); onProgramaChange()">
-        @for (p of programas(); track p.id_programa) {
-          <mat-option [value]="p.id_programa">{{ p.nombre_programa }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="sel">
-      <mat-label>Versión</mat-label>
-      <mat-select [value]="selVersion()" (selectionChange)="selVersion.set($event.value); onVersionChange()">
-        @for (v of versionesDelPrograma(); track v.id_programa_version) {
-          <mat-option [value]="v.id_programa_version">Versión {{ v.version }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="sel">
-      <mat-label>Edición</mat-label>
-      <mat-select [value]="selEdicion()" (selectionChange)="selEdicion.set($event.value); onEdicionChange($event.value)">
-        @for (e of edicionesDeVersion(); track e.id_programa_version_edicion) {
-          <mat-option [value]="e.id_programa_version_edicion">
-            E{{ e.edicion }} · {{ e.semestre }}-{{ e.anio }} ({{ e.estado }})
-          </mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <div class="cascada-toolbar">
-      <mat-form-field appearance="outline" class="buscador">
-        <mat-label>Buscar</mat-label>
-        <input matInput [ngModel]="buscador()" (ngModelChange)="buscador.set($event)" placeholder="Apellido, C.I. o código" />
-        <mat-icon matSuffix>search</mat-icon>
-      </mat-form-field>
-      <span class="total-chip">{{ totalCertificados() }} certificado(s)</span>
+      @if (totalCertificados() > 0) {
+        <span class="count-pill">{{ totalCertificados() }}</span>
+      }
+      @if (puedeEmitir()) {
+        <button mat-flat-button color="primary" (click)="abrirSelector()" type="button">
+          <mat-icon>add</mat-icon>
+        </button>
+      }
     </div>
   </div>
 
   @if (cargandoInicio()) {
     <div class="loading-state">
       <mat-spinner diameter="36"></mat-spinner>
-      <span>Cargando ediciones...</span>
+      <span>Cargando programas y ediciones...</span>
     </div>
   } @else if (errorInicio()) {
-    <div class="empty-state error">
+    <div class="empty-state">
       <mat-icon>error_outline</mat-icon>
       <p>{{ errorInicio() }}</p>
-    </div>
-  } @else if (!selEdicion()) {
-    <div class="empty-state">
-      <mat-icon>filter_alt_off</mat-icon>
-      <p>Seleccioná un programa, versión y edición para ver sus certificados.</p>
-    </div>
-  } @else if (!edicionFinalizada()) {
-    <div class="empty-state">
-      <mat-icon>schedule</mat-icon>
-      <p>Esta edición aún no está finalizada. Los certificados se emiten cuando la edición se finaliza.</p>
-    </div>
-  } @else if (cargando()) {
-    <div class="loading-state">
-      <mat-spinner diameter="36"></mat-spinner>
-      <span>Cargando certificados...</span>
-    </div>
-  } @else if (filtrados().length === 0) {
-    <div class="empty-state">
-      <mat-icon>workspace_premium</mat-icon>
-      <p>Aún no hay certificados emitidos en esta edición.</p>
-      @if (puedeRegistrar()) {
-        <button mat-stroked-button (click)="abrirSelector()" type="button">Emitir nuevo certificado</button>
-      }
+      <button mat-stroked-button (click)="ngOnInit()">Reintentar</button>
     </div>
   } @else {
-    <div class="grupos">
-      @for (grupo of filtrados(); track grupo.clave) {
-        <section class="grupo-card">
-          <div class="grupo-head">
-            <div class="grupo-titulo">
-              <span class="grupo-icono">
-                <mat-icon>{{ grupo.carrera ? 'account_balance' : 'school' }}</mat-icon>
-              </span>
-              <div>
-                <h3>{{ grupo.modalidad }}</h3>
-                <p>
-                  @if (grupo.carrera) {
-                    Carrera: {{ grupo.carrera }} · Emitidos con el informe final
-                  } @else {
-                    Emitidos individualmente
-                  }
-                </p>
-              </div>
+    <div class="informe-canvas">
+      <div class="informe-block">
+        <div class="block-head">
+          <mat-icon>edit_note</mat-icon>
+          <div>
+            <h2>Seleccionar edición</h2>
+            <p class="block-sub">Programa, versión y edición sobre la que se listan los certificados</p>
+          </div>
+        </div>
+
+        <div class="cascade-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Programa</mat-label>
+            <mat-select [value]="selPrograma()" (selectionChange)="selPrograma.set($event.value); onProgramaChange()">
+              @for (p of programas(); track p.id_programa) {
+                <mat-option [value]="p.id_programa">{{ p.nombre_programa }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Versión</mat-label>
+            <mat-select [value]="selVersion()" (selectionChange)="selVersion.set($event.value); onVersionChange()">
+              @for (v of versionesDelPrograma(); track v.id_programa_version) {
+                <mat-option [value]="v.id_programa_version">Versión {{ v.version }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Edición</mat-label>
+            <mat-select [value]="selEdicion()" (selectionChange)="onEdicionChange($event.value)">
+              @for (e of edicionesDeVersion(); track e.id_programa_version_edicion) {
+                <mat-option [value]="e.id_programa_version_edicion">
+                  Edición {{ e.edicion }} · {{ e.semestre }}-{{ e.anio }} · {{ estadoLabel(e.estado) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      @if (selEdicion(); as id) {
+        <div class="informe-block">
+          <div class="block-head">
+            <mat-icon>history</mat-icon>
+            <div>
+              <h2>Certificados de la edición</h2>
+              <p class="block-sub">
+                @if (grupos().length === 0) { Todavía no hay certificados emitidos en esta edición }
+                @else {
+                  Emitidos con el informe final o individualmente por grupo de modalidad
+                }
+              </p>
             </div>
-            <span class="grupo-count">{{ grupo.certificados.length }}</span>
+            @if (totalCertificados() > 0) {
+              <span class="count-pill">{{ totalCertificados() }}</span>
+            }
           </div>
 
-          <div class="tabla-scroll">
-            <table class="fich-table cert-table">
-              <thead>
-                <tr>
-                  <th class="th-codigo">N° Certificado</th>
-                  <th>Alumno</th>
-                  <th class="th-ci">C.I.</th>
-                  <th>Procedencia</th>
-                  <th class="th-fecha">Emisión</th>
-                  <th class="th-imp">Impresiones</th>
-                  <th class="th-accion"></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (cert of grupo.certificados; track cert.id_certificado) {
-                  <tr>
-                    <td class="th-codigo">
-                      <span class="codigo-chip">{{ cert.codigo || '—' }}</span>
-                    </td>
-                    <td>
-                      <div class="alumno-cell">
-                        <span class="avatar">{{ iniciales(cert) }}</span>
-                        <span>{{ cert.alumno?.apellido }} {{ cert.alumno?.nombre }}</span>
-                      </div>
-                    </td>
-                    <td class="th-ci">{{ cert.alumno?.ci || '—' }}</td>
-                    <td>
-                      <span class="proc-pill" [class.informe]="cert.procedencia === 'informe'">
-                        {{ procedenciaLabel(cert.procedencia) }}
-                      </span>
-                    </td>
-                    <td class="th-fecha">{{ fmtDia(cert.fecha_emision) }}</td>
-                    <td class="th-imp">
-                      <span class="imp-num">{{ cert.n_impresiones }}</span>
-                    </td>
-                    <td class="th-accion">
-                      <button mat-stroked-button (click)="verCertificado(cert)" type="button">
-                        <mat-icon>visibility</mat-icon> Ver certificado
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+          <div class="cascada-toolbar">
+            <mat-form-field appearance="outline" class="buscador">
+              <mat-label>Buscar certificado</mat-label>
+              <mat-icon matPrefix>search</mat-icon>
+              <input matInput placeholder="Buscar por código, alumno o C.I." [value]="buscador()" (input)="buscador.set(($any($event.target)).value)" autocomplete="off">
+              @if (buscador()) {
+                <button matSuffix mat-icon-button (click)="buscador.set('')" type="button" matTooltip="Limpiar búsqueda">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </mat-form-field>
           </div>
-        </section>
+
+          @if (cargando()) {
+            <div class="loading-state">
+              <mat-spinner diameter="36"></mat-spinner>
+              <span>Cargando certificados...</span>
+            </div>
+          } @else if (filtrados().length === 0) {
+            <div class="empty-state">
+              @if (buscador()) {
+                <mat-icon>search_off</mat-icon>
+                <p>No se encontraron certificados para "{{ buscador() }}"</p>
+                <button mat-stroked-button (click)="buscador.set('')" type="button">Limpiar búsqueda</button>
+              } @else {
+                <mat-icon>workspace_premium</mat-icon>
+                <p>Aún no hay certificados emitidos en esta edición.</p>
+                @if (puedeEmitir()) {
+                  <button mat-stroked-button (click)="abrirSelector()" type="button">
+                    <mat-icon>add</mat-icon> Emitir nuevo certificado
+                  </button>
+                } @else {
+                  <span class="hint-inline">Requiere permiso certificados.gestionar para emitir</span>
+                }
+              }
+            </div>
+          } @else {
+            <div class="grupos">
+              @for (grupo of filtrados(); track grupo.clave) {
+                <div class="grupo-card">
+                  <div class="grupo-head">
+                    <span class="grupo-icono">
+                      <mat-icon [inline]="true">
+                        @if (grupo.carrera) { account_balance } @else { school }
+                      </mat-icon>
+                    </span>
+                    <div class="grupo-titulo">
+                      <h3>{{ grupo.modalidad }}</h3>
+                      <p>
+                        @if (grupo.carrera) {
+                          Carrera: {{ grupo.carrera }} · {{ grupo.certificados[0].procedencia === 'informe' ? 'Emitidos con el informe final' : 'Emitidos individualmente' }}
+                        } @else {
+                          Emitidos individualmente
+                        }
+                      </p>
+                    </div>
+                    <span class="count-pill">{{ grupo.certificados.length }}</span>
+                  </div>
+
+                  <div class="tabla-scroll">
+                    <table class="fich-table cert-table">
+                      <thead>
+                        <tr>
+                          <th class="th-num">N°</th>
+                          <th class="th-codigo">N° Certificado</th>
+                          <th>Alumno</th>
+                          <th class="th-ci">C.I.</th>
+                          <th>Procedencia</th>
+                          <th class="th-fecha">Emisión</th>
+                          <th class="th-imp">Impresiones</th>
+                          <th class="th-accion"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (cert of grupo.certificados; track cert.id_certificado; let i = $index) {
+                          <tr>
+                            <td class="col-num">
+                              @if (grupo.certificados.length > 1) {
+                                <span>{{ i + 1 }}</span>
+                              }
+                            </td>
+                            <td class="th-codigo">
+                              <span class="codigo-chip">{{ cert.codigo || '—' }}</span>
+                            </td>
+                            <td>
+                              <div class="alumno-cell">
+                                <span class="avatar">{{ iniciales(cert) }}</span>
+                                <span class="alumno-nombres">{{ cert.alumno?.apellido ?? '—' }}, {{ cert.alumno?.nombre ?? '—' }}</span>
+                              </div>
+                            </td>
+                            <td class="th-ci">{{ cert.alumno?.ci || '—' }}</td>
+                            <td>
+                              <span class="proc-pill" [class.informe]="cert.procedencia === 'informe'">
+                                @if (cert.procedencia === 'informe') {
+                                  <mat-icon [inline]="true">description</mat-icon> Informe final
+                                } @else {
+                                  Individual
+                                }
+                              </span>
+                            </td>
+                            <td class="th-fecha">{{ fmtDia(cert.fecha_emision) }}</td>
+                            <td class="th-imp">{{ cert.n_impresiones ?? 0 }}</td>
+                            <td class="th-accion">
+                              <button mat-icon-button (click)="verCertificado(cert)" type="button"
+                                      matTooltip="Ver o reimprimir certificado">
+                                <mat-icon>visibility</mat-icon>
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="informe-block">
+          <div class="empty-inline padded">Elegí un programa, versión y edición para ver los certificados</div>
+        </div>
       }
     </div>
   }

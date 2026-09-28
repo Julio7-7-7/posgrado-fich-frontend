@@ -1,12 +1,5 @@
 <div class="page-container">
-  <div class="header-section">
-    <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver a ediciones">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-    <h1><mat-icon>payments</mat-icon> Pagos por Edición</h1>
-  </div>
-
-  <app-edicion-contexto [idEdicion]="idEdicion" layout="card" />
+  <app-edicion-contexto [idEdicion]="idEdicion" layout="card" [titulo]="'Pagos en esta edición'" />
 
   @if (alumnos().length > 0) {
     <div class="acciones-row">

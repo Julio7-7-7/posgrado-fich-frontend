@@ -1,0 +1,58 @@
+/* Header (ícono + badge) usa el patrón global .dialog-header/.header-icon
+   de styles.css (Regla 4 FrontendDesignUPGC) — sin overrides locales.
+   Ancho del diálogo: SIEMPRE lo fija el `dialog.open({width})` del llamador
+   (640px, incorporacion-index.ts) — nunca una regla local (Regla 9). */
+.empezar-dialog-content { width: 100%; box-sizing: border-box; overflow-x: hidden; }
+
+.dialog-nota {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 13px; border-radius: 12px; margin-bottom: 14px;
+  background: var(--fich-primary-lighter);
+  border: 1px solid var(--fich-border-light);
+  font-size: 12px; line-height: 1.5; color: var(--fich-text-muted);
+}
+.dialog-nota mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--fich-feature-inscripciones); flex-shrink: 0; margin-top: 1px; }
+
+.dialog-loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px 0; color: var(--fich-text-muted); font-size: 13px; }
+
+.dialog-form { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; }
+
+.alumno-search { width: 100%; }
+
+.autocomplete-loading {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 6px 0; color: var(--fich-text-muted); font-size: 12.5px;
+}
+
+.no-results { padding: 6px 0; color: var(--fich-text-muted); font-size: 12.5px; }
+
+.option-alumno {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%;
+}
+.option-alumno-nombre { font-weight: 600; color: var(--fich-text-secondary); font-size: 13.5px; }
+.option-alumno-ci { font-size: 12px; color: var(--fich-text-muted); white-space: nowrap; }
+
+.alumno-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--fich-bg-subtle); border: 1px solid var(--fich-border-light);
+}
+.alumno-chip-avatar {
+  display: flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  background: var(--fich-primary-lighter); color: var(--fich-feature-inscripciones);
+  font-size: 12px; font-weight: 700;
+}
+.alumno-chip-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.alumno-chip-nombre { font-size: 13.5px; font-weight: 600; color: var(--fich-text-secondary); }
+.alumno-chip-ci { font-size: 12px; color: var(--fich-text-muted); }
+
+mat-dialog-actions { padding: 8px 24px 16px; gap: 8px; }
+
+/* .btn-guardar: color base vía color="primary" (Material) + efectos
+   globales de styles.css — sin override local de color (Regla del
+   btn-guardar fijo, ver historial 2026-09-23). */
+.btn-guardar { display: inline-flex; align-items: center; gap: 6px; }
+.btn-guardar mat-spinner { margin-right: 6px; }
+.btn-guardar[disabled] { opacity: .6; }

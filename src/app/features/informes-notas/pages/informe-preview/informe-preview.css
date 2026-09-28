@@ -35,8 +35,8 @@
 }
 
 .status-chip.definitivo {
-  background: var(--fich-feature-pagos-light);
-  color: var(--fich-feature-pagos);
+  background: var(--fich-feature-informes-notas-light);
+  color: var(--fich-feature-informes-notas);
 }
 
 .toolbar-edicion {

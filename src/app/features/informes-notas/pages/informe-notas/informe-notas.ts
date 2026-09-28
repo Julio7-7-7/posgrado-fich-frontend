@@ -60,8 +60,7 @@ export class InformeNotasComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
 
-  puedeGenerar = computed(() => this.auth.hasPermiso('pagos.registrar'));
-  puedeVer = computed(() => this.auth.hasPermiso('pagos.ver'));
+  puedeGenerar = computed(() => this.auth.hasPermiso('informes_notas.gestionar'));
 
   programas = signal<Programa[]>([]);
   versiones = signal<ProgramaVersion[]>([]);

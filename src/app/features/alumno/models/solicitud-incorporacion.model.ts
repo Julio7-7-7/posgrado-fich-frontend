@@ -214,11 +214,14 @@ export interface CandidatoMigracion {
   alumno_apellido: string | null;
   alumno_ci: string | null;
   id_detalle_programa_alumno: number;
+  id_programa_version_edicion: number;
   dpa_estado: string;
   programa_nombre: string | null;
+  foto?: string | null;
   edicion_numero: number | null;
   edicion_anio: number | null;
   edicion_semestre: number | null;
+  edicion_estado: string;
   notas: NotaCandidato[];
   id_solicitud_en_curso?: number | null;
   estado_solicitud_en_curso?: string | null;
@@ -234,6 +237,7 @@ export interface CandidatoReincorporacion {
   id_detalle_programa_alumno: number;
   id_programa_version_edicion: number;
   programa_nombre: string | null;
+  foto?: string | null;
   edicion_numero: number | null;
   edicion_anio: number | null;
   edicion_semestre: number | null;

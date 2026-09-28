@@ -1,0 +1,127 @@
+<div class="dialog-header">
+  <span class="header-icon">
+    <mat-icon>person_add</mat-icon>
+    <span class="header-icon-badge"><mat-icon>add_circle</mat-icon></span>
+  </span>
+  <h2 mat-dialog-title>Solicitar incorporación</h2>
+  <p class="header-sub">{{ subtitulo() }}</p>
+  <button
+    class="close-btn"
+    mat-icon-button
+    (click)="cerrar()"
+    matTooltip="Cerrar"
+    [disabled]="enviando()"
+    aria-label="Cerrar"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="empezar-dialog-content">
+  <div class="dialog-nota">
+    <mat-icon>emoji_people</mat-icon>
+    <span>Busca un alumno y selecciona su modalidad de ingreso para generar la solicitud de incorporación.</span>
+  </div>
+
+  @if (cargando()) {
+    <div class="dialog-loading">
+      <mat-spinner diameter="32" />
+    </div>
+  } @else {
+    <div class="dialog-form">
+      @if (alumnoSeleccionado(); as alumno) {
+        <div class="alumno-chip">
+          <span class="alumno-chip-avatar">{{ iniciales(alumno) }}</span>
+          <div class="alumno-chip-info">
+            <span class="alumno-chip-nombre">{{ nombreChip(alumno) }}</span>
+            <span class="alumno-chip-ci">{{ alumno.ci ?? 'Sin CI registrado' }}</span>
+          </div>
+          <button mat-icon-button (click)="quitarAlumno()" matTooltip="Quitar alumno" [disabled]="enviando()" aria-label="Quitar alumno">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Modalidad académica</mat-label>
+          <mat-icon matPrefix>school</mat-icon>
+          <mat-select
+            [ngModel]="modalidadSeleccionada()"
+            (ngModelChange)="modalidadSeleccionada.set($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="enviando()"
+          >
+            @for (m of modalidades(); track m.id_modalidad_academica) {
+              <mat-option [value]="m.id_modalidad_academica">{{ m.nombre_modalidad }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        @if (esEducacionContinua()) {
+          <mat-form-field appearance="outline">
+            <mat-label>Carrera de origen</mat-label>
+            <mat-icon matPrefix>account_balance</mat-icon>
+            <mat-select
+              [ngModel]="selectedCarrera()"
+              (ngModelChange)="selectedCarrera.set($event)"
+              [ngModelOptions]="{ standalone: true }"
+              [disabled]="enviando()"
+            >
+              @for (c of carreras(); track c.id_carrera) {
+                <mat-option [value]="c.id_carrera">{{ c.nombre }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      } @else {
+        <mat-form-field appearance="outline" class="alumno-search autocomplete-field">
+          <mat-label>Buscar alumno por nombre o CI</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [formControl]="busquedaControl" [matAutocomplete]="autoAlumno" placeholder="Ej: Juan Pérez" />
+          @if (busquedaControl.value) {
+            <button mat-icon-button matSuffix (click)="limpiarBusqueda()" matTooltip="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+          <mat-autocomplete
+            #autoAlumno="matAutocomplete"
+            (optionSelected)="seleccionarAlumno($event.option.value)"
+            [displayWith]="displayAlumno"
+          >
+            @if (buscando()) {
+              <mat-option disabled>
+                <div class="autocomplete-loading">
+                  <mat-spinner diameter="18" />
+                </div>
+              </mat-option>
+            } @else if (resultados().length === 0) {
+              <mat-option disabled>
+                <div class="no-results">No se encontraron alumnos</div>
+              </mat-option>
+            } @else {
+              @for (alumno of resultados(); track alumno.id_alumno) {
+                <mat-option [value]="alumno">
+                  <div class="option-alumno">
+                    <span class="option-alumno-nombre">{{ nombreChip(alumno) }}</span>
+                    <span class="option-alumno-ci">{{ alumno.ci ?? 'Sin CI' }}</span>
+                  </div>
+                </mat-option>
+              }
+            }
+          </mat-autocomplete>
+        </mat-form-field>
+      }
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cerrar()" [disabled]="enviando()">Cancelar</button>
+  <button mat-flat-button color="primary" class="btn-guardar" (click)="enviar()" [disabled]="!puedeEnviar() || enviando()">
+    @if (enviando()) {
+      <mat-spinner diameter="18" />
+    } @else {
+      <mat-icon>send</mat-icon>
+    }
+    {{ enviando() ? 'Enviando...' : 'Solicitar incorporación' }}
+  </button>
+</mat-dialog-actions>
