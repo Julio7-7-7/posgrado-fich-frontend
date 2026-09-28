@@ -185,7 +185,7 @@ export const NAV_MODULES: NavModuleGroup[] = [
         label: 'Tipos de Solicitud',
         icon: 'swap_horiz',
         feature: 'solicitudes',
-        permiso: 'alumnos.editar',
+        permiso: 'tipos_solicitud.ver',
         kind: 'children',
         load: () => import('../../features/inscripciones/routes/requisitos-incorporacion.routes').then(m => m.REQUISITOS_INCORPORACION_ROUTES),
       },
