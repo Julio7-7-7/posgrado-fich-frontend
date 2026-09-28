@@ -52,10 +52,6 @@ h2[mat-dialog-title] {
   height: 14px;
 }
 
-.orden-content {
-  width: min(620px, 100%);
-}
-
 .orden-canvas {
   display: flex;
   flex-direction: column;

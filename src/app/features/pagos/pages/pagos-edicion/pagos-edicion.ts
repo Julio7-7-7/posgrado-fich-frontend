@@ -283,8 +283,7 @@ export class PagosEdicionComponent implements OnInit {
   abrirOrden(a: AlumnoPagosMatrix, event: MouseEvent): void {
     event.stopPropagation();
     const dialogRef = this.dialog.open(OrdenPagoDialog, {
-      width: 'max-content',
-      height: 'max-content',
+      width: '640px',
       maxWidth: 'calc(100vw - 32px)',
       maxHeight: '94vh',
       panelClass: 'orden-dialog-panel',
