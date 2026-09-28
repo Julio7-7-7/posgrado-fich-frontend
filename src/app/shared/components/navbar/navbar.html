@@ -21,7 +21,13 @@
       </div>
     </div>
 
-    <nav class="nav-modules">
+    <div class="nav-modules-wrap">
+      @if (canScrollLeft()) {
+        <button type="button" class="nav-scroll-btn nav-scroll-left" (click)="scrollNav(-1)" aria-label="Desplazar módulos a la izquierda">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+      }
+      <nav class="nav-modules" #navModulesEl (scroll)="onNavScroll()">
       @for (mod of visibleModules(); track mod.key) {
         @if (mod.items.length === 1) {
           <a
@@ -49,11 +55,20 @@
             >
               <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
               <span class="module-label">{{ mod.label }}</span>
-              <mat-icon class="module-chevron" [class.chevron-open]="openModule() === mod.key">expand_more</mat-icon>
+              <span class="module-chevron-wrap"><mat-icon class="module-chevron" [class.chevron-open]="openModule() === mod.key">expand_more</mat-icon></span>
             </button>
 
             @if (openModule() === mod.key) {
-              <div class="module-dropdown" (click)="$event.stopPropagation()">
+              <div
+                class="module-dropdown"
+                [style.top.px]="dropdownPos()?.top"
+                [style.left.px]="dropdownPos()?.left"
+                (click)="$event.stopPropagation()"
+              >
+                <div class="module-dropdown-header">
+                  <mat-icon>{{ mod.icon }}</mat-icon>
+                  <span>{{ mod.label }}</span>
+                </div>
                 @for (item of mod.items; track item.path) {
                   <a
                     class="dropdown-item"
@@ -70,7 +85,13 @@
           </div>
         }
       }
-    </nav>
+      </nav>
+      @if (canScrollRight()) {
+        <button type="button" class="nav-scroll-btn nav-scroll-right" (click)="scrollNav(1)" aria-label="Desplazar módulos a la derecha">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      }
+    </div>
 
     <div class="navbar-spacer"></div>
 

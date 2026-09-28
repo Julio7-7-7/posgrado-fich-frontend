@@ -1,0 +1,245 @@
+.kpis-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light);
+  border-radius: var(--fich-radius-lg);
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.kpi-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+.kpi-icon mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.kpi-icon.success { background: var(--fich-success-light); color: var(--fich-success); }
+.kpi-icon.danger { background: var(--fich-danger-light); color: var(--fich-danger); }
+
+.kpi-card b {
+  display: block;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-card span:not(.kpi-icon) {
+  color: var(--fich-text-secondary);
+  font-size: 0.76rem;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+  align-items: start;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px;
+  margin-bottom: 18px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light);
+  border-radius: var(--fich-radius-lg);
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.grid-2 .panel {
+  margin-bottom: 0;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--fich-border-light);
+}
+
+.panel-head h3 {
+  margin: 0;
+  font-size: 0.96rem;
+}
+
+.panel-meta {
+  color: var(--fich-text-muted);
+  font-size: 0.74rem;
+}
+
+.panel-vacio {
+  padding: 28px 12px;
+  color: var(--fich-text-muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.chart-wrap {
+  height: 260px;
+  position: relative;
+}
+
+/* La tabla vive en una caja propia para que el borde del panel no se corte raro. */
+.table-box {
+  margin: 0 -16px;
+  overflow-x: auto;
+}
+
+.table-box .full-width-table {
+  min-width: 420px;
+}
+
+.col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+th.col-num {
+  text-align: right;
+}
+
+.col-center {
+  text-align: center;
+}
+
+.positiva { color: var(--fich-success); font-weight: 600; }
+.danger { color: var(--fich-danger); font-weight: 600; }
+
+.fila-activa {
+  background: var(--fich-primary-light) !important;
+  box-shadow: inset 3px 0 0 var(--fich-primary);
+}
+
+.panel-head-deudores {
+  margin-bottom: 0;
+}
+
+.panel-acciones {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chip-filtro {
+  height: 30px;
+  font-size: 0.76rem;
+}
+
+.chip-filtro mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
+.header-search {
+  width: 280px;
+}
+
+.celda-doble {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.celda-titulo {
+  font-weight: 600;
+  color: var(--fich-text);
+}
+
+.celda-sub {
+  color: var(--fich-text-muted);
+  font-size: 0.76rem;
+}
+
+.th-orden {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.th-orden-num {
+  margin-left: auto;
+}
+
+.th-orden mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--fich-primary);
+}
+
+.panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--fich-border-light);
+  color: var(--fich-text-secondary);
+  font-size: 0.82rem;
+}
+
+/* Estados de deudor que el sistema global no define. */
+.estado-pill.inscrito {
+  background: var(--fich-primary-light);
+  color: var(--fich-primary);
+}
+.estado-pill.incorporado {
+  background: var(--fich-info-light);
+  color: var(--fich-info);
+}
+.estado-pill.graduado {
+  background: var(--fich-success-light);
+  color: var(--fich-success);
+}
+
+@media (max-width: 1000px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .kpis-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .header-search {
+    width: 100%;
+  }
+}

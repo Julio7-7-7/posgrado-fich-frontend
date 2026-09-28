@@ -1,19 +1,26 @@
+/* Identidad de marca de la barra: solo el morado del sistema (--fich-primary,
+   el índigo de botones/links en toda la app) — se probó un degradado
+   azul→morado y se descartó, queda un solo color sólido. Valor fijo (no el
+   token reactivo al tema): se aclara en dark mode para contraste contra card
+   oscura, pero acá pinta una barra completa que necesita quedar oscura en
+   los dos temas. */
 .navbar {
+  --navbar-purple: #4338ca;
   height: 76px;
-  background: var(--fich-bg-card);
-  border-bottom: 1px solid var(--fich-border);
+  background: var(--navbar-purple);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   padding: 0 20px;
   gap: 6px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
   position: sticky;
   top: 0;
   z-index: 100;
 }
 
 :host ::ng-deep .navbar {
-  --mat-toolbar-container-text-color: var(--fich-text);
+  --mat-toolbar-container-text-color: white;
 }
 
 .navbar-brand {
@@ -27,7 +34,7 @@
   user-select: none;
 }
 .navbar-brand:hover {
-  background: var(--fich-bg-subtle);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .brand-emblem {
@@ -48,7 +55,7 @@
 .brand-divider {
   width: 1px;
   height: 38px;
-  background: var(--fich-border);
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .brand-text {
@@ -60,7 +67,7 @@
 .brand-title {
   font-size: 1rem;
   font-weight: 800;
-  color: var(--fich-text);
+  color: white;
   letter-spacing: -0.3px;
   line-height: 1.2;
 }
@@ -68,7 +75,7 @@
 .brand-subtitle {
   font-size: 0.72rem;
   font-weight: 500;
-  color: var(--fich-text-muted);
+  color: rgba(255, 255, 255, 0.75);
   letter-spacing: 0.3px;
 }
 
@@ -77,12 +84,80 @@
 }
 
 /* ─── Module-based Navigation ─── */
+/* Con 11 módulos, etiqueta + ícono no entra siempre en una sola línea sin
+   scroll (se desbordaba incluso a 1920px con padding holgado). En vez de
+   esconder el nombre (regla: el nombre va SIEMPRE al lado del ícono, no solo
+   al desplegar), la fila scrollea horizontal cuando no entra — como una
+   tira de pestañas — y el hamburguesa queda solo para mobile/tablet real. */
+.nav-modules-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .nav-modules {
   display: flex;
   align-items: center;
   gap: 2px;
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+  scroll-behavior: smooth;
+}
+
+/* Flechas de scroll: solo aparecen cuando hay contenido oculto en esa
+   dirección (el signal canScrollLeft/canScrollRight las controla desde el
+   componente). Con la barra ahora en degradado navy→rojo, un fade a
+   --fich-bg-card (blanco) ya no calza — en vez de perseguir el color exacto
+   del degradado en cada punto, un botón circular flotante translúcido
+   funciona en cualquier fondo. */
+.nav-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.22);
+  color: white;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: background 0.15s ease;
+}
+.nav-scroll-btn:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+.nav-scroll-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+.nav-scroll-left {
+  left: 2px;
+}
+.nav-scroll-right {
+  right: 2px;
+}
+
+.nav-modules::-webkit-scrollbar {
+  height: 4px;
+}
+.nav-modules::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+}
+.nav-modules::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .nav-module {
@@ -90,6 +165,20 @@
   flex: 0 0 auto;
 }
 
+/* Pills sobre la barra morada: translúcidas en blanco cuando están inactivas,
+   y BLANCO SÓLIDO con texto morado cuando están activas — el color que más
+   contraste da y el que más clara deja "dónde estoy parado" entre 11 módulos.
+   Layout en fila: ícono → nombre → flechita (chevron apuntando hacia abajo,
+   `expand_more`, girado 180° cuando el dropdown está abierto) — NO apilado
+   verticalmente, esa fue una lectura equivocada de un pedido anterior;
+   "flechita para abajo" describe que la flecha apunta hacia abajo, no que
+   va debajo del texto.
+   El color del texto en `.module-trigger-active` lleva !important: sin eso,
+   `.module-trigger:hover` (clase+pseudoclase, más específico que una sola
+   clase) le ganaba la cascada en el instante mismo de hacer click — el
+   mouse queda arriba del botón recién seleccionado, dispara :hover, y el
+   texto/ícono volvían a blanco sobre el fondo blanco activo (bug real
+   reportado: "al seleccionar un módulo se queda blanco, no se ve nada"). */
 .module-trigger {
   display: flex;
   align-items: center;
@@ -97,38 +186,39 @@
   padding: 6px 12px;
   border-radius: 999px;
   font-weight: 500;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   height: 36px;
   white-space: nowrap;
-  background: var(--fich-bg-subtle);
-  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
 }
 
 .module-trigger:hover {
-  background: var(--fich-bg-hover);
-  border-color: var(--fich-border);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: white;
 }
 
 .module-trigger-active {
-  background: var(--fich-primary-light) !important;
-  border-color: var(--fich-primary-lighter) !important;
-  color: var(--fich-primary);
-  font-weight: 600;
+  background: white !important;
+  border-color: white !important;
+  color: var(--navbar-purple) !important;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .module-icon {
   font-size: 20px;
   width: 20px;
   height: 20px;
-  color: var(--fich-text-muted);
+  color: inherit;
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.module-trigger:hover .module-icon,
-.module-trigger-active .module-icon {
-  color: var(--fich-primary);
+.module-trigger:hover .module-icon {
   transform: scale(1.1);
 }
 
@@ -136,30 +226,102 @@
   color: inherit;
 }
 
+/* mat-button (MDC) proyecta TODO mat-icon directo a un slot antes del
+   label, sin importar el orden en el template — con 2 mat-icon (ícono +
+   chevron) quedaban los dos primero y el nombre al final ("ícono, flechita,
+   nombre" en vez de "ícono, nombre, flechita"). Envolver el chevron en un
+   <span> lo saca de ese selector; label+chevron-wrap caen juntos, en su
+   orden real, dentro de .mdc-button__label.
+   `.mdc-button__label` NO es nuestro — lo genera el template interno de
+   MatButton (otro componente), así que un selector normal como
+   `.module-trigger .mdc-button__label` queda con el atributo de scoping de
+   ESTE componente y nunca matchea ese span (que lleva el de MatButton) —
+   la regla simplemente no se aplicaba nunca (display seguía en `block`,
+   confirmado por inspección), y sin flex el chevron quedaba alineado por
+   baseline por defecto, más arriba que el texto ("como exponente/al
+   cuadrado", bug reportado). `::ng-deep` perfora ese scoping — mismo
+   patrón que `:host ::ng-deep .navbar` un poco más arriba en este archivo. */
+.module-trigger ::ng-deep .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.module-chevron-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
 .module-chevron {
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: var(--fich-text-muted);
+  color: inherit;
+  opacity: 0.8;
   transition: transform 0.2s ease;
-  margin-left: -2px;
 }
 
 .chevron-open {
   transform: rotate(180deg);
 }
 
+/* Módulos de un solo ítem (Inicio, Backup) son un <a> directo, no pasan por
+   .module-trigger — sin esto se quedaban sin ningún estado activo. */
+a.nav-module {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.8rem;
+  height: 36px;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+a.nav-module:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: white;
+}
+a.nav-module:hover .module-icon {
+  transform: scale(1.1);
+}
+
+a.nav-module.nav-active,
+a.nav-module.nav-module-active {
+  background: white !important;
+  border-color: white !important;
+  color: var(--navbar-purple) !important;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
 /* ─── Dropdown ─── */
+/* position:fixed + top/left inline calculados desde el rect del trigger
+   (navbar.ts:toggleModule) — no absolute/top:calc(100%+6px) relativo a
+   .nav-module, porque ese ancestro vive dentro de .nav-modules, que scrollea
+   horizontal y por eso mismo queda con overflow-y clipeante (ver comentario
+   en toggleModule). Con position:fixed el dropdown pinta sobre el documento
+   entero, sin que ninguna caja con scroll lo recorte. */
+/* Ancho al contenido, no un min-width fijo grande: un módulo de labels
+   cortos ("Roles", "Notas") no necesita el mismo ancho que "Certificados de
+   Notas" — cada dropdown se achica al suyo en vez de dejar espacio vacío. */
 .module-dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 200px;
+  position: fixed;
+  min-width: 150px;
+  max-width: 260px;
+  width: max-content;
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border);
   border-radius: var(--fich-radius-md);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
-  padding: 6px;
+  padding: 5px;
   z-index: 200;
   animation: dropdown-in 0.15s ease-out;
 }
@@ -169,16 +331,39 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+.module-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 6px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--fich-border-light);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--fich-text-x-faint);
+  white-space: nowrap;
+}
+
+.module-dropdown-header mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--fich-text-x-faint);
+}
+
 .dropdown-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 8px;
+  padding: 7px 10px;
   border-radius: var(--fich-radius-sm);
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--fich-text-muted);
   text-decoration: none;
+  white-space: nowrap;
   transition: all 0.15s ease;
   cursor: pointer;
 }
@@ -227,15 +412,17 @@
   gap: 2px;
   margin-left: 6px;
   padding-left: 10px;
-  border-left: 1px solid var(--fich-border);
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .profile-btn {
-  color: var(--fich-text-muted);
-  transition: color var(--fich-transition);
+  color: rgba(255, 255, 255, 0.9);
+  transition: color var(--fich-transition), background var(--fich-transition);
+  border-radius: 50%;
 }
 .profile-btn:hover {
-  color: var(--fich-primary);
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .profile-btn mat-icon {
@@ -245,11 +432,13 @@
 }
 
 .theme-toggle {
-  color: var(--fich-text-muted);
-  transition: color var(--fich-transition), transform var(--fich-transition);
+  color: rgba(255, 255, 255, 0.9);
+  transition: color var(--fich-transition), transform var(--fich-transition), background var(--fich-transition);
+  border-radius: 50%;
 }
 .theme-toggle:hover {
-  color: var(--fich-primary);
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
   transform: rotate(-8deg);
 }
 .theme-toggle mat-icon {
@@ -259,11 +448,11 @@
 }
 
 .public-navbar {
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
 }
 
 .login-btn {
-  font-weight: 500;
+  font-weight: 600;
   font-size: 0.85rem;
   height: 36px;
   padding: 0 16px;
@@ -271,6 +460,12 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  color: white !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+}
+.login-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: white !important;
 }
 
 .login-btn mat-icon {
@@ -282,11 +477,12 @@
 /* ─── Responsive: nav hamburger + drawer móvil ─── */
 .nav-hamburger {
   display: none;
-  color: var(--fich-text-muted);
+  color: rgba(255, 255, 255, 0.9);
   margin-right: 2px;
 }
 .nav-hamburger:hover {
-  color: var(--fich-primary);
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .nav-overlay {
@@ -425,7 +621,7 @@
   color: var(--fich-danger) !important;
 }
 
-@media (max-width: 1500px) {
+@media (max-width: 900px) {
   .nav-hamburger {
     display: inline-flex;
   }

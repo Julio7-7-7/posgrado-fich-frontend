@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal, OnDestroy, HostListener } from '@angular/core';
+import { Component, inject, computed, signal, effect, OnDestroy, AfterViewInit, HostListener, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -22,14 +22,58 @@ import { LOGO_UPGC } from '../../../core/utils/imagenes';
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
-export class NavbarComponent implements OnDestroy {
+export class NavbarComponent implements OnDestroy, AfterViewInit {
   router = inject(Router);
   auth = inject(AuthService);
   theme = inject(ThemeService);
   readonly LOGO_UPGC = LOGO_UPGC;
 
+  @ViewChild('navModulesEl') navModulesEl?: ElementRef<HTMLElement>;
+
   openModule = signal<string | null>(null);
+  dropdownPos = signal<{ top: number; left: number } | null>(null);
   menuAbierto = signal(false);
+  canScrollLeft = signal(false);
+  canScrollRight = signal(false);
+
+  constructor() {
+    // La lista de módulos depende del rol (auth.user() puede resolverse
+    // async), así que el ancho real del riel de íconos no se conoce hasta
+    // que el DOM se actualiza — de ahí el queueMicrotask.
+    effect(() => {
+      this.visibleModules();
+      queueMicrotask(() => this.updateScrollState());
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.updateScrollState();
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.updateScrollState();
+    this.openModule.set(null);
+  }
+
+  onNavScroll(): void {
+    this.updateScrollState();
+    // La fila de módulos scrollea horizontal (11 módulos no entran a ningún
+    // ancho razonable) — un dropdown abierto posicionado por rect quedaría
+    // "flotando" desconectado de su trigger si el usuario sigue scrolleando.
+    this.openModule.set(null);
+  }
+
+  updateScrollState(): void {
+    const el = this.navModulesEl?.nativeElement;
+    if (!el) return;
+    this.canScrollLeft.set(el.scrollLeft > 4);
+    this.canScrollRight.set(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }
+
+  scrollNav(dir: 1 | -1): void {
+    this.navModulesEl?.nativeElement.scrollBy({ left: dir * 260, behavior: 'smooth' });
+  }
 
   toggleMenu(): void {
     this.menuAbierto.set(!this.menuAbierto());
@@ -104,7 +148,19 @@ export class NavbarComponent implements OnDestroy {
   toggleModule(key: string, event: MouseEvent): void {
     event.stopPropagation();
     event.preventDefault();
-    this.openModule.set(this.openModule() === key ? null : key);
+    if (this.openModule() === key) {
+      this.openModule.set(null);
+      return;
+    }
+    // El dropdown usa position:fixed calculado desde el trigger en vez de
+    // absolute — .nav-modules scrollea horizontal (overflow-x:auto obliga a
+    // overflow-y a comportarse como auto también, CSS no permite un eje
+    // clip y el otro visible en la misma caja), así que un dropdown
+    // absolute quedaba recortado por esa misma caja sin ningún error visible.
+    const trigger = (event.currentTarget as HTMLElement).closest('.nav-module') as HTMLElement;
+    const rect = trigger.getBoundingClientRect();
+    this.dropdownPos.set({ top: rect.bottom + 6, left: rect.left });
+    this.openModule.set(key);
   }
 
   closeModule(): void {

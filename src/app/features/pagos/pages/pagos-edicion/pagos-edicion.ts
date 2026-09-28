@@ -15,7 +15,6 @@ import { BoletasAlumnoDialog } from '../boletas-alumno-dialog/boletas-alumno-dia
 import { AuthService } from '../../../../core/services/auth.service';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
-import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { imprimirInformeEconomico, deudaAlumno as deudaAlumnoUtil } from '../../utils/informe-economico.util';
 
@@ -38,7 +37,6 @@ export class PagosEdicionComponent implements OnInit {
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
-  private navBack = inject(NavigationBackService);
   private auth = inject(AuthService);
 
   @ViewChild('matrizWrap', { read: ElementRef }) private matrizWrap!: ElementRef<HTMLElement>;
@@ -285,8 +283,7 @@ export class PagosEdicionComponent implements OnInit {
   abrirOrden(a: AlumnoPagosMatrix, event: MouseEvent): void {
     event.stopPropagation();
     const dialogRef = this.dialog.open(OrdenPagoDialog, {
-      width: 'max-content',
-      height: 'max-content',
+      width: '640px',
       maxWidth: 'calc(100vw - 32px)',
       maxHeight: '94vh',
       panelClass: 'orden-dialog-panel',
@@ -334,10 +331,6 @@ export class PagosEdicionComponent implements OnInit {
 
   nombreAlumno(a: AlumnoPagosMatrix): string {
     return a.alumno ? `${a.alumno.apellido} ${a.alumno.nombre}` : 'Alumno sin datos';
-  }
-
-  volver(): void {
-    this.navBack.retornar(['/pagos']);
   }
 
   imprimirInforme(): void {
