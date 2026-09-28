@@ -55,7 +55,7 @@
             >
               <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
               <span class="module-label">{{ mod.label }}</span>
-              <mat-icon class="module-chevron" [class.chevron-open]="openModule() === mod.key">expand_more</mat-icon>
+              <span class="module-chevron-wrap"><mat-icon class="module-chevron" [class.chevron-open]="openModule() === mod.key">expand_more</mat-icon></span>
             </button>
 
             @if (openModule() === mod.key) {
