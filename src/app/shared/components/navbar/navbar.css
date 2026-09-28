@@ -231,16 +231,22 @@
    chevron) quedaban los dos primero y el nombre al final ("ícono, flechita,
    nombre" en vez de "ícono, nombre, flechita"). Envolver el chevron en un
    <span> lo saca de ese selector; label+chevron-wrap caen juntos, en su
-   orden real, dentro de .mdc-button__label (que ya es flex por Material). */
-.module-trigger .mdc-button__label {
+   orden real, dentro de .mdc-button__label.
+   `.mdc-button__label` NO es nuestro — lo genera el template interno de
+   MatButton (otro componente), así que un selector normal como
+   `.module-trigger .mdc-button__label` queda con el atributo de scoping de
+   ESTE componente y nunca matchea ese span (que lleva el de MatButton) —
+   la regla simplemente no se aplicaba nunca (display seguía en `block`,
+   confirmado por inspección), y sin flex el chevron quedaba alineado por
+   baseline por defecto, más arriba que el texto ("como exponente/al
+   cuadrado", bug reportado). `::ng-deep` perfora ese scoping — mismo
+   patrón que `:host ::ng-deep .navbar` un poco más arriba en este archivo. */
+.module-trigger ::ng-deep .mdc-button__label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-/* El <span> que envuelve el chevron (ver comentario arriba) es inline por
-   defecto y su mat-icon hijo quedaba anclado arriba en vez de centrado en
-   la línea del texto — inline-flex + align-items:center lo centra. */
 .module-chevron-wrap {
   display: inline-flex;
   align-items: center;
