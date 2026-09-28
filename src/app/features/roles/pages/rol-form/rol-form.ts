@@ -11,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { RolesService } from '../../services/roles.service';
-import { PermisoResponse, RolResponse, RolCreate, RolUpdate } from '../../models/roles.model';
+import { PermisoResponse, RolResponse, RolCreate, RolUpdate, PermisoDependencias } from '../../models/roles.model';
 
 interface PermisoGroup {
   prefix: string;
@@ -45,6 +45,7 @@ export class RolFormComponent implements OnInit {
   allPermisos = signal<PermisoResponse[]>([]);
   isLoadingPermisos = signal(true);
   panelAbierto = signal<string | null>(null);
+  dependencias = signal<PermisoDependencias>({});
 
   grupos = signal<PermisoGroup[]>([]);
 
@@ -64,6 +65,7 @@ export class RolFormComponent implements OnInit {
       this.selectedIds.set(new Set(this.data.permisos.map(p => p.id_permiso)));
     }
     this.cargarPermisos();
+    this.cargarDependencias();
   }
 
   cargarPermisos(): void {
@@ -79,6 +81,24 @@ export class RolFormComponent implements OnInit {
         this.snackbar.open('Error al cargar permisos', 'Cerrar', { duration: 3000 });
       },
     });
+  }
+
+  cargarDependencias(): void {
+    this.service.getDependencias().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: data => this.dependencias.set(data),
+      error: () => {}, // no bloquea el formulario si falla — solo se pierde el aviso
+    });
+  }
+
+  /** Códigos de dependencia declarada que este permiso necesita y que hoy
+   * NO están tildados — para mostrar un aviso, nunca para auto-marcar. */
+  advertenciasDe(permiso: PermisoResponse): string[] {
+    const requeridos = this.dependencias()[permiso.codigo];
+    if (!requeridos?.length) return [];
+    const codigosMarcados = new Set(
+      this.allPermisos().filter(p => this.selectedIds().has(p.id_permiso)).map(p => p.codigo)
+    );
+    return requeridos.filter(codigo => !codigosMarcados.has(codigo));
   }
 
   private agruparPermisos(permisos: PermisoResponse[]): PermisoGroup[] {
@@ -157,10 +177,7 @@ export class RolFormComponent implements OnInit {
     if (this.esEdicion() && this.data) {
       const data: RolUpdate = { nombre: this.nombre, descripcion: this.descripcion || null, permisos };
       this.service.update(this.data.id_rol, data).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: () => {
-          this.snackbar.open('Rol actualizado', 'Cerrar', { duration: 3000 });
-          this.dialogRef.close(true);
-        },
+        next: rol => this.cerrarConAviso(rol, 'Rol actualizado'),
         error: err => {
           this.guardando.set(false);
           this.snackbar.open(err.error?.detail || 'Error al actualizar', 'Cerrar', { duration: 4000 });
@@ -169,15 +186,24 @@ export class RolFormComponent implements OnInit {
     } else {
       const data: RolCreate = { nombre: this.nombre, descripcion: this.descripcion || null, permisos };
       this.service.create(data).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: () => {
-          this.snackbar.open('Rol creado', 'Cerrar', { duration: 3000 });
-          this.dialogRef.close(true);
-        },
+        next: rol => this.cerrarConAviso(rol, 'Rol creado'),
         error: err => {
           this.guardando.set(false);
           this.snackbar.open(err.error?.detail || 'Error al crear', 'Cerrar', { duration: 4000 });
         },
       });
     }
+  }
+
+  /** Cierra el diálogo con éxito, pero si el backend devolvió advertencias
+   * de dependencias faltantes, las muestra primero — nunca bloquea el
+   * guardado, solo informa (mismo criterio que el aviso inline). */
+  private cerrarConAviso(rol: RolResponse, mensajeOk: string): void {
+    if (rol.advertencias?.length) {
+      this.snackbar.open(`${mensajeOk}, con avisos: ${rol.advertencias.join(' · ')}`, 'Cerrar', { duration: 8000 });
+    } else {
+      this.snackbar.open(mensajeOk, 'Cerrar', { duration: 3000 });
+    }
+    this.dialogRef.close(true);
   }
 }

@@ -67,6 +67,12 @@
                       <span class="permiso-desc">{{ permiso.descripcion }}</span>
                     }
                   </mat-checkbox>
+                  @if (selectedIds().has(permiso.id_permiso) && advertenciasDe(permiso).length > 0) {
+                    <span class="permiso-advertencia">
+                      <mat-icon>warning</mat-icon>
+                      Puede no funcionar sin: {{ advertenciasDe(permiso).join(', ') }} — activalo manualmente si corresponde.
+                    </span>
+                  }
                 </label>
               }
             </div>
