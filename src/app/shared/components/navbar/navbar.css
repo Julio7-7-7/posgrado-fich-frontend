@@ -226,6 +226,18 @@
   color: inherit;
 }
 
+/* mat-button (MDC) proyecta TODO mat-icon directo a un slot antes del
+   label, sin importar el orden en el template — con 2 mat-icon (ícono +
+   chevron) quedaban los dos primero y el nombre al final ("ícono, flechita,
+   nombre" en vez de "ícono, nombre, flechita"). Envolver el chevron en un
+   <span> lo saca de ese selector; label+chevron-wrap caen juntos, en su
+   orden real, dentro de .mdc-button__label (que ya es flex por Material). */
+.module-trigger .mdc-button__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .module-chevron {
   font-size: 18px;
   width: 18px;
@@ -233,7 +245,6 @@
   color: inherit;
   opacity: 0.8;
   transition: transform 0.2s ease;
-  margin-left: -2px;
 }
 
 .chevron-open {
