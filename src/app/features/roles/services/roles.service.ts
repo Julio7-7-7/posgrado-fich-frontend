@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { RolResponse, RolCreate, RolUpdate, PermisoResponse } from '../models/roles.model';
+import { RolResponse, RolCreate, RolUpdate, PermisoResponse, PermisoDependencias } from '../models/roles.model';
 
 @Injectable({ providedIn: 'root' })
 export class RolesService extends ApiService {
@@ -27,5 +27,9 @@ export class RolesService extends ApiService {
 
   getAllPermisos(): Observable<PermisoResponse[]> {
     return this.http.get<PermisoResponse[]>(`${this.baseUrl}/permisos/`);
+  }
+
+  getDependencias(): Observable<PermisoDependencias> {
+    return this.http.get<PermisoDependencias>(`${this.baseUrl}/permisos/dependencias`);
   }
 }

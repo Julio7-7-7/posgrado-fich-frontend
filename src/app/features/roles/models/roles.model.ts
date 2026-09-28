@@ -12,7 +12,13 @@ export interface RolResponse {
   created_at: string;
   updated_at: string;
   permisos: PermisoResponse[];
+  advertencias?: string[];
 }
+
+/** Permiso -> lista de códigos de permiso que necesita para funcionar de
+ * verdad (permiso_dependencias.py en el backend). Nunca se usa para
+ * auto-marcar casillas — solo para avisar, la decisión es siempre manual. */
+export type PermisoDependencias = Record<string, string[]>;
 
 export interface RolCreate {
   nombre: string;
