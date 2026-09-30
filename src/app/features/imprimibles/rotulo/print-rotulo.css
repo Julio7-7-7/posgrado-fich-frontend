@@ -1,14 +1,18 @@
-/* ─── Rótulos de identificación 5×20 cm ───
-   Imprimible feature-based con @page PROPIO (named page "rotulo", apaisada,
-   margen 0): no depende del @page global de styles.css. El mecanismo de
-   visibilidad (body.rotulo-dialog-open, .rotulos-print-area) sigue viviendo
-   en styles.css. viewEncapsulation: None para que las medidas en mm/cm del
-   documento (incluidas al imprimir) sean globales. */
+/* ─── Rótulos de identificación: hoja carta vertical, rótulo horizontal a
+   todo el ancho ───
+   Imprimible feature-based con @page PROPIO (named page "rotulo", vertical):
+   no depende del @page global de styles.css. El mecanismo de visibilidad
+   (body.rotulo-dialog-open, .rotulos-print-area) sigue viviendo en
+   styles.css. viewEncapsulation: None para que las medidas en mm/cm del
+   documento (incluidas al imprimir) sean globales.
+   Cada rótulo mide el ancho útil de la hoja carta (21.59cm − márgenes) ×
+   5cm de alto fijo — ya no un bloque de 20cm angosto flotando en una hoja
+   apaisada mucho más ancha (eso dejaba todo el lado derecho vacío). */
 
 @media print {
   @page rotulo {
-    size: Letter landscape;
-    margin: 0;
+    size: Letter portrait;
+    margin: 10mm 12mm;
   }
 
   app-print-rotulo {
@@ -23,8 +27,7 @@ app-print-rotulo {
 app-print-rotulo .rotulo-pagina {
   display: flex;
   flex-direction: column;
-  gap: 2mm;
-  align-content: start;
+  gap: 4mm;
   break-after: page;
 }
 
@@ -33,28 +36,30 @@ app-print-rotulo .rotulo-pagina:last-child { break-after: auto; }
 
 app-print-rotulo .rotulo {
   box-sizing: border-box;
-  width: 20cm;
+  width: 100%;
   height: 5cm;
-  padding: 3mm 4mm;
-  border: 0.5mm solid #111827;
-  border-radius: 2mm;
+  min-height: 5cm;
+  max-height: 5cm;
+  padding: 2.5mm 8mm;
+  border: 0.5mm solid var(--fich-text);
+  border-radius: 3mm;
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 3mm;
+  gap: 5mm;
   page-break-inside: avoid;
 }
 
-app-print-rotulo .rotulo-izq {
-  flex: 0 0 28mm;
+app-print-rotulo .rotulo-logo-wrap {
+  flex: 0 0 26mm;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 app-print-rotulo .rotulo-logo-img {
-  max-width: 26mm;
-  max-height: 24mm;
+  max-width: 24mm;
+  max-height: 22mm;
   object-fit: contain;
 }
 
@@ -63,58 +68,63 @@ app-print-rotulo .rotulo-centro {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1.5mm;
+  gap: 1mm;
   min-width: 0;
+  min-height: 0;
   text-align: center;
-  padding: 0 2mm;
 }
 
+/* Ninguna línea trunca con "…": todo el texto tiene que verse completo, aunque
+   eso implique que las más largas (programa, carrera+descuento) envuelvan a
+   una 2ª línea — nunca white-space:nowrap + ellipsis en este componente. */
+
 app-print-rotulo .rotulo-unidad {
-  font-size: 11pt;
+  font-size: 9pt;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #1e3a8a;
+  letter-spacing: 0.04em;
+  color: var(--fich-feature-programa);
   text-transform: uppercase;
-  line-height: 1.2;
+  line-height: 1.15;
+  max-width: 100%;
 }
 
 app-print-rotulo .rotulo-nombre {
-  font-size: 16pt;
+  font-size: 15pt;
   font-weight: 800;
-  color: #111827;
+  color: var(--fich-text);
   line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+app-print-rotulo .rotulo-programa {
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: var(--fich-text-muted);
+  line-height: 1.15;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 app-print-rotulo .rotulo-meta {
-  font-size: 9pt;
-  font-weight: 600;
-  color: #374151;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-app-print-rotulo .rotulo-der {
-  flex: 0 0 28mm;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-app-print-rotulo .rotulo-avatar {
-  width: 24mm;
-  height: 24mm;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #0e7490, #22d3ee);
-  color: #fff;
-  font-size: 13pt;
+  font-size: 10pt;
   font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  color: var(--fich-text-muted);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+app-print-rotulo .rotulo-extra {
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: var(--fich-feature-programa);
+  line-height: 1.15;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+app-print-rotulo .rotulo-extra-sep {
+  margin: 0 2mm;
+  color: var(--fich-text-faint);
+  font-weight: 300;
 }

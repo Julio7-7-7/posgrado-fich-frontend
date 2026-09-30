@@ -93,9 +93,9 @@ export class RotuloDialogComponent implements AfterViewInit, OnDestroy {
     return item.alumno.numero_registro || item.alumno.ci || '—';
   }
 
-  contexto(): string {
+  periodo(): string {
     const d = this.data;
-    return `${d.programa} · V${d.version} · E${d.edicion} · ${d.semestre}-${d.anio}`;
+    return `V${d.version} · E${d.edicion} · ${d.semestre}-${d.anio}`;
   }
 
   imprimir(): void {

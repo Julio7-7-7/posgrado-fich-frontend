@@ -227,7 +227,7 @@ app-edicion-contexto { display: block; margin-bottom: 16px; }
 .full-width-table {
   table-layout: fixed;
   width: 100%;
-  min-width: 1360px;
+  min-width: 1732px;
 }
 
 .full-width-table td.mat-mdc-cell {
@@ -254,16 +254,24 @@ app-edicion-contexto { display: block; margin-bottom: 16px; }
 /* numero/estado/acciones NO se declaran acá — ya son anchos compartidos
    globales (--table-number-width/-status-width/-actions-width, Regla 1.58);
    redeclararlos localmente sería duplicar y además pierde por especificidad
-   contra `.full-width-table .mat-column-X` (2 clases > 1). */
+   contra `.full-width-table .mat-column-X` (2 clases > 1).
+
+   Anchos medidos con Playwright contra el contenido real (header + ícono de
+   orden vs. el dato más largo de las 25 filas de esta edición, ver sesión
+   2026-09-29): los valores anteriores no dejaban lugar ni para su propio
+   header con ícono de orden ("Modalidad ⇅" necesita 176px, la columna tenía
+   115px) — de ahí el corte feo sin "…" que se veía en Estado/Modalidad/etc.
+   Estado no se toca: ya usa la var. compartida --table-status-width (140px)
+   y encaja justo con "Postulante"/"Incorporado". */
 .mat-column-alumno { width: 230px; }
-.mat-column-ci { width: 90px; }
-.mat-column-registro { width: 95px; }
-.mat-column-form { width: 85px; }
-.mat-column-descuento { width: 75px; }
-.mat-column-celular { width: 95px; }
-.mat-column-modalidad { width: 115px; }
-.mat-column-modulo { width: 95px; }
-.mat-column-docs { width: 85px; }
+.mat-column-ci { width: 134px; }
+.mat-column-registro { width: 128px; }
+.mat-column-form { width: 102px; }
+.mat-column-descuento { width: 118px; }
+.mat-column-celular { width: 121px; }
+.mat-column-modalidad { width: 180px; }
+.mat-column-modulo { width: 120px; }
+.mat-column-docs { width: 103px; }
 
 /* Alumno cell */
 
@@ -330,9 +338,13 @@ app-edicion-contexto { display: block; margin-bottom: 16px; }
 .estado-retirado { background: #f3f4f6; color: var(--fich-text-faint); }
 .estado-graduado { background: var(--fich-success-lighter); color: var(--fich-success); }
 
-/* Carrera: truncado dentro de su columna */
-
-.mat-column-carrera { width: 120px; }
+/* Carrera: única columna de texto libre variable de la tabla (aparte de
+   Alumno) — a diferencia de CI/Registro/Modalidad/etc. (formato corto y
+   fijo, nunca truncan), un nombre de carrera puede ser más largo que
+   cualquier ancho razonable, así que ésta SÍ conserva el truncado con
+   ellipsis + [title] (Regla 1.59.2). 200px cubre el dato real más largo
+   visto ("Ingenieria De Sistemas", 197px) sin sobrar. */
+.mat-column-carrera { width: 200px; }
 
 .col-carrera {
   color: var(--fich-text-secondary);
@@ -362,8 +374,8 @@ app-edicion-contexto { display: block; margin-bottom: 16px; }
 .descuento-badge {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--fich-feature-alumno, #0e7490);
-  background: var(--fich-feature-alumno-light, #ecfeff);
+  color: var(--fich-feature-inscripciones, var(--fich-primary-hover, #4f46e5));
+  background: var(--fich-feature-inscripciones-light, var(--fich-primary-light, #eef2ff));
   padding: 2px 8px;
   border-radius: 8px;
 }

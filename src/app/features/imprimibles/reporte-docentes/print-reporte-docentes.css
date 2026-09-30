@@ -16,7 +16,7 @@
 app-print-reporte-docentes {
   display: block;
   font-family: Arial, sans-serif;
-  color: #111827;
+  color: var(--fich-text);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -63,13 +63,13 @@ app-print-reporte-docentes .rd-subtitle {
   margin: 1mm 0 0;
   font-weight: bold;
   font-size: 20px;
-  color: #1e3a8a;
+  color: var(--fich-feature-programa);
   line-height: 1;
 }
 
 app-print-reporte-docentes .rd-separador {
   border: none;
-  border-top: 2px solid #1e3a8a;
+  border-top: 2px solid var(--fich-feature-programa);
   margin: 0 0 3mm;
 }
 
@@ -91,17 +91,17 @@ app-print-reporte-docentes .rd-etiqueta {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #1e3a8a;
+  color: var(--fich-feature-programa);
 }
 
 app-print-reporte-docentes .rd-valor {
   font-size: 11pt;
   font-weight: 600;
-  color: #111827;
+  color: var(--fich-text);
 }
 
 app-print-reporte-docentes .rd-sep {
-  color: #94a3b8;
+  color: var(--fich-text-faint);
   font-weight: 300;
   font-size: 11pt;
 }
@@ -118,29 +118,27 @@ app-print-reporte-docentes .rd-valor-clip {
 /* ─── Tabla ─── */
 
 app-print-reporte-docentes .rd-tabla-wrap {
-  border: 1px solid #1e3a8a;
+  border: 1px solid var(--fich-feature-programa);
 }
 
 app-print-reporte-docentes .rd-tabla {
   width: 100%;
-  table-layout: fixed;
+  table-layout: auto;
   border-collapse: collapse;
   font-size: 8pt;
 }
 
-/* Anchos fijos (colgroup) — suman 100%. Programa y Módulo truncan con elipsis. */
-app-print-reporte-docentes .rd-c-n { width: 3%; }
-app-print-reporte-docentes .rd-c-docente { width: 14%; }
-app-print-reporte-docentes .rd-c-ci { width: 7%; }
-app-print-reporte-docentes .rd-c-programa { width: 14%; }
-app-print-reporte-docentes .rd-c-version { width: 6%; }
-app-print-reporte-docentes .rd-c-edicion { width: 6%; }
-app-print-reporte-docentes .rd-c-gestion { width: 7%; }
-app-print-reporte-docentes .rd-c-sigla { width: 6%; }
-app-print-reporte-docentes .rd-c-modulo { width: 13%; }
-app-print-reporte-docentes .rd-c-fecha { width: 6%; }
-app-print-reporte-docentes .rd-c-monto { width: 6%; }
-app-print-reporte-docentes .rd-c-estado { width: 6%; }
+/* table-layout: auto (Regla 1.58) — cada columna corta (N°/C.I./Versión/
+   Edición/Gestión/Sigla/Inicio/Fin/Monto/Estado) se ajusta sola al ancho de
+   su propio contenido, sin un % impuesto de antemano. La única columna que
+   necesita un tope explícito es Programa: sin límite, un nombre de programa
+   largo ("Diplomado en Ciberseguridad y Gestión de la Seguridad
+   Informática...") se comería el resto de la tabla — se trunca con
+   ellipsis vía .rd-clip. Docente/Módulo no llevan .rd-clip: se leen mejor
+   completos y sus valores reales no llegan a dominar el ancho. */
+app-print-reporte-docentes .rd-c-programa {
+  max-width: 50mm;
+}
 
 app-print-reporte-docentes .rd-clip {
   overflow: hidden;
@@ -151,7 +149,7 @@ app-print-reporte-docentes .rd-clip {
 app-print-reporte-docentes .rd-tabla th {
   text-align: left;
   padding: 4px 6px;
-  background: #1e3a8a;
+  background: var(--fich-feature-programa);
   color: #fff;
   font-weight: 700;
   font-size: 8pt;
@@ -166,13 +164,13 @@ app-print-reporte-docentes .rd-tabla th:last-child {
 
 app-print-reporte-docentes .rd-tabla td {
   padding: 3px 6px;
-  border-top: 1px solid #cbd5e1;
+  border-top: 1px solid var(--fich-border);
   white-space: nowrap;
   overflow: hidden;
 }
 
 app-print-reporte-docentes .rd-tabla tbody tr:nth-child(even) td {
-  background: #f1f5f9;
+  background: var(--fich-bg-hover);
 }
 
 /* ─── Columnas especiales ─── */
@@ -185,22 +183,28 @@ app-print-reporte-docentes .rd-col-monto {
   text-align: right;
 }
 
+/* C.I./Versión/Edición/Gestión/Sigla/Inicio/Fin/Estado: formato corto y fijo,
+   se leen mejor centrados que colgados a la izquierda en una columna angosta. */
+app-print-reporte-docentes .rd-col-center {
+  text-align: center;
+}
+
 /* ─── Filas de agrupación (Agrupar por docente/módulo) ─── */
 
 app-print-reporte-docentes .rd-group-row td {
-  background: #dbeafe !important;
-  color: #1e3a8a;
+  background: var(--fich-feature-programa-light) !important;
+  color: var(--fich-feature-programa);
   font-weight: 700;
   font-size: 8.5pt;
   padding: 4px 6px;
-  border-top: 2px solid #1e3a8a;
+  border-top: 2px solid var(--fich-feature-programa);
 }
 
 app-print-reporte-docentes .rd-subtotal-row td {
-  background: #f8fafc !important;
+  background: var(--fich-bg-subtle) !important;
   font-weight: 700;
   font-style: italic;
-  border-top: 1px solid #94a3b8;
+  border-top: 1px solid var(--fich-text-faint);
 }
 
 app-print-reporte-docentes .rd-subtotal-label {
@@ -213,13 +217,13 @@ app-print-reporte-docentes .rd-footer {
   margin-top: 10px;
   font-size: 9pt;
   font-weight: 600;
-  color: #111827;
+  color: var(--fich-text);
   display: flex;
   gap: 8px;
 }
 
 app-print-reporte-docentes .rd-footer-sep {
-  color: #94a3b8;
+  color: var(--fich-text-faint);
   font-weight: 300;
 }
 

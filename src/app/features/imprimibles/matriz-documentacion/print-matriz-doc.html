@@ -1,44 +1,72 @@
-<div class="l-head">
-  <div class="l-logo">FICH</div>
-  <div class="l-nombres">
-    <div class="l-institucion">UNIDAD DE POSTGRADO CHACO</div>
-    <div class="l-facultad">Facultad Integral del Chaco — UAGRM</div>
+<div class="print-doc">
+  <div class="dm-encabezado">
+    <img [src]="logoUpgc" class="dm-logo dm-logo-upgc" alt="Unidad de Postgrado Chaco">
+    <div class="dm-titulo">
+      <h1>Universidad Autónoma Gabriel René Moreno <br>
+      Unidad de Postgrado Chaco</h1>
+      <h2 class="dm-subtitle">Matriz de Documentación</h2>
+    </div>
+    <img [src]="logoFich" class="dm-logo dm-logo-fich" alt="FICH">
   </div>
-</div>
-<div class="l-titulo">
-  <h2>MATRIZ DE DOCUMENTACIÓN</h2>
-  <div class="l-contexto">{{ contexto() }}</div>
-  <div class="l-fecha">Fecha: {{ fecha() }}</div>
-</div>
-@for (grupo of grupos(); track grupo.id_modalidad) {
-  <div class="dm-grupo">
-    <div class="dm-grupo-head">{{ grupo.nombre }} · {{ grupo.postulantes.length }} alumno{{ grupo.postulantes.length !== 1 ? 's' : '' }}</div>
-    <table class="dm-tabla">
-      <thead>
-        <tr>
-          <th class="dm-col-n">#</th>
-          <th class="dm-col-alumno">Alumno</th>
-          <th class="dm-col-estado">Estado</th>
-          @for (req of grupo.requisitos; track req.id) {
-            <th class="dm-col-doc">{{ req.nombre }}</th>
-          }
-          <th class="dm-col-prog">Prog</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (p of grupo.postulantes; track p.id_detalle_programa_alumno; let i = $index) {
-          <tr>
-            <td class="dm-col-n">{{ i + 1 }}</td>
-            <td class="dm-col-alumno">{{ nombrePostulante(p) }}</td>
-            <td class="dm-col-estado">{{ estadoLabel(p.estado) }}</td>
-            @for (req of grupo.requisitos; track req.id) {
-              <td class="dm-col-doc">{{ cellSimbolo(getCeldaEstado(p, req.id)) }}</td>
+
+  <hr class="dm-separador">
+
+  <div class="dm-meta">
+    <div class="dm-fila-inline">
+      <span class="dm-valor">{{ contexto() }}</span>
+      <span class="dm-sep">·</span>
+      <span class="dm-etiqueta">Fecha</span>
+      <span class="dm-valor">{{ fecha() }}</span>
+    </div>
+  </div>
+
+  @for (grupo of grupos(); track grupo.id_modalidad) {
+    <div class="dm-grupo">
+      <div class="dm-grupo-head">{{ grupo.nombre }} · {{ grupo.postulantes.length }} alumno{{ grupo.postulantes.length !== 1 ? 's' : '' }}</div>
+      <div class="dm-tabla-wrap">
+        <table class="dm-tabla">
+          <thead>
+            <tr>
+              <th class="dm-col-n">#</th>
+              <th>Alumno</th>
+              <th class="dm-col-estado">Estado</th>
+              @for (req of grupo.requisitos; track req.id) {
+                <th class="dm-col-doc" [title]="req.nombre">
+                  @for (linea of lineasDe(req.nombre); track $index) {
+                    <div class="dm-palabra">{{ linea }}</div>
+                  }
+                </th>
+              }
+              <th class="dm-col-prog">Prog</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of grupo.postulantes; track p.id_detalle_programa_alumno; let i = $index) {
+              <tr>
+                <td class="dm-col-n">{{ i + 1 }}</td>
+                <td>{{ nombrePostulante(p) }}</td>
+                <td class="dm-col-estado">
+                  <span class="dm-estado-pill" [class]="'dm-estado-' + p.estado">{{ estadoLabel(p.estado) }}</span>
+                </td>
+                @for (req of grupo.requisitos; track req.id) {
+                  <td class="dm-col-doc" [class]="'dm-simbolo-' + getCeldaEstado(p, req.id)">{{ cellSimbolo(getCeldaEstado(p, req.id)) }}</td>
+                }
+                <td class="dm-col-prog">{{ p.docs_completados }}/{{ p.docs_total }}</td>
+              </tr>
             }
-            <td class="dm-col-prog">{{ p.docs_completados }}/{{ p.docs_total }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <div class="dm-leyenda">
+    <span><span class="dm-simbolo-sin_doc">·</span> Sin documento</span>
+    <span><span class="dm-simbolo-pendiente">○</span> Pendiente</span>
+    <span><span class="dm-simbolo-entregado">◆</span> Entregado</span>
+    <span><span class="dm-simbolo-aceptado">✓</span> Aceptado</span>
+    <span><span class="dm-simbolo-rechazado">✗</span> Rechazado</span>
   </div>
-}
-<div class="l-footer">Total: {{ total() }} postulante{{ total() !== 1 ? 's' : '' }}</div>
+
+  <div class="dm-footer">Total: {{ total() }} postulante{{ total() !== 1 ? 's' : '' }}</div>
+</div>
