@@ -100,7 +100,7 @@
 .nav-modules {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 7px;
   flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
@@ -112,14 +112,14 @@
 
 /* Flechas de scroll: solo aparecen cuando hay contenido oculto en esa
    dirección (el signal canScrollLeft/canScrollRight las controla desde el
-   componente). Con la barra ahora en degradado navy→rojo, un fade a
-   --fich-bg-card (blanco) ya no calza — en vez de perseguir el color exacto
-   del degradado en cada punto, un botón circular flotante translúcido
-   funciona en cualquier fondo. */
+   componente). Antes eran círculos position:absolute flotando SOBRE la
+   tira — a mitad de scroll (no solo al llegar al final) tapaban el texto
+   del módulo que quedaba justo debajo, leyéndose como "se solapan" (bug
+   reportado 2026-09-30). Ahora son ítems flex reales, hermanos de
+   .nav-modules dentro de .nav-modules-wrap: empujan la tira en vez de
+   taparla, sin importar en qué posición esté scrolleada. */
 .nav-scroll-btn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  flex: 0 0 auto;
   width: 26px;
   height: 26px;
   display: flex;
@@ -128,14 +128,12 @@
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  z-index: 5;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
   color: white;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   transition: background 0.15s ease;
 }
 .nav-scroll-btn:hover {
-  background: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.28);
 }
 .nav-scroll-btn mat-icon {
   font-size: 18px;
@@ -143,10 +141,10 @@
   height: 18px;
 }
 .nav-scroll-left {
-  left: 2px;
+  margin-right: 2px;
 }
 .nav-scroll-right {
-  right: 2px;
+  margin-left: 2px;
 }
 
 .nav-modules::-webkit-scrollbar {
@@ -182,12 +180,12 @@
 .module-trigger {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 5px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-weight: 500;
-  font-size: 0.8rem;
-  height: 36px;
+  font-size: 0.76rem;
+  height: 32px;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -211,9 +209,9 @@
 }
 
 .module-icon {
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
   color: inherit;
   transition: transform 0.2s ease, color 0.2s ease;
 }
@@ -270,12 +268,12 @@
 a.nav-module {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 5px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-weight: 500;
-  font-size: 0.8rem;
-  height: 36px;
+  font-size: 0.76rem;
+  height: 32px;
   white-space: nowrap;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.16);

@@ -871,7 +871,7 @@ h1, h2, h3, h4, h5, h6 {
 :root {
   --table-number-width: 60px;
   --table-status-width: 140px;
-  --table-actions-width: 96px;
+  --table-actions-width: 108px;
   --table-row-height: 48px;
   --table-header-height: 44px;
 }
@@ -1347,10 +1347,12 @@ h1, h2, h3, h4, h5, h6 {
   .cdk-overlay-container,
   .cdk-overlay-pane,
   .mat-mdc-dialog-container,
-  .mat-mdc-dialog-surface {
+  .mat-mdc-dialog-surface,
+  .mat-mdc-dialog-inner-container {
     position: static !important;
     inset: auto !important;
-    width: auto !important;
+    display: block !important;
+    width: 100% !important;
     max-width: none !important;
     max-height: none !important;
     height: auto !important;
@@ -1358,6 +1360,40 @@ h1, h2, h3, h4, h5, h6 {
     background: transparent !important;
     box-shadow: none !important;
     transform: none !important;
+  }
+
+  /* .cdk-global-overlay-wrapper queda position:fixed + height:100vh (centra el
+     panel del diálogo en pantalla) y html.cdk-global-scrollblock queda
+     position:fixed (Angular Material bloquea el scroll de fondo mientras hay
+     un diálogo abierto) — ninguno de los dos está cubierto por el reset de
+     arriba. Con un imprimible más alto que un viewport (ej. rótulos: 25
+     alumnos ya no entran en una sola pantalla), esos dos position:fixed
+     recortan el documento al alto de la ventana y todo lo que sobra
+     desaparece en vez de fluir a una página siguiente — bug real 2026-09-28,
+     encontrado con el reporte de rótulos. */
+  .cdk-global-overlay-wrapper {
+    position: static !important;
+    height: auto !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  html.cdk-global-scrollblock {
+    position: static !important;
+    overflow: visible !important;
+  }
+
+  /* mat-mdc-dialog-inner-container y mat-mdc-dialog-surface son flex row por
+     default (Material centra el panel en pantalla) — display:block arriba ya
+     los saca de ese modo, pero .mat-mdc-dialog-container en sí (el hijo
+     directo dentro) seguía angosto porque su ANCESTRO inmediato lo trataba
+     como ítem flex sin flex-grow (shrink-to-fit al contenido, no al 100% del
+     padre) — mismo bug de ancho que el de altura de arriba, otra pieza del
+     mismo problema (dialog de impresión más ancho que lo que Material
+     reserva por defecto para un diálogo en pantalla). */
+  .mat-mdc-dialog-component-host {
+    display: block !important;
+    width: 100% !important;
   }
 
   /* Rótulos: el layout del rótulo (5×20cm) vive en su imprimible:

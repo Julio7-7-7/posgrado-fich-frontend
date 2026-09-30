@@ -43,8 +43,8 @@
           <col class="rd-c-gestion">
           <col class="rd-c-sigla">
           <col class="rd-c-modulo">
-          <col class="rd-c-fecha">
-          <col class="rd-c-fecha">
+          <col class="rd-c-fecha-inicio">
+          <col class="rd-c-fecha-fin">
           <col class="rd-c-monto">
           <col class="rd-c-estado">
         </colgroup>
@@ -52,17 +52,17 @@
           <tr>
             <th class="rd-col-n">#</th>
             <th>Docente</th>
-            <th>C.I.</th>
+            <th class="rd-col-center">C.I.</th>
             <th>Programa</th>
-            <th>Versión</th>
-            <th>Edición</th>
-            <th>Gestión</th>
-            <th>Sigla</th>
+            <th class="rd-col-center">Versión</th>
+            <th class="rd-col-center">Edición</th>
+            <th class="rd-col-center">Gestión</th>
+            <th class="rd-col-center">Sigla</th>
             <th>Módulo</th>
-            <th>Fecha Inicio</th>
-            <th>Fecha Fin</th>
+            <th class="rd-col-center">Inicio</th>
+            <th class="rd-col-center">Fin</th>
             <th class="rd-col-monto">Monto</th>
-            <th>Estado</th>
+            <th class="rd-col-center">Estado</th>
           </tr>
         </thead>
         <tbody>
@@ -75,18 +75,18 @@
             @for (c of grupo.items; track c.id_contratacion; let i = $index) {
               <tr>
                 <td class="rd-col-n">{{ i + 1 }}</td>
-                <td class="rd-clip">{{ nombreCompleto(c.docente) }}</td>
-                <td>{{ c.docente.ci || '—' }}</td>
-                <td class="rd-clip">{{ c.programa_nombre || '—' }}</td>
-                <td>{{ versionLabel(c) }}</td>
-                <td>{{ edicionLabel(c) }}</td>
-                <td>{{ gestionLabel(c) }}</td>
-                <td>{{ c.modulo_sigla || '—' }}</td>
-                <td class="rd-clip">{{ c.modulo_nombre || '—' }}</td>
-                <td>{{ (c.fecha_inicio | date:'dd/MM/yyyy') || '—' }}</td>
-                <td>{{ (c.fecha_fin | date:'dd/MM/yyyy') || '—' }}</td>
+                <td>{{ nombreCompleto(c.docente) }}</td>
+                <td class="rd-col-center">{{ c.docente.ci || '—' }}</td>
+                <td class="rd-clip rd-c-programa" [title]="c.programa_nombre">{{ c.programa_nombre || '—' }}</td>
+                <td class="rd-col-center">{{ versionLabel(c) }}</td>
+                <td class="rd-col-center">{{ edicionLabel(c) }}</td>
+                <td class="rd-col-center">{{ gestionLabel(c) }}</td>
+                <td class="rd-col-center">{{ c.modulo_sigla || '—' }}</td>
+                <td>{{ c.modulo_nombre || '—' }}</td>
+                <td class="rd-col-center">{{ (c.fecha_inicio | date:'dd/MM/yyyy') || '—' }}</td>
+                <td class="rd-col-center">{{ (c.fecha_fin | date:'dd/MM/yyyy') || '—' }}</td>
                 <td class="rd-col-monto">{{ montoLabel(c) }}</td>
-                <td>{{ estadoLabel(c) }}</td>
+                <td class="rd-col-center">{{ estadoLabel(c) }}</td>
               </tr>
             }
             @if (grupo.titulo) {

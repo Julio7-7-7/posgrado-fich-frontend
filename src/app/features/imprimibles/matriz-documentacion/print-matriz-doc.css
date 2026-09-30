@@ -1,8 +1,10 @@
 /* ─── Matriz de documentación ───
-   Imprimible feature-based con @page PROPIO (named page "matriz",
-   apaisada, margen 12mm). No depende del @page global de styles.css:
-   cada documento imprime en su orientación declarada.
-   viewEncapsulation: None para que @page y el documento sean globales. */
+   Imprimible feature-based con @page PROPIO (named page "matriz", apaisada,
+   margen 12mm). No depende del @page global de styles.css: cada documento
+   imprime en su orientación declarada. encapsulation: ViewEncapsulation.None
+   es OBLIGATORIO (ver AGENTS.md) para que @page/page: y las medidas del
+   documento sean globales — sin esto el documento imprime en blanco/portrait
+   sin ningún estilo, como HTML plano (bug real encontrado 2026-09-29). */
 
 @media print {
   @page matriz {
@@ -17,107 +19,237 @@
 
 app-print-matriz-doc {
   display: block;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  color: #111827;
+  font-family: Arial, sans-serif;
+  color: var(--fich-text);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 
-app-print-matriz-doc .l-head {
+/* ─── Encabezado: logos laterales + título centrado (mismo patrón que
+   reporte-docentes/print-reporte-docentes.css) ─── */
+
+app-print-matriz-doc .dm-encabezado {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-  border-bottom: 3px double #1e3a8a;
+  gap: 4mm;
+  margin-bottom: 1.4mm;
 }
 
-app-print-matriz-doc .l-logo {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #1e3a8a, #15803d);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.02em;
+app-print-matriz-doc .dm-logo {
+  object-fit: contain;
   flex: 0 0 auto;
 }
 
-app-print-matriz-doc .l-nombres { display: flex; flex-direction: column; }
+app-print-matriz-doc .dm-logo-upgc { width: 16mm; max-height: 16mm; }
+app-print-matriz-doc .dm-logo-fich { width: 16mm; max-height: 16mm; }
 
-app-print-matriz-doc .l-institucion {
-  font-size: 13pt;
-  font-weight: 800;
-  color: #1e3a8a;
+app-print-matriz-doc .dm-titulo {
+  flex: 1;
+  text-align: center;
+  padding: 0 2mm;
 }
 
-app-print-matriz-doc .l-facultad {
-  font-size: 8.5pt;
-  color: #374151;
+app-print-matriz-doc .dm-titulo h1 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-app-print-matriz-doc .l-titulo { margin-bottom: 12px; }
-
-app-print-matriz-doc .l-titulo h2 {
-  margin: 0 0 4px;
-  font-size: 12pt;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #1e3a8a;
+app-print-matriz-doc .dm-subtitle {
+  margin: 1mm 0 0;
+  font-weight: bold;
+  font-size: 15px;
+  color: var(--fich-feature-programa);
+  line-height: 1;
 }
 
-app-print-matriz-doc .l-contexto {
+app-print-matriz-doc .dm-separador {
+  border: none;
+  border-top: 2px solid var(--fich-feature-programa);
+  margin: 0 0 2.5mm;
+}
+
+/* ─── Metadatos (programa/versión/edición/gestión + fecha) ─── */
+
+app-print-matriz-doc .dm-meta { margin-bottom: 3mm; }
+
+app-print-matriz-doc .dm-fila-inline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2mm;
+}
+
+app-print-matriz-doc .dm-etiqueta {
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fich-feature-programa);
+}
+
+app-print-matriz-doc .dm-valor {
   font-size: 9.5pt;
   font-weight: 600;
-  color: #111827;
+  color: var(--fich-text);
 }
 
-app-print-matriz-doc .l-fecha {
-  font-size: 8pt;
-  color: #374151;
+app-print-matriz-doc .dm-sep {
+  color: var(--fich-text-faint);
+  font-weight: 300;
 }
 
-app-print-matriz-doc .dm-grupo { margin-bottom: 14px; break-inside: avoid; }
+/* ─── Grupos por modalidad + tabla ─── */
+
+app-print-matriz-doc .dm-grupo {
+  margin-bottom: 4mm;
+  break-inside: avoid;
+}
 
 app-print-matriz-doc .dm-grupo-head {
-  font-size: 10pt;
+  font-size: 11pt;
   font-weight: 800;
-  color: #1e3a8a;
-  margin-bottom: 4px;
+  color: var(--fich-feature-programa);
+  margin-bottom: 2mm;
+}
+
+app-print-matriz-doc .dm-tabla-wrap {
+  /* display:table achica el wrapper a su intrínseco (el ancho real de la
+     tabla, ya angosta por sus siglas de 2 letras) en vez de quedarse como
+     bloque a lo ancho completo de la página — si no, el borde queda
+     dibujando un rectángulo enorme casi vacío con la tabla apretada en la
+     esquina. margin:auto centra ese bloque ya angosto en la hoja carta. */
+  display: table;
+  margin: 0 auto;
+  border: 1px solid var(--fich-feature-programa);
 }
 
 app-print-matriz-doc .dm-tabla {
-  width: 100%;
+  /* Sin width:100% a propósito: con table-layout:auto, un width:100% hace
+     que el navegador reparta el espacio sobrante entre las columnas
+     igual, aunque su contenido ya esté satisfecho — exactamente lo que NO
+     se quiere acá (columnas de sigla de 2 letras infladas de más). Sin
+     width, la tabla se achica a su intrínseco: cada columna mide solo lo
+     que su contenido más largo (header o dato) necesita. */
+  table-layout: auto;
   border-collapse: collapse;
-  font-size: 8.5pt;
+  font-size: 9.5pt;
+}
+
+/* Columnas cortas/fijas al mínimo funcional (Regla 1.58): el ancho de #,
+   Estado y cada símbolo de requisito lo da su propio contenido — nunca un %
+   arbitrario. Alumno es la única columna de texto libre real, se deja
+   crecer sola (sin cap: los nombres de esta matriz no llegan a dominar el
+   ancho como sí pasa con Programa en reporte-docentes). */
+app-print-matriz-doc .dm-tabla th,
+app-print-matriz-doc .dm-tabla td {
+  white-space: nowrap;
 }
 
 app-print-matriz-doc .dm-tabla th {
   text-align: left;
-  padding: 5px 8px;
-  background: #1e3a8a;
+  padding: 7px 10px;
+  background: var(--fich-feature-programa);
   color: #fff;
   font-weight: 700;
+  font-size: 9.5pt;
+  line-height: 1.2;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+app-print-matriz-doc .dm-tabla th:last-child { border-right: none; }
+
+/* Header de columna de requisito: una palabra por línea (ej. "Media" /
+   "Beca" / "UAGRM" apiladas) — la columna mide solo el ancho de su palabra
+   más larga en vez del nombre completo en una sola línea. */
+app-print-matriz-doc .dm-palabra {
+  line-height: 1.25;
 }
 
 app-print-matriz-doc .dm-tabla td {
-  padding: 4px 8px;
-  border-top: 1px solid #cbd5e1;
+  padding: 6px 10px;
+  border-top: 1px solid var(--fich-border);
 }
 
-app-print-matriz-doc .dm-tabla tbody tr:nth-child(even) td { background: #f1f5f9; }
+app-print-matriz-doc .dm-tabla tbody tr:nth-child(even) td {
+  background: var(--fich-bg-hover);
+}
 
-app-print-matriz-doc .dm-col-n { width: 28px; text-align: center; }
+app-print-matriz-doc .dm-col-n { width: 24px; text-align: center; }
+app-print-matriz-doc .dm-col-estado { text-align: center; }
 app-print-matriz-doc .dm-col-doc { text-align: center; }
-app-print-matriz-doc .dm-col-prog { width: 44px; text-align: center; }
+app-print-matriz-doc .dm-col-prog { text-align: center; }
 
-app-print-matriz-doc .l-footer {
-  margin-top: 10px;
+/* ─── Estado del postulante: pill de color, mismo criterio semántico que
+   la tabla en pantalla (inscripcion-edicion.css) ─── */
+
+app-print-matriz-doc .dm-estado-pill {
+  display: inline-block;
   font-size: 8.5pt;
+  font-weight: 700;
+  padding: 2.5px 9px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+app-print-matriz-doc .dm-estado-postulante { background: var(--fich-est-programado-border); color: #1e40af; }
+app-print-matriz-doc .dm-estado-observado { background: var(--fich-est-truncado-border); color: var(--fich-danger); }
+app-print-matriz-doc .dm-estado-inscrito { background: var(--fich-success-lighter); color: var(--fich-success); }
+app-print-matriz-doc .dm-estado-incorporado { background: var(--fich-warning-lighter); color: #92400e; }
+app-print-matriz-doc .dm-estado-finalizado { background: var(--fich-primary-lighter); color: var(--fich-primary-dark); }
+app-print-matriz-doc .dm-estado-retirado { background: var(--fich-border-light); color: var(--fich-text-faint); }
+
+/* ─── Símbolos de la matriz: color semántico por estado del documento ─── */
+
+app-print-matriz-doc .dm-simbolo-sin_doc { color: var(--fich-text-faint); }
+app-print-matriz-doc .dm-simbolo-pendiente { color: var(--fich-warning); font-weight: 700; }
+app-print-matriz-doc .dm-simbolo-entregado { color: var(--fich-info); font-weight: 700; }
+app-print-matriz-doc .dm-simbolo-aceptado { color: var(--fich-success); font-weight: 800; }
+app-print-matriz-doc .dm-simbolo-rechazado { color: var(--fich-danger); font-weight: 800; }
+
+/* ─── Leyenda de símbolos ─── */
+
+app-print-matriz-doc .dm-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm;
+  margin-top: 3mm;
+  font-size: 8pt;
   font-weight: 600;
-  color: #111827;
+  color: var(--fich-text-muted);
+}
+
+app-print-matriz-doc .dm-leyenda span span {
+  margin-right: 1.5mm;
+  font-weight: 800;
+}
+
+/* ─── Pie de página ─── */
+
+app-print-matriz-doc .dm-footer {
+  margin-top: 3mm;
+  font-size: 9pt;
+  font-weight: 600;
+  color: var(--fich-text);
+}
+
+/* ─── Reglas específicas de impresión ─── */
+
+@media print {
+  app-print-matriz-doc .print-doc {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  app-print-matriz-doc .dm-tabla tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  app-print-matriz-doc .dm-tabla thead {
+    display: table-header-group;
+  }
 }
