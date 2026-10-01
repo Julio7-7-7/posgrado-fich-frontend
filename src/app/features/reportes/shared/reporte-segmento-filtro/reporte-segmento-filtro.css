@@ -1,0 +1,38 @@
+.segmento-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo-segmento {
+  width: 180px;
+  font-size: 0.82rem;
+}
+
+.campo-segmento-corto {
+  width: 130px;
+}
+
+.btn-limpiar-segmento {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  color: var(--fich-text-muted);
+}
+
+.btn-limpiar-segmento mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 600px) {
+  .segmento-filtro {
+    width: 100%;
+  }
+  .campo-segmento {
+    flex: 1 1 140px;
+    width: auto;
+  }
+}
