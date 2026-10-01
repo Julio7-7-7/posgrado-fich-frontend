@@ -127,6 +127,33 @@ export function rangoPreset(f: ReporteFiltros): { desde: Date; hasta: Date } {
   return { desde: f.desde, hasta: f.hasta };
 }
 
+/** Segmento programa→versión→edición que una sección puede usar para pisar el filtro global. */
+export interface SegmentoFiltro {
+  id_programa: number | null;
+  id_version: number | null;
+  id_edicion: number | null;
+}
+
+export function segmentoVacio(): SegmentoFiltro {
+  return { id_programa: null, id_version: null, id_edicion: null };
+}
+
+export function segmentoActivo(s: SegmentoFiltro): boolean {
+  return s.id_programa !== null || s.id_version !== null || s.id_edicion !== null;
+}
+
+/** Params del filtro global, con el segmento de programa/versión/edición de una sección pisando al global si está activo. */
+export function aParamsConSegmento(f: ReporteFiltros, segmento: SegmentoFiltro): ReporteParams {
+  const base = aParams(f);
+  if (!segmentoActivo(segmento)) return base;
+  return {
+    ...base,
+    id_programa: segmento.id_programa,
+    id_version: segmento.id_version,
+    id_edicion: segmento.id_edicion,
+  };
+}
+
 /** Quita los filtros en `null` para no mandarlos como `?id_carrera=null`. */
 export function paramsLimpios(params: ReporteParams): Record<string, string | number> {
   const out: Record<string, string | number> = {};
@@ -192,14 +219,20 @@ export interface ReporteBase {
   filtro: FiltroAplicado;
 }
 
-export interface ReporteEconomico extends ReporteBase {
+export interface ReporteIngresos extends ReporteBase {
   ingresos: Ingresos;
+}
+
+export interface ReporteDeuda extends ReporteBase {
   deuda: {
     total: number;
     cantidad_deudores: number;
     por_programa: PorPrograma[];
   };
   deudores_por_carrera: DeudoresGrupo[];
+}
+
+export interface ReporteDeudores extends ReporteBase {
   deudores: Deudor[];
 }
 

@@ -1,0 +1,36 @@
+<div class="segmento-filtro">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-segmento">
+    <mat-select [ngModel]="segmento().id_programa ?? 0" (ngModelChange)="cambiarPrograma($event)">
+      <mat-option [value]="0">Todos los programas</mat-option>
+      @for (p of opciones().programas; track p.id_programa) {
+        <mat-option [value]="p.id_programa">{{ p.nombre }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (segmento().id_programa) {
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-segmento campo-segmento-corto">
+      <mat-select [ngModel]="segmento().id_version ?? 0" (ngModelChange)="cambiarVersion($event)">
+        <mat-option [value]="0">Todas las versiones</mat-option>
+        @for (v of versiones(); track v.id_programa_version) {
+          <mat-option [value]="v.id_programa_version">Versión {{ v.version }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="campo-segmento">
+      <mat-select [ngModel]="segmento().id_edicion ?? 0" (ngModelChange)="cambiarEdicion($event)">
+        <mat-option [value]="0">Todas las ediciones</mat-option>
+        @for (e of ediciones(); track e.id_programa_version_edicion) {
+          <mat-option [value]="e.id_programa_version_edicion">{{ etiquetaEdicion(e) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  @if (activo()) {
+    <button mat-icon-button class="btn-limpiar-segmento" (click)="limpiar()" matTooltip="Volver al filtro general">
+      <mat-icon>restart_alt</mat-icon>
+    </button>
+  }
+</div>
