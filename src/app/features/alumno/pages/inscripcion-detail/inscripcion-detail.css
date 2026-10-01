@@ -247,6 +247,20 @@
 }
 .doc-row-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
+@media (max-width: 600px) {
+  .doc-row-main { flex-wrap: wrap; }
+  .doc-left { flex: 1 1 100%; }
+  .doc-item .doc-right.doc-acciones,
+  .doc-item.doc-uploading .doc-right.doc-acciones,
+  .doc-item.doc-pending-confirm .doc-right.doc-acciones,
+  .doc-item.doc-success .doc-right.doc-acciones {
+    flex: 1 1 100%; flex-shrink: 1;
+    max-width: none; width: 100%;
+    opacity: 1; transform: none; pointer-events: auto;
+    overflow: visible;
+  }
+}
+
 .doc-status-icon {
   width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center;
   justify-content: center; flex-shrink: 0;
@@ -258,6 +272,7 @@
   font-size: 0.88rem; color: var(--fich-text); font-weight: 500; cursor: pointer;
   text-decoration: underline; text-decoration-color: transparent;
   transition: text-decoration-color 0.2s; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .doc-name:hover { text-decoration-color: var(--fich-feature-docente, #0f766e); }
 .doc-meta { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
