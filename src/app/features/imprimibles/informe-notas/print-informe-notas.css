@@ -1,3 +1,8 @@
+app-print-informe-notas {
+  display: block;
+  min-width: 0;
+}
+
 .doc-header {
   display: flex;
   justify-content: space-between;
