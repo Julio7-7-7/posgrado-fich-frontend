@@ -1,6 +1,6 @@
-import { Component, inject, computed, signal, effect, OnDestroy, AfterViewInit, HostListener, ViewChild, ElementRef } from '@angular/core';
+import { Component, inject, computed, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,77 +12,80 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { NAV_MODULES, NavModuleGroup, NavItem } from '../../../core/config/nav.config';
 import { LOGO_UPGC } from '../../../core/utils/imagenes';
 
+const COLLAPSE_KEY = 'fich-sidebar-collapsed';
+
 @Component({
   selector: 'app-navbar',
   standalone: true,
   imports: [
-    CommonModule, RouterLink, RouterLinkActive,
+    CommonModule, RouterLink,
     MatToolbarModule, MatButtonModule, MatIconModule, MatMenuModule, MatDividerModule, MatTooltipModule,
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
-export class NavbarComponent implements OnDestroy, AfterViewInit {
+export class NavbarComponent {
   router = inject(Router);
   auth = inject(AuthService);
   theme = inject(ThemeService);
   readonly LOGO_UPGC = LOGO_UPGC;
 
-  @ViewChild('navModulesEl') navModulesEl?: ElementRef<HTMLElement>;
-
   openModule = signal<string | null>(null);
-  dropdownPos = signal<{ top: number; left: number } | null>(null);
-  menuAbierto = signal(false);
-  canScrollLeft = signal(false);
-  canScrollRight = signal(false);
+  mobileOpen = signal(false);
+  collapsed = signal(this.readCollapsedPref());
+
+  // El drawer móvil SIEMPRE muestra etiquetas completas, sin importar la
+  // preferencia de "colapsado a íconos" guardada para el sidebar de
+  // escritorio — son dos cosas distintas que comparten la misma señal
+  // `collapsed` solo para la clase CSS del ancho del riel.
+  effectivelyCollapsed = computed(() => this.collapsed() && !this.mobileOpen());
 
   constructor() {
-    // La lista de módulos depende del rol (auth.user() puede resolverse
-    // async), así que el ancho real del riel de íconos no se conoce hasta
-    // que el DOM se actualiza — de ahí el queueMicrotask.
+    // El resto del layout (app.css) no conoce la estructura interna del
+    // navbar — se comunica el ancho real del sidebar vía clases en <html>
+    // para que .app-content pueda correrse (push, no overlay) sin acoplar
+    // los dos componentes.
     effect(() => {
-      this.visibleModules();
-      queueMicrotask(() => this.updateScrollState());
+      const el = document.documentElement;
+      el.classList.toggle('has-sidebar', this.isLogged());
+      el.classList.toggle('sidebar-collapsed', this.collapsed());
     });
   }
 
-  ngAfterViewInit(): void {
-    this.updateScrollState();
+  private readCollapsedPref(): boolean {
+    try {
+      return localStorage.getItem(COLLAPSE_KEY) === '1';
+    } catch {
+      return false;
+    }
   }
 
-  @HostListener('window:resize')
-  onWindowResize(): void {
-    this.updateScrollState();
-    this.openModule.set(null);
+  toggleCollapse(): void {
+    const next = !this.collapsed();
+    this.collapsed.set(next);
+    try {
+      localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
+    } catch {
+      /* localStorage puede fallar en navegación privada — no es crítico, el
+         estado sigue funcionando en memoria para el resto de la sesión. */
+    }
   }
 
-  onNavScroll(): void {
-    this.updateScrollState();
-    // La fila de módulos scrollea horizontal (11 módulos no entran a ningún
-    // ancho razonable) — un dropdown abierto posicionado por rect quedaría
-    // "flotando" desconectado de su trigger si el usuario sigue scrolleando.
-    this.openModule.set(null);
+  // Un solo botón en la barra superior (siempre fija, con el logo intacto)
+  // controla el sidebar de navegación: en escritorio colapsa/expande el
+  // riel, en mobile abre/cierra el drawer. Se decide por ancho real de
+  // ventana al momento del click, no hace falta trackear resize.
+  onToggleClick(): void {
+    if (window.innerWidth < 900) {
+      this.mobileOpen.set(!this.mobileOpen());
+      if (this.mobileOpen()) this.openModule.set(null);
+    } else {
+      this.toggleCollapse();
+    }
   }
 
-  updateScrollState(): void {
-    const el = this.navModulesEl?.nativeElement;
-    if (!el) return;
-    this.canScrollLeft.set(el.scrollLeft > 4);
-    this.canScrollRight.set(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
-  }
-
-  scrollNav(dir: 1 | -1): void {
-    this.navModulesEl?.nativeElement.scrollBy({ left: dir * 260, behavior: 'smooth' });
-  }
-
-  toggleMenu(): void {
-    this.menuAbierto.set(!this.menuAbierto());
-    if (this.menuAbierto()) this.openModule.set(null);
-  }
-
-  cerrarMenu(): void {
-    this.menuAbierto.set(false);
-    this.openModule.set(null);
+  closeMobile(): void {
+    this.mobileOpen.set(false);
   }
 
   user = computed(() => this.auth.user());
@@ -147,29 +150,14 @@ export class NavbarComponent implements OnDestroy, AfterViewInit {
 
   toggleModule(key: string, event: MouseEvent): void {
     event.stopPropagation();
-    event.preventDefault();
-    if (this.openModule() === key) {
-      this.openModule.set(null);
-      return;
+    // En modo colapsado (riel de íconos) no hay espacio para desplegar los
+    // sub-ítems in-line — se expande el sidebar primero y de una vez se abre
+    // el grupo, en vez de un flyout flotante sobre el riel.
+    if (this.collapsed() && !this.mobileOpen()) {
+      this.collapsed.set(false);
+      try { localStorage.setItem(COLLAPSE_KEY, '0'); } catch { /* no crítico */ }
     }
-    // El dropdown usa position:fixed calculado desde el trigger en vez de
-    // absolute — .nav-modules scrollea horizontal (overflow-x:auto obliga a
-    // overflow-y a comportarse como auto también, CSS no permite un eje
-    // clip y el otro visible en la misma caja), así que un dropdown
-    // absolute quedaba recortado por esa misma caja sin ningún error visible.
-    const trigger = (event.currentTarget as HTMLElement).closest('.nav-module') as HTMLElement;
-    const rect = trigger.getBoundingClientRect();
-    this.dropdownPos.set({ top: rect.bottom + 6, left: rect.left });
-    this.openModule.set(key);
-  }
-
-  closeModule(): void {
-    this.openModule.set(null);
-  }
-
-  @HostListener('document:click')
-  onDocumentClick(): void {
-    this.openModule.set(null);
+    this.openModule.set(this.openModule() === key ? null : key);
   }
 
   isActive(path: string, exact: boolean = false): boolean {
@@ -186,11 +174,8 @@ export class NavbarComponent implements OnDestroy, AfterViewInit {
   }
 
   onNavClick(): void {
-    this.openModule.set(null);
-    this.menuAbierto.set(false);
+    this.mobileOpen.set(false);
   }
-
-  ngOnDestroy(): void {}
 
   logout() {
     this.auth.logout();
