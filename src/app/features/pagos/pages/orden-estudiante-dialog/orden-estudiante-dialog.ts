@@ -207,7 +207,7 @@ export interface OrdenEstudianteData {
     .dialog-header h2 { margin: 0; font-size: 1.15rem; font-weight: 600; }
     .header-sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--fich-text-secondary); }
 
-    mat-dialog-content { padding: 0 24px 16px; min-width: 440px; max-height: 480px; }
+    mat-dialog-content { padding: 0 24px 16px; width: min(500px, 100%); max-height: 68vh; box-sizing: border-box; }
 
     .fin-summary {
       background: var(--fich-bg-subtle); border-radius: 10px;

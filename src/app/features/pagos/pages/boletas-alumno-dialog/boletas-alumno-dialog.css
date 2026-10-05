@@ -60,6 +60,11 @@ mat-dialog-content {
   font-size: 28px;
 }
 
+.empty-state-inline {
+  padding: 16px 0;
+  font-size: 0.82rem;
+}
+
 .boletas-list {
   display: flex;
   flex-direction: column;
@@ -281,6 +286,20 @@ mat-dialog-content {
 
 .boletas-title {
   margin-top: 16px;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.section-title-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 480px) {
+  .informe-btn-text {
+    display: none;
+  }
 }
 
 .ordenes-section {
