@@ -1,5 +1,6 @@
 .preview-shell {
-  max-width: 1120px;
+  width: 95%;
+  max-width: 1600px;
   margin: 0 auto;
   padding: var(--fich-space-lg);
   display: flex;
@@ -45,6 +46,8 @@
 }
 
 .print-area {
+  min-width: 0;
+  overflow-x: auto;
   background: white;
   box-shadow: var(--fich-shadow-sm);
   border: 1px solid var(--fich-border);

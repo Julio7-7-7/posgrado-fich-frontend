@@ -1,13 +1,10 @@
 @if (certificado(); as c) {
   <header class="doc-header">
     <div class="doc-org">
-      <div class="doc-logo">
-        <span>F</span><span>I</span><span>C</span><span>H</span>
-      </div>
+      <img [src]="logoUpgc" class="doc-logo-img" alt="Unidad de Postgrado Chaco">
       <div class="doc-org-text">
-        <strong class="facultad">Facultad Integral del Chaco</strong>
-        <span class="fich-tag">FICH</span>
-        <span class="unidad">Unidad de Postgrado Chaco</span>
+        <strong class="unidad">Unidad de Postgrado Chaco</strong>
+        <span class="facultad">Facultad Integral del Chaco</span>
       </div>
     </div>
     <div class="doc-titulo">
@@ -122,24 +119,16 @@
   <div class="firmas">
     <div class="firma-box">
       <span class="firma-linea"></span>
-      <span class="firma-texto">{{ firmante(c) || 'Firma y sello' }}</span>
-      <span class="firma-cargo">Dirección de Postgrado</span>
-    </div>
-    <div class="firma-box">
-      <span class="firma-linea"></span>
-      <span class="firma-texto">Firma</span>
-      <span class="firma-cargo">Secretaría Académica</span>
+      <span class="firma-cargo">Director Unidad de Postgrado Chaco</span>
     </div>
   </div>
 
   <footer class="doc-footer">
     <div class="foot-left">
-      <div class="foot-logo">
-        <span>F</span><span>I</span><span>C</span><span>H</span>
-      </div>
+      <img [src]="logoUpgc" class="foot-logo-img" alt="Unidad de Postgrado Chaco">
       <div class="foot-text">
-        <strong>Facultad Integral del Chaco</strong>
-        <span>Unidad de Postgrado Chaco</span>
+        <strong>Unidad de Postgrado Chaco</strong>
+        <span>Facultad Integral del Chaco</span>
       </div>
     </div>
     @if (tanda()) {
