@@ -75,11 +75,11 @@
   }
 
   <div class="section-title boletas-title">
-    <mat-icon>receipt_long</mat-icon> Boletas de pago
+    <span class="section-title-label"><mat-icon>receipt_long</mat-icon> Boletas de pago</span>
     <span class="section-actions">
       <button mat-stroked-button type="button" class="informe-btn" (click)="emitirInforme()"
               [disabled]="informeLoading()" matTooltip="Imprimir informe económico del alumno" [matTooltipPosition]="'above'">
-        <mat-icon>description</mat-icon> Informe económico
+        <mat-icon>description</mat-icon> <span class="informe-btn-text">Informe económico</span>
       </button>
     </span>
   </div>
@@ -96,6 +96,12 @@
     </div>
   } @else {
     <div class="boletas-list">
+      @if (transacciones().length === 0) {
+        <div class="empty-state empty-state-inline">
+          <mat-icon>receipt_long</mat-icon>
+          <p>Sin boletas confirmadas todavía en esta edición.</p>
+        </div>
+      }
       @for (t of transacciones(); track t.id_transaccion) {
         <div class="boleta" [class.anulada]="t.estado === 'anulado'">
           <div class="boleta-head">

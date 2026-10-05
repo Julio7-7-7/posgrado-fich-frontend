@@ -804,6 +804,8 @@ export class InscripcionDetailComponent implements OnInit {
 
     const dialogRef = this.dialog.open(OrdenEstudianteDialogComponent, {
       width: '500px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '90vh',
       data,
     });
 
