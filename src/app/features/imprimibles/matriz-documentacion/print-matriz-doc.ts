@@ -1,7 +1,8 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ViewEncapsulation } from '@angular/core';
 import { PostulanteResponse } from '../../documentacion/models/documentacion.model';
 import { GrupoModalidad } from '../../documentacion/pages/doc-matriz/doc-matriz';
 import { nombreCompleto } from '../../../core/utils/nombre-utils';
+import { LOGO_UPGC, LOGO_FICH } from '../../../core/utils/imagenes';
 
 @Component({
   selector: 'app-print-matriz-doc',
@@ -9,12 +10,16 @@ import { nombreCompleto } from '../../../core/utils/nombre-utils';
   imports: [],
   templateUrl: './print-matriz-doc.html',
   styleUrl: './print-matriz-doc.css',
+  encapsulation: ViewEncapsulation.None,
 })
 export class PrintMatrizDocComponent {
   grupos = input<GrupoModalidad[]>([]);
   contexto = input('');
   fecha = input('');
   total = input(0);
+
+  readonly logoUpgc = LOGO_UPGC;
+  readonly logoFich = LOGO_FICH;
 
   estadoLabel(estado: string): string {
     const map: Record<string, string> = {
@@ -40,11 +45,20 @@ export class PrintMatrizDocComponent {
   cellSimbolo(estado: string): string {
     const map: Record<string, string> = {
       pendiente: '○',
-      entregado: '◫',
+      entregado: '◆',
       aceptado: '✓',
       rechazado: '✗',
       sin_doc: '·',
     };
     return map[estado] || '·';
+  }
+
+  // Líneas del header de una columna de requisito: con 2 palabras o menos
+  // entran cómodas seguidas en una sola línea ("Fotocopia Carnet"); recién
+  // con 3 o más se apilan una por línea ("Media" / "Beca" / "UAGRM") para
+  // que la columna no se ensanche de más por un nombre largo.
+  lineasDe(nombre: string): string[] {
+    const palabras = nombre.trim().split(/\s+/);
+    return palabras.length >= 3 ? palabras : [nombre.trim()];
   }
 }

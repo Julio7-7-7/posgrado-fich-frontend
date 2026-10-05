@@ -26,7 +26,7 @@ app-print-certificado .doc-header {
   justify-content: space-between;
   align-items: flex-start;
   gap: 20px;
-  padding-bottom: 18px;
+  padding-bottom: 12px;
   position: relative;
 }
 
@@ -47,20 +47,11 @@ app-print-certificado .doc-org {
   gap: 14px;
 }
 
-app-print-certificado .doc-logo {
+app-print-certificado .doc-logo-img {
   width: 58px;
   height: 58px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: 0.05em;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 app-print-certificado .doc-org-text {
@@ -69,7 +60,7 @@ app-print-certificado .doc-org-text {
   gap: 1px;
 }
 
-app-print-certificado .doc-org-text .facultad {
+app-print-certificado .doc-org-text .unidad {
   font-size: 1.06rem;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -77,14 +68,7 @@ app-print-certificado .doc-org-text .facultad {
   text-transform: uppercase;
 }
 
-app-print-certificado .doc-org-text .fich-tag {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #3b82f6;
-}
-
-app-print-certificado .doc-org-text .unidad {
+app-print-certificado .doc-org-text .facultad {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--fich-text-secondary);
@@ -113,7 +97,7 @@ app-print-certificado .doc-titulo .codigo {
 
 /* ===== Tira de identificación ===== */
 app-print-certificado .doc-ident {
-  margin-top: 18px;
+  margin-top: 12px;
   display: grid;
   grid-template-columns: 1.5fr 0.5fr 0.9fr 1fr 1fr 1fr;
   gap: 8px;
@@ -122,7 +106,7 @@ app-print-certificado .doc-ident {
 app-print-certificado .ident-cell {
   border: 1px solid #dbe1ea;
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 6px 12px;
   background: #f8fafc;
   display: flex;
   flex-direction: column;
@@ -147,19 +131,19 @@ app-print-certificado .ident-value {
 
 /* ===== Bloque del alumno ===== */
 app-print-certificado .alumno-block {
-  margin-top: 22px;
+  margin-top: 14px;
   text-align: center;
 }
 
 app-print-certificado .certifica {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   color: #475569;
 }
 
 app-print-certificado .alumno-nombre {
-  margin: 14px 0 4px;
-  font-size: 1.5rem;
+  margin: 8px 0 3px;
+  font-size: 1.3rem;
   font-weight: 800;
   color: #1e3a8a;
   text-transform: uppercase;
@@ -168,16 +152,16 @@ app-print-certificado .alumno-nombre {
 
 app-print-certificado .alumno-ci {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: #475569;
 }
 
 app-print-certificado .alumno-texto {
-  margin: 12px auto 0;
+  margin: 8px auto 0;
   max-width: 640px;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: #334155;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 /* ===== Tabla de módulos ===== */
@@ -185,8 +169,8 @@ app-print-certificado .doc-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: 0.8rem;
-  margin-top: 18px;
+  font-size: 0.78rem;
+  margin-top: 12px;
   border: 1px solid #dbe1ea;
   border-radius: 10px;
   overflow: hidden;
@@ -196,7 +180,7 @@ app-print-certificado .doc-table th,
 app-print-certificado .doc-table td {
   border-right: 1px solid #edf0f5;
   border-bottom: 1px solid #e8ecf2;
-  padding: 8px 11px;
+  padding: 5px 11px;
   text-align: left;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -276,12 +260,12 @@ app-print-certificado .estado-texto.bad {
 
 /* ===== Promedio ===== */
 app-print-certificado .promedio-bar {
-  margin-top: 14px;
+  margin-top: 10px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 6px 16px;
   background: var(--fich-feature-certificados-notas-light);
   border: 1px solid #f3e2bd;
   border-radius: 12px;
@@ -304,7 +288,7 @@ app-print-certificado .promedio-val {
 
 /* ===== Fechas ===== */
 app-print-certificado .fechas-block {
-  margin-top: 16px;
+  margin-top: 10px;
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
@@ -315,7 +299,7 @@ app-print-certificado .fecha-item {
   min-width: 220px;
   border: 1px solid #dbe1ea;
   border-radius: 10px;
-  padding: 9px 13px;
+  padding: 6px 13px;
   background: #f8fafc;
   display: flex;
   flex-direction: column;
@@ -338,10 +322,9 @@ app-print-certificado .fecha-val {
 
 /* ===== Firmas ===== */
 app-print-certificado .firmas {
-  margin-top: 40px;
+  margin-top: 18px;
   display: flex;
-  justify-content: space-around;
-  gap: 40px;
+  justify-content: center;
   padding: 0 20px;
 }
 
@@ -350,7 +333,7 @@ app-print-certificado .firma-box {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  width: 220px;
+  width: 280px;
 }
 
 app-print-certificado .firma-linea {
@@ -359,21 +342,16 @@ app-print-certificado .firma-linea {
   margin-bottom: 2px;
 }
 
-app-print-certificado .firma-texto {
+app-print-certificado .firma-cargo {
   font-size: 0.78rem;
   font-weight: 700;
   color: #0f172a;
 }
 
-app-print-certificado .firma-cargo {
-  font-size: 0.72rem;
-  color: #64748b;
-}
-
 /* ===== Pie ===== */
 app-print-certificado .doc-footer {
-  margin-top: 36px;
-  padding-top: 14px;
+  margin-top: 16px;
+  padding-top: 10px;
   border-top: 2px solid #1e3a8a;
   display: flex;
   align-items: center;
@@ -388,19 +366,11 @@ app-print-certificado .foot-left {
   gap: 10px;
 }
 
-app-print-certificado .foot-logo {
+app-print-certificado .foot-logo-img {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
-  color: white;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  font-weight: 800;
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 app-print-certificado .foot-text {

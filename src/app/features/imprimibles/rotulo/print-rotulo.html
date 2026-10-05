@@ -2,16 +2,30 @@
   <div class="rotulo-pagina" [class.primera]="i === 0">
     @for (item of pagina; track item.id_detalle_programa_alumno) {
       <div class="rotulo">
-        <div class="rotulo-izq">
+        <div class="rotulo-logo-wrap">
           <img [src]="logoUpgc" class="rotulo-logo-img" alt="Unidad de Postgrado Chaco">
         </div>
         <div class="rotulo-centro">
           <div class="rotulo-unidad">Unidad de Postgrado Chaco</div>
           <div class="rotulo-nombre">{{ nombreCompleto(item.alumno) }}</div>
-          <div class="rotulo-meta">{{ contexto() }}</div>
+          <div class="rotulo-programa" [title]="programa()">{{ programa() }}</div>
+          <div class="rotulo-meta">{{ periodo() }}</div>
+          @if (item.carrera || item.modalidad) {
+            <div class="rotulo-extra">
+              @if (item.carrera) {
+                <span>{{ item.carrera }}</span>
+              }
+              @if (item.carrera && item.modalidad) {
+                <span class="rotulo-extra-sep">·</span>
+              }
+              @if (item.modalidad) {
+                <span>{{ item.modalidad }}</span>
+              }
+            </div>
+          }
         </div>
-        <div class="rotulo-der">
-          <div class="rotulo-avatar">{{ inicialesNombre(item.alumno) }}</div>
+        <div class="rotulo-logo-wrap">
+          <img [src]="logoFich" class="rotulo-logo-img" alt="FICH">
         </div>
       </div>
     }

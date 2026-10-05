@@ -98,6 +98,13 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
       next: (data) => {
         this.ediciones.set(data);
         this.cargando.set(false);
+        // Recién acá hay datos reales — arrancar el auto-scroll en
+        // ngAfterViewInit era demasiado temprano (el fetch todavía no
+        // resolvía, ediciones() seguía vacío, el intervalo nunca se creaba
+        // y el carrusel quedaba estático para siempre). trackRef ya existe
+        // para este punto porque ngAfterViewInit corre antes que la
+        // respuesta HTTP (ésta es async, aquella no espera nada).
+        this.iniciarAutoScroll();
       },
       error: () => {
         this.cargando.set(false);
@@ -107,7 +114,6 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    this.iniciarAutoScroll();
     this.destroyRef.onDestroy(() => this.detenerAutoScroll());
   }
 
@@ -119,7 +125,7 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
       if (total === 0) return;
       this.currentSlide.update(i => (i + 1) % total);
       this.desplazar();
-    }, 7000);
+    }, 3000);
   }
 
   private detenerAutoScroll(): void {

@@ -1,5 +1,5 @@
 .dashboard {
-  width: 90%; max-width: 1920px;  margin: 0 auto;
+  width: calc(100% - 64px); max-width: 1920px;  margin: 0 auto;
   padding: 28px 28px 56px;
   display: flex;
   flex-direction: column;
@@ -350,6 +350,10 @@ a.resumen-tile:hover {
 
 /* ── Responsive ── */
 @media (max-width: 1200px) {
+  .dashboard {
+    width: 94%;
+  }
+
   .dash-layout {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
@@ -374,6 +378,7 @@ a.resumen-tile:hover {
 
 @media (max-width: 720px) {
   .dashboard {
+    width: 100%;
     padding: 16px;
     gap: 20px;
   }

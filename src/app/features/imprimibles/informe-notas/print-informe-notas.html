@@ -1,22 +1,22 @@
 @if (contenido(); as c) {
       <header class="doc-header screen-top">
         <div class="doc-org">
-          <div class="doc-logo">
-            <span>F</span><span>I</span><span>C</span><span>H</span>
-          </div>
+          <img [src]="logoUpgc" class="doc-logo-img" alt="Unidad de Postgrado Chaco">
           <div class="doc-org-text">
             <strong class="unidad">Unidad de Postgrado Chaco</strong>
             <span class="facultad">Facultad Integral del Chaco</span>
-            <span class="fich-tag">FICH</span>
           </div>
         </div>
         <div class="doc-titulo">
-          @if (esBorrador()) {
-            <h1>INFORME DE NOTAS <span class="doc-metadata">(borrador)</span></h1>
-          } @else {
-            <h1>DOCUMENTO OFICIAL</h1>
-            <h2>Informe de Notas</h2>
-          }
+          <div class="doc-titulo-text">
+            @if (esBorrador()) {
+              <h1>INFORME DE NOTAS <span class="doc-metadata">(borrador)</span></h1>
+            } @else {
+              <h1>DOCUMENTO OFICIAL</h1>
+              <h2>Informe de Notas</h2>
+            }
+          </div>
+          <img [src]="logoFich" class="doc-logo-img doc-logo-img-fich" alt="FICH">
         </div>
       </header>
 
@@ -93,22 +93,22 @@
               <div class="print-section-header">
                 <header class="doc-header">
                   <div class="doc-org">
-                    <div class="doc-logo">
-                      <span>F</span><span>I</span><span>C</span><span>H</span>
-                    </div>
+                    <img [src]="logoUpgc" class="doc-logo-img" alt="Unidad de Postgrado Chaco">
                     <div class="doc-org-text">
                       <strong class="unidad">Unidad de Postgrado Chaco</strong>
                       <span class="facultad">Facultad Integral del Chaco</span>
-                      <span class="fich-tag">FICH</span>
                     </div>
                   </div>
                   <div class="doc-titulo">
-                    @if (esBorrador()) {
-                      <h1>INFORME DE NOTAS <span class="doc-metadata">(borrador)</span></h1>
-                    } @else {
-                      <h1>DOCUMENTO OFICIAL</h1>
-                      <h2>Informe de Notas</h2>
-                    }
+                    <div class="doc-titulo-text">
+                      @if (esBorrador()) {
+                        <h1>INFORME DE NOTAS <span class="doc-metadata">(borrador)</span></h1>
+                      } @else {
+                        <h1>DOCUMENTO OFICIAL</h1>
+                        <h2>Informe de Notas</h2>
+                      }
+                    </div>
+                    <img [src]="logoFich" class="doc-logo-img doc-logo-img-fich" alt="FICH">
                   </div>
                 </header>
                 <div class="doc-ident-faja">
@@ -305,9 +305,7 @@
 
       <footer class="doc-footer screen-footer">
         <div class="foot-left">
-          <div class="foot-logo">
-            <span>F</span><span>I</span><span>C</span><span>H</span>
-          </div>
+          <img [src]="logoUpgc" class="foot-logo-img" alt="Unidad de Postgrado Chaco">
           <div class="foot-text">
             <strong>Unidad de Postgrado Chaco</strong>
             <span>Facultad Integral del Chaco — FICH</span>

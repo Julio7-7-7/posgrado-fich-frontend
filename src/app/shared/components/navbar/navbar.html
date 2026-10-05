@@ -1,224 +1,127 @@
-@if (isLogged()) {
-  <mat-toolbar class="navbar">
+<mat-toolbar class="navbar" [class.public-navbar]="!isLogged()">
+  @if (isLogged()) {
     <button
       mat-icon-button
-      class="nav-hamburger"
-      (click)="toggleMenu()"
-      matTooltip="Menú"
-      aria-label="Abrir menú de navegación"
+      class="nav-toggle"
+      (click)="onToggleClick()"
+      [matTooltip]="mobileOpen() ? 'Cerrar menú' : 'Abrir/colapsar menú'"
+      aria-label="Abrir o colapsar el menú de navegación"
     >
-      <mat-icon>{{ menuAbierto() ? 'close' : 'menu' }}</mat-icon>
+      <mat-icon>{{ mobileOpen() ? 'close' : 'menu' }}</mat-icon>
     </button>
+  }
 
-    <div class="navbar-brand" routerLink="/" (click)="cerrarMenu()">
-      <div class="brand-emblem">
-        <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco" class="brand-logo brand-logo-upgc">
-      </div>
-      <div class="brand-divider"></div>
-      <div class="brand-text">
-        <span class="brand-title">Unidad de Postgrado Chaco</span>
-        <span class="brand-subtitle">Facultad Integral del Chaco — FICH</span>
-      </div>
+  <div class="navbar-brand" routerLink="/" (click)="closeMobile()">
+    <div class="brand-emblem">
+      <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco" class="brand-logo brand-logo-upgc">
     </div>
+    <div class="brand-divider"></div>
+    <div class="brand-text">
+      <span class="brand-title">Unidad de Postgrado Chaco</span>
+      <span class="brand-subtitle">Facultad Integral del Chaco — FICH</span>
+    </div>
+  </div>
 
-    <div class="nav-modules-wrap">
-      @if (canScrollLeft()) {
-        <button type="button" class="nav-scroll-btn nav-scroll-left" (click)="scrollNav(-1)" aria-label="Desplazar módulos a la izquierda">
-          <mat-icon>chevron_left</mat-icon>
-        </button>
-      }
-      <nav class="nav-modules" #navModulesEl (scroll)="onNavScroll()">
+  <div class="navbar-spacer"></div>
+
+  <button mat-icon-button class="theme-toggle" (click)="theme.toggle()" matTooltip="Cambiar tema (claro/oscuro)" aria-label="Cambiar tema">
+    <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
+  @if (isLogged()) {
+    <button mat-icon-button [matMenuTriggerFor]="profileMenu" class="profile-btn" matTooltip="Usuario">
+      <mat-icon>account_circle</mat-icon>
+    </button>
+  } @else {
+    <a mat-stroked-button routerLink="/login" class="login-btn">
+      <mat-icon>login</mat-icon> Iniciar Sesión
+    </a>
+  }
+</mat-toolbar>
+
+<mat-menu #profileMenu="matMenu" xPosition="before" class="profile-menu">
+  <button mat-menu-item disabled>
+    <mat-icon>person</mat-icon>
+    <span>{{ user()?.email }}</span>
+  </button>
+  <button mat-menu-item disabled>
+    <mat-icon>badge</mat-icon>
+    <span>{{ user()?.rol }}</span>
+  </button>
+  @if (profileRoute()) {
+    <button mat-menu-item [routerLink]="profileRoute()">
+      <mat-icon>person</mat-icon>
+      <span>Mi Perfil</span>
+    </button>
+  }
+  @if (hasMultipleRoles()) {
+    <button mat-menu-item (click)="cambiarRol()">
+      <mat-icon>swap_horiz</mat-icon>
+      <span>Cambiar de rol</span>
+    </button>
+  }
+  <mat-divider></mat-divider>
+  <button mat-menu-item (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    <span>Cerrar sesión</span>
+  </button>
+</mat-menu>
+
+@if (isLogged()) {
+  @if (mobileOpen()) {
+    <div class="sidebar-scrim" (click)="closeMobile()"></div>
+  }
+
+  <aside class="sidebar" [class.collapsed]="collapsed()" [class.mobile-open]="mobileOpen()">
+    <nav class="sidebar-nav">
       @for (mod of visibleModules(); track mod.key) {
-        @if (mod.items.length === 1) {
-          <a
-            mat-button
-            class="nav-module"
-            [class.nav-module-active]="isModuleActive(mod)"
-            [routerLink]="mod.items[0].path"
-            [routerLinkActiveOptions]="{ exact: mod.items[0].exact ?? false }"
-            routerLinkActive="nav-active"
-          >
-            <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
-            <span class="module-label">{{ mod.label }}</span>
-          </a>
-        } @else {
-          <div
-            class="nav-module"
-            [class.nav-module-active]="isModuleActive(mod)"
-            [class.nav-module-open]="openModule() === mod.key"
-            (click)="toggleModule(mod.key, $event)"
-          >
-            <button
-              mat-button
-              class="module-trigger"
-              [class.module-trigger-active]="isModuleActive(mod)"
+        <div class="sidebar-section">
+          @if (mod.items.length === 1) {
+            <a
+              class="sidebar-link"
+              [class.sidebar-link-active]="isModuleActive(mod)"
+              [routerLink]="mod.items[0].path"
+              (click)="onNavClick()"
+              [matTooltip]="effectivelyCollapsed() ? mod.label : ''"
+              matTooltipPosition="right"
             >
-              <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
-              <span class="module-label">{{ mod.label }}</span>
-              <span class="module-chevron-wrap"><mat-icon class="module-chevron" [class.chevron-open]="openModule() === mod.key">expand_more</mat-icon></span>
+              <mat-icon class="sidebar-icon">{{ mod.icon }}</mat-icon>
+              @if (!effectivelyCollapsed()) { <span class="sidebar-label">{{ mod.label }}</span> }
+            </a>
+          } @else {
+            <button
+              type="button"
+              class="sidebar-link sidebar-group-head"
+              [class.sidebar-link-active]="isModuleActive(mod)"
+              (click)="toggleModule(mod.key, $event)"
+              [matTooltip]="effectivelyCollapsed() ? mod.label : ''"
+              matTooltipPosition="right"
+            >
+              <mat-icon class="sidebar-icon">{{ mod.icon }}</mat-icon>
+              @if (!effectivelyCollapsed()) {
+                <span class="sidebar-label">{{ mod.label }}</span>
+                <mat-icon class="sidebar-chevron" [class.sidebar-chevron-open]="openModule() === mod.key">expand_more</mat-icon>
+              }
             </button>
 
-            @if (openModule() === mod.key) {
-              <div
-                class="module-dropdown"
-                [style.top.px]="dropdownPos()?.top"
-                [style.left.px]="dropdownPos()?.left"
-                (click)="$event.stopPropagation()"
-              >
-                <div class="module-dropdown-header">
-                  <mat-icon>{{ mod.icon }}</mat-icon>
-                  <span>{{ mod.label }}</span>
-                </div>
+            @if (!effectivelyCollapsed() && openModule() === mod.key) {
+              <div class="sidebar-subitems">
                 @for (item of mod.items; track item.path) {
                   <a
-                    class="dropdown-item"
-                    [class.dropdown-item-active]="isItemActive(item)"
+                    class="sidebar-sublink"
+                    [class.sidebar-link-active]="isItemActive(item)"
                     [routerLink]="item.path"
                     (click)="onNavClick()"
                   >
-                    <mat-icon class="dropdown-icon">{{ item.icon }}</mat-icon>
-                    <span class="dropdown-label">{{ item.label }}</span>
+                    <mat-icon class="sidebar-subicon">{{ item.icon }}</mat-icon>
+                    <span>{{ item.label }}</span>
                   </a>
                 }
               </div>
             }
-          </div>
-        }
+          }
+        </div>
       }
-      </nav>
-      @if (canScrollRight()) {
-        <button type="button" class="nav-scroll-btn nav-scroll-right" (click)="scrollNav(1)" aria-label="Desplazar módulos a la derecha">
-          <mat-icon>chevron_right</mat-icon>
-        </button>
-      }
-    </div>
-
-    <div class="navbar-spacer"></div>
-
-    <div class="navbar-actions">
-      <button mat-icon-button class="theme-toggle" (click)="theme.toggle()" matTooltip="Cambiar tema (claro/oscuro)" aria-label="Cambiar tema">
-        <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-      </button>
-      <button mat-icon-button [matMenuTriggerFor]="profileMenu" class="profile-btn" matTooltip="Usuario">
-        <mat-icon>account_circle</mat-icon>
-      </button>
-      <mat-menu #profileMenu="matMenu" xPosition="before" class="profile-menu">
-        <button mat-menu-item disabled>
-          <mat-icon>person</mat-icon>
-          <span>{{ user()?.email }}</span>
-        </button>
-        <button mat-menu-item disabled>
-          <mat-icon>badge</mat-icon>
-          <span>{{ user()?.rol }}</span>
-        </button>
-        @if (profileRoute()) {
-          <button mat-menu-item [routerLink]="profileRoute()">
-            <mat-icon>person</mat-icon>
-            <span>Mi Perfil</span>
-          </button>
-        }
-        @if (hasMultipleRoles()) {
-          <button mat-menu-item (click)="cambiarRol()">
-            <mat-icon>swap_horiz</mat-icon>
-            <span>Cambiar de rol</span>
-          </button>
-        }
-        <mat-divider></mat-divider>
-        <button mat-menu-item (click)="logout()">
-          <mat-icon>logout</mat-icon>
-          <span>Cerrar sesión</span>
-        </button>
-      </mat-menu>
-    </div>
-  </mat-toolbar>
-
-  @if (menuAbierto()) {
-    <div class="nav-overlay" (click)="cerrarMenu()"></div>
-    <aside class="nav-drawer" [class.nav-drawer-open]="menuAbierto()" (click)="$event.stopPropagation()">
-      <div class="nav-drawer-sections">
-        @for (mod of visibleModules(); track mod.key) {
-          <div class="drawer-section">
-            <div
-              class="drawer-section-head"
-              [class.active]="isModuleActive(mod)"
-              (click)="toggleModule(mod.key, $event)"
-            >
-              <mat-icon class="drawer-section-icon">{{ mod.icon }}</mat-icon>
-              <span class="drawer-section-label">{{ mod.label }}</span>
-              @if (mod.items.length > 1) {
-                <mat-icon class="drawer-chevron" [class.open]="openModule() === mod.key">expand_more</mat-icon>
-              }
-            </div>
-
-            @if (mod.items.length === 1) {
-              <a
-                class="drawer-item"
-                [class.drawer-item-active]="isItemActive(mod.items[0])"
-                [routerLink]="mod.items[0].path"
-                (click)="onNavClick()"
-              >
-                <mat-icon class="drawer-item-icon">{{ mod.items[0].icon }}</mat-icon>
-                <span>{{ mod.items[0].label }}</span>
-              </a>
-            } @else if (openModule() === mod.key) {
-              @for (item of mod.items; track item.path) {
-                <a
-                  class="drawer-item"
-                  [class.drawer-item-active]="isItemActive(item)"
-                  [routerLink]="item.path"
-                  (click)="onNavClick()"
-                >
-                  <mat-icon class="drawer-item-icon">{{ item.icon }}</mat-icon>
-                  <span>{{ item.label }}</span>
-                </a>
-              }
-            }
-          </div>
-        }
-      </div>
-
-      <div class="drawer-footer">
-        @if (profileRoute()) {
-          <button mat-button class="drawer-foot-btn" [routerLink]="profileRoute()" (click)="onNavClick()">
-            <mat-icon>person</mat-icon> Mi Perfil
-          </button>
-        }
-        @if (hasMultipleRoles()) {
-          <button mat-button class="drawer-foot-btn" (click)="cerrarMenu(); cambiarRol();">
-            <mat-icon>swap_horiz</mat-icon> Cambiar de rol
-          </button>
-        }
-        <button mat-button class="drawer-foot-btn" (click)="theme.toggle()" aria-label="Cambiar tema">
-          <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-          Tema {{ theme.isDark() ? 'claro' : 'oscuro' }}
-        </button>
-        <button mat-button class="drawer-foot-btn drawer-foot-logout" (click)="logout()">
-          <mat-icon>logout</mat-icon> Cerrar sesión
-        </button>
-      </div>
-    </aside>
-  }
-} @else {
-  <mat-toolbar class="navbar public-navbar">
-    <div class="navbar-brand" routerLink="/">
-      <div class="brand-emblem">
-        <img [src]="LOGO_UPGC" alt="Unidad de Postgrado Chaco" class="brand-logo brand-logo-upgc">
-      </div>
-      <div class="brand-divider"></div>
-      <div class="brand-text">
-        <span class="brand-title">Unidad de Postgrado Chaco</span>
-        <span class="brand-subtitle">Facultad Integral del Chaco — FICH</span>
-      </div>
-    </div>
-
-    <div class="navbar-spacer"></div>
-
-    <button mat-icon-button class="theme-toggle" (click)="theme.toggle()" matTooltip="Cambiar tema (claro/oscuro)" aria-label="Cambiar tema">
-      <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-    </button>
-
-    <a mat-stroked-button routerLink="/login" class="login-btn">
-      <mat-icon>login</mat-icon> Iniciar Sesión
-    </a>
-  </mat-toolbar>
+    </nav>
+  </aside>
 }

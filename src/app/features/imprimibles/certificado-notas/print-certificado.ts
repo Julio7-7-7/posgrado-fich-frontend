@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation 
 import { CertificadoNotas } from '../../certificados-notas/models/certificado.model';
 import { CertificadoNotasInfo } from '../../informes-notas/models/informe-notas.model';
 import { nombreCompleto } from '../../../core/utils/nombre-utils';
+import { LOGO_UPGC, LOGO_FICH } from '../../../core/utils/imagenes';
 
 /* Documento imprimible del Certificado de Notas.
    Feature-based: vive en features/imprimibles/certificado-notas
@@ -22,6 +23,8 @@ export class PrintCertificadoComponent {
   tanda = input(false);
 
   nombreCompleto = nombreCompleto;
+  readonly logoUpgc = LOGO_UPGC;
+  readonly logoFich = LOGO_FICH;
 
   codigoDisplay(c: CertificadoNotas | CertificadoNotasInfo): string {
     return c.codigo || 'S/N';

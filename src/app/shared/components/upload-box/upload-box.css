@@ -61,12 +61,15 @@
   cursor: default;
   background: var(--fich-success-light);
   border-style: solid;
+  flex-wrap: wrap;
+  row-gap: 8px;
 }
 .upload-box-file {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 .upload-box-icon {
   width: 32px;
@@ -95,7 +98,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 260px;
+  max-width: min(260px, 100%);
 }
 .upload-box-size {
   font-size: 0.72rem;
@@ -107,6 +110,7 @@
   gap: 8px;
   flex-shrink: 0;
   align-items: center;
+  margin-left: auto;
 }
 .upload-box-actions button {
   height: 34px !important;

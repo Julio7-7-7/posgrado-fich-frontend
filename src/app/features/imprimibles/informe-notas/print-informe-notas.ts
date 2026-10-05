@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import {
   CertificadoNotasInfo, InformeCarrera, InformeContenido, InformeMatrizFila, InformeModalidad, InformeNotas,
 } from '../../informes-notas/models/informe-notas.model';
+import { LOGO_UPGC, LOGO_FICH } from '../../../core/utils/imagenes';
 
 @Component({
   selector: 'app-print-informe-notas',
@@ -18,6 +19,9 @@ import {
 })
 export class PrintInformeNotasComponent {
   private router = inject(Router);
+
+  readonly logoUpgc = LOGO_UPGC;
+  readonly logoFich = LOGO_FICH;
 
   informe = input<InformeNotas | null>(null);
   certificados = input<CertificadoNotasInfo[]>([]);

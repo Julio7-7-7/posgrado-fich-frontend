@@ -1,3 +1,8 @@
+app-print-informe-notas {
+  display: block;
+  min-width: 0;
+}
+
 .doc-header {
   display: flex;
   justify-content: space-between;
@@ -16,7 +21,7 @@
   bottom: 0;
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 55%, #15803d 100%);
+  background: linear-gradient(90deg, var(--fich-feature-programa) 0%, var(--fich-info) 55%, var(--fich-success) 100%);
 }
 
 .doc-org {
@@ -25,20 +30,11 @@
   gap: 14px;
 }
 
-.doc-logo {
-  width: 58px;
-  height: 58px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: 0.05em;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+.doc-logo-img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .doc-org-text {
@@ -51,7 +47,7 @@
   font-size: 1.06rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: #1e3a8a;
+  color: var(--fich-feature-programa);
   text-transform: uppercase;
 }
 
@@ -61,16 +57,20 @@
   color: var(--fich-text-secondary);
 }
 
-.doc-org-text .fich-tag {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: #3b82f6;
+.doc-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: center;
 }
 
-.doc-titulo {
+.doc-titulo-text {
   text-align: right;
-  align-self: center;
+}
+
+.doc-logo-img-fich {
+  width: 44px;
+  height: 44px;
 }
 
 .doc-titulo h1 {
@@ -78,7 +78,7 @@
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: #1e3a8a;
+  color: var(--fich-feature-programa);
 }
 
 .doc-titulo h2 {
@@ -91,7 +91,7 @@
 .doc-metadata {
   font-size: 0.8rem;
   font-weight: 700;
-  color: #b45309;
+  color: var(--fich-warning);
 }
 
 /* ===== Faja de identificación (sin cajas por dato) ===== */
@@ -101,19 +101,19 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 10px;
-  background: #f8fafc;
+  background: var(--fich-bg-subtle);
   border: 1px solid #dbe1ea;
-  border-left: 4px solid #1e3a8a;
+  border-left: 4px solid var(--fich-feature-programa);
   border-radius: 10px;
   padding: 9px 14px;
 }
 
 .doc-ident-faja-sec {
   margin-top: 6px;
-  border-left-color: #94a3b8;
+  border-left-color: var(--fich-text-faint);
   background: #fcfdfe;
   font-size: 0.76rem;
-  color: #475569;
+  color: var(--fich-text-muted);
 }
 
 .doc-ident-faja-main {
@@ -127,7 +127,7 @@
 .doc-ident-faja-main .if-value {
   font-size: 0.92rem;
   font-weight: 700;
-  color: #1e3a8a;
+  color: var(--fich-feature-programa);
   overflow-wrap: anywhere;
   line-height: 1.15;
 }
@@ -135,7 +135,7 @@
 .if-label {
   font-size: 0.66rem;
   font-weight: 700;
-  color: #64748b;
+  color: var(--fich-text-faint);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
@@ -151,12 +151,12 @@
 .if-value {
   font-size: 0.86rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--fich-text);
   overflow-wrap: anywhere;
 }
 
 .if-value strong {
-  color: #1e3a8a;
+  color: var(--fich-feature-programa);
 }
 
 .if-sep {
@@ -166,7 +166,7 @@
 
 .if-sec-item {
   font-size: 0.76rem;
-  color: #475569;
+  color: var(--fich-text-muted);
 }
 
 /* ===== Resumen ===== */
@@ -184,24 +184,24 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--fich-bg-subtle);
+  border: 1px solid var(--fich-border);
 }
 
 .rc-num {
   font-size: 1.5rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #0f172a;
+  color: var(--fich-text);
 }
 
-.rc-num.ok { color: #15803d; }
-.rc-num.bad { color: #b91c1c; }
-.rc-num.ele { color: #1e3a8a; }
+.rc-num.ok { color: var(--fich-success); }
+.rc-num.bad { color: var(--fich-danger); }
+.rc-num.ele { color: var(--fich-feature-programa); }
 
 .rc-label {
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--fich-text-faint);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -221,21 +221,21 @@
   align-items: center;
   gap: 12px;
   padding: 13px 16px;
-  background: linear-gradient(90deg, #eef2ff 0%, #f8fafc 70%, transparent);
+  background: linear-gradient(90deg, var(--fich-primary-light) 0%, var(--fich-bg-subtle) 70%, transparent);
   border: 1px solid #dbe1ea;
-  border-left: 5px solid #1e3a8a;
+  border-left: 5px solid var(--fich-feature-programa);
   border-radius: 12px;
   position: relative;
 }
 
 .modalidad-sheet > .sheet-head {
   border-left-color: #334155;
-  background: linear-gradient(90deg, #eef2f7 0%, #f8fafc 60%, transparent);
+  background: linear-gradient(90deg, #eef2f7 0%, var(--fich-bg-subtle) 60%, transparent);
 }
 
 .modalidad-sheet > .sheet-head.ec {
-  border-left-color: #047857;
-  background: linear-gradient(90deg, #f0fdf4 0%, #f8fafc 60%, transparent);
+  border-left-color: var(--fich-success);
+  background: linear-gradient(90deg, #f0fdf4 0%, var(--fich-bg-subtle) 60%, transparent);
 }
 
 .career-sheet .sheet-head::after,
@@ -256,7 +256,7 @@
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: #1e3a8a;
+  background: var(--fich-feature-programa);
   color: white;
   display: inline-flex;
   align-items: center;
@@ -267,7 +267,7 @@
 }
 
 .modalidad-sheet > .sheet-head.ec .sheet-num {
-  background: #047857;
+  background: var(--fich-success);
 }
 
 .modalidad-sheet > .sheet-head:not(.ec) .sheet-num {
@@ -284,12 +284,12 @@
   margin: 0;
   font-size: 1.08rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--fich-text);
 }
 
 .sheet-sub {
   font-size: 0.76rem;
-  color: #64748b;
+  color: var(--fich-text-faint);
 }
 
 .carrera-head {
@@ -310,8 +310,8 @@
   padding: 14px 16px;
   border: 1px dashed #cbd5e1;
   border-radius: 10px;
-  background: #f8fafc;
-  color: #64748b;
+  background: var(--fich-bg-subtle);
+  color: var(--fich-text-faint);
   font-size: 0.85rem;
 }
 
@@ -348,7 +348,7 @@
 }
 
 .doc-table thead th {
-  background: linear-gradient(180deg, #1e3a8a, #1e3a8a);
+  background: linear-gradient(180deg, var(--fich-feature-programa), var(--fich-feature-programa));
   color: white;
   font-weight: 700;
   font-size: 0.74rem;
@@ -362,16 +362,16 @@
 }
 
 .doc-table tbody tr:nth-child(even) td {
-  background: #f8fafc;
+  background: var(--fich-bg-subtle);
 }
 
 .doc-table tbody tr:hover td {
-  background: #eef2ff;
+  background: var(--fich-primary-light);
 }
 
 .matriz .head-a th {
   text-align: center;
-  background: #1e3a8a;
+  background: var(--fich-feature-programa);
 }
 
 .matriz .head-b th {
@@ -379,8 +379,8 @@
   font-size: 0.68rem;
   text-transform: none;
   letter-spacing: 0;
-  background: #eef2ff;
-  color: #1e3a8a;
+  background: var(--fich-primary-light);
+  color: var(--fich-feature-programa);
 }
 
 .col-alumno { min-width: 200px; }
@@ -388,7 +388,7 @@
 .th-n { width: 34px; text-align: center !important; }
 .col-sigla { text-align: center; min-width: 52px; }
 .col-mod { text-align: center; width: 100px; }
-.col-prom { width: 62px; text-align: center !important; font-weight: 700; background: #eef2ff !important; }
+.col-prom { width: 62px; text-align: center !important; font-weight: 700; background: var(--fich-primary-light) !important; }
 .col-estado { width: 130px; text-align: center !important; }
 
 .nota-cell {
@@ -398,12 +398,12 @@
 }
 
 .nota-cell.sin-nota {
-  color: #94a3b8;
+  color: var(--fich-text-faint);
   font-weight: 400;
 }
 
 .nota-cell.nota-reprobada {
-  color: #b91c1c;
+  color: var(--fich-danger);
   font-weight: 700;
 }
 
@@ -413,19 +413,19 @@ tr.reprobado td {
 
 tr.row-retirado td {
   background: #f1f5f9 !important;
-  color: #64748b;
+  color: var(--fich-text-faint);
   font-style: italic;
 }
 
 tr.row-retirado .nota-cell {
-  color: #94a3b8;
+  color: var(--fich-text-faint);
 }
 
 .retirado-tag {
   display: inline-block;
   margin-right: 6px;
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--fich-border);
+  color: var(--fich-text-muted);
   border-radius: 10px;
   padding: 0 7px;
   font-size: 0.62rem;
@@ -436,35 +436,39 @@ tr.row-retirado .nota-cell {
 }
 
 /* ===== Chips de Estado del alumno ===== */
+/* Sin nowrap+ellipsis a propósito: el estado más largo ("Con certificado
+   previo") a una sola línea empujaba el ancho de la columna Estado más
+   allá de lo que el card podía mostrar, y la tabla terminaba cortada fuera
+   del contenedor en la vista "final" (bug real 2026-09-29, no aparecía en
+   "borrador" porque sus estados son más cortos). Envolver a 2 líneas
+   mantiene la columna angosta sin perder el texto. */
 .est-chip {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: 14px;
   font-size: 0.68rem;
   font-weight: 700;
-  line-height: 1.2;
-  max-width: 172px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  max-width: 118px;
+  white-space: normal;
   vertical-align: middle;
 }
 
 .est-chip.est-completo {
   background: #dcfce7;
-  color: #15803d;
+  color: var(--fich-success);
   border: 1px solid #86efac;
 }
 
 .est-chip.est-pendiente {
   background: #fef3c7;
-  color: #b45309;
+  color: var(--fich-warning);
   border: 1px solid #fde68a;
 }
 
 .est-chip.est-reprobado {
   background: #fee2e2;
-  color: #b91c1c;
+  color: var(--fich-danger);
   border: 1px solid #fecaca;
 }
 
@@ -482,24 +486,24 @@ tr.row-retirado .nota-cell {
 
 .est-chip.est-retirado {
   background: #f1f5f9;
-  color: #64748b;
-  border: 1px solid #e2e8f0;
+  color: var(--fich-text-faint);
+  border: 1px solid var(--fich-border);
 }
 
 .est-chip.est-otro {
   background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
+  color: var(--fich-text-muted);
+  border: 1px solid var(--fich-border);
 }
 
 .sheet-leyenda {
   margin-top: 10px;
   padding: 8px 12px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--fich-bg-subtle);
+  border: 1px solid var(--fich-border);
   border-radius: 8px;
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--fich-text-faint);
 }
 
 .sheet-leyenda h4 {
@@ -508,7 +512,7 @@ tr.row-retirado .nota-cell {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #64748b;
+  color: var(--fich-text-faint);
 }
 
 .leyenda-lista {
@@ -533,8 +537,8 @@ tr.row-retirado .nota-cell {
 }
 
 .print-area.official .sheet-head {
-  border-left-color: #15803d;
-  background: linear-gradient(90deg, #f0fdf4 0%, #f8fafc 70%, transparent);
+  border-left-color: var(--fich-success);
+  background: linear-gradient(90deg, #f0fdf4 0%, var(--fich-bg-subtle) 70%, transparent);
 }
 
 .print-area.official .sheet-head::after {
@@ -543,7 +547,7 @@ tr.row-retirado .nota-cell {
 
 .print-area.official .matriz .col-prom {
   background: #dcfce7 !important;
-  color: #15803d;
+  color: var(--fich-success);
 }
 
 /* ===== Certificados ===== */
@@ -554,7 +558,7 @@ tr.row-retirado .nota-cell {
 .cert-hint {
   margin-top: 10px;
   font-size: 0.8rem;
-  color: #64748b;
+  color: var(--fich-text-faint);
 }
 
 .col-acciones {
@@ -595,7 +599,7 @@ tr.row-retirado .nota-cell {
 .doc-footer {
   margin-top: 36px;
   padding-top: 14px;
-  border-top: 2px solid #1e3a8a;
+  border-top: 2px solid var(--fich-feature-programa);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -609,19 +613,11 @@ tr.row-retirado .nota-cell {
   gap: 10px;
 }
 
-.foot-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
-  color: white;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  font-weight: 800;
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
+.foot-logo-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .foot-text {
@@ -632,17 +628,17 @@ tr.row-retirado .nota-cell {
 
 .foot-text strong {
   font-weight: 800;
-  color: #1e3a8a;
+  color: var(--fich-feature-programa);
 }
 
 .foot-text span {
-  color: #64748b;
+  color: var(--fich-text-faint);
 }
 
 .foot-gen {
   margin: 0;
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--fich-text-faint);
   text-align: right;
 }
 

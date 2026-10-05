@@ -9,6 +9,61 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ─── Barra superior fija (shared/components/navbar) ───
+   .navbar es position:fixed (siempre, logueado o no) — no ocupa espacio en
+   el flujo normal, así que TODO el contenido necesita margin-top para no
+   quedar tapado debajo. Vive acá (no en app.css) por la misma razón que el
+   margin-left del sidebar: un selector que alcance <html> o que el navbar
+   necesite comunicar fuera de su propio árbol de componente no se puede
+   scopear con view encapsulation. */
+.app-content,
+app-footer {
+  margin-top: 76px;
+}
+
+@media (max-width: 640px) {
+  .app-content,
+  app-footer {
+    margin-top: 68px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-content,
+  app-footer {
+    margin-top: 60px;
+  }
+}
+
+/* ─── Push layout del sidebar (shared/components/navbar) ───
+   El sidebar es position:fixed — no ocupa espacio en el flujo normal, así
+   que el contenido se corre con margin-left. navbar.ts expone su estado vía
+   clases en <html> (no un Input/Output) para no acoplar el layout raíz
+   (app.css, con encapsulation) a la estructura interna del navbar — por eso
+   esta regla vive acá y no en app.css: un selector basado en <html> cruza
+   fuera del árbol que Angular puede scopear con view encapsulation, y
+   `html.has-sidebar` ahí nunca matchea (el <html> real no lleva el atributo
+   _ngcontent que Angular le agregaría al selector). */
+html.has-sidebar .app-content,
+html.has-sidebar app-footer {
+  margin-left: 256px;
+  transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.has-sidebar.sidebar-collapsed .app-content,
+html.has-sidebar.sidebar-collapsed app-footer {
+  margin-left: 68px;
+}
+
+@media (max-width: 900px) {
+  html.has-sidebar .app-content,
+  html.has-sidebar app-footer,
+  html.has-sidebar.sidebar-collapsed .app-content,
+  html.has-sidebar.sidebar-collapsed app-footer {
+    margin-left: 0;
+  }
+}
+
 body {
   height: 100%;
   margin: 0;
@@ -748,7 +803,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ─── Page container (canon base) ─── */
 .page-container {
-  width: 90%;
+  width: calc(100% - 64px);
   max-width: 1920px;
   margin: 0 auto;
   padding: 24px;
@@ -871,7 +926,7 @@ h1, h2, h3, h4, h5, h6 {
 :root {
   --table-number-width: 60px;
   --table-status-width: 140px;
-  --table-actions-width: 96px;
+  --table-actions-width: 108px;
   --table-row-height: 48px;
   --table-header-height: 44px;
 }
@@ -1347,10 +1402,12 @@ h1, h2, h3, h4, h5, h6 {
   .cdk-overlay-container,
   .cdk-overlay-pane,
   .mat-mdc-dialog-container,
-  .mat-mdc-dialog-surface {
+  .mat-mdc-dialog-surface,
+  .mat-mdc-dialog-inner-container {
     position: static !important;
     inset: auto !important;
-    width: auto !important;
+    display: block !important;
+    width: 100% !important;
     max-width: none !important;
     max-height: none !important;
     height: auto !important;
@@ -1358,6 +1415,40 @@ h1, h2, h3, h4, h5, h6 {
     background: transparent !important;
     box-shadow: none !important;
     transform: none !important;
+  }
+
+  /* .cdk-global-overlay-wrapper queda position:fixed + height:100vh (centra el
+     panel del diálogo en pantalla) y html.cdk-global-scrollblock queda
+     position:fixed (Angular Material bloquea el scroll de fondo mientras hay
+     un diálogo abierto) — ninguno de los dos está cubierto por el reset de
+     arriba. Con un imprimible más alto que un viewport (ej. rótulos: 25
+     alumnos ya no entran en una sola pantalla), esos dos position:fixed
+     recortan el documento al alto de la ventana y todo lo que sobra
+     desaparece en vez de fluir a una página siguiente — bug real 2026-09-28,
+     encontrado con el reporte de rótulos. */
+  .cdk-global-overlay-wrapper {
+    position: static !important;
+    height: auto !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  html.cdk-global-scrollblock {
+    position: static !important;
+    overflow: visible !important;
+  }
+
+  /* mat-mdc-dialog-inner-container y mat-mdc-dialog-surface son flex row por
+     default (Material centra el panel en pantalla) — display:block arriba ya
+     los saca de ese modo, pero .mat-mdc-dialog-container en sí (el hijo
+     directo dentro) seguía angosto porque su ANCESTRO inmediato lo trataba
+     como ítem flex sin flex-grow (shrink-to-fit al contenido, no al 100% del
+     padre) — mismo bug de ancho que el de altura de arriba, otra pieza del
+     mismo problema (dialog de impresión más ancho que lo que Material
+     reserva por defecto para un diálogo en pantalla). */
+  .mat-mdc-dialog-component-host {
+    display: block !important;
+    width: 100% !important;
   }
 
   /* Rótulos: el layout del rótulo (5×20cm) vive en su imprimible:
