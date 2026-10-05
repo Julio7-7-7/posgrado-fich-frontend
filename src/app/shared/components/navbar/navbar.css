@@ -1,12 +1,17 @@
-/* Identidad de marca de la barra: solo el morado del sistema (--fich-primary,
-   el índigo de botones/links en toda la app) — se probó un degradado
-   azul→morado y se descartó, queda un solo color sólido. Valor fijo (no el
-   token reactivo al tema): se aclara en dark mode para contraste contra card
-   oscura, pero acá pinta una barra completa que necesita quedar oscura en
-   los dos temas. */
-.navbar {
+:host {
   --navbar-purple: #4338ca;
-  height: 76px;
+  --navbar-h: 76px;
+  --sidebar-w: 256px;
+  --sidebar-w-collapsed: 68px;
+}
+
+/* ═══════════════ BARRA SUPERIOR (siempre fija, logo intacto) ═══════════════
+   Única para logueado y público: el logo y el nombre de la Unidad NUNCA se
+   achican ni se esconden — lo único que cambia según sesión es qué botones
+   aparecen a la derecha (perfil vs. "Iniciar sesión"), y si aparece el
+   botón de menú a la izquierda. */
+.navbar {
+  height: var(--navbar-h);
   background: var(--navbar-purple);
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   display: flex;
@@ -14,13 +19,28 @@
   padding: 0 20px;
   gap: 6px;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
-  position: sticky;
+  /* position:sticky no se sostenía (se iba con el scroll) — fixed es el
+     mismo mecanismo que ya usa el sidebar, y ese sí se queda quieto. */
+  position: fixed;
   top: 0;
-  z-index: 100;
+  left: 0;
+  right: 0;
+  z-index: 130;
 }
 
 :host ::ng-deep .navbar {
   --mat-toolbar-container-text-color: white;
+}
+
+.nav-toggle {
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  margin-right: 2px;
+  transition: color var(--fich-transition), background var(--fich-transition);
+}
+.nav-toggle:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .navbar-brand {
@@ -83,370 +103,24 @@
   flex: 1;
 }
 
-/* ─── Module-based Navigation ─── */
-/* Con 11 módulos, etiqueta + ícono no entra siempre en una sola línea sin
-   scroll (se desbordaba incluso a 1920px con padding holgado). En vez de
-   esconder el nombre (regla: el nombre va SIEMPRE al lado del ícono, no solo
-   al desplegar), la fila scrollea horizontal cuando no entra — como una
-   tira de pestañas — y el hamburguesa queda solo para mobile/tablet real. */
-.nav-modules-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.nav-modules {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
-  scroll-behavior: smooth;
-}
-
-/* Flechas de scroll: solo aparecen cuando hay contenido oculto en esa
-   dirección (el signal canScrollLeft/canScrollRight las controla desde el
-   componente). Antes eran círculos position:absolute flotando SOBRE la
-   tira — a mitad de scroll (no solo al llegar al final) tapaban el texto
-   del módulo que quedaba justo debajo, leyéndose como "se solapan" (bug
-   reportado 2026-09-30). Ahora son ítems flex reales, hermanos de
-   .nav-modules dentro de .nav-modules-wrap: empujan la tira en vez de
-   taparla, sin importar en qué posición esté scrolleada. */
-.nav-scroll-btn {
-  flex: 0 0 auto;
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 50%;
-  cursor: pointer;
-  background: rgba(255, 255, 255, 0.16);
-  color: white;
-  transition: background 0.15s ease;
-}
-.nav-scroll-btn:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-.nav-scroll-btn mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-}
-.nav-scroll-left {
-  margin-right: 2px;
-}
-.nav-scroll-right {
-  margin-left: 2px;
-}
-
-.nav-modules::-webkit-scrollbar {
-  height: 4px;
-}
-.nav-modules::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.35);
-  border-radius: 4px;
-}
-.nav-modules::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.nav-module {
-  position: relative;
-  flex: 0 0 auto;
-}
-
-/* Pills sobre la barra morada: translúcidas en blanco cuando están inactivas,
-   y BLANCO SÓLIDO con texto morado cuando están activas — el color que más
-   contraste da y el que más clara deja "dónde estoy parado" entre 11 módulos.
-   Layout en fila: ícono → nombre → flechita (chevron apuntando hacia abajo,
-   `expand_more`, girado 180° cuando el dropdown está abierto) — NO apilado
-   verticalmente, esa fue una lectura equivocada de un pedido anterior;
-   "flechita para abajo" describe que la flecha apunta hacia abajo, no que
-   va debajo del texto.
-   El color del texto en `.module-trigger-active` lleva !important: sin eso,
-   `.module-trigger:hover` (clase+pseudoclase, más específico que una sola
-   clase) le ganaba la cascada en el instante mismo de hacer click — el
-   mouse queda arriba del botón recién seleccionado, dispara :hover, y el
-   texto/ícono volvían a blanco sobre el fondo blanco activo (bug real
-   reportado: "al seleccionar un módulo se queda blanco, no se ve nada"). */
-.module-trigger {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-weight: 500;
-  font-size: 0.76rem;
-  height: 32px;
-  white-space: nowrap;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.92);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  cursor: pointer;
-}
-
-.module-trigger:hover {
-  background: rgba(255, 255, 255, 0.24);
-  border-color: rgba(255, 255, 255, 0.32);
-  color: white;
-}
-
-.module-trigger-active {
-  background: white !important;
-  border-color: white !important;
-  color: var(--navbar-purple) !important;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-
-.module-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  color: inherit;
-  transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.module-trigger:hover .module-icon {
-  transform: scale(1.1);
-}
-
-.module-label {
-  color: inherit;
-}
-
-/* mat-button (MDC) proyecta TODO mat-icon directo a un slot antes del
-   label, sin importar el orden en el template — con 2 mat-icon (ícono +
-   chevron) quedaban los dos primero y el nombre al final ("ícono, flechita,
-   nombre" en vez de "ícono, nombre, flechita"). Envolver el chevron en un
-   <span> lo saca de ese selector; label+chevron-wrap caen juntos, en su
-   orden real, dentro de .mdc-button__label.
-   `.mdc-button__label` NO es nuestro — lo genera el template interno de
-   MatButton (otro componente), así que un selector normal como
-   `.module-trigger .mdc-button__label` queda con el atributo de scoping de
-   ESTE componente y nunca matchea ese span (que lleva el de MatButton) —
-   la regla simplemente no se aplicaba nunca (display seguía en `block`,
-   confirmado por inspección), y sin flex el chevron quedaba alineado por
-   baseline por defecto, más arriba que el texto ("como exponente/al
-   cuadrado", bug reportado). `::ng-deep` perfora ese scoping — mismo
-   patrón que `:host ::ng-deep .navbar` un poco más arriba en este archivo. */
-.module-trigger ::ng-deep .mdc-button__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.module-chevron-wrap {
-  display: inline-flex;
-  align-items: center;
-}
-
-.module-chevron {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  color: inherit;
-  opacity: 0.8;
-  transition: transform 0.2s ease;
-}
-
-.chevron-open {
-  transform: rotate(180deg);
-}
-
-/* Módulos de un solo ítem (Inicio, Backup) son un <a> directo, no pasan por
-   .module-trigger — sin esto se quedaban sin ningún estado activo. */
-a.nav-module {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-weight: 500;
-  font-size: 0.76rem;
-  height: 32px;
-  white-space: nowrap;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  text-decoration: none;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-a.nav-module:hover {
-  background: rgba(255, 255, 255, 0.24);
-  border-color: rgba(255, 255, 255, 0.32);
-  color: white;
-}
-a.nav-module:hover .module-icon {
-  transform: scale(1.1);
-}
-
-a.nav-module.nav-active,
-a.nav-module.nav-module-active {
-  background: white !important;
-  border-color: white !important;
-  color: var(--navbar-purple) !important;
-  font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-
-/* ─── Dropdown ─── */
-/* position:fixed + top/left inline calculados desde el rect del trigger
-   (navbar.ts:toggleModule) — no absolute/top:calc(100%+6px) relativo a
-   .nav-module, porque ese ancestro vive dentro de .nav-modules, que scrollea
-   horizontal y por eso mismo queda con overflow-y clipeante (ver comentario
-   en toggleModule). Con position:fixed el dropdown pinta sobre el documento
-   entero, sin que ninguna caja con scroll lo recorte. */
-/* Ancho al contenido, no un min-width fijo grande: un módulo de labels
-   cortos ("Roles", "Notas") no necesita el mismo ancho que "Certificados de
-   Notas" — cada dropdown se achica al suyo en vez de dejar espacio vacío. */
-.module-dropdown {
-  position: fixed;
-  min-width: 150px;
-  max-width: 260px;
-  width: max-content;
-  background: var(--fich-bg-card);
-  border: 1px solid var(--fich-border);
-  border-radius: var(--fich-radius-md);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
-  padding: 5px;
-  z-index: 200;
-  animation: dropdown-in 0.15s ease-out;
-}
-
-@keyframes dropdown-in {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.module-dropdown-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 8px 6px;
-  margin-bottom: 3px;
-  border-bottom: 1px solid var(--fich-border-light);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--fich-text-x-faint);
-  white-space: nowrap;
-}
-
-.module-dropdown-header mat-icon {
-  font-size: 15px;
-  width: 15px;
-  height: 15px;
-  color: var(--fich-text-x-faint);
-}
-
-.dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--fich-radius-sm);
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--fich-text-muted);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-  cursor: pointer;
-}
-
-.dropdown-item:hover {
-  background: var(--fich-bg-hover);
-  color: var(--fich-text);
-}
-
-.dropdown-item-active {
-  background: var(--fich-primary-light);
-  color: var(--fich-primary);
-  font-weight: 600;
-}
-
-.dropdown-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  color: inherit;
-  opacity: 0.7;
-}
-
-.dropdown-item:hover .dropdown-icon,
-.dropdown-item-active .dropdown-icon {
-  opacity: 1;
-}
-
-.dropdown-label {
-  color: inherit;
-}
-
-/* ─── Feature-specific icon colors in dropdowns ─── */
-.dropdown-item .dropdown-icon {
-  color: var(--fich-text-muted);
-}
-
-.dropdown-item-active .dropdown-icon {
-  color: var(--fich-primary);
-}
-
-/* ─── Actions ─── */
-.navbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 6px;
-  padding-left: 10px;
-  border-left: 1px solid rgba(255, 255, 255, 0.25);
-}
-
+.theme-toggle,
 .profile-btn {
   color: rgba(255, 255, 255, 0.9);
-  transition: color var(--fich-transition), background var(--fich-transition);
   border-radius: 50%;
+  transition: color var(--fich-transition), background var(--fich-transition);
 }
+.theme-toggle:hover,
 .profile-btn:hover {
   color: white;
   background: rgba(255, 255, 255, 0.14);
 }
-
-.profile-btn mat-icon {
-  font-size: 26px;
-  width: 26px;
-  height: 26px;
-}
-
-.theme-toggle {
-  color: rgba(255, 255, 255, 0.9);
-  transition: color var(--fich-transition), transform var(--fich-transition), background var(--fich-transition);
-  border-radius: 50%;
-}
 .theme-toggle:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.14);
   transform: rotate(-8deg);
 }
-.theme-toggle mat-icon {
-  font-size: 22px;
-  width: 22px;
-  height: 22px;
-}
-
-.public-navbar {
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+.profile-btn mat-icon {
+  font-size: 24px;
+  width: 24px;
+  height: 24px;
 }
 
 .login-btn {
@@ -465,175 +139,222 @@ a.nav-module.nav-module-active {
   background: rgba(255, 255, 255, 0.14);
   border-color: white !important;
 }
-
 .login-btn mat-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
 }
 
-/* ─── Responsive: nav hamburger + drawer móvil ─── */
-.nav-hamburger {
-  display: none;
-  color: rgba(255, 255, 255, 0.9);
-  margin-right: 2px;
-}
-.nav-hamburger:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.nav-overlay {
+/* ═══════════════ SIDEBAR (solo navegación, debajo de la barra) ═══════════════ */
+.sidebar {
   position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  z-index: 150;
-  animation: overlay-in 0.2s ease;
-}
-@keyframes overlay-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.nav-drawer {
-  position: fixed;
-  top: 0;
+  top: var(--navbar-h);
   left: 0;
   bottom: 0;
-  width: 300px;
-  max-width: 85vw;
-  background: var(--fich-bg-card);
-  border-right: 1px solid var(--fich-border);
-  box-shadow: 0 0 40px rgba(15, 23, 42, 0.18);
-  z-index: 200;
+  width: var(--sidebar-w);
+  background: var(--navbar-purple);
   display: flex;
   flex-direction: column;
-  animation: drawer-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 120;
+  box-shadow: 2px 0 10px rgba(15, 23, 42, 0.18);
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar.collapsed {
+  width: var(--sidebar-w-collapsed);
+}
+
+.sidebar-nav {
+  flex: 1;
   overflow-y: auto;
-}
-@keyframes drawer-in {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
-}
-
-.nav-drawer-sections {
-  flex: 1;
-  padding: 12px 10px;
+  overflow-x: hidden;
+  padding: 20px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
 }
 
-.drawer-section {
+.sidebar-section {
   display: flex;
   flex-direction: column;
 }
 
-.drawer-section-head {
+/* Fila base: ítem de un solo link o cabecera de grupo — mismo look en los
+   dos casos, lo único que cambia es si dispara navegación o un acordeón.
+   El "agrandamiento" al pasar el mouse escala la fila entera (ícono+texto)
+   como una sola unidad, desde el borde izquierdo — no solo el ícono. */
+.sidebar-link {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--fich-radius-md);
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--fich-text);
-  transition: background var(--fich-transition);
-}
-.drawer-section-head:hover {
-  background: var(--fich-bg-hover);
-}
-.drawer-section-head.active {
-  background: var(--fich-primary-light);
-  color: var(--fich-primary);
-}
-
-.drawer-section-icon {
-  color: var(--fich-text-muted);
-}
-.drawer-section-head.active .drawer-section-icon {
-  color: var(--fich-primary);
-}
-
-.drawer-section-label {
-  flex: 1;
-}
-
-.drawer-chevron {
-  font-size: 20px;
-  transition: transform 0.2s;
-  color: var(--fich-text-muted);
-}
-.drawer-chevron.open {
-  transform: rotate(180deg);
-}
-
-.drawer-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px 10px 46px;
-  margin: 2px 0;
-  border-radius: var(--fich-radius-sm);
-  font-size: 0.86rem;
-  color: var(--fich-text-muted);
+  gap: 13px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.87rem;
+  font-weight: 500;
   text-decoration: none;
-  transition: all 0.15s;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+  transform-origin: left center;
 }
-.drawer-item:hover {
-  background: var(--fich-bg-hover);
-  color: var(--fich-text);
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  transform: scale(1.045);
 }
-.drawer-item-active {
-  background: var(--fich-primary-light);
-  color: var(--fich-primary);
-  font-weight: 600;
+.sidebar-link-active {
+  background: white !important;
+  color: var(--navbar-purple) !important;
+  font-weight: 700;
 }
-.drawer-item-icon {
+
+.sidebar-icon {
+  flex-shrink: 0;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+
+.sidebar-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.sidebar-chevron {
+  flex-shrink: 0;
   font-size: 18px;
   width: 18px;
   height: 18px;
   color: inherit;
-  opacity: 0.7;
+  opacity: 0.75;
+  transition: transform 0.2s ease;
 }
-.drawer-item-active .drawer-item-icon {
-  opacity: 1;
+.sidebar-chevron-open {
+  transform: rotate(180deg);
 }
 
-.drawer-footer {
-  border-top: 1px solid var(--fich-border);
-  padding: 10px;
+.sidebar-subitems {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-.drawer-foot-btn {
-  justify-content: flex-start;
-  color: var(--fich-text-muted);
-}
-.drawer-foot-btn mat-icon {
-  margin-right: 4px;
-}
-.drawer-foot-logout {
-  color: var(--fich-danger) !important;
+  padding: 4px 0 2px 18px;
+  margin: 2px 0 0 18px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
 }
 
+.sidebar-sublink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.81rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: left center;
+}
+.sidebar-sublink:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  transform: scale(1.045);
+}
+.sidebar-sublink.sidebar-link-active {
+  background: rgba(255, 255, 255, 0.95) !important;
+  color: var(--navbar-purple) !important;
+  font-weight: 700;
+}
+
+.sidebar-subicon {
+  flex-shrink: 0;
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  opacity: 0.8;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ─── Colapsado: íconos como botones cuadrados centrados, no filas
+   estiradas — se ven como un dock prolijo en vez de texto invisible con
+   el mismo padding de antes. ─── */
+.sidebar.collapsed .sidebar-nav {
+  align-items: center;
+}
+.sidebar.collapsed .sidebar-link {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 12px;
+  transform-origin: center;
+}
+.sidebar.collapsed .sidebar-link:hover {
+  transform: scale(1.1);
+}
+
+/* ═══════════════ SCRIM MÓVIL ═══════════════ */
+.sidebar-scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 115;
+  animation: scrim-in 0.2s ease;
+}
+@keyframes scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
 @media (max-width: 900px) {
-  .nav-hamburger {
-    display: inline-flex;
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
   }
-  .nav-modules,
-  .navbar-spacer {
-    display: none;
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    width: min(300px, 85vw);
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.25);
   }
-  .navbar-actions {
-    margin-left: auto;
-    padding-left: 6px;
+  .sidebar.mobile-open .sidebar-nav {
+    align-items: stretch;
+  }
+  .sidebar.mobile-open .sidebar-link {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    padding: 11px 12px;
+    border-radius: 11px;
+  }
+  .sidebar-scrim {
+    display: block;
   }
 }
 
 @media (max-width: 640px) {
+  :host {
+    --navbar-h: 68px;
+  }
   .navbar {
     height: 68px;
     padding: 0 10px;
@@ -651,11 +372,14 @@ a.nav-module.nav-module-active {
     height: 24px;
   }
   .brand-text {
-    max-width: 55vw;
+    max-width: 48vw;
   }
 }
 
 @media (max-width: 420px) {
+  :host {
+    --navbar-h: 60px;
+  }
   .navbar {
     height: 60px;
   }
@@ -668,8 +392,4 @@ a.nav-module.nav-module-active {
   .login-btn {
     padding: 0 10px;
   }
-  .login-btn .mdc-button__label {
-    font-size: 0.78rem;
-  }
 }
-
