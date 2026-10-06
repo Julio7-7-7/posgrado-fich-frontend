@@ -74,7 +74,7 @@
 
   <aside class="sidebar" [class.collapsed]="collapsed()" [class.mobile-open]="mobileOpen()">
     <nav class="sidebar-nav">
-      @for (mod of visibleModules(); track mod.key) {
+      @for (mod of mainModules(); track mod.key) {
         <div class="sidebar-section">
           @if (mod.items.length === 1) {
             <a
@@ -123,5 +123,21 @@
         </div>
       }
     </nav>
+
+    @if (pinnedModule(); as mod) {
+      <div class="sidebar-footer">
+        <a
+          class="sidebar-link"
+          [class.sidebar-link-active]="isModuleActive(mod)"
+          [routerLink]="mod.items[0].path"
+          (click)="onNavClick()"
+          [matTooltip]="effectivelyCollapsed() ? mod.label : ''"
+          matTooltipPosition="right"
+        >
+          <mat-icon class="sidebar-icon">{{ mod.icon }}</mat-icon>
+          @if (!effectivelyCollapsed()) { <span class="sidebar-label">{{ mod.label }}</span> }
+        </a>
+      </div>
+    }
   </aside>
 }

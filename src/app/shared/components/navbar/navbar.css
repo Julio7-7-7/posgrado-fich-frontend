@@ -12,7 +12,7 @@
    botón de menú a la izquierda. */
 .navbar {
   height: var(--navbar-h);
-  background: var(--navbar-purple);
+  background: linear-gradient(120deg, #4f46e5 0%, var(--navbar-purple) 55%, #352d8f 100%);
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
@@ -152,12 +152,25 @@
   left: 0;
   bottom: 0;
   width: var(--sidebar-w);
-  background: var(--navbar-purple);
+  background: linear-gradient(170deg, #4a42dd 0%, var(--navbar-purple) 40%, #342c8f 100%);
   display: flex;
   flex-direction: column;
   z-index: 120;
   box-shadow: 2px 0 10px rgba(15, 23, 42, 0.18);
   transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Realce sutil arriba-izquierda — sin esto el degradado se lee casi plano,
+   la luz difusa es lo que le da volumen de "material" en vez de color sólido. */
+.sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  background: radial-gradient(circle at 25% 0%, rgba(255, 255, 255, 0.1), transparent 70%);
+  pointer-events: none;
 }
 
 .sidebar.collapsed {
@@ -188,6 +201,22 @@
   flex-direction: column;
 }
 
+/* Último ítem suelto (sin desplegable, p. ej. Backup) — separado del resto
+   con un divisor y anclado abajo, en vez de quedar mezclado en el mismo
+   scroll que los grupos con acordeón (ahí se leía como un ítem más de la
+   lista, no como la excepción que es) o dejando un vacío debajo. */
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 10px 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  margin-top: auto;
+}
+.sidebar.collapsed .sidebar-footer {
+  padding: 10px 10px 16px;
+  display: flex;
+  justify-content: center;
+}
+
 /* Fila base: ítem de un solo link o cabecera de grupo — mismo look en los
    dos casos, lo único que cambia es si dispara navegación o un acordeón.
    El "agrandamiento" al pasar el mouse escala la fila entera (ícono+texto)
@@ -214,11 +243,13 @@
   background: rgba(255, 255, 255, 0.1);
   color: white;
   transform: scale(1.045);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
 }
 .sidebar-link-active {
   background: white !important;
   color: var(--navbar-purple) !important;
   font-weight: 700;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
 }
 
 .sidebar-icon {
