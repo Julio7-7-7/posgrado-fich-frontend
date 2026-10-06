@@ -17,6 +17,7 @@ import { BusquedaPagosItem } from '../../models/pago.model';
 import { OrdenPagoDialog } from '../orden-pago-dialog/orden-pago-dialog';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { fotoEdicion } from '../../../../core/utils/foto-utils';
 
 @Component({
   selector: 'app-pagos-admin',
@@ -164,6 +165,8 @@ export class PagosAdminComponent implements OnInit {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/pagos', ed.id_programa_version_edicion]);
   }
+
+  fotoEdicion = fotoEdicion;
 
   getFotoUrl(foto: string | null): string {
     return mediaUrl(foto);

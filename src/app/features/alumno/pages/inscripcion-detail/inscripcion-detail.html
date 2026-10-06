@@ -98,8 +98,64 @@
       </div>
     </div>
 
-    <div class="detail-grid">
-      <div class="main-col">
+    <mat-card class="section-card insc-summary">
+      <div class="insc-summary-head">
+        <div class="info-avatar" [style.background]="edicionEstadoColor(edicionEstado())">
+          <mat-icon>{{ esRetirado() ? 'person_off' : 'school' }}</mat-icon>
+        </div>
+        <div class="insc-summary-title">
+          <h3>Tu inscripción</h3>
+          <span class="edicion-estado-badge"
+                [style.background]="edicionEstadoColor(edicionEstado()) + '20'"
+                [style.color]="edicionEstadoColor(edicionEstado())">
+            {{ edicionEstadoLabel(edicionEstado()) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="insc-summary-items">
+        <div class="insc-item">
+          <span class="label"><mat-icon>calendar_today</mat-icon> Edición</span>
+          <span class="value">Ed. {{ ins.programa_version_edicion.edicion }} — {{ ins.programa_version_edicion.gestion }}</span>
+        </div>
+        <div class="insc-item">
+          <span class="label"><mat-icon>date_range</mat-icon> Periodo</span>
+          <span class="value">{{ rangoFechas() }}</span>
+        </div>
+        <div class="insc-item">
+          <span class="label"><mat-icon>school</mat-icon> Modalidad</span>
+          <span class="value">{{ ins.modalidad_academica.nombre_modalidad }}</span>
+        </div>
+        <div class="insc-item">
+          <span class="label"><mat-icon>flag</mat-icon> Módulo de inicio</span>
+          <span class="value">{{ ins.modulo_inicio || '—' }}</span>
+        </div>
+        <div class="insc-item">
+          <span class="label"><mat-icon>event_available</mat-icon> Inscripción</span>
+          <span class="value">{{ convertirFecha(ins.fecha_inscripcion) }}</span>
+        </div>
+        @if (ins.es_incorporacion) {
+          <div class="insc-item">
+            <span class="label"><mat-icon>swap_horiz</mat-icon> Tipo</span>
+            <span class="value incorporacion-text">Incorporación</span>
+          </div>
+        }
+        @if (ins.tipo_descuento) {
+          <div class="insc-item">
+            <span class="label"><mat-icon>percent</mat-icon> Descuento</span>
+            <span class="value">{{ ins.tipo_descuento.nombre }} ({{ ins.descuento_aplicado }}%)</span>
+          </div>
+        }
+        @if (ins.programa_version_edicion.precio) {
+          <div class="insc-item total">
+            <span class="label"><mat-icon>payments</mat-icon> Inversión</span>
+            <span class="value">Bs {{ ins.programa_version_edicion.precio }}</span>
+          </div>
+        }
+      </div>
+    </mat-card>
+
+    <div class="main-col">
 
         <div class="tabs-bar">
           @for (t of tabsVisibles(); track t.id) {
@@ -1145,68 +1201,6 @@
 
         </mat-card>
         }
-      </div>
-
-      <div class="side-col">
-        <mat-card class="section-card info-card">
-          <div class="info-card-header">
-            <div class="info-avatar" [style.background]="edicionEstadoColor(edicionEstado())">
-              <mat-icon>{{ esRetirado() ? 'person_off' : 'school' }}</mat-icon>
-            </div>
-            <div>
-              <h3>Tu inscripción</h3>
-              <span class="edicion-estado-badge"
-                    [style.background]="edicionEstadoColor(edicionEstado()) + '20'"
-                    [style.color]="edicionEstadoColor(edicionEstado())">
-                {{ edicionEstadoLabel(edicionEstado()) }}
-              </span>
-            </div>
-          </div>
-
-          <div class="info-rows">
-            <div class="info-row">
-              <span class="label"><mat-icon>calendar_today</mat-icon> Edición</span>
-              <span class="value">Ed. {{ ins.programa_version_edicion.edicion }} — {{ ins.programa_version_edicion.gestion }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label"><mat-icon>date_range</mat-icon> Periodo</span>
-              <span class="value">{{ rangoFechas() }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label"><mat-icon>school</mat-icon> Modalidad</span>
-              <span class="value">{{ ins.modalidad_academica.nombre_modalidad }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label"><mat-icon>flag</mat-icon> Módulo de inicio</span>
-              <span class="value">{{ ins.modulo_inicio || '—' }}</span>
-            </div>
-            <div class="info-row">
-              <span class="label"><mat-icon>event_available</mat-icon> Inscripción</span>
-              <span class="value">{{ convertirFecha(ins.fecha_inscripcion) }}</span>
-            </div>
-            @if (ins.es_incorporacion) {
-              <div class="info-row">
-                <span class="label"><mat-icon>swap_horiz</mat-icon> Tipo</span>
-                <span class="value incorporacion-text">Incorporación</span>
-              </div>
-            }
-            @if (ins.tipo_descuento) {
-              <div class="info-row">
-                <span class="label"><mat-icon>percent</mat-icon> Descuento</span>
-                <span class="value">{{ ins.tipo_descuento.nombre }} ({{ ins.descuento_aplicado }}%)</span>
-              </div>
-            }
-            @if (ins.programa_version_edicion.precio) {
-              <mat-divider></mat-divider>
-              <div class="info-row total">
-                <span class="label"><mat-icon>payments</mat-icon> Inversión</span>
-                <span class="value">Bs {{ ins.programa_version_edicion.precio }}</span>
-              </div>
-            }
-          </div>
-        </mat-card>
-
-      </div>
     </div>
 
     @if (puedeRetirarse()) {

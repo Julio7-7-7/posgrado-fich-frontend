@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,7 +15,7 @@ import { LOGO_UPGC } from '../../../core/utils/imagenes';
   selector: 'app-login',
   standalone: true,
   imports: [
-    CommonModule, FormsModule,
+    CommonModule, FormsModule, RouterLink,
     MatCardModule, MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatSnackBarModule,
   ],
@@ -37,13 +37,9 @@ export class LoginComponent implements OnInit {
   nuevaPassword = '';
   confirmarPassword = '';
   loading = false;
-  inscribirId: number | null = null;
-  incorporarId: number | null = null;
   cambiarRol = false;
 
   ngOnInit(): void {
-    this.inscribirId = Number(this.route.snapshot.queryParams['inscribir']) || null;
-    this.incorporarId = Number(this.route.snapshot.queryParams['incorporar']) || null;
     this.cambiarRol = this.route.snapshot.queryParams['cambiar'] === '1';
 
     if (this.auth.isLogged()) {
@@ -56,14 +52,6 @@ export class LoginComponent implements OnInit {
       }
       if (user?.must_change_password) {
         this.step.set('cambio');
-        return;
-      }
-      if (this.incorporarId && user?.rol === 'alumno') {
-        this.router.navigate(['/alumnos', 'inscribir', this.incorporarId], { replaceUrl: true });
-        return;
-      }
-      if (this.inscribirId && user?.rol === 'alumno') {
-        this.router.navigate(['/alumnos', 'inscribir', this.inscribirId], { replaceUrl: true });
         return;
       }
       this.redirectAfterLogin(user?.rol || '', user?.id_profile);
@@ -83,14 +71,6 @@ export class LoginComponent implements OnInit {
         this.loading = false;
         this.userRoles.set(resp.roles);
         this.loginUserId.set(resp.id_usuario);
-
-        if (this.inscribirId || this.incorporarId) {
-          const rolAlumno = resp.roles.find(r => r.nombre === 'alumno');
-          if (rolAlumno) {
-            this.seleccionarRol(rolAlumno.id_rol);
-            return;
-          }
-        }
 
         if (resp.roles.length === 1) {
           this.seleccionarRol(resp.roles[0].id_rol);
@@ -118,13 +98,7 @@ export class LoginComponent implements OnInit {
           return;
         }
 
-        if (this.incorporarId && resp.user.rol === 'alumno') {
-          this.router.navigate(['/alumnos', 'inscribir', this.incorporarId], { replaceUrl: true });
-        } else if (this.inscribirId && resp.user.rol === 'alumno') {
-          this.router.navigate(['/alumnos', 'inscribir', this.inscribirId], { replaceUrl: true });
-        } else {
-          this.redirectAfterLogin(resp.user.rol, resp.user.id_profile);
-        }
+        this.redirectAfterLogin(resp.user.rol, resp.user.id_profile);
       },
       error: () => {
         this.loading = false;
@@ -216,12 +190,5 @@ export class LoginComponent implements OnInit {
     } else {
       this.router.navigate(['/dashboard']);
     }
-  }
-
-  goToRegister(): void {
-    const qp: Record<string, number> = {};
-    if (this.inscribirId) qp['inscribir'] = this.inscribirId;
-    if (this.incorporarId) qp['incorporar'] = this.incorporarId;
-    this.router.navigate(['/registro'], { queryParams: Object.keys(qp).length ? qp : undefined });
   }
 }

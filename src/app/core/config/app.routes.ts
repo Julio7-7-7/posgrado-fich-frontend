@@ -33,9 +33,9 @@ export const routes: Routes = [
       import('../../features/login/pages/login').then(m => m.LoginComponent),
   },
   {
-    path: 'registro',
+    path: 'postular/:id',
     loadComponent: () =>
-      import('../../features/login/pages/register').then(m => m.RegisterComponent),
+      import('../../features/postulacion/pages/postular/postular').then(m => m.PostularComponent),
   },
   {
     path: 'dashboard',

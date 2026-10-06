@@ -13,6 +13,7 @@ import { DocumentacionService } from '../../../documentacion/services/documentac
 import { ProgramaVersionEdicionResponse, BusquedaPostulanteItem } from '../../../documentacion/models/documentacion.model';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
 
 const ESTADO_LABELS: Record<string, string> = {
@@ -177,6 +178,8 @@ export class InscripcionesLandingComponent implements OnInit {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/solicitudes']);
   }
+
+  fotoEdicion = fotoEdicion;
 
   getFotoUrl(foto: string | null): string {
     return mediaUrl(foto);

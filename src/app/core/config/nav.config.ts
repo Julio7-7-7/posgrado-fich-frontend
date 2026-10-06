@@ -351,23 +351,6 @@ export const NAV_MODULES: NavModuleGroup[] = [
     ],
   },
   {
-    key: 'backup',
-    label: 'Backup',
-    icon: 'backup',
-    permiso: 'backups.ver',
-    items: [
-      {
-        path: '/backups',
-        label: 'Backups',
-        icon: 'backup',
-        feature: 'backups',
-        permiso: 'backups.ver',
-        kind: 'children',
-        load: () => import('../../features/backups/routes/backups.routes').then(m => m.BACKUPS_ROUTES),
-      },
-    ],
-  },
-  {
     key: 'usuarios',
     label: 'Usuarios',
     icon: 'manage_accounts',
@@ -399,6 +382,23 @@ export const NAV_MODULES: NavModuleGroup[] = [
         permiso: 'administrativos.ver',
         kind: 'children',
         load: () => import('../../features/administrativos/routes/administrativo.routes').then(m => m.ADMINISTRATIVO_ROUTES),
+      },
+    ],
+  },
+  {
+    key: 'backup',
+    label: 'Backup',
+    icon: 'backup',
+    permiso: 'backups.ver',
+    items: [
+      {
+        path: '/backups',
+        label: 'Backups',
+        icon: 'backup',
+        feature: 'backups',
+        permiso: 'backups.ver',
+        kind: 'children',
+        load: () => import('../../features/backups/routes/backups.routes').then(m => m.BACKUPS_ROUTES),
       },
     ],
   },
