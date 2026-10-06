@@ -11,6 +11,7 @@ import { EdicionService } from '../../edicion/services/edicion.service';
 import { DetalleProgramaAlumnoService } from '../../alumno/services/detalle-programa-alumno.service';
 import { ProgramaVersionEdicion } from '../../edicion/models/edicion.model';
 import { mediaUrl } from '../../../core/services/media.service';
+import { fotoEdicion } from '../../../core/utils/foto-utils';
 import { LOGO_UPGC, LOGO_FICH, LOGO_UAGRM } from '../../../core/utils/imagenes';
 
 interface Pilar {
@@ -152,8 +153,6 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
   }
 
   inscribirse(edicion: ProgramaVersionEdicion): void {
-    const esEnCurso = edicion.estado === 'en_curso';
-
     if (this.auth.isLogged()) {
       this.detalleService.getMisInscripciones().subscribe({
         next: (inscripciones) => {
@@ -171,17 +170,13 @@ export class PublicHomeComponent implements OnInit, AfterViewInit {
         },
       });
     } else {
-      if (esEnCurso) {
-        this.router.navigate(['/login'], {
-          queryParams: { incorporar: edicion.id_programa_version_edicion },
-        });
-      } else {
-        this.router.navigate(['/login'], {
-          queryParams: { inscribir: edicion.id_programa_version_edicion },
-        });
-      }
+      // Sin cuenta: postulación pública, no pasa por /login ni /registro —
+      // la cuenta se asigna recién cuando se apruebe la documentación.
+      this.router.navigate(['/postular', edicion.id_programa_version_edicion]);
     }
   }
+
+  fotoEdicion = fotoEdicion;
 
   getFotoUrl(foto: string | null): string {
     return mediaUrl(foto);
