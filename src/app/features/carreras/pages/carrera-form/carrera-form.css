@@ -1,12 +1,12 @@
 mat-dialog-content { padding: 16px 24px; min-width: 420px; }
 
-.field { margin-bottom: 20px; }
 .full-width { width: 100%; }
 
+/* El gap entre filas lo da el <form> global (styles.css, Regla 7) — acá
+   solo queda el gap INTERNO entre los campos de una misma fila. */
 .form-row {
   display: flex;
   gap: 12px;
-  margin-bottom: 20px;
 }
 .form-row mat-form-field { flex: 1; min-width: 0; }
 

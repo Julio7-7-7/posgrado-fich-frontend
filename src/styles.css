@@ -900,6 +900,23 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--fich-text);
 }
 
+/* Regla 7 (FrontendDesignUPGC) — espaciado vertical canónico de TODO
+   formulario de diálogo: 20px entre filas, vía `gap` en el <form> en vez de
+   margin-bottom por campo. Con gap, cada fila (un <mat-form-field> suelto,
+   un <div class="form-row"> de varios campos en línea, la sección de foto,
+   etc.) es un hijo directo y se separa una sola vez, sin importar si ESA
+   fila crece por un mat-error — a diferencia de margin-bottom, acá no hay
+   riesgo de que un margen local Y este gap se sumen y dupliquen el espacio
+   (bug real: programa-form no tenía ningún gap propio, y el error
+   "El nombre es obligatorio" quedaba pegado al campo Código de abajo).
+   Un formulario de feature NUNCA vuelve a declarar su propio
+   margin-bottom/gap entre filas — si lo tiene, es codigo muerto a borrar. */
+mat-dialog-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 .header-sub {
   margin: 2px 0 0;
   font-size: 0.82rem;
