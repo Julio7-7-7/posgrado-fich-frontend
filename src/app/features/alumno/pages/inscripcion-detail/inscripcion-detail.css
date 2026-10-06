@@ -36,11 +36,49 @@
   padding: 48px; color: var(--fich-text-faint);
 }
 
-.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
-@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
-.main-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.side-col { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 16px; }
+.main-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; margin-top: 20px; }
 .section-card { border-radius: 12px; padding: 20px; }
+
+/* Resumen de inscripción — franja horizontal de ancho completo en vez de
+   sidebar fija: una columna lateral de 360px le robaba ancho a .tabs-bar y
+   los tabs (Recorrido/Notas/Pagos/Documentación/Solicitudes/Cronograma) se
+   partían en 2 filas. Acá el resumen no compite por ancho con los tabs. */
+.insc-summary {
+  /* mat-card ya trae display:flex;flex-direction:column por defecto (MDC) —
+     sin este override explícito, align-items:center termina centrando
+     horizontalmente en vez de alinear verticalmente como fila. */
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 16px 20px;
+}
+.insc-summary-head { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.insc-summary-title h3 { margin: 0; font-size: 0.95rem; color: var(--fich-text); }
+.insc-summary-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  flex: 1;
+  min-width: 0;
+}
+.insc-item { display: flex; flex-direction: column; gap: 2px; }
+.insc-item.total { padding-left: 20px; border-left: 1px solid var(--fich-border-light); }
+.insc-item .label {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--fich-text-x-faint);
+}
+.insc-item .label mat-icon { font-size: 14px; width: 14px; height: 14px; }
+.insc-item .value { font-size: 0.85rem; color: var(--fich-text); font-weight: 600; }
+.insc-item .value.total,
+.insc-item.total .value { font-weight: 700; }
+@media (max-width: 720px) {
+  .insc-summary { flex-direction: column; align-items: stretch; }
+  .insc-item.total { padding-left: 0; border-left: none; }
+}
 
 /* Tabs */
 .tabs-bar {
@@ -306,31 +344,18 @@
 }
 .doc-approved-badge mat-icon { font-size: 14px; width: 14px; height: 14px; }
 
-/* Info card */
-.info-card-header {
-  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
-}
+/* Info card (resumen de inscripción) */
 .info-avatar {
   width: 44px; height: 44px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center; color: white;
   flex-shrink: 0;
 }
 .info-avatar mat-icon { font-size: 22px; width: 22px; height: 22px; }
-.info-card-header h3 { margin: 0; font-size: 0.95rem; color: var(--fich-text); }
 .edicion-estado-badge {
   display: inline-block; margin-top: 3px; padding: 2px 10px;
   border-radius: 12px; font-size: 0.68rem; font-weight: 600;
   text-transform: uppercase; letter-spacing: 0.4px;
 }
-.info-rows { display: flex; flex-direction: column; gap: 10px; }
-.info-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.info-row .label {
-  font-size: 0.8rem; color: var(--fich-text-faint);
-  display: inline-flex; align-items: center; gap: 6px;
-}
-.info-row .label mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--fich-text-x-faint); }
-.info-row .value { font-size: 0.8rem; color: var(--fich-text); font-weight: 500; text-align: right; }
-.info-row.total .value { font-weight: 700; color: var(--fich-text); font-size: 0.9rem; }
 
 /* Danger zone (estilo GitHub) */
 .danger-zone {
