@@ -148,6 +148,26 @@ export class NavbarComponent {
     return this.adminModules();
   });
 
+  // El último módulo, cuando es un link suelto sin desplegable (items.length
+  // === 1), se separa del resto con un divisor y se ancla abajo — mezclado
+  // en el mismo scroll que los grupos con acordeón se leía como un ítem más
+  // de la lista en vez de la excepción que es (sin chevron, no expande).
+  mainModules = computed<NavModuleGroup[]>(() => {
+    const mods = this.visibleModules();
+    if (mods.length > 1 && mods[mods.length - 1].items.length === 1) {
+      return mods.slice(0, -1);
+    }
+    return mods;
+  });
+
+  pinnedModule = computed<NavModuleGroup | null>(() => {
+    const mods = this.visibleModules();
+    if (mods.length > 1 && mods[mods.length - 1].items.length === 1) {
+      return mods[mods.length - 1];
+    }
+    return null;
+  });
+
   toggleModule(key: string, event: MouseEvent): void {
     event.stopPropagation();
     // En modo colapsado (riel de íconos) no hay espacio para desplegar los
