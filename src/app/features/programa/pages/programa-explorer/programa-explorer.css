@@ -103,6 +103,18 @@
   height: 34px;
 }
 
+/* El botón MDC renderiza display:block (no flex) con el ícono en flujo
+   inline — el vertical-align:baseline por defecto reserva espacio de
+   descendente invisible debajo del glifo y lo corre ~4px hacia abajo del
+   centro real del botón (afecta a CUALQUIER ícono, no solo a "add"; con el
+   tamaño default de Material 48px/24px no se nota, con este 34px/18px sí).
+   Centrado real con flex en vez de perseguir el baseline. */
+.card-head-acciones .mat-mdc-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .card-head-acciones .mat-mdc-icon-button mat-icon {
   font-size: 18px;
   width: 18px;
