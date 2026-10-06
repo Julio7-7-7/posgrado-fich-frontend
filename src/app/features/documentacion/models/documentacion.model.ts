@@ -71,6 +71,7 @@ export interface ProgramaResponse {
   id_programa: number;
   nombre_programa: string;
   tipo_programa: TipoProgramaResponse;
+  foto: string | null;
 }
 
 export interface ProgramaVersionResponse {

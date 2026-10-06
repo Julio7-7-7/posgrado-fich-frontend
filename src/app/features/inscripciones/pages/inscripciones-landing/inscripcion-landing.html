@@ -97,8 +97,8 @@
         @for (ed of edicionesActivas(); track ed.id_programa_version_edicion) {
           <div class="edicion-card" (click)="irAInscripciones(ed)">
             <div class="card-foto">
-              @if (ed.programa_version.foto) {
-                <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
+              @if (fotoEdicion(ed); as _foto1) {
+                <img [src]="getFotoUrl(_foto1)" (error)="onImgError($event)" alt="Foto" />
               } @else {
                 <mat-icon>how_to_reg</mat-icon>
               }
@@ -135,8 +135,8 @@
               @for (ed of edicionesFinalizadas(); track ed.id_programa_version_edicion) {
                 <div class="edicion-card finalizada" (click)="irAInscripciones(ed)">
                   <div class="card-foto">
-                    @if (ed.programa_version.foto) {
-                      <img [src]="getFotoUrl(ed.programa_version.foto)" (error)="onImgError($event)" alt="Foto" />
+                    @if (fotoEdicion(ed); as _foto1) {
+                      <img [src]="getFotoUrl(_foto1)" (error)="onImgError($event)" alt="Foto" />
                     } @else {
                       <mat-icon>how_to_reg</mat-icon>
                     }

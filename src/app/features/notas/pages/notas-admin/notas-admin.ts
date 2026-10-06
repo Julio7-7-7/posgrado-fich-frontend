@@ -10,6 +10,7 @@ import { NotaService } from '../../services/nota.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { ProgramaVersionEdicionResponse } from '../../../documentacion/models/documentacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { fotoEdicion } from '../../../../core/utils/foto-utils';
 
 @Component({
   selector: 'app-notas-admin',
@@ -88,6 +89,8 @@ export class NotasAdminComponent implements OnInit {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/notas', ed.id_programa_version_edicion]);
   }
+
+  fotoEdicion = fotoEdicion;
 
   getFotoUrl(foto: string | null): string {
     return mediaUrl(foto);
