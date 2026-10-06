@@ -38,7 +38,7 @@
         <div class="hero-title-row">
           <h1>{{ programa.nombre_programa }}</h1>
           @if (programa.codigo) {
-            <span class="codigo-programa-chip">{{ programa.codigo }}</span>
+            <span class="codigo-programa-chip" matTooltip="Código interno del programa">Cód. {{ programa.codigo }}</span>
           }
           @if (programa.estado === 'activo') {
             <span class="activo-pill"><span class="vigente-dot"></span> Activo</span>
@@ -47,7 +47,7 @@
           }
         </div>
         <p class="hero-tipo">{{ programa.tipo_programa.nombre }}</p>
-        <p class="hero-created">Alta: {{ programa.created_at ? (programa.created_at | date: 'dd/MM/yyyy') : '—' }}</p>
+        <p class="hero-created">Fecha de creación: {{ programa.created_at ? (programa.created_at | date: 'dd/MM/yyyy') : '—' }}</p>
       </div>
       <div class="hero-stats">
         <span class="count-chip">
