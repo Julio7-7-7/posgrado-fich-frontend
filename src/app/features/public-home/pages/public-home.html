@@ -101,8 +101,8 @@
             <div class="card-accent estado-{{ ed.estado }}"></div>
 
             <div class="card-img-wrapper">
-              @if (ed.programa_version.foto) {
-                <img [src]="getFotoUrl(ed.programa_version.foto)" class="card-foto"
+              @if (fotoEdicion(ed); as _foto1) {
+                <img [src]="getFotoUrl(_foto1)" class="card-foto"
                      (error)="$event.target.style.display='none'">
               } @else {
                 <div class="card-foto-placeholder">
