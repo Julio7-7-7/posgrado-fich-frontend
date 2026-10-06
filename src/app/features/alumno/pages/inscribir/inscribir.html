@@ -64,7 +64,7 @@
         </div>
         <mat-card-content class="programa-body">
           <div class="programa-header">
-            @if (ed.programa_version.foto; as foto) {
+            @if (fotoEdicion(ed); as foto) {
               <img [src]="mediaUrl(foto)" class="programa-foto" (error)="$event.target.style.display='none'">
             }
             <div class="programa-info">

@@ -15,6 +15,7 @@ import { ProgramaVersionEdicionResponse, BusquedaPostulanteItem, RequisitoColumn
 import { DocMatrizDialogComponent } from '../doc-matriz-dialog/doc-matriz-dialog';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
 import { DashboardService } from '../../../home/services/dashboard.service';
 
@@ -140,6 +141,8 @@ export class DocumentacionComponent implements OnInit {
     this.navBack.setReturn(this.router.url);
     this.router.navigate(['/documentacion', ed.id_programa_version_edicion]);
   }
+
+  fotoEdicion = fotoEdicion;
 
   getFotoUrl(foto: string | null): string {
     return mediaUrl(foto);

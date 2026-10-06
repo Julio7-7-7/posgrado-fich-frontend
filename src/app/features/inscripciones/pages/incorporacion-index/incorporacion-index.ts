@@ -21,6 +21,7 @@ import { Carrera } from '../../../carreras/models/carrera.model';
 import { SolicitudConDetalle } from '../../../alumno/models/solicitud-incorporacion.model';
 import { coincideNombre } from '../../../../core/utils/nombre-utils';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { EmpezarIncorporacionDialogComponent } from '../../components/empezar-incorporacion-dialog/empezar-incorporacion-dialog';
 
@@ -135,6 +136,8 @@ export class IncorporacionIndexComponent implements OnInit {
     };
     return map[estado] ?? estado;
   }
+
+  fotoEdicion = fotoEdicion;
 
   getFotoUrl(foto: string | null): string {
     return mediaUrl(foto);

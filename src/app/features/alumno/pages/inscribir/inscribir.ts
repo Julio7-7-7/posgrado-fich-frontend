@@ -31,6 +31,7 @@ import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { DetalleProgramaAlumno } from '../../models/detalle-programa-alumno.model';
 import { Solicitud, DocumentoSolicitud } from '../../models/solicitud-incorporacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 
 @Component({
@@ -77,6 +78,7 @@ export class InscribirComponent implements OnInit {
 
   generos: GeneroAlumno[] = ['masculino', 'femenino'];
   mediaUrl = mediaUrl;
+  fotoEdicion = fotoEdicion;
 
   currentStep = signal(1);
   esIncorporacion = signal(false);
