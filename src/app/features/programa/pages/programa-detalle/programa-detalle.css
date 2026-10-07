@@ -1,65 +1,15 @@
-.page-container {
-  max-width: 1200px;
-}
-
-/* ─── Barra superior / breadcrumb ─── */
-
-.detalle-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  flex-wrap: wrap;
-}
-
-.back-btn {
-  height: 36px;
-  color: var(--fich-text-secondary);
-}
-
-.back-btn mat-icon {
-  font-size: 19px;
-  width: 19px;
-  height: 19px;
-}
-
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.85rem;
-}
-
-.breadcrumb a {
-  color: var(--fich-feature-programa);
-  text-decoration: none;
-  font-weight: 600;
-  transition: opacity var(--fich-transition);
-}
-
-.breadcrumb a:hover {
-  opacity: 0.8;
-}
-
-.breadcrumb mat-icon {
-  font-size: 17px;
-  width: 17px;
-  height: 17px;
-  color: var(--fich-text-faint);
-}
-
-.breadcrumb-current {
-  font-weight: 600;
-  color: var(--fich-text);
-  max-width: 420px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* ─── Hero del programa ─── */
 
+/* Ícono de volver en la esquina del header, no una barra de breadcrumb
+   aparte arriba — mismo patrón que disposicion-horas-detalle/
+   requisitos-incorporacion-detalle (back-btn simple, sin texto). */
+.back-btn {
+  color: var(--fich-text-secondary);
+  flex-shrink: 0;
+}
+
 .programa-hero {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -70,11 +20,25 @@
   box-shadow: var(--fich-shadow-sm);
   margin-bottom: 22px;
   flex-wrap: wrap;
+  overflow: hidden;
+}
+
+/* Franja superior sólida — mismo patrón que .header-card::before (Regla 1
+   de la skill FrontendDesignUPGC): navy fijo, 9px, recortada por el
+   border-radius del contenedor gracias al overflow:hidden de arriba. */
+.programa-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 9px;
+  background: var(--fich-feature-programa);
 }
 
 .hero-foto {
-  width: 84px;
-  height: 84px;
+  width: 124px;
+  height: 124px;
   border-radius: var(--fich-radius-lg);
   overflow: hidden;
   background: var(--fich-bg-card);
@@ -92,9 +56,9 @@
 }
 
 .hero-foto mat-icon {
-  font-size: 40px;
-  width: 40px;
-  height: 40px;
+  font-size: 56px;
+  width: 56px;
+  height: 56px;
   color: var(--fich-feature-programa);
 }
 
@@ -103,68 +67,94 @@
   min-width: 0;
 }
 
-.hero-title-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.hero-title-row h1 {
+.hero-info h1 {
   margin: 0;
-  font-size: 1.45rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: var(--fich-text);
 }
 
-.hero-tipo {
-  margin: 3px 0 0;
-  font-size: 0.9rem;
+/* Cada dato del programa en su propia línea, mismo tamaño/peso entre todos
+   (código, estado, tipo, versiones, ediciones, fecha) — nada de mezclar
+   chips grandes con texto chico, ver feedback de Julio 2026-10-07. */
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--fich-text-secondary);
 }
 
-.hero-created {
-  margin: 4px 0 0;
-  font-size: 0.75rem;
+.meta-row mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
   color: var(--fich-text-faint);
+  flex-shrink: 0;
 }
 
-.activo-pill,
-.inactivo-pill {
+/* Badge de estado (Activo del programa / Vigente de la versión) — compartido
+   entre el hero y la tarjeta de versión: envuelto en verde con un halo
+   suave cuando está "on", gris neutro cuando no. Puede ser <span> (solo
+   lectura) o <button> (toggle editable), mismo aspecto en los dos casos. */
+.meta-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  width: fit-content;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   padding: 4px 11px;
   border-radius: var(--fich-radius-full);
-  flex-shrink: 0;
-}
-
-.activo-pill {
-  background: rgba(5, 150, 105, 0.1);
-  color: var(--fich-success, #047857);
-}
-
-.inactivo-pill {
   background: rgba(100, 116, 139, 0.12);
   color: var(--fich-text-muted, #475569);
 }
 
-.hero-stats {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+.meta-badge mat-icon {
+  font-size: 13px;
+  width: 13px;
+  height: 13px;
+}
+
+.meta-badge.on {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--fich-success, #047857);
 }
 
 .hero-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex-shrink: 0;
+}
+
+/* Un poco más grandes que el .head-btn de referencia (compartido con la fila
+   de versión) — acá a la derecha del hero, al lado de un bloque de datos
+   ahora más alto apilado en líneas, un botón del tamaño de siempre se veía
+   perdido/como espacio desperdiciado. Solo acá, no toca version-actions. */
+.hero-actions .head-btn {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 0.92rem;
+}
+
+.hero-actions .head-btn mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+.hero-actions .estado-switch {
+  transform: scale(1.05);
 }
 
 /* ─── Compartidos con el explorador ─── */
@@ -197,26 +187,6 @@
 
 .estado-switch {
   transform: scale(0.85);
-}
-
-.count-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border-radius: var(--fich-radius-full);
-  background: var(--fich-bg-subtle);
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--fich-text-secondary);
-  white-space: nowrap;
-}
-
-.count-chip mat-icon {
-  font-size: 15px;
-  width: 15px;
-  height: 15px;
-  color: var(--fich-text-faint);
 }
 
 .spacer {
@@ -333,44 +303,91 @@
 .version-head {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px 18px 14px;
+  gap: 16px;
+  padding: 20px 22px 18px;
   flex-wrap: wrap;
   background: linear-gradient(180deg, var(--fich-feature-programa-light), transparent);
+  cursor: pointer;
 }
 
-.version-monogram {
+.version-toggle-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-width: 70px;
-  height: 46px;
-  padding: 0 12px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--fich-feature-programa), #312e81);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.05rem;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.3);
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  color: var(--fich-text-faint);
+  cursor: pointer;
+  transition: background var(--fich-transition), color var(--fich-transition);
 }
 
-.version-monogram mat-icon {
-  font-size: 19px;
-  width: 19px;
-  height: 19px;
+.version-toggle-btn:hover {
+  background: var(--fich-bg-hover);
+  color: var(--fich-feature-programa);
+}
+
+.version-chevron {
+  transition: transform var(--fich-transition);
+}
+
+.version-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* ─── Foto con badge de esquina (versión y edición comparten el patrón) ─── */
+
+.version-foto {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--fich-bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(30, 58, 138, 0.22);
+}
+
+.version-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.version-foto mat-icon {
+  font-size: 42px;
+  width: 42px;
+  height: 42px;
+  color: var(--fich-feature-programa);
+}
+
+.foto-corner-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: rgba(15, 23, 42, 0.74);
+  color: #fff;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
 
 .version-main {
   flex: 1;
   min-width: 0;
-}
-
-.version-title-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .version-title {
@@ -379,119 +396,21 @@
   color: var(--fich-text);
 }
 
-.codigo-programa-chip {
-  background: var(--fich-feature-programa);
-  color: white;
-  padding: 3px 11px;
-  border-radius: 11px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.codigo-version-chip {
-  background: var(--fich-feature-programa);
-  color: white;
-  padding: 2px 9px;
-  border-radius: 10px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-}
-
-.version-desc {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--fich-text-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 3px;
-  max-width: 560px;
+/* Cada dato de la versión en su propia línea, mismo patrón que .hero-meta
+   del programa — código, vigente, ediciones y descripción, todo con el
+   mismo tamaño/peso (Regla de consistencia, feedback 2026-10-07). */
+.version-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .version-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex-shrink: 0;
   flex-wrap: wrap;
-}
-
-.version-stats {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.version-stats .count-chip {
-  background: var(--fich-feature-programa-light);
-  color: var(--fich-feature-programa);
-  font-weight: 700;
-  font-size: 0.78rem;
-  padding: 5px 13px;
-}
-
-.version-stats .count-chip mat-icon {
-  color: var(--fich-feature-programa);
-}
-
-.vigente-btn {
-  height: 32px;
-  padding: 0 12px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border-radius: var(--fich-radius-full);
-  transition: all var(--fich-transition);
-}
-
-.vigente-btn mat-icon {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
-  margin-right: 2px;
-}
-
-.vigente-btn:not(.on) {
-  color: var(--fich-text-faint);
-}
-
-.vigente-btn:not(.on) mat-icon {
-  color: var(--fich-text-faint);
-}
-
-.vigente-btn.on {
-  background: rgba(5, 150, 105, 0.1);
-  border-color: rgba(5, 150, 105, 0.4);
-  color: var(--fich-success, #047857);
-}
-
-.vigente-btn.on mat-icon {
-  color: #059669;
-}
-
-.vigente-btn:not(.on):hover {
-  border-color: var(--fich-success);
-  color: var(--fich-success);
-}
-
-.vigente-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 4px 10px;
-  border-radius: var(--fich-radius-full);
-  background: rgba(5, 150, 105, 0.1);
-  color: var(--fich-success, #047857);
-  flex-shrink: 0;
 }
 
 .vigente-dot {
@@ -541,8 +460,8 @@
 .edicion-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 13px 14px;
+  gap: 14px;
+  padding: 19px 18px;
   border-radius: var(--fich-radius-md);
   border: 1px solid color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 24%, var(--fich-border-light));
   background: color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 5%, var(--fich-bg-card));
@@ -576,9 +495,11 @@
 }
 
 .edicion-avatar {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  width: 50px;
+  height: 50px;
   border-radius: 12px;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -586,9 +507,17 @@
 }
 
 .edicion-avatar mat-icon {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
+  font-size: 25px;
+  width: 25px;
+  height: 25px;
+}
+
+.edicion-avatar .foto-corner-badge {
+  font-size: 0.56rem;
+  padding: 1px 4px;
+  border-radius: 5px;
+  top: 2px;
+  left: 2px;
 }
 
 .edicion-main {
@@ -600,20 +529,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.edicion-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 34px;
-  height: 26px;
-  padding: 0 7px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 15%, var(--fich-bg-card));
-  color: var(--estado, var(--fich-text-faint, #64748b));
-  font-weight: 700;
-  font-size: 0.8rem;
 }
 
 .semestre-chip {
@@ -668,6 +583,19 @@
 
 .edicion-dot {
   color: var(--fich-border);
+}
+
+.edicion-fechas {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.edicion-fechas mat-icon {
+  font-size: 13px;
+  width: 13px;
+  height: 13px;
+  color: var(--fich-text-faint);
 }
 
 .edicion-cupo {
