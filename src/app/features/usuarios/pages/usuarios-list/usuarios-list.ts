@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
@@ -6,7 +6,9 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -31,8 +33,8 @@ type FiltroTipo = 'todos' | TipoPersona;
   imports: [
     CommonModule,
     FormsModule,
-    MatButtonModule, MatIconModule, MatTooltipModule,
-    MatProgressSpinnerModule,
+    MatButtonModule, MatIconModule, MatTooltipModule, MatTableModule,
+    MatProgressSpinnerModule, MatSlideToggleModule,
     MatSnackBarModule, MatDialogModule,
     MatFormFieldModule, MatInputModule,
   ],
@@ -81,6 +83,22 @@ export class UsuariosListComponent implements OnInit {
   contadorActivos = signal(0);
   contadorInactivos = signal(0);
 
+  totalPersonas = computed(() => this.contadorConCuenta() + this.contadorSinCuenta());
+
+  columnas: string[] = ['numero', 'persona', 'tipo', 'contacto', 'roles', 'estado', 'acciones'];
+
+  openFiltro = signal<'cuenta' | 'estado' | 'tipo' | null>(null);
+
+  toggleFiltroPanel(key: 'cuenta' | 'estado' | 'tipo', event: MouseEvent): void {
+    event.stopPropagation();
+    this.openFiltro.set(this.openFiltro() === key ? null : key);
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.openFiltro.set(null);
+  }
+
   ngOnInit(): void {
     this.busqueda$.pipe(
       debounceTime(300),
@@ -122,6 +140,7 @@ export class UsuariosListComponent implements OnInit {
   }
 
   setFiltroCuenta(f: FiltroCuenta): void {
+    this.openFiltro.set(null);
     if (this.filtroCuenta() === f) return;
     this.filtroCuenta.set(f);
     if (f !== 'con') this.filtroEstado.set('todos');
@@ -130,6 +149,7 @@ export class UsuariosListComponent implements OnInit {
   }
 
   setFiltroEstado(f: FiltroEstado): void {
+    this.openFiltro.set(null);
     if (this.filtroEstado() === f) return;
     this.filtroEstado.set(f);
     if (f !== 'todos') this.filtroCuenta.set('con');
@@ -138,6 +158,7 @@ export class UsuariosListComponent implements OnInit {
   }
 
   setFiltroTipo(f: FiltroTipo): void {
+    this.openFiltro.set(null);
     if (this.filtroTipo() === f) return;
     this.filtroTipo.set(f);
     this.page.set(1);
@@ -261,15 +282,19 @@ export class UsuariosListComponent implements OnInit {
     });
   }
 
-  toggleActivo(p: PersonaCombinada): void {
+  toggleActivo(event: MatSlideToggleChange, p: PersonaCombinada): void {
     if (!p.id_usuario) return;
-    const msg = p.activo ? 'desactivar' : 'activar';
+    const activoOriginal = !!p.activo;
+    const msg = activoOriginal ? 'desactivar' : 'activar';
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '400px',
       data: { titulo: 'Confirmar', mensaje: `¿${msg} la cuenta de "${this.nombrePersona(p)}"?` },
     });
     dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
-      if (!result) return;
+      if (!result) {
+        event.source.checked = activoOriginal;
+        return;
+      }
       this.service.toggleActive(p.id_usuario!)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
@@ -277,7 +302,10 @@ export class UsuariosListComponent implements OnInit {
             this.snackbar.open(`Cuenta ${msg}da`, 'Cerrar', { duration: 3000 });
             this.cargarDatos();
           },
-          error: err => this.snackbar.open(err.error?.detail || 'Error', 'Cerrar', { duration: 4000 }),
+          error: err => {
+            event.source.checked = activoOriginal;
+            this.snackbar.open(err.error?.detail || 'Error', 'Cerrar', { duration: 4000 });
+          },
         });
     });
   }
