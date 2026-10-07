@@ -1,46 +1,28 @@
 :host {
   --navbar-purple: #4338ca;
-  --navbar-h: 76px;
-  --sidebar-w: 256px;
-  --sidebar-w-collapsed: 68px;
 }
 
-/* ═══════════════ BARRA SUPERIOR (siempre fija, logo intacto) ═══════════════
-   Única para logueado y público: el logo y el nombre de la Unidad NUNCA se
-   achican ni se esconden — lo único que cambia según sesión es qué botones
-   aparecen a la derecha (perfil vs. "Iniciar sesión"), y si aparece el
-   botón de menú a la izquierda. */
 .navbar {
-  height: var(--navbar-h);
-  background: linear-gradient(120deg, #4f46e5 0%, var(--navbar-purple) 55%, #352d8f 100%);
+  height: 96px;
+  background: linear-gradient(120deg, #4f46e5 0%, var(--navbar-purple) 30%, #352d8f 100%);
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   padding: 0 20px;
   gap: 6px;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
-  /* position:sticky no se sostenía (se iba con el scroll) — fixed es el
-     mismo mecanismo que ya usa el sidebar, y ese sí se queda quieto. */
+  /* position:sticky no se sostenía de forma confiable en este layout (se
+     iba con el scroll pese a estar bien declarado) — fixed es el mecanismo
+     ya probado en el resto del sistema. */
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 130;
+  z-index: 100;
 }
 
 :host ::ng-deep .navbar {
   --mat-toolbar-container-text-color: white;
-}
-
-.nav-toggle {
-  color: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  margin-right: 2px;
-  transition: color var(--fich-transition), background var(--fich-transition);
-}
-.nav-toggle:hover {
-  color: white;
-  background: rgba(255, 255, 255, 0.14);
 }
 
 .navbar-brand {
@@ -67,7 +49,7 @@
 }
 
 .brand-logo {
-  height: 58px;
+  height: 72px;
   width: auto;
   object-fit: contain;
 }
@@ -103,24 +85,268 @@
   flex: 1;
 }
 
-.theme-toggle,
+/* ─── Module-based Navigation ───
+   11 módulos con etiqueta completa no entran en una fila en ningún ancho de
+   escritorio real, ni al mínimo de padding/fuente funcional. En vez de
+   cortar el último módulo (lo que pasaba antes), la fila scrollea
+   horizontal — decisión explícita: se prioriza mantener todos los módulos
+   con su etiqueta visible sobre caber siempre en una sola vista. */
+.nav-modules {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* padding-bottom separa el track del scroll de los botones — sin esto
+     quedaba pegado justo debajo, tocando el borde inferior de cada pill. */
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+.nav-modules::-webkit-scrollbar {
+  height: 4px;
+  width: 0;
+}
+.nav-modules::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+.nav-module {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* "Inicio" (módulo de un solo ítem) es un <a mat-button> suelto, sin pasar
+   por .module-trigger — necesita el mismo tratamiento visual a mano para
+   no quedar como botón default de Material (oscuro, sin contraste sobre
+   el morado). */
+/* Un poco más apagado en reposo que .module-trigger a propósito — sin
+   desplegable adentro, es un link directo y no necesita competir visualmente
+   con los módulos que sí tienen más contenido detrás (ver .module-chevron). */
+a.nav-module {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.82rem;
+  height: 40px;
+  color: rgba(255, 255, 255, 0.68);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, color 0.15s ease;
+}
+a.nav-module:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: white;
+  transform: scale(1.05);
+}
+a.nav-module.nav-module-active,
+a.nav-module.nav-active {
+  background: white !important;
+  color: var(--navbar-purple) !important;
+  font-weight: 700;
+}
+a.nav-module.nav-module-active:hover,
+a.nav-module.nav-active:hover {
+  background: white !important;
+  color: var(--navbar-purple) !important;
+}
+
+.module-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.82rem;
+  height: 40px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.85);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.15s ease;
+  cursor: pointer;
+  transform-origin: center;
+}
+
+.module-trigger:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  transform: scale(1.05);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+}
+
+.module-trigger-active {
+  background: white !important;
+  border-color: white !important;
+  color: var(--navbar-purple) !important;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+}
+
+/* :hover por sí solo pesa más que una sola clase (el pseudo-selector suma
+   especificidad) — sin este !important en el color de arriba, hoverear un
+   botón ya activo dejaba el fondo blanco (ese si tenía !important) pero el
+   texto se iba a blanco también por la regla de :hover, texto invisible
+   sobre fondo blanco. Acá se refuerza explícito el combo activo+hover. */
+.module-trigger-active:hover {
+  background: white !important;
+  color: var(--navbar-purple) !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+}
+
+.module-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+  color: inherit;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.module-trigger:hover .module-icon,
+.module-trigger-active .module-icon {
+  transform: scale(1.1);
+}
+
+.module-label {
+  color: inherit;
+}
+
+.module-chevron {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: inherit;
+  opacity: 1;
+  transition: transform 0.2s ease;
+  margin-left: -2px;
+}
+
+.chevron-open {
+  transform: rotate(180deg);
+}
+
+/* ─── Dropdown ───
+   El panel lo arma mat-menu (CDK Overlay, portado a document.body) — un
+   contenedor absolute anidado dentro de .nav-modules quedaba recortado por
+   el overflow-x:auto del scroll horizontal (por spec, overflow-x:auto
+   fuerza a overflow-y a "auto" también, y el dropdown nunca se veía).
+
+   .dropdown-item va de clase en el MISMO elemento que la directiva
+   mat-menu-item — Material le impone su propio padding/alto/capa de hover
+   por encima (::before con su propio color de estado), que pisa mi
+   background y hacía que el hover no se viera (el overlay de Material
+   quedaba del mismo tono que el texto). Todo esto necesita ::ng-deep +
+   especificidad fuerte para ganarle a lo que trae Material por default. */
+::ng-deep .module-mat-menu.mat-mdc-menu-panel {
+  border-radius: 14px !important;
+  padding: 8px !important;
+  min-width: 220px !important;
+}
+::ng-deep .module-mat-menu .mat-mdc-menu-content {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+::ng-deep .module-mat-menu .mat-mdc-menu-item.dropdown-item {
+  --mat-menu-item-hover-state-layer-color: transparent;
+  --mat-menu-item-focus-state-layer-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  height: auto;
+  padding: 8px 12px;
+  margin: 0;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--fich-text-muted);
+  text-decoration: none;
+  background: transparent;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, color 0.15s ease;
+  transform-origin: center;
+}
+
+::ng-deep .module-mat-menu .mat-mdc-menu-item.dropdown-item:hover {
+  background: var(--fich-primary-light) !important;
+  color: var(--fich-primary) !important;
+  transform: scale(1.04);
+}
+
+::ng-deep .module-mat-menu .mat-mdc-menu-item.dropdown-item.dropdown-item-active {
+  background: var(--fich-primary-light) !important;
+  color: var(--fich-primary) !important;
+  font-weight: 700;
+}
+
+.dropdown-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.dropdown-item:hover .dropdown-icon,
+.dropdown-item-active .dropdown-icon {
+  opacity: 1;
+}
+
+.dropdown-label {
+  color: inherit;
+}
+
+/* ─── Actions ─── */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+}
+
 .profile-btn {
   color: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  transition: color var(--fich-transition), background var(--fich-transition);
+  transition: color var(--fich-transition);
 }
-.theme-toggle:hover,
 .profile-btn:hover {
   color: white;
   background: rgba(255, 255, 255, 0.14);
 }
+
+.profile-btn mat-icon {
+  font-size: 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.theme-toggle {
+  color: rgba(255, 255, 255, 0.9);
+  transition: color var(--fich-transition), transform var(--fich-transition), background var(--fich-transition);
+}
 .theme-toggle:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
   transform: rotate(-8deg);
 }
-.profile-btn mat-icon {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
+.theme-toggle mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.public-navbar {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
 .login-btn {
@@ -134,258 +360,188 @@
   gap: 6px;
   color: white !important;
   border-color: rgba(255, 255, 255, 0.6) !important;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.2s ease;
 }
 .login-btn:hover {
   background: rgba(255, 255, 255, 0.14);
   border-color: white !important;
+  transform: scale(1.05);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
 }
+
 .login-btn mat-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
 }
 
-/* ═══════════════ SIDEBAR (solo navegación, debajo de la barra) ═══════════════ */
-.sidebar {
-  position: fixed;
-  top: var(--navbar-h);
-  left: 0;
-  bottom: 0;
-  width: var(--sidebar-w);
-  background: linear-gradient(170deg, #4a42dd 0%, var(--navbar-purple) 40%, #342c8f 100%);
-  display: flex;
-  flex-direction: column;
-  z-index: 120;
-  box-shadow: 2px 0 10px rgba(15, 23, 42, 0.18);
-  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Realce sutil arriba-izquierda — sin esto el degradado se lee casi plano,
-   la luz difusa es lo que le da volumen de "material" en vez de color sólido. */
-.sidebar::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 220px;
-  background: radial-gradient(circle at 25% 0%, rgba(255, 255, 255, 0.1), transparent 70%);
-  pointer-events: none;
-}
-
-.sidebar.collapsed {
-  width: var(--sidebar-w-collapsed);
-}
-
-.sidebar-nav {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 20px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-}
-.sidebar-nav::-webkit-scrollbar {
-  width: 5px;
-}
-.sidebar-nav::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25);
-  border-radius: 4px;
-}
-
-.sidebar-section {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Último ítem suelto (sin desplegable, p. ej. Backup) — separado del resto
-   con un divisor y anclado abajo, en vez de quedar mezclado en el mismo
-   scroll que los grupos con acordeón (ahí se leía como un ítem más de la
-   lista, no como la excepción que es) o dejando un vacío debajo. */
-.sidebar-footer {
-  flex-shrink: 0;
-  padding: 10px 10px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  margin-top: auto;
-}
-.sidebar.collapsed .sidebar-footer {
-  padding: 10px 10px 16px;
-  display: flex;
-  justify-content: center;
-}
-
-/* Fila base: ítem de un solo link o cabecera de grupo — mismo look en los
-   dos casos, lo único que cambia es si dispara navegación o un acordeón.
-   El "agrandamiento" al pasar el mouse escala la fila entera (ícono+texto)
-   como una sola unidad, desde el borde izquierdo — no solo el ícono. */
-.sidebar-link {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  width: 100%;
-  padding: 11px 12px;
-  border: none;
-  border-radius: 11px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.87rem;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-  white-space: nowrap;
-  transform-origin: left center;
-}
-.sidebar-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  transform: scale(1.045);
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
-}
-.sidebar-link-active {
-  background: white !important;
-  color: var(--navbar-purple) !important;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
-}
-
-.sidebar-icon {
-  flex-shrink: 0;
-  font-size: 20px;
-  width: 20px;
-  height: 20px;
-  color: inherit;
-}
-
-.sidebar-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-}
-
-.sidebar-chevron {
-  flex-shrink: 0;
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
-  color: inherit;
-  opacity: 0.75;
-  transition: transform 0.2s ease;
-}
-.sidebar-chevron-open {
-  transform: rotate(180deg);
-}
-
-.sidebar-subitems {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 4px 0 2px 18px;
-  margin: 2px 0 0 18px;
-  border-left: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-.sidebar-sublink {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 9px;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 0.81rem;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform-origin: left center;
-}
-.sidebar-sublink:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  transform: scale(1.045);
-}
-.sidebar-sublink.sidebar-link-active {
-  background: rgba(255, 255, 255, 0.95) !important;
-  color: var(--navbar-purple) !important;
-  font-weight: 700;
-}
-
-.sidebar-subicon {
-  flex-shrink: 0;
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
-  opacity: 0.8;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* ─── Colapsado: íconos como botones cuadrados centrados, no filas
-   estiradas — se ven como un dock prolijo en vez de texto invisible con
-   el mismo padding de antes. ─── */
-.sidebar.collapsed .sidebar-nav {
-  align-items: center;
-}
-.sidebar.collapsed .sidebar-link {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  justify-content: center;
-  border-radius: 12px;
-  transform-origin: center;
-}
-.sidebar.collapsed .sidebar-link:hover {
-  transform: scale(1.1);
-}
-
-/* ═══════════════ SCRIM MÓVIL ═══════════════ */
-.sidebar-scrim {
+/* ─── Responsive: nav hamburger + drawer móvil ─── */
+.nav-hamburger {
   display: none;
+  color: rgba(255, 255, 255, 0.9);
+  margin-right: 2px;
+}
+.nav-hamburger:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.nav-overlay {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
-  z-index: 115;
-  animation: scrim-in 0.2s ease;
+  z-index: 150;
+  animation: overlay-in 0.2s ease;
 }
-@keyframes scrim-in {
+@keyframes overlay-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-/* ═══════════════ RESPONSIVE ═══════════════ */
+.nav-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 300px;
+  max-width: 85vw;
+  background: var(--fich-bg-card);
+  border-right: 1px solid var(--fich-border);
+  box-shadow: 0 0 40px rgba(15, 23, 42, 0.18);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  animation: drawer-in 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+}
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.nav-drawer-sections {
+  flex: 1;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--fich-radius-md);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--fich-text);
+  transition: background var(--fich-transition);
+}
+.drawer-section-head:hover {
+  background: var(--fich-bg-hover);
+}
+.drawer-section-head.active {
+  background: var(--fich-primary-light);
+  color: var(--fich-primary);
+}
+
+.drawer-section-icon {
+  color: var(--fich-text-muted);
+}
+.drawer-section-head.active .drawer-section-icon {
+  color: var(--fich-primary);
+}
+
+.drawer-section-label {
+  flex: 1;
+}
+
+.drawer-chevron {
+  font-size: 20px;
+  transition: transform 0.2s;
+  color: var(--fich-text-muted);
+}
+.drawer-chevron.open {
+  transform: rotate(180deg);
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 46px;
+  margin: 2px 0;
+  border-radius: var(--fich-radius-sm);
+  font-size: 0.86rem;
+  color: var(--fich-text-muted);
+  text-decoration: none;
+  transition: all 0.15s;
+}
+.drawer-item:hover {
+  background: var(--fich-bg-hover);
+  color: var(--fich-text);
+}
+.drawer-item-active {
+  background: var(--fich-primary-light);
+  color: var(--fich-primary);
+  font-weight: 600;
+}
+.drawer-item-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: inherit;
+  opacity: 0.7;
+}
+.drawer-item-active .drawer-item-icon {
+  opacity: 1;
+}
+
+.drawer-footer {
+  border-top: 1px solid var(--fich-border);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.drawer-foot-btn {
+  justify-content: flex-start;
+  color: var(--fich-text-muted);
+}
+.drawer-foot-btn mat-icon {
+  margin-right: 4px;
+}
+.drawer-foot-logout {
+  color: var(--fich-danger) !important;
+}
+
+/* 1500px era demasiado alto — cualquier laptop de 1366-1440px perdía los
+   botones del todo y solo le quedaba el hamburger (reportado como "no
+   andan los botones"). 900px es el umbral real de mobile/tablet que ya
+   usa el resto del sistema; de ahí para arriba el scroll horizontal de
+   .nav-modules se banca cualquier ancho de escritorio real. */
 @media (max-width: 900px) {
-  .sidebar {
-    transform: translateX(-100%);
-    box-shadow: none;
+  .nav-hamburger {
+    display: inline-flex;
   }
-  .sidebar.mobile-open {
-    transform: translateX(0);
-    width: min(300px, 85vw);
-    box-shadow: 0 0 40px rgba(15, 23, 42, 0.25);
+  .nav-modules,
+  .navbar-spacer {
+    display: none;
   }
-  .sidebar.mobile-open .sidebar-nav {
-    align-items: stretch;
-  }
-  .sidebar.mobile-open .sidebar-link {
-    width: 100%;
-    height: auto;
-    justify-content: flex-start;
-    padding: 11px 12px;
-    border-radius: 11px;
-  }
-  .sidebar-scrim {
-    display: block;
+  .navbar-actions {
+    margin-left: auto;
+    padding-left: 6px;
   }
 }
 
 @media (max-width: 640px) {
-  :host {
-    --navbar-h: 68px;
-  }
   .navbar {
     height: 68px;
     padding: 0 10px;
@@ -403,14 +559,11 @@
     height: 24px;
   }
   .brand-text {
-    max-width: 48vw;
+    max-width: 55vw;
   }
 }
 
 @media (max-width: 420px) {
-  :host {
-    --navbar-h: 60px;
-  }
   .navbar {
     height: 60px;
   }
@@ -423,4 +576,8 @@
   .login-btn {
     padding: 0 10px;
   }
+  .login-btn .mdc-button__label {
+    font-size: 0.78rem;
+  }
 }
+
