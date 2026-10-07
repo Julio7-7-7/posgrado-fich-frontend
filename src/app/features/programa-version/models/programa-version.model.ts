@@ -9,6 +9,7 @@ export interface ProgramaVersion {
   descripcion: string | null;
   foto: string | null;
   vigente: boolean;
+  estado: 'activo' | 'inactivo';
   programa: Programa;
   ediciones_count: number;
   created_at: string;
@@ -21,6 +22,7 @@ export interface ProgramaVersionCreate {
   descripcion: string | null;
   foto?: string | null;
   vigente?: boolean;
+  estado?: 'activo' | 'inactivo';
 }
 
 export interface PaginatedProgramaVersion {
