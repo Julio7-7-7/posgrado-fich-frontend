@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,7 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { forkJoin, map, Observable } from 'rxjs';
 
 import { ProgramaService } from '../../services/programa.service';
@@ -24,6 +24,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
 import { AuthService } from '../../../../core/services/auth.service';
 import { ThemeService } from '../../../../core/services/theme.service';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { fotoVersion as fotoVersionUtil } from '../../../../core/utils/foto-utils';
 
 const VERSIONES_POR_PAGINA = 100;
 
@@ -32,7 +33,6 @@ const VERSIONES_POR_PAGINA = 100;
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
@@ -87,6 +87,10 @@ export class ProgramaDetalleComponent implements OnInit {
   isLoading = signal(true);
   error = signal<string | null>(null);
 
+  // Desplegables de versión: abiertas por defecto al cargar, el usuario las
+  // puede ocultar individualmente (no se persiste entre cargas a propósito).
+  openVersions = signal<Set<number>>(new Set());
+
   totalEdiciones = computed(() =>
     this.versiones().reduce((acc, v) => acc + (v.ediciones_count ?? 0), 0),
   );
@@ -119,6 +123,7 @@ export class ProgramaDetalleComponent implements OnInit {
       .subscribe({
         next: res => {
           this.versiones.set(res.items);
+          this.openVersions.set(new Set(res.items.map(v => v.id_programa_version)));
           this.cargarEdiciones(res.items);
         },
         error: () => {
@@ -145,7 +150,9 @@ export class ProgramaDetalleComponent implements OnInit {
       .subscribe({
         next: resultados => {
           const map: Record<number, ProgramaVersionEdicion[]> = {};
-          for (const [versionId, ediciones] of resultados) map[versionId] = ediciones;
+          for (const [versionId, ediciones] of resultados) {
+            map[versionId] = [...ediciones].sort((a, b) => a.edicion - b.edicion);
+          }
           this.edicionesMap.set(map);
           this.isLoading.set(false);
         },
@@ -167,6 +174,20 @@ export class ProgramaDetalleComponent implements OnInit {
 
   edicionesDe(versionId: number): ProgramaVersionEdicion[] {
     return this.edicionesMap()[versionId] ?? [];
+  }
+
+  isVersionOpen(id: number): boolean {
+    return this.openVersions().has(id);
+  }
+
+  toggleVersion(id: number): void {
+    const next = new Set(this.openVersions());
+    if (next.has(id)) next.delete(id); else next.add(id);
+    this.openVersions.set(next);
+  }
+
+  fotoVersion(version: ProgramaVersion): string | null {
+    return fotoVersionUtil(version);
   }
 
   abrirFormulario(programa?: Programa): void {
@@ -211,8 +232,10 @@ export class ProgramaDetalleComponent implements OnInit {
     });
   }
 
-  toggleVigente(version: ProgramaVersion): void {
-    const accion = version.vigente ? 'desactivar' : 'activar';
+  toggleEstadoVersion(event: MatSlideToggleChange, version: ProgramaVersion): void {
+    const esActivoOriginal = version.estado === 'activo';
+    const nuevoEstado: 'activo' | 'inactivo' = esActivoOriginal ? 'inactivo' : 'activo';
+    const accion = esActivoOriginal ? 'desactivar' : 'activar';
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       width: '420px',
       data: {
@@ -222,19 +245,23 @@ export class ProgramaDetalleComponent implements OnInit {
     });
 
     dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((confirmado: boolean) => {
-      if (!confirmado) return;
-      this.versionService.update(version.id_programa_version, { vigente: !version.vigente })
+      if (!confirmado) {
+        event.source.checked = esActivoOriginal;
+        return;
+      }
+      this.versionService.update(version.id_programa_version, { estado: nuevoEstado })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: () => {
             this.recargar();
             this.snackbar.open(
-              `V${version.version} ${version.vigente ? 'desactivada' : 'activada'} con éxito`,
+              `V${version.version} ${esActivoOriginal ? 'desactivada' : 'activada'} con éxito`,
               'OK',
               { duration: 3000 },
             );
           },
           error: () => {
+            event.source.checked = esActivoOriginal;
             this.snackbar.open('Error al actualizar el estado de la versión', 'Cerrar', { duration: 4000 });
           },
         });

@@ -67,6 +67,7 @@ export class ProgramaVersionFormComponent implements OnInit {
     this.form = this.fb.group({
       codigo_version: ['', [Validators.required, Validators.maxLength(20)]],
       descripcion: ['', [Validators.maxLength(500)]],
+      vigente: [true],
     });
   }
 
@@ -99,6 +100,7 @@ export class ProgramaVersionFormComponent implements OnInit {
     this.form.patchValue({
       codigo_version: version.codigo_version,
       descripcion: version.descripcion,
+      vigente: version.vigente,
     });
 
     if (version.foto) {
@@ -146,6 +148,7 @@ export class ProgramaVersionFormComponent implements OnInit {
       id_programa: this.idPrograma(),
       codigo_version: (raw.codigo_version || '').trim(),
       descripcion: raw.descripcion || null,
+      vigente: raw.vigente,
     };
 
     if (this.fotoBase64()) {
