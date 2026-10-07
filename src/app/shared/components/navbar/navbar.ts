@@ -1,6 +1,6 @@
-import { Component, inject, computed, signal, effect } from '@angular/core';
+import { Component, inject, computed, signal, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,80 +12,33 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { NAV_MODULES, NavModuleGroup, NavItem } from '../../../core/config/nav.config';
 import { LOGO_UPGC } from '../../../core/utils/imagenes';
 
-const COLLAPSE_KEY = 'fich-sidebar-collapsed';
-
 @Component({
   selector: 'app-navbar',
   standalone: true,
   imports: [
-    CommonModule, RouterLink,
+    CommonModule, RouterLink, RouterLinkActive,
     MatToolbarModule, MatButtonModule, MatIconModule, MatMenuModule, MatDividerModule, MatTooltipModule,
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnDestroy {
   router = inject(Router);
   auth = inject(AuthService);
   theme = inject(ThemeService);
   readonly LOGO_UPGC = LOGO_UPGC;
 
   openModule = signal<string | null>(null);
-  mobileOpen = signal(false);
-  collapsed = signal(this.readCollapsedPref());
+  menuAbierto = signal(false);
 
-  // El drawer móvil SIEMPRE muestra etiquetas completas, sin importar la
-  // preferencia de "colapsado a íconos" guardada para el sidebar de
-  // escritorio — son dos cosas distintas que comparten la misma señal
-  // `collapsed` solo para la clase CSS del ancho del riel.
-  effectivelyCollapsed = computed(() => this.collapsed() && !this.mobileOpen());
-
-  constructor() {
-    // El resto del layout (app.css) no conoce la estructura interna del
-    // navbar — se comunica el ancho real del sidebar vía clases en <html>
-    // para que .app-content pueda correrse (push, no overlay) sin acoplar
-    // los dos componentes.
-    effect(() => {
-      const el = document.documentElement;
-      el.classList.toggle('has-sidebar', this.isLogged());
-      el.classList.toggle('sidebar-collapsed', this.collapsed());
-    });
+  toggleMenu(): void {
+    this.menuAbierto.set(!this.menuAbierto());
+    if (this.menuAbierto()) this.openModule.set(null);
   }
 
-  private readCollapsedPref(): boolean {
-    try {
-      return localStorage.getItem(COLLAPSE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  }
-
-  toggleCollapse(): void {
-    const next = !this.collapsed();
-    this.collapsed.set(next);
-    try {
-      localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
-    } catch {
-      /* localStorage puede fallar en navegación privada — no es crítico, el
-         estado sigue funcionando en memoria para el resto de la sesión. */
-    }
-  }
-
-  // Un solo botón en la barra superior (siempre fija, con el logo intacto)
-  // controla el sidebar de navegación: en escritorio colapsa/expande el
-  // riel, en mobile abre/cierra el drawer. Se decide por ancho real de
-  // ventana al momento del click, no hace falta trackear resize.
-  onToggleClick(): void {
-    if (window.innerWidth < 900) {
-      this.mobileOpen.set(!this.mobileOpen());
-      if (this.mobileOpen()) this.openModule.set(null);
-    } else {
-      this.toggleCollapse();
-    }
-  }
-
-  closeMobile(): void {
-    this.mobileOpen.set(false);
+  cerrarMenu(): void {
+    this.menuAbierto.set(false);
+    this.openModule.set(null);
   }
 
   user = computed(() => this.auth.user());
@@ -148,36 +101,19 @@ export class NavbarComponent {
     return this.adminModules();
   });
 
-  // El último módulo, cuando es un link suelto sin desplegable (items.length
-  // === 1), se separa del resto con un divisor y se ancla abajo — mezclado
-  // en el mismo scroll que los grupos con acordeón se leía como un ítem más
-  // de la lista en vez de la excepción que es (sin chevron, no expande).
-  mainModules = computed<NavModuleGroup[]>(() => {
-    const mods = this.visibleModules();
-    if (mods.length > 1 && mods[mods.length - 1].items.length === 1) {
-      return mods.slice(0, -1);
-    }
-    return mods;
-  });
-
-  pinnedModule = computed<NavModuleGroup | null>(() => {
-    const mods = this.visibleModules();
-    if (mods.length > 1 && mods[mods.length - 1].items.length === 1) {
-      return mods[mods.length - 1];
-    }
-    return null;
-  });
-
   toggleModule(key: string, event: MouseEvent): void {
     event.stopPropagation();
-    // En modo colapsado (riel de íconos) no hay espacio para desplegar los
-    // sub-ítems in-line — se expande el sidebar primero y de una vez se abre
-    // el grupo, en vez de un flyout flotante sobre el riel.
-    if (this.collapsed() && !this.mobileOpen()) {
-      this.collapsed.set(false);
-      try { localStorage.setItem(COLLAPSE_KEY, '0'); } catch { /* no crítico */ }
-    }
+    event.preventDefault();
     this.openModule.set(this.openModule() === key ? null : key);
+  }
+
+  closeModule(): void {
+    this.openModule.set(null);
+  }
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    this.openModule.set(null);
   }
 
   isActive(path: string, exact: boolean = false): boolean {
@@ -194,8 +130,11 @@ export class NavbarComponent {
   }
 
   onNavClick(): void {
-    this.mobileOpen.set(false);
+    this.openModule.set(null);
+    this.menuAbierto.set(false);
   }
+
+  ngOnDestroy(): void {}
 
   logout() {
     this.auth.logout();

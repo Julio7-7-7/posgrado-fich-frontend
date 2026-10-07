@@ -1,12 +1,33 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <h1>Backups</h1>
-      <p class="subtitle">Copias de seguridad de la base de datos y los archivos del sistema</p>
+
+  <!-- HEADER -->
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>backup</mat-icon>
+        </div>
+        <div>
+          <h2>Backups</h2>
+          <p class="subtitle">Copias de seguridad de la base de datos y los archivos del sistema</p>
+        </div>
+      </div>
+      <div class="header-card-stats">
+        <div class="summary-stat">
+          <mat-icon>inventory_2</mat-icon>
+          <span class="summary-label">Backup{{ totalBackups() === 1 ? '' : 's' }}</span>
+          <span class="summary-num">{{ totalBackups() }}</span>
+        </div>
+        <div class="summary-stat">
+          <mat-icon>sd_storage</mat-icon>
+          <span class="summary-label">Espacio usado</span>
+          <span class="summary-num">{{ fmtTamano(espacioTotal()) }}</span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Estado / acciones -->
+  <!-- Estado / automatización / acciones -->
   <div class="status-card">
     <div class="status-grid">
       <div class="status-item">
@@ -23,8 +44,13 @@
       </div>
       <div class="status-item">
         <span class="status-label">Automatización</span>
-        <span class="status-value">Cada {{ intervaloHoras }} horas</span>
-        <span class="status-sub">Se conservan las últimas {{ retencion }} copias</span>
+        <span class="status-value">
+          <ng-container *ngIf="intervaloHoras() !== null; else cargandoConfig">Cada {{ intervaloHoras() }} horas</ng-container>
+          <ng-template #cargandoConfig>—</ng-template>
+        </span>
+        <span class="status-sub">
+          Se conservan las últimas {{ retencion() ?? '—' }} copias · configurado por el desarrollador (.env)
+        </span>
       </div>
       <div class="status-actions">
         <button mat-flat-button class="btn-generar" (click)="generar()" [disabled]="generando()" *ngIf="puedeCrear()">
@@ -42,7 +68,7 @@
 
   <!-- Estado de carga / error -->
   <div class="loading-state" *ngIf="cargando()">
-    <mat-spinner diameter="32"></mat-spinner>
+    <mat-spinner diameter="50" color="primary"></mat-spinner>
     <p>Cargando backups...</p>
   </div>
   <div class="empty-state error" *ngIf="!cargando() && error()">
@@ -53,48 +79,70 @@
 
   <!-- Tabla -->
   <ng-container *ngIf="!cargando() && !error()">
-    <div class="table-card" *ngIf="backups().length > 0; else noBackups">
-      <table class="fich-table">
-        <thead>
-          <tr>
-            <th>Archivo</th>
-            <th>Fecha</th>
-            <th>Tamaño</th>
-            <th>Origen</th>
-            <th>Estado</th>
-            <th class="col-acciones">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let b of backups()">
-            <td class="cell-nombre">
+    <div class="table-section" *ngIf="backups().length > 0; else noBackups">
+      <table mat-table [dataSource]="backups()" class="full-width-table">
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+          <td mat-cell *matCellDef="let b; let i = index" class="numero-cell col-center">
+            <span class="num-badge">{{ i + 1 }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="archivo">
+          <th mat-header-cell *matHeaderCellDef> Archivo </th>
+          <td mat-cell *matCellDef="let b" class="name-cell">
+            <div class="archivo-cell">
               <mat-icon class="file-icon" [class.previo]="contaminado(b)">inventory_2</mat-icon>
               <span>{{ b.nombre }}</span>
-            </td>
-            <td>{{ fmtFecha(b.created_at) }}</td>
-            <td class="mono">{{ fmtTamano(b.tamano_bytes) }}</td>
-            <td>
-              <span class="pill" [class.pill-auto]="b.origen === 'auto'" [class.pill-previo]="contaminado(b)">
-                {{ origenLabel(b.origen) }}
-              </span>
-            </td>
-            <td>
-              <span class="pill" [class.pill-ok]="b.estado === 'ok'" [class.pill-err]="b.estado !== 'ok'">
-                {{ b.estado === 'ok' ? 'OK' : 'Error' }}
-              </span>
-            </td>
-            <td class="col-acciones">
-              <div class="acciones-wrap" *ngIf="puedeCrear() || puedeEliminar()">
-                <button mat-icon-button (click)="descargar(b)" matTooltip="Descargar" aria-label="Descargar">
-                  <mat-icon>download</mat-icon>
-                </button>
-                <button mat-icon-button (click)="eliminar(b)" matTooltip="Eliminar" aria-label="Eliminar" *ngIf="puedeEliminar() && !contaminado(b)">
-                  <mat-icon class="danger">delete_outline</mat-icon>
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef> Fecha </th>
+          <td mat-cell *matCellDef="let b"> {{ fmtFecha(b.created_at) }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tamano">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Tamaño </th>
+          <td mat-cell *matCellDef="let b" class="col-center mono"> {{ fmtTamano(b.tamano_bytes) }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="origen">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Origen </th>
+          <td mat-cell *matCellDef="let b" class="col-center">
+            <span class="pill" [class.pill-auto]="b.origen === 'auto'" [class.pill-previo]="contaminado(b)">
+              {{ origenLabel(b.origen) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+          <td mat-cell *matCellDef="let b" class="col-center">
+            <span class="pill" [class.pill-ok]="b.estado === 'ok'" [class.pill-err]="b.estado !== 'ok'">
+              {{ b.estado === 'ok' ? 'OK' : 'Error' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> Acciones </th>
+          <td mat-cell *matCellDef="let b" class="col-center">
+            <div class="acciones-wrap" *ngIf="puedeCrear() || puedeEliminar()">
+              <button mat-icon-button (click)="descargar(b)" matTooltip="Descargar" aria-label="Descargar">
+                <mat-icon>download</mat-icon>
+              </button>
+              <button mat-icon-button (click)="eliminar(b)" matTooltip="Eliminar" aria-label="Eliminar" *ngIf="puedeEliminar() && !contaminado(b)">
+                <mat-icon class="danger">delete_outline</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
       </table>
     </div>
 
