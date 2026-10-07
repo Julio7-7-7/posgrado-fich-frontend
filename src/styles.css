@@ -12,13 +12,15 @@ html {
 /* ─── Barra superior fija (shared/components/navbar) ───
    .navbar es position:fixed (siempre, logueado o no) — no ocupa espacio en
    el flujo normal, así que TODO el contenido necesita margin-top para no
-   quedar tapado debajo. Vive acá (no en app.css) por la misma razón que el
-   margin-left del sidebar: un selector que alcance <html> o que el navbar
-   necesite comunicar fuera de su propio árbol de componente no se puede
-   scopear con view encapsulation. */
+   quedar tapado debajo. position:sticky no se sostenía de forma confiable
+   en este layout (se iba con el scroll pese a estar bien declarado) — fixed
+   es el mecanismo probado. Vive acá, no en app.css, por si el navbar
+   necesita comunicar algo fuera de su propio árbol de componente más
+   adelante (un selector que alcance <html> no se puede scopear con view
+   encapsulation). */
 .app-content,
 app-footer {
-  margin-top: 76px;
+  margin-top: 96px;
 }
 
 @media (max-width: 640px) {
@@ -32,35 +34,6 @@ app-footer {
   .app-content,
   app-footer {
     margin-top: 60px;
-  }
-}
-
-/* ─── Push layout del sidebar (shared/components/navbar) ───
-   El sidebar es position:fixed — no ocupa espacio en el flujo normal, así
-   que el contenido se corre con margin-left. navbar.ts expone su estado vía
-   clases en <html> (no un Input/Output) para no acoplar el layout raíz
-   (app.css, con encapsulation) a la estructura interna del navbar — por eso
-   esta regla vive acá y no en app.css: un selector basado en <html> cruza
-   fuera del árbol que Angular puede scopear con view encapsulation, y
-   `html.has-sidebar` ahí nunca matchea (el <html> real no lleva el atributo
-   _ngcontent que Angular le agregaría al selector). */
-html.has-sidebar .app-content,
-html.has-sidebar app-footer {
-  margin-left: 256px;
-  transition: margin-left 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-html.has-sidebar.sidebar-collapsed .app-content,
-html.has-sidebar.sidebar-collapsed app-footer {
-  margin-left: 68px;
-}
-
-@media (max-width: 900px) {
-  html.has-sidebar .app-content,
-  html.has-sidebar app-footer,
-  html.has-sidebar.sidebar-collapsed .app-content,
-  html.has-sidebar.sidebar-collapsed app-footer {
-    margin-left: 0;
   }
 }
 
