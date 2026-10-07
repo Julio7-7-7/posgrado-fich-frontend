@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { Backup, ImportarBackupResult } from '../models/backup.model';
+import { Backup, BackupConfig, ImportarBackupResult } from '../models/backup.model';
 
 @Injectable({ providedIn: 'root' })
 export class BackupService extends ApiService {
@@ -10,6 +10,10 @@ export class BackupService extends ApiService {
 
   listar(): Observable<Backup[]> {
     return this.http.get<Backup[]>(`${this.baseUrl}/${this.endpoint}`);
+  }
+
+  obtenerConfig(): Observable<BackupConfig> {
+    return this.http.get<BackupConfig>(`${this.baseUrl}/${this.endpoint}/config`);
   }
 
   generar(): Observable<Backup> {

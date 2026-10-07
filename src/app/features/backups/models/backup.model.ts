@@ -14,3 +14,8 @@ export interface ImportarBackupResult {
   mensaje: string;
   backup_previo_id: number | null;
 }
+
+export interface BackupConfig {
+  intervalo_horas: number;
+  retencion_max: number;
+}
