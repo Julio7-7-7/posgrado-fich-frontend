@@ -1,9 +1,10 @@
-import { Component, OnDestroy, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
+import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -17,7 +18,7 @@ import { BackupRestaurarDialogComponent } from '../../components/backup-restaura
   standalone: true,
   imports: [
     CommonModule,
-    MatButtonModule, MatIconModule, MatTooltipModule,
+    MatButtonModule, MatIconModule, MatTooltipModule, MatTableModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule,
   ],
   templateUrl: './backups.html',
@@ -41,11 +42,27 @@ export class BackupsComponent implements OnInit {
 
   ultimoBackup = computed<Backup | null>(() => this.backups()[0] ?? null);
 
-  retencion = 30;
-  intervaloHoras = 24;
+  totalBackups = computed(() => this.backups().length);
+  espacioTotal = computed(() => this.backups().reduce((acc, b) => acc + b.tamano_bytes, 0));
+
+  // Automatización: la define el desarrollador vía .env (BACKUP_INTERVAL_HOURS /
+  // BACKUP_RETENCION) y requiere reiniciar el backend — no hay UI de edición a
+  // propósito (ver GET /backups/config). Null mientras carga, para no mostrar
+  // un valor adivinado.
+  retencion = signal<number | null>(null);
+  intervaloHoras = signal<number | null>(null);
+
+  columnas: string[] = ['numero', 'archivo', 'fecha', 'tamano', 'origen', 'estado', 'acciones'];
 
   ngOnInit(): void {
     this.cargar();
+    this.service.obtenerConfig().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: cfg => {
+        this.intervaloHoras.set(cfg.intervalo_horas);
+        this.retencion.set(cfg.retencion_max);
+      },
+      error: () => {},
+    });
   }
 
   cargar(): void {
