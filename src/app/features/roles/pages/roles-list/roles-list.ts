@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -19,7 +20,7 @@ import { RolFormComponent } from '../rol-form/rol-form';
   standalone: true,
   imports: [
     CommonModule,
-    MatButtonModule, MatIconModule, MatTooltipModule,
+    MatButtonModule, MatIconModule, MatTooltipModule, MatTableModule,
     MatProgressSpinnerModule, MatSlideToggleModule, MatSnackBarModule,
     MatDialogModule,
   ],
@@ -42,6 +43,11 @@ export class RolesListComponent implements OnInit {
 
   roles = computed(() => this.listaTotal().filter(r => r.estado === 'activo'));
   rolesInactivos = computed(() => this.listaTotal().filter(r => r.estado === 'inactivo'));
+
+  totalRoles = computed(() => this.listaTotal().length);
+  totalActivos = computed(() => this.roles().length);
+
+  columnas: string[] = ['numero', 'nombre', 'descripcion', 'permisos', 'estado'];
 
   ngOnInit(): void {
     this.cargarDatos();
