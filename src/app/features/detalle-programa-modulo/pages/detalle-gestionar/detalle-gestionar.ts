@@ -543,6 +543,30 @@ export class DetalleGestionarComponent implements OnInit {
     });
   }
 
+  /** Encuentra la acción 'crear' todavía pendiente (no guardada) para este
+      horario, si la hay — se identifica porque horariosVisibles() le puso
+      el tempId como id_horario mientras no se persiste. */
+  private pendienteCrearDe(idHorario: number): PendingCreate | undefined {
+    return this.pendingActions().find(
+      (a): a is PendingCreate => a.type === 'crear' && a.tempId === idHorario
+    );
+  }
+
+  /** Saca de la cola cualquier acción previa sobre este MISMO horario ya
+      persistido (actualizar/eliminar/reactivar) antes de agregar la nueva.
+      Sin esto, editar (o eliminar y reactivar) la misma franja más de una
+      vez antes de "Guardar cambios" encolaba varias acciones para el mismo
+      id que se disparaban en paralelo al guardar — dos PATCH compitiendo
+      por el mismo recurso, y el que el servidor procesaba último ganaba,
+      sin relación con cuál había hecho la persona al final (bug real:
+      "edité la hora dos veces y guardó la primera, no la última"). */
+  private reemplazarPendiente(idHorario: number, nueva: PendingAction) {
+    this.pendingActions.update(prev => [
+      ...prev.filter(a => a.type === 'crear' || a.id !== idHorario),
+      nueva,
+    ]);
+  }
+
   editarHorario(horario: Horario) {
     const subRef = this.dialog.open(HorarioDialogComponent, {
       width: '760px',
@@ -559,11 +583,24 @@ export class DetalleGestionarComponent implements OnInit {
     });
     subRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((result: HorarioUpdate | undefined) => {
       if (!result) return;
-      this.pendingActions.update(prev => [...prev, {
+
+      const pendienteCrear = this.pendienteCrearDe(horario.id_horario);
+      if (pendienteCrear) {
+        // Todavía no se guardó esta franja — fundimos la edición en la
+        // misma acción 'crear' en vez de mandar un PATCH a un id que el
+        // backend todavía no conoce (eso también estaba roto: un
+        // id temporal nunca matchea un horario real y el guardado fallaba).
+        this.pendingActions.update(prev => prev.map(a => a === pendienteCrear
+          ? { ...pendienteCrear, data: { ...pendienteCrear.data, ...result } }
+          : a));
+        return;
+      }
+
+      this.reemplazarPendiente(horario.id_horario, {
         type: 'actualizar',
         id: horario.id_horario,
         data: result,
-      }]);
+      });
     });
   }
 
@@ -577,12 +614,21 @@ export class DetalleGestionarComponent implements OnInit {
     });
     confirmRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((confirmado: boolean) => {
       if (!confirmado) return;
-      this.pendingActions.update(prev => [...prev, { type: 'eliminar', id: horario.id_horario }]);
+
+      const pendienteCrear = this.pendienteCrearDe(horario.id_horario);
+      if (pendienteCrear) {
+        // Nunca se guardó — alcanza con sacarla de la cola, no hay nada que
+        // borrar en el backend.
+        this.pendingActions.update(prev => prev.filter(a => a !== pendienteCrear));
+        return;
+      }
+
+      this.reemplazarPendiente(horario.id_horario, { type: 'eliminar', id: horario.id_horario });
     });
   }
 
   reactivarHorario(horario: Horario) {
-    this.pendingActions.update(prev => [...prev, { type: 'reactivar', id: horario.id_horario }]);
+    this.reemplazarPendiente(horario.id_horario, { type: 'reactivar', id: horario.id_horario });
   }
 
   verHistorial() {
