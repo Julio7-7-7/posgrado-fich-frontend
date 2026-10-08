@@ -39,15 +39,22 @@
       </mat-form-field>
     </div>
 
+    @if (horasBloqueadas()) {
+      <p class="preview-bloqueo">
+        <mat-icon>lock</mat-icon>
+        Esta versión ya tiene ediciones registradas — las horas quedan congeladas. Podés seguir corrigiendo sigla, nombre y descripción.
+      </p>
+    }
+
     <div class="form-row">
       <mat-form-field appearance="outline">
-        <mat-label>Horas Teóricas</mat-label>
-        <input matInput type="number" formControlName="horas_teoricas" placeholder="Ej: 30" min="1">
-        <mat-hint>Horas reloj de teoría</mat-hint>
-        @if (form.get('horas_teoricas')?.hasError('required')) {
-          <mat-error>Las horas teóricas son obligatorias</mat-error>
+        <mat-label>Horas Académicas</mat-label>
+        <input matInput type="number" formControlName="horas_academicas" placeholder="Ej: 30" min="1">
+        <mat-hint>Horas académicas (teóricas) del módulo</mat-hint>
+        @if (form.get('horas_academicas')?.hasError('required')) {
+          <mat-error>Las horas académicas son obligatorias</mat-error>
         }
-        @if (form.get('horas_teoricas')?.hasError('min')) {
+        @if (form.get('horas_academicas')?.hasError('min')) {
           <mat-error>Debe ser mayor a 0</mat-error>
         }
       </mat-form-field>
@@ -55,7 +62,7 @@
       <mat-form-field appearance="outline">
         <mat-label>Horas Prácticas</mat-label>
         <input matInput type="number" formControlName="horas_practicas" placeholder="Ej: 18" min="1">
-        <mat-hint>Horas reloj de práctica</mat-hint>
+        <mat-hint>Horas prácticas del módulo</mat-hint>
         @if (form.get('horas_practicas')?.hasError('required')) {
           <mat-error>Las horas prácticas son obligatorias</mat-error>
         }
@@ -70,13 +77,20 @@
     } @else if (!disposicionActiva()) {
       <p class="preview-bloqueo">
         <mat-icon>error_outline</mat-icon>
-        Este tipo de programa no tiene una disposición de horas configurada — no se puede calcular horas académicas ni créditos. Configurala primero desde "Tipos de Programa".
+        Este tipo de programa no tiene una disposición de horas configurada — no se puede calcular créditos. Configurala primero desde "Tipos de Programa".
       </p>
-    } @else if (previewHorasAcademicas() !== null) {
-      <p class="preview-calculo">
-        <mat-icon>calculate</mat-icon>
-        <strong>{{ previewHorasAcademicas() }}</strong> horas académicas · <strong>{{ previewCreditos() }}</strong> crédito{{ previewCreditos() !== 1 ? 's' : '' }}
-      </p>
+    } @else if (previewHorasTotales() !== null) {
+      @if (previewInsuficiente()) {
+        <p class="preview-bloqueo">
+          <mat-icon>error_outline</mat-icon>
+          <strong>{{ previewHorasTotales() }}</strong> horas totales — no alcanza para ni 1 crédito completo con la disposición vigente ({{ disposicionActiva()?.horas_totales_por_credito }}h = 1 crédito).
+        </p>
+      } @else {
+        <p class="preview-calculo">
+          <mat-icon>calculate</mat-icon>
+          <strong>{{ previewHorasTotales() }}</strong> horas totales · <strong>{{ previewCreditos() }}</strong> crédito{{ previewCreditos() !== 1 ? 's' : '' }}
+        </p>
+      }
     }
 
     <mat-form-field appearance="outline" class="full-width">
@@ -103,7 +117,7 @@
     color="primary"
     type="button"
     (click)="guardar()"
-    [disabled]="form.invalid || loading() || !disposicionActiva()"
+    [disabled]="form.invalid || loading() || !disposicionActiva() || previewInsuficiente()"
     class="btn-guardar"
   >
     @if (loading()) {

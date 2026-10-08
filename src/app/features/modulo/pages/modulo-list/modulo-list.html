@@ -78,9 +78,19 @@
           </td>
         </ng-container>
 
-        <ng-container matColumnDef="horas">
-          <th mat-header-cell *matHeaderCellDef class="col-center">Horas</th>
+        <ng-container matColumnDef="horas_academicas">
+          <th mat-header-cell *matHeaderCellDef class="col-center">H. Académicas</th>
           <td mat-cell *matCellDef="let element" class="col-center">{{ element.horas_academicas }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="horas_practicas">
+          <th mat-header-cell *matHeaderCellDef class="col-center">H. Prácticas</th>
+          <td mat-cell *matCellDef="let element" class="col-center">{{ element.horas_practicas }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="horas_totales">
+          <th mat-header-cell *matHeaderCellDef class="col-center">H. Totales</th>
+          <td mat-cell *matCellDef="let element" class="col-center">{{ element.horas_academicas + element.horas_practicas }}</td>
         </ng-container>
 
         <ng-container matColumnDef="creditos">

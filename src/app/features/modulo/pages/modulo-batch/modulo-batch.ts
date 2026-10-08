@@ -111,25 +111,23 @@ export class ModuloBatchComponent implements OnInit {
     return this.fb.group({
       sigla: ['', [Validators.required, Validators.maxLength(20)]],
       nombre_modulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
-      horas_teoricas: [null, [Validators.required, Validators.min(1)]],
+      horas_academicas: [null, [Validators.required, Validators.min(1)]],
       horas_practicas: [null, [Validators.required, Validators.min(1)]],
       descripcion: ['', [Validators.maxLength(500)]],
       estado: ['activo'],
     });
   }
 
-  previewFor(form: FormGroup): { horasAcademicas: number | null; creditos: number | null } {
+  previewFor(form: FormGroup): { horasTotales: number | null; creditos: number | null; insuficiente: boolean } {
     const disposicion = this.disposicionActiva();
-    const teoricas = Number(form.value.horas_teoricas) || 0;
+    const academicas = Number(form.value.horas_academicas) || 0;
     const practicas = Number(form.value.horas_practicas) || 0;
-    if (!disposicion || (teoricas <= 0 && practicas <= 0)) {
-      return { horasAcademicas: null, creditos: null };
+    if (!disposicion || (academicas <= 0 && practicas <= 0)) {
+      return { horasTotales: null, creditos: null, insuficiente: false };
     }
-    const horasAcademicas = ((teoricas + practicas) * 60) / disposicion.minutos_por_hora_academica;
-    return {
-      horasAcademicas: Math.round(horasAcademicas),
-      creditos: Math.ceil(horasAcademicas / disposicion.horas_academicas_por_credito),
-    };
+    const horasTotales = academicas + practicas;
+    const creditos = Math.floor(horasTotales / disposicion.horas_totales_por_credito);
+    return { horasTotales, creditos, insuficiente: creditos < 1 };
   }
 
   agregarFormulario(): void {
@@ -151,6 +149,7 @@ export class ModuloBatchComponent implements OnInit {
   get puedeGuardar(): boolean {
     return this.formularios().length > 0
       && this.formularios().every(f => f.valid)
+      && this.formularios().every(f => !this.previewFor(f).insuficiente)
       && !this.guardando()
       && !this.errorVersion()
       && !!this.disposicionActiva();

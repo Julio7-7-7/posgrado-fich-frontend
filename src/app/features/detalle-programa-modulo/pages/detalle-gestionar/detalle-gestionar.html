@@ -89,6 +89,23 @@
 
       <mat-divider></mat-divider>
 
+      @if (resumenHoras(); as r) {
+        <div class="resumen-horas-bar" [class.cumple]="r.cumple" [class.falta]="!r.cumple">
+          <mat-icon>{{ r.cumple ? 'check_circle' : 'error_outline' }}</mat-icon>
+          <span>
+            <strong>{{ r.horasCubiertas }}</strong> de <strong>{{ r.horasRequeridas }}</strong>
+            horas académicas cubiertas por el horario
+          </span>
+          @if (!r.cumple && r.fechaFinSugerida) {
+            <span class="resumen-sugerencia">Sugerido: hasta el {{ r.fechaFinSugerida | date:'dd/MM/yyyy' }}</span>
+          } @else if (!r.cumple && r.sinHorarios) {
+            <span class="resumen-sugerencia">Agregá horarios para calcular la fecha fin</span>
+          }
+        </div>
+
+        <mat-divider></mat-divider>
+      }
+
       <div class="section">
         <div class="section-head">
           <mat-icon class="section-icon">schedule</mat-icon>

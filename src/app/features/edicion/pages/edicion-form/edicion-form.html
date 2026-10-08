@@ -12,10 +12,12 @@
     <div class="modulos-section">
       <div class="modulos-header">
         <h3 class="modulos-title">Módulos que se cargarán</h3>
-        <button mat-stroked-button type="button" class="btn-add-modulo" (click)="irAModulos()">
-          <mat-icon>add</mat-icon>
-          Añadir módulo
-        </button>
+        @if (!tieneEdicionesNoHistoricas()) {
+          <button mat-stroked-button type="button" class="btn-add-modulo" (click)="irAModulos()">
+            <mat-icon>add</mat-icon>
+            Añadir módulo
+          </button>
+        }
       </div>
       @if (modulosActivos().length > 0) {
         <div class="modulos-list">
@@ -26,6 +28,9 @@
         <p class="modulos-count">{{ modulosActivos().length }} módulo(s) activo(s)</p>
       } @else {
         <p class="modulos-empty">No hay módulos activos. Cree al menos un módulo activo antes de crear la edición.</p>
+      }
+      @if (tieneEdicionesNoHistoricas()) {
+        <p class="modulos-count">Esta versión ya tiene ediciones lanzadas — los módulos quedaron fijos, ya no se pueden agregar más.</p>
       }
     </div>
 

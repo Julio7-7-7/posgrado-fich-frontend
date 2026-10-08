@@ -68,6 +68,11 @@ export class EdicionFormComponent implements OnInit {
   duracionMinimaMeses = signal<number | null>(null);
   tipoNombre = signal('');
   edicionesVersion = signal<ProgramaVersionEdicion[]>([]);
+  // Mismo criterio que el backend (modulos.py): solo las ediciones NO
+  // históricas congelan los módulos de la versión. Una vez que existe
+  // alguna, ya no se pueden agregar módulos nuevos — el botón de abajo
+  // deja de tener sentido y no debe mostrarse.
+  tieneEdicionesNoHistoricas = computed(() => this.edicionesVersion().some(e => !e.es_historico));
   esHistorico = signal(false);
   esHistoricoBloqueado = signal(false);
   modulosActivos = signal<Modulo[]>([]);
@@ -352,7 +357,11 @@ export class EdicionFormComponent implements OnInit {
   }
 
   irAModulos(): void {
-    this.router.navigate(['/programas', this.idPrograma(), 'versiones', this.idVersion(), 'modulos', 'nuevo']);
+    // La ruta real donde se crean módulos es el listado de la versión (el
+    // alta es un diálogo ahí, no una página propia) — antes apuntaba a
+    // ".../modulos/nuevo", que no existe como ruta y caía al wildcard,
+    // mandando a la persona al index de la app sin ningún aviso.
+    this.router.navigate(['/programas', this.idPrograma(), 'versiones', this.idVersion(), 'modulos']);
   }
 
   confirmarHistorico(event: MatCheckboxChange): void {

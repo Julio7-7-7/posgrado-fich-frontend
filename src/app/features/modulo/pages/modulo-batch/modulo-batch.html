@@ -81,12 +81,12 @@
 
                 <div class="form-row">
                   <mat-form-field appearance="outline">
-                    <mat-label>Horas Teóricas</mat-label>
-                    <input matInput type="number" [formControl]="fc(form, 'horas_teoricas')" placeholder="Ej: 30" min="1">
-                    @if (form.get('horas_teoricas')?.hasError('required')) {
+                    <mat-label>Horas Académicas</mat-label>
+                    <input matInput type="number" [formControl]="fc(form, 'horas_academicas')" placeholder="Ej: 30" min="1">
+                    @if (form.get('horas_academicas')?.hasError('required')) {
                       <mat-error>Obligatorio</mat-error>
                     }
-                    @if (form.get('horas_teoricas')?.hasError('min')) {
+                    @if (form.get('horas_academicas')?.hasError('min')) {
                       <mat-error>Debe ser > 0</mat-error>
                     }
                   </mat-form-field>
@@ -103,11 +103,18 @@
                   </mat-form-field>
                 </div>
 
-                @if (previewFor(form).horasAcademicas !== null) {
-                  <p class="preview-calculo">
-                    <mat-icon>calculate</mat-icon>
-                    <strong>{{ previewFor(form).horasAcademicas }}</strong> horas académicas · <strong>{{ previewFor(form).creditos }}</strong> crédito{{ previewFor(form).creditos !== 1 ? 's' : '' }}
-                  </p>
+                @if (previewFor(form).horasTotales !== null) {
+                  @if (previewFor(form).insuficiente) {
+                    <p class="preview-bloqueo">
+                      <mat-icon>error_outline</mat-icon>
+                      <strong>{{ previewFor(form).horasTotales }}</strong> horas totales — no alcanza para ni 1 crédito completo.
+                    </p>
+                  } @else {
+                    <p class="preview-calculo">
+                      <mat-icon>calculate</mat-icon>
+                      <strong>{{ previewFor(form).horasTotales }}</strong> horas totales · <strong>{{ previewFor(form).creditos }}</strong> crédito{{ previewFor(form).creditos !== 1 ? 's' : '' }}
+                    </p>
+                  }
                 }
 
                 <mat-form-field appearance="outline" class="full-width">

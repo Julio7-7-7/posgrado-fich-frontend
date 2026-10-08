@@ -5,9 +5,8 @@ export interface Modulo {
   id_programa_version: number;
   sigla: string;
   nombre_modulo: string;
-  horas_teoricas: number;
-  horas_practicas: number;
   horas_academicas: number;
+  horas_practicas: number;
   creditos: number;
   descripcion: string | null;
   estado: 'activo' | 'inactivo';
@@ -20,7 +19,7 @@ export interface ModuloCreate {
   id_programa_version: number;
   sigla: string;
   nombre_modulo: string;
-  horas_teoricas: number;
+  horas_academicas: number;
   horas_practicas: number;
   descripcion?: string | null;
   estado?: 'activo' | 'inactivo';

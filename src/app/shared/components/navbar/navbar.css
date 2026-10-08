@@ -226,6 +226,15 @@ a.nav-module.nav-active:hover {
   opacity: 1;
   transition: transform 0.2s ease;
   margin-left: -2px;
+  /* Angular Material (MDC button) envuelve todo el texto proyectado en
+     .mdc-button__label y lo reubica al final del botón, agrupando los
+     mat-icon (ícono + flecha) antes sin importar su orden en el template
+     — por eso hace falta reordenar con flex `order` en vez de HTML. */
+  order: 2;
+}
+
+.module-trigger .mdc-button__label {
+  order: 1;
 }
 
 .chevron-open {
