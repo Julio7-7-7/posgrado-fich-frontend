@@ -138,6 +138,32 @@
   margin: 0 0 12px;
 }
 
+.resumen-horas-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px var(--fich-space-xl);
+  font-size: 0.85rem;
+}
+.resumen-horas-bar mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.resumen-horas-bar.cumple {
+  background: var(--fich-success-lighter, #d1fae5);
+  color: var(--fich-success, #059669);
+}
+.resumen-horas-bar.falta {
+  background: var(--fich-warning-lighter, #fef3c7);
+  color: var(--fich-warning, #b45309);
+}
+.resumen-sugerencia {
+  font-weight: 600;
+}
+
 .full-width {
   width: 100%;
 }

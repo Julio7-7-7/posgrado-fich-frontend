@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { of, forkJoin } from 'rxjs';
+import { of, forkJoin, switchMap, Observable } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -20,6 +20,8 @@ import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { DetalleService } from '../../services/detalle.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { HorarioService } from '../../../horario/services/horario.service';
+import { DisposicionHorasService } from '../../../disposicion-horas/services/disposicion-horas.service';
+import { DisposicionHoras } from '../../../disposicion-horas/models/disposicion-horas.model';
 import { DetalleProgramaModulo, DetalleUpdate } from '../../models/detalle.model';
 import { Horario, HorarioCreate, HorarioUpdate } from '../../../horario/models/horario.model';
 import { HorarioDialogComponent, HorarioDialogData } from '../../../horario/components/horario-dialog/horario-dialog';
@@ -51,6 +53,7 @@ export class DetalleGestionarComponent implements OnInit {
   private fb = inject(FormBuilder);
   private detalleService = inject(DetalleService);
   private horarioService = inject(HorarioService);
+  private disposicionHorasService = inject(DisposicionHorasService);
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private router = inject(Router);
@@ -61,7 +64,6 @@ export class DetalleGestionarComponent implements OnInit {
 
   puedeVerNotas = computed(() => this.auth.hasPermiso('notas.ver'));
 
-  private readonly DURACION_MINIMA_DIAS = 30;
   private readonly ESTADO_TRANSICIONES: Record<string, string[]> = {
     programado: ['en_curso'],
     en_curso: ['reprogramado', 'finalizado'],
@@ -69,7 +71,106 @@ export class DetalleGestionarComponent implements OnInit {
     finalizado: [],
   };
 
+  private readonly DIA_JS: Record<string, number> = {
+    domingo: 0, lunes: 1, martes: 2, miercoles: 3, jueves: 4, viernes: 5, sabado: 6,
+  };
+
   fechaFinManual = false;
+
+  disposicionActiva = signal<DisposicionHoras | null>(null);
+  /** diasMinimos: piso de días corridos de calendario — de la disposición de
+      horas activa del tipo de programa. 30 es solo un valor de arranque
+      mientras carga, nunca un piso de negocio real. */
+  diasMinimos = computed(() => this.disposicionActiva()?.dias_minimos_modulo ?? 30);
+
+  // Espejo en signal de fecha_inicio/fecha_fin del form — los FormControl no
+  // son signals, así que `resumenHoras` (computed) necesita esto para
+  // reaccionar a los cambios de fecha igual que reacciona a horariosVisibles().
+  private fechaInicioSig = signal<Date | null>(null);
+  private fechaFinSig = signal<Date | null>(null);
+
+  /** Horas de una franja día/hora (ej. "20:00"-"22:00" -> 2). */
+  private horasDeFranja(horaIni: string, horaFin: string): number {
+    const [hi, mi] = horaIni.split(':').map(Number);
+    const [hf, mf] = horaFin.split(':').map(Number);
+    return (hf * 60 + mf - (hi * 60 + mi)) / 60;
+  }
+
+  /** Suma horas por día de la semana (0=domingo..6=sábado, como Date.getDay())
+      a partir del patrón semanal recurrente armado en horariosVisibles(). */
+  private horasPorDiaSemana(horarios: Horario[]): Map<number, number> {
+    const map = new Map<number, number>();
+    for (const h of horarios) {
+      if (h.estado === 'cancelado') continue;
+      const dow = this.DIA_JS[h.dia];
+      const horas = this.horasDeFranja(h.hora_ini, h.hora_fin);
+      map.set(dow, (map.get(dow) ?? 0) + horas);
+    }
+    return map;
+  }
+
+  /** Cuenta cuántas veces cae cada día programado entre fechaInicio y
+      fechaFin (ambas inclusive) y suma sus horas — días corridos reales. */
+  private calcularHorasCubiertas(horarios: Horario[], fechaInicio: Date, fechaFin: Date): number {
+    const porDia = this.horasPorDiaSemana(horarios);
+    if (porDia.size === 0) return 0;
+    let total = 0;
+    const d = new Date(fechaInicio);
+    while (d <= fechaFin) {
+      total += porDia.get(d.getDay()) ?? 0;
+      d.setDate(d.getDate() + 1);
+    }
+    return total;
+  }
+
+  /** Primera fecha en la que el patrón semanal ya cubre horasRequeridas, sin
+      bajar nunca del piso diasMinimos — null si el patrón está vacío o nunca
+      alcanza (ej. 0 horas/semana). */
+  private calcularFechaFinSugerida(
+    horarios: Horario[], fechaInicio: Date, horasRequeridas: number, diasMinimos: number,
+  ): Date | null {
+    const porDia = this.horasPorDiaSemana(horarios);
+    if (porDia.size === 0 || horasRequeridas <= 0) return null;
+    let acumulado = 0;
+    const d = new Date(fechaInicio);
+    let dias = 0;
+    const MAX_DIAS = 3650;
+    while (acumulado < horasRequeridas && dias < MAX_DIAS) {
+      acumulado += porDia.get(d.getDay()) ?? 0;
+      if (acumulado >= horasRequeridas) break;
+      d.setDate(d.getDate() + 1);
+      dias++;
+    }
+    if (acumulado < horasRequeridas) return null;
+    const piso = new Date(fechaInicio);
+    piso.setDate(piso.getDate() + diasMinimos);
+    return d > piso ? d : piso;
+  }
+
+  /** Resumen en vivo: horas que el horario arma hoy cubre vs. las horas
+      académicas que exige el módulo, con la fecha fin sugerida — se
+      recalcula solo (es un computed) ante cualquier cambio de horarios o
+      fechas, sin pegarle al backend. La validación real/autoritativa es la
+      del backend al guardar. */
+  resumenHoras = computed(() => {
+    const d = this.detalle();
+    const fi = this.fechaInicioSig();
+    if (!d) return null;
+    const horasRequeridas = d.modulo.horas_academicas;
+    const horarios = this.horariosVisibles().filter(h => h.estado !== 'cancelado');
+    const ff = this.fechaFinSig();
+    const horasCubiertas = fi && ff ? this.calcularHorasCubiertas(horarios, fi, ff) : 0;
+    const fechaFinSugerida = fi
+      ? this.calcularFechaFinSugerida(horarios, fi, horasRequeridas, this.diasMinimos())
+      : null;
+    return {
+      horasRequeridas,
+      horasCubiertas,
+      cumple: horasCubiertas >= horasRequeridas,
+      fechaFinSugerida,
+      sinHorarios: horarios.length === 0,
+    };
+  });
 
   form: FormGroup;
   detalle = signal<DetalleProgramaModulo | null>(null);
@@ -289,9 +390,12 @@ export class DetalleGestionarComponent implements OnInit {
           fecha_fin: aDate(data.fecha_fin),
           motivo: '',
         });
+        this.fechaInicioSig.set(aDate(data.fecha_inicio));
+        this.fechaFinSig.set(aDate(data.fecha_fin));
         this.fechaFinManual = false;
         this.cargarHorarios();
         this.cargarHermanos(data.id_programa_version_edicion);
+        this.cargarDisposicionHoras(data.id_tipo_programa);
         this.configurarListeners();
         this.cargandoDatos.set(false);
       },
@@ -320,6 +424,14 @@ export class DetalleGestionarComponent implements OnInit {
       });
   }
 
+  private cargarDisposicionHoras(idTipoPrograma: number) {
+    this.disposicionHorasService.getAll(idTipoPrograma)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (configs) => this.disposicionActiva.set(configs.find(c => c.estado === 'activo') ?? null),
+      });
+  }
+
   private configurarListeners() {
     this.form.get('nuevo_estado')?.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -331,7 +443,8 @@ export class DetalleGestionarComponent implements OnInit {
 
     this.form.get('fecha_inicio')?.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe((v) => {
+        this.fechaInicioSig.set(v);
         this.ajustarFechaFin();
         if (this.estadoOriginal === 'en_curso' && this.fechasChanged
             && this.form.value.nuevo_estado !== 'reprogramado') {
@@ -341,12 +454,28 @@ export class DetalleGestionarComponent implements OnInit {
 
     this.form.get('fecha_fin')?.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe((v) => {
+        this.fechaFinSig.set(v);
         if (this.estadoOriginal === 'en_curso' && this.fechasChanged
             && this.form.value.nuevo_estado !== 'reprogramado') {
           this.form.patchValue({ nuevo_estado: 'reprogramado' }, { emitEvent: false });
         }
       });
+  }
+
+  /** Fecha fin mínima necesaria hoy: la mayor entre el piso de días del tipo
+      de programa y la fecha en la que el horario ya armado cubre las horas
+      académicas del módulo. Si todavía no hay horario cargado (o no
+      alcanza nunca), cae al piso de días solamente. */
+  private fechaFinMinimaNecesaria(fechaInicio: Date): Date {
+    const d = this.detalle();
+    const horasRequeridas = d?.modulo.horas_academicas ?? 0;
+    const sugerida = this.calcularFechaFinSugerida(
+      this.horariosVisibles(), fechaInicio, horasRequeridas, this.diasMinimos(),
+    );
+    const piso = new Date(fechaInicio);
+    piso.setDate(piso.getDate() + this.diasMinimos());
+    return sugerida && sugerida > piso ? sugerida : piso;
   }
 
   private autoFillFechas() {
@@ -358,11 +487,11 @@ export class DetalleGestionarComponent implements OnInit {
     const maxInicio = this.maxFechaInicio();
     if (maxInicio && inicio > maxInicio) inicio = new Date(maxInicio);
     fiControl?.setValue(inicio);
-    const fin = new Date(inicio);
-    fin.setDate(fin.getDate() + this.DURACION_MINIMA_DIAS);
+    const fin = this.fechaFinMinimaNecesaria(inicio);
     const maxFin = this.maxFechaFin();
     if (maxFin && fin > maxFin) fin.setTime(maxFin.getTime());
     ffControl?.setValue(fin, { emitEvent: false });
+    this.fechaFinSig.set(fin);
     this.fechaFinManual = false;
   }
 
@@ -370,13 +499,13 @@ export class DetalleGestionarComponent implements OnInit {
     const fi = this.form.get('fecha_inicio')?.value;
     const ff = this.form.get('fecha_fin')?.value;
     if (!fi || !ff) return;
-    const diff = Math.round((ff.getTime() - fi.getTime()) / 86400000);
-    if (diff < this.DURACION_MINIMA_DIAS) {
-      let nuevoFin = new Date(fi);
-      nuevoFin.setDate(nuevoFin.getDate() + this.DURACION_MINIMA_DIAS);
+    const minimoNecesario = this.fechaFinMinimaNecesaria(fi);
+    if (ff < minimoNecesario) {
+      let nuevoFin = new Date(minimoNecesario);
       const maxFin = this.maxFechaFin();
       if (maxFin && nuevoFin > maxFin) nuevoFin = new Date(maxFin);
       this.form.get('fecha_fin')?.setValue(nuevoFin, { emitEvent: false });
+      this.fechaFinSig.set(nuevoFin);
       this.fechaFinManual = false;
     }
   }
@@ -416,7 +545,7 @@ export class DetalleGestionarComponent implements OnInit {
     return patch;
   }
 
-  private flushHorarios() {
+  private flushHorarios(): Observable<unknown> {
     const pending = this.pendingActions();
     if (pending.length === 0) return of(null);
 
@@ -493,13 +622,17 @@ export class DetalleGestionarComponent implements OnInit {
     const d = this.detalle();
     if (!d) return;
 
-    const flush$ = this.flushHorarios();
-    const detalle$ = this.tieneCambiosDetalle
-      ? this.detalleService.update(d.id_detalle_programa_modulo, this.buildPatch())
-      : of(null);
-
-    forkJoin({ detalle: detalle$, horarios: flush$ })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    // Los horarios se guardan ANTES que las fechas — el backend valida que
+    // el horario cubra las horas académicas del módulo leyendo los Horario
+    // ya persistidos para este detalle; si se mandaran en paralelo, esa
+    // validación podría correr antes de que las franjas nuevas/editadas
+    // lleguen a la base de datos.
+    this.flushHorarios().pipe(
+      switchMap(() => this.tieneCambiosDetalle
+        ? this.detalleService.update(d.id_detalle_programa_modulo, this.buildPatch())
+        : of(null)),
+      takeUntilDestroyed(this.destroyRef),
+    )
       .subscribe({
         next: () => {
           this.pendingActions.set([]);
