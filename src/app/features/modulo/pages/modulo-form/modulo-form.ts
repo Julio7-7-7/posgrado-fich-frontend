@@ -61,14 +61,16 @@ export class ModuloFormComponent implements OnInit {
 
   disposicionActiva = signal<DisposicionHoras | null>(null);
   cargandoDisposicion = signal(true);
-  previewHorasAcademicas = signal<number | null>(null);
+  previewHorasTotales = signal<number | null>(null);
   previewCreditos = signal<number | null>(null);
+  previewInsuficiente = signal(false);
+  horasBloqueadas = signal(false);
 
   constructor() {
     this.form = this.fb.group({
       sigla: ['', [Validators.required, Validators.maxLength(20)]],
       nombre_modulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
-      horas_teoricas: [null, [Validators.required, Validators.min(1)]],
+      horas_academicas: [null, [Validators.required, Validators.min(1)]],
       horas_practicas: [null, [Validators.required, Validators.min(1)]],
       descripcion: ['', [Validators.maxLength(500)]],
       estado: ['activo', Validators.required],
@@ -97,9 +99,16 @@ export class ModuloFormComponent implements OnInit {
           this.snackbar.open('No se pueden agregar módulos a un programa inactivo', 'Cerrar', { duration: 4000 });
           this.dialogRef.close();
         }
-        if (data.ediciones_count > 0 && !this.idEditando) {
-          this.snackbar.open('Esta versión ya tiene ediciones registradas. No es posible añadir nuevos módulos.', 'Cerrar', { duration: 5000 });
-          this.dialogRef.close();
+        if (data.ediciones_count > 0) {
+          if (!this.idEditando) {
+            this.snackbar.open('Esta versión ya tiene ediciones registradas. No es posible añadir nuevos módulos.', 'Cerrar', { duration: 5000 });
+            this.dialogRef.close();
+          } else {
+            this.horasBloqueadas.set(true);
+            this.form.get('horas_academicas')?.disable();
+            this.form.get('horas_practicas')?.disable();
+            this.form.get('estado')?.disable();
+          }
         }
         this.cargarDisposicionHoras(data.programa.id_tipo_programa);
       },
@@ -124,17 +133,20 @@ export class ModuloFormComponent implements OnInit {
 
   private actualizarPreview(): void {
     const disposicion = this.disposicionActiva();
-    const teoricas = Number(this.form.value.horas_teoricas) || 0;
-    const practicas = Number(this.form.value.horas_practicas) || 0;
-    if (!disposicion || (teoricas <= 0 && practicas <= 0)) {
-      this.previewHorasAcademicas.set(null);
+    const academicas = Number(this.form.getRawValue().horas_academicas) || 0;
+    const practicas = Number(this.form.getRawValue().horas_practicas) || 0;
+    if (!disposicion || (academicas <= 0 && practicas <= 0)) {
+      this.previewHorasTotales.set(null);
       this.previewCreditos.set(null);
+      this.previewInsuficiente.set(false);
       return;
     }
-    const horasReloj = teoricas + practicas;
-    const horasAcademicas = (horasReloj * 60) / disposicion.minutos_por_hora_academica;
-    this.previewHorasAcademicas.set(Math.round(horasAcademicas));
-    this.previewCreditos.set(Math.ceil(horasAcademicas / disposicion.horas_academicas_por_credito));
+    const horasTotales = academicas + practicas;
+    const horasPorCredito = disposicion.horas_totales_por_credito;
+    const creditos = Math.floor(horasTotales / horasPorCredito);
+    this.previewHorasTotales.set(horasTotales);
+    this.previewCreditos.set(creditos);
+    this.previewInsuficiente.set(creditos < 1);
   }
 
   guardar() {
