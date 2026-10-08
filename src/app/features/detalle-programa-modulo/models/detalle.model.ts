@@ -7,6 +7,7 @@ export interface DetalleProgramaModulo {
   id_programa_version_edicion: number;
   id_programa_version: number;
   id_programa: number;
+  id_tipo_programa: number;
   edicion: number;
   programa_nombre: string;
   programa_version_numero: number;
