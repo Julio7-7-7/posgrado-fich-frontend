@@ -90,6 +90,21 @@
   font-size: 18px; width: 18px; height: 18px;
 }
 
+.preview-bloqueo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  background: var(--fich-danger-lighter, #fee2e2);
+  color: var(--fich-danger, #dc2626);
+}
+.preview-bloqueo mat-icon {
+  font-size: 18px; width: 18px; height: 18px;
+}
+
 .timeline {
   display: flex;
   flex-direction: column;
