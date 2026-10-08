@@ -46,9 +46,9 @@ export class DisposicionHorasDetalleComponent implements OnInit {
   activando = signal<number | null>(null);
 
   formVisible = signal(false);
-  minutosPorHoraAcademica = signal<number | null>(45);
-  horasAcademicasPorCredito = signal<number | null>(10);
-  horasAcademicasMinimas = signal<number | null>(null);
+  horasTotalesPorCredito = signal<number | null>(10);
+  creditosMinimos = signal<number | null>(null);
+  diasMinimosModulo = signal<number | null>(30);
   motivo = signal('');
 
   ngOnInit(): void {
@@ -85,9 +85,9 @@ export class DisposicionHorasDetalleComponent implements OnInit {
   }
 
   abrirForm(): void {
-    this.minutosPorHoraAcademica.set(45);
-    this.horasAcademicasPorCredito.set(10);
-    this.horasAcademicasMinimas.set(null);
+    this.horasTotalesPorCredito.set(10);
+    this.creditosMinimos.set(null);
+    this.diasMinimosModulo.set(30);
     this.motivo.set('');
     this.formVisible.set(true);
   }
@@ -97,19 +97,20 @@ export class DisposicionHorasDetalleComponent implements OnInit {
   }
 
   guardarNuevaConfiguracion(): void {
-    const minutos = this.minutosPorHoraAcademica();
-    const horasPorCredito = this.horasAcademicasPorCredito();
-    if (!minutos || minutos <= 0 || !horasPorCredito || horasPorCredito <= 0) {
-      this.snackbar.open('Completá minutos por hora académica y horas académicas por crédito', 'OK', { duration: 3500 });
+    const horasPorCredito = this.horasTotalesPorCredito();
+    const creditosMin = this.creditosMinimos();
+    const diasMin = this.diasMinimosModulo();
+    if (!horasPorCredito || horasPorCredito <= 0 || !creditosMin || creditosMin <= 0 || !diasMin || diasMin <= 0) {
+      this.snackbar.open('Completá horas totales por crédito, créditos mínimos y días mínimos del módulo', 'OK', { duration: 3500 });
       return;
     }
 
     this.guardando.set(true);
     this.service.create({
       id_tipo_programa: this.tipoProgramaId,
-      minutos_por_hora_academica: minutos,
-      horas_academicas_por_credito: horasPorCredito,
-      horas_academicas_minimas: this.horasAcademicasMinimas() || null,
+      horas_totales_por_credito: horasPorCredito,
+      creditos_minimos: creditosMin,
+      dias_minimos_modulo: diasMin,
       motivo: this.motivo().trim() || null,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (nueva) => {
