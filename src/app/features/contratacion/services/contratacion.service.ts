@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
-import { ContratacionDocente, ContratacionCreate } from '../models/contratacion.model';
+import { ContratacionDocente, ContratacionCreate, ContratacionUpdate } from '../models/contratacion.model';
 
 @Injectable({ providedIn: 'root' })
 export class ContratacionService extends ApiService {
@@ -26,7 +26,7 @@ export class ContratacionService extends ApiService {
     return this.http.post<ContratacionDocente>(`${this.baseUrl}/${this.endpoint}/`, data);
   }
 
-  update(id: number, data: Partial<ContratacionCreate>): Observable<ContratacionDocente> {
+  update(id: number, data: ContratacionUpdate): Observable<ContratacionDocente> {
     return this.http.patch<ContratacionDocente>(`${this.baseUrl}/${this.endpoint}/${id}`, data);
   }
 
