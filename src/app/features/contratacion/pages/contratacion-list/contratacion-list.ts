@@ -168,7 +168,7 @@ export class ContratacionListComponent implements OnInit {
   totalContrataciones = computed(() => this.listaTotal().length);
   totalPendientes = computed(() => this.listaTotal().filter(c => c.estado === 'pendiente').length);
 
-  columnas: string[] = ['docente', 'sigla', 'modulo', 'fechas', 'progreso', 'acciones'];
+  columnas: string[] = ['docente', 'sigla', 'modulo', 'fechas', 'codigoOferta', 'progreso', 'acciones'];
 
   onFiltroPrograma(id: number | null): void {
     this.filtroProgramaId.set(id);
