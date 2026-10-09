@@ -7,7 +7,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
@@ -32,7 +31,7 @@ import { AuthService } from '../../../../core/services/auth.service';
   standalone: true,
   imports: [
     CommonModule, FormsModule,
-    MatButtonModule, MatIconModule, MatCardModule, MatDividerModule,
+    MatButtonModule, MatIconModule, MatCardModule,
     MatSnackBarModule, MatProgressSpinnerModule, MatDialogModule, MatTooltipModule,
     MatProgressBarModule, MatFormFieldModule, MatInputModule, UploadBoxComponent,
   ],
@@ -68,6 +67,8 @@ export class ContratacionDetalleComponent implements OnInit {
   error = signal<string | null>(null);
   montoEditando = signal(false);
   montoInput = signal<number | null>(null);
+  codigoOfertaEditando = signal(false);
+  codigoOfertaInput = signal<string | null>(null);
   guardandoDocId = signal<number | null>(null);
   citeDrafts = signal<Record<number, string>>({});
 
@@ -331,6 +332,31 @@ export class ContratacionDetalleComponent implements OnInit {
       },
       error: (err) => {
         this.snackbar.open(err.error?.detail || 'Error al actualizar monto', 'Cerrar', { duration: 4000 });
+      },
+    });
+  }
+
+  editarCodigoOferta(): void {
+    this.codigoOfertaInput.set(this.contratacion()?.codigo_oferta ?? null);
+    this.codigoOfertaEditando.set(true);
+  }
+
+  cancelarCodigoOfertaEdit(): void {
+    this.codigoOfertaEditando.set(false);
+    this.codigoOfertaInput.set(null);
+  }
+
+  guardarCodigoOferta(): void {
+    if (!this.contratacion()) return;
+    const nuevo = (this.codigoOfertaInput() ?? '').trim() || null;
+    this.service.update(this.contratacionId, { codigo_oferta: nuevo }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.snackbar.open('Código de oferta actualizado', 'OK', { duration: 2000 });
+        this.codigoOfertaEditando.set(false);
+        this.cargarDatos();
+      },
+      error: (err) => {
+        this.snackbar.open(err.error?.detail || 'Error al actualizar el código de oferta', 'Cerrar', { duration: 4000 });
       },
     });
   }

@@ -36,111 +36,144 @@
       </div>
     </div>
 
-    <div class="info-grid">
+    <div class="info-stack">
       <mat-card class="info-card docente-card clickable" (click)="irADocente(c?.docente?.id_docente ?? 0)"
                 role="button" tabindex="0"
                 (keydown.enter)="irADocente(c?.docente?.id_docente ?? 0)">
-        <mat-card-header>
-          <div class="card-avatar docente-avatar" mat-card-avatar>
-            <span>{{ c?.docente?.nombre?.[0] }}{{ c?.docente?.apellido?.[0] }}</span>
+        <div class="card-row">
+          <div class="card-identity">
+            <div class="card-avatar docente-avatar">
+              <span>{{ c?.docente?.nombre?.[0] }}{{ c?.docente?.apellido?.[0] }}</span>
+            </div>
+            <div class="card-identity-text">
+              <span class="card-title">{{ nombreCompleto(c?.docente) }}</span>
+              <span class="card-subtitle">{{ c?.docente?.grado }} — {{ c?.docente?.ci }} {{ c?.docente?.expedido }}</span>
+            </div>
           </div>
-          <mat-card-title>{{ nombreCompleto(c?.docente) }}</mat-card-title>
-          <mat-card-subtitle>{{ c?.docente?.grado }} — {{ c?.docente?.ci }} {{ c?.docente?.expedido }}</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="info-row">
-            <span class="info-label">Correo</span>
-            <span class="info-value">{{ c?.docente?.correo }}</span>
+          <div class="card-fields">
+            <div class="field-item">
+              <span class="field-label">Correo</span>
+              <span class="field-value">{{ c?.docente?.correo }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Celular</span>
+              <span class="field-value">{{ c?.docente?.celular || '—' }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Título</span>
+              <span class="field-value">{{ c?.docente?.titulo || '—' }}</span>
+            </div>
           </div>
-          <div class="info-row">
-            <span class="info-label">Celular</span>
-            <span class="info-value">{{ c?.docente?.celular || '—' }}</span>
+          <div class="card-link">
+            <mat-icon>open_in_new</mat-icon> Ver perfil
           </div>
-          <div class="info-row">
-            <span class="info-label">Título</span>
-            <span class="info-value">{{ c?.docente?.titulo || '—' }}</span>
-          </div>
-          <div class="card-footer-link">
-            <mat-icon>open_in_new</mat-icon> Ver perfil del docente
-          </div>
-        </mat-card-content>
+        </div>
       </mat-card>
 
       <mat-card class="info-card monto-card">
-        <mat-card-header>
-          <div class="card-avatar monto-avatar" mat-card-avatar>
-            <mat-icon>payments</mat-icon>
-          </div>
-          <mat-card-title>Monto de contratación</mat-card-title>
-          <mat-card-subtitle>Remuneración acordada por el módulo</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="info-row">
-            <span class="info-label">Monto</span>
-            @if (montoEditando()) {
-              <div class="monto-edit-inline">
-                <span class="monto-prefix">Bs.</span>
-                <input #montoInputEl type="number" step="0.01" class="monto-input"
-                       [value]="montoInput()" (input)="montoInput.set(+montoInputEl.value)"
-                       (keydown.enter)="guardarMonto()" (keydown.escape)="cancelarMontoEdit()"
-                       (blur)="guardarMonto()" autofocus>
-              </div>
-            } @else {
-              <span class="info-value monto">
-                Bs. {{ (c?.monto ?? 0) | number:'1.2-2' }}
-              </span>
-            }
-          </div>
-          @if (!montoEditando() && canEditar()) {
-            <div class="monto-actions">
-              <button mat-stroked-button color="primary" class="monto-edit-btn clear-btn"
-                      (click)="editarMonto()" type="button">
-                <mat-icon>edit</mat-icon> Editar monto
-              </button>
+        <div class="card-row">
+          <div class="card-identity">
+            <div class="card-avatar monto-avatar">
+              <mat-icon>payments</mat-icon>
             </div>
-          }
-        </mat-card-content>
+            <div class="card-identity-text">
+              <span class="card-title">Monto de contratación</span>
+              <span class="card-subtitle">Remuneración acordada por el módulo</span>
+            </div>
+          </div>
+          <div class="card-fields">
+            <div class="field-item">
+              <span class="field-label">Monto</span>
+              @if (montoEditando()) {
+                <span class="field-edit-inline">
+                  <span class="monto-prefix">Bs.</span>
+                  <input #montoInputEl type="number" step="0.01" class="field-input"
+                         [value]="montoInput()" (input)="montoInput.set(+montoInputEl.value)"
+                         (keydown.enter)="guardarMonto()" (keydown.escape)="cancelarMontoEdit()"
+                         (blur)="guardarMonto()" autofocus>
+                </span>
+              } @else {
+                <span class="field-value monto">
+                  Bs. {{ (c?.monto ?? 0) | number:'1.2-2' }}
+                  @if (canEditar()) {
+                    <button mat-icon-button class="field-edit-btn" (click)="editarMonto()" type="button" matTooltip="Editar monto">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  }
+                </span>
+              }
+            </div>
+
+            <span class="field-divider"></span>
+
+            <div class="field-item">
+              <span class="field-label" matTooltip="Código que genera Anzio — la contratación no puede formalizarse hasta cargarlo">Código de oferta</span>
+              @if (codigoOfertaEditando()) {
+                <span class="field-edit-inline">
+                  <input #codigoOfertaInputEl type="text" class="field-input codigo-oferta-input"
+                         [value]="codigoOfertaInput()" (input)="codigoOfertaInput.set(codigoOfertaInputEl.value)"
+                         (keydown.enter)="guardarCodigoOferta()" (keydown.escape)="cancelarCodigoOfertaEdit()"
+                         (blur)="guardarCodigoOferta()" autofocus>
+                </span>
+              } @else {
+                <span class="field-value" [class.sin-asignar]="!c?.codigo_oferta">
+                  {{ c?.codigo_oferta || 'Sin cargar' }}
+                  @if (canEditar()) {
+                    <button mat-icon-button class="field-edit-btn" (click)="editarCodigoOferta()" type="button"
+                            [matTooltip]="c?.codigo_oferta ? 'Editar código' : 'Cargar código'">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  }
+                </span>
+              }
+            </div>
+          </div>
+        </div>
       </mat-card>
 
       <mat-card class="info-card modulo-card clickable" (click)="irAModulo(d)"
                 role="button" tabindex="0"
                 (keydown.enter)="irAModulo(d)">
-        <mat-card-header>
-          <div class="card-avatar modulo-avatar" mat-card-avatar>
-            <mat-icon>book</mat-icon>
+        <div class="card-row">
+          <div class="card-identity">
+            <div class="card-avatar modulo-avatar">
+              <mat-icon>book</mat-icon>
+            </div>
+            <div class="card-identity-text">
+              <span class="card-title">{{ d?.modulo?.nombre_modulo }}</span>
+              <span class="card-subtitle">{{ d?.modulo?.sigla }} — Orden #{{ d?.orden }} · E{{ d?.edicion }}</span>
+            </div>
           </div>
-          <mat-card-title>{{ d?.modulo?.nombre_modulo }}</mat-card-title>
-          <mat-card-subtitle>{{ d?.modulo?.sigla }} — Orden #{{ d?.orden }} · E{{ d?.edicion }}</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="info-row">
-            <span class="info-label">Programa</span>
-            <span class="info-value">{{ c?.programa_nombre }}</span>
-          </div>
-          <div class="info-row">
-            <span class="info-label">Estado del módulo</span>
-            <span class="info-value">
-              <span class="modulo-estado-badge" [class]="'estado-' + d?.estado">
-                {{ d?.estado === 'en_curso' ? 'En curso' : (d?.estado === 'reprogramado' ? 'Reprogramado' : (d?.estado === 'finalizado' ? 'Finalizado' : 'Programado')) }}
+          <div class="card-fields">
+            <div class="field-item">
+              <span class="field-label">Programa</span>
+              <span class="field-value">{{ c?.programa_nombre }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Estado del módulo</span>
+              <span class="field-value">
+                <span class="modulo-estado-badge" [class]="'estado-' + d?.estado">
+                  {{ d?.estado === 'en_curso' ? 'En curso' : (d?.estado === 'reprogramado' ? 'Reprogramado' : (d?.estado === 'finalizado' ? 'Finalizado' : 'Programado')) }}
+                </span>
               </span>
-            </span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Fechas módulo</span>
+              <span class="field-value">{{ (d?.fecha_inicio | date:'dd/MM/yyyy') || '—' }} — {{ (d?.fecha_fin | date:'dd/MM/yyyy') || '—' }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Fechas contratación</span>
+              <span class="field-value">{{ (c?.fecha_inicio | date:'dd/MM/yyyy') || '—' }} — {{ (c?.fecha_fin | date:'dd/MM/yyyy') || '—' }}</span>
+            </div>
+            <div class="field-item">
+              <span class="field-label">Horas académicas</span>
+              <span class="field-value">{{ d?.modulo?.horas_academicas || '—' }} hrs</span>
+            </div>
           </div>
-          <div class="info-row">
-            <span class="info-label">Fechas módulo</span>
-            <span class="info-value">{{ (d?.fecha_inicio | date:'dd/MM/yyyy') || '—' }} — {{ (d?.fecha_fin | date:'dd/MM/yyyy') || '—' }}</span>
+          <div class="card-link">
+            <mat-icon>open_in_new</mat-icon> Ir al módulo
           </div>
-          <div class="info-row">
-            <span class="info-label">Fechas contratación</span>
-            <span class="info-value">{{ (c?.fecha_inicio | date:'dd/MM/yyyy') || '—' }} — {{ (c?.fecha_fin | date:'dd/MM/yyyy') || '—' }}</span>
-          </div>
-          <div class="info-row">
-            <span class="info-label">Horas académicas</span>
-            <span class="info-value">{{ d?.modulo?.horas_academicas || '—' }} hrs</span>
-          </div>
-          <div class="card-footer-link">
-            <mat-icon>open_in_new</mat-icon> Ir al módulo en edición
-          </div>
-        </mat-card-content>
+        </div>
       </mat-card>
     </div>
 

@@ -118,6 +118,7 @@ td.mat-mdc-cell {
 .mat-column-sigla { width: 80px; text-align: center; }
 .mat-column-modulo { width: 140px; }
 .mat-column-fechas { width: 180px; }
+.mat-column-codigoOferta { width: 150px; }
 .mat-column-progreso { width: 160px; }
 
 
@@ -130,6 +131,23 @@ td.mat-mdc-cell {
   background: var(--fich-primary-light);
   padding: 2px 8px;
   border-radius: 6px;
+}
+
+.codigo-oferta-badge {
+  display: inline-block;
+  font-family: 'Roboto Mono', monospace;
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--fich-feature-contratacion);
+  background: var(--fich-est-pendiente-bg);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.sin-codigo {
+  color: var(--fich-text-faint);
+  font-style: italic;
+  font-size: 0.82rem;
 }
 
 .modulo-cell {

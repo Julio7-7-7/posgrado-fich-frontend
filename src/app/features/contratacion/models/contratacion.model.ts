@@ -10,6 +10,7 @@ export interface ContratacionDocente {
   fecha_inicio: string | null;
   fecha_fin: string | null;
   estado: ContratacionEstado;
+  codigo_oferta: string | null;
   docente: Docente;
   id_programa: number;
   programa_nombre: string;
@@ -29,6 +30,11 @@ export interface ContratacionCreate {
   id_docente: number;
   id_detalle_modulo: number;
   monto?: number | null;
+}
+
+export interface ContratacionUpdate {
+  monto?: number | null;
+  codigo_oferta?: string | null;
 }
 
 export interface ControlDocContratacion {
