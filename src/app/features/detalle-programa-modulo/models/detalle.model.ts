@@ -24,6 +24,7 @@ export interface DetalleProgramaModulo {
     sigla: string;
     nombre_modulo: string;
     horas_academicas: number;
+    horas_practicas: number;
     creditos: number;
   };
   docente: {
