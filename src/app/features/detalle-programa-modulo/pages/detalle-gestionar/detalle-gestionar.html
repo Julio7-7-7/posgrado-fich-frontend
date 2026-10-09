@@ -110,12 +110,19 @@
         <div class="section-head">
           <mat-icon class="section-icon">schedule</mat-icon>
           <span class="section-title">Horarios</span>
-          <button mat-stroked-button type="button" (click)="agregarHorario()" class="add-btn">
+          <button mat-stroked-button type="button" (click)="agregarHorario()" class="add-btn"
+                  [disabled]="!fechaInicioSig()"
+                  [matTooltip]="!fechaInicioSig() ? 'Establecé primero la fecha de inicio' : ''">
             <mat-icon>add</mat-icon> Agregar
           </button>
         </div>
         <div class="section-body">
-          @if (horariosVisibles().length === 0) {
+          @if (!fechaInicioSig()) {
+            <div class="empty-horarios">
+              <mat-icon>event_busy</mat-icon>
+              <p>Establecé la fecha de inicio del módulo para poder cargar su horario</p>
+            </div>
+          } @else if (horariosVisibles().length === 0) {
             <div class="empty-horarios">
               <mat-icon>event_busy</mat-icon>
               <p>Sin horarios registrados</p>
