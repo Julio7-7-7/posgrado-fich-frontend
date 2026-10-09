@@ -86,7 +86,7 @@ export class DetalleGestionarComponent implements OnInit {
   // Espejo en signal de fecha_inicio/fecha_fin del form — los FormControl no
   // son signals, así que `resumenHoras` (computed) necesita esto para
   // reaccionar a los cambios de fecha igual que reacciona a horariosVisibles().
-  private fechaInicioSig = signal<Date | null>(null);
+  fechaInicioSig = signal<Date | null>(null);
   private fechaFinSig = signal<Date | null>(null);
 
   /** Horas de una franja día/hora (ej. "20:00"-"22:00" -> 2). */
@@ -622,12 +622,30 @@ export class DetalleGestionarComponent implements OnInit {
     const d = this.detalle();
     if (!d) return;
 
-    // Los horarios se guardan ANTES que las fechas — el backend valida que
-    // el horario cubra las horas académicas del módulo leyendo los Horario
-    // ya persistidos para este detalle; si se mandaran en paralelo, esa
-    // validación podría correr antes de que las franjas nuevas/editadas
-    // lleguen a la base de datos.
-    this.flushHorarios().pipe(
+    // El horario es un patrón semanal sin fecha concreta — el backend exige
+    // que el módulo YA tenga fecha_inicio antes de dejar crear una franja
+    // nueva (fecha sin horario es válido; horario sin fecha no). Si en este
+    // mismo guardado se está fijando fecha_inicio por primera vez Y hay
+    // horarios nuevos pendientes, mandamos fecha_inicio sola primero —
+    // si no, el POST de horarios llegaría antes de que exista esa fecha.
+    const hayHorariosNuevos = this.pendingActions().some(a => a.type === 'crear');
+    const fechaInicioForm = this.form.value.fecha_inicio;
+    const fechaInicioNueva = fechaInicioForm ? aFechaString(fechaInicioForm) : null;
+    const necesitaFechaInicioPrimero = hayHorariosNuevos
+      && fechaInicioNueva !== null
+      && fechaInicioNueva !== this.fechaInicioOriginal;
+
+    const prepararFechaInicio$: Observable<unknown> = necesitaFechaInicioPrimero
+      ? this.detalleService.update(d.id_detalle_programa_modulo, { fecha_inicio: fechaInicioNueva })
+      : of(null);
+
+    // Los horarios se guardan ANTES que el resto de las fechas — el backend
+    // valida que el horario cubra las horas académicas del módulo leyendo
+    // los Horario ya persistidos para este detalle; si se mandaran en
+    // paralelo, esa validación podría correr antes de que las franjas
+    // nuevas/editadas lleguen a la base de datos.
+    prepararFechaInicio$.pipe(
+      switchMap(() => this.flushHorarios()),
       switchMap(() => this.tieneCambiosDetalle
         ? this.detalleService.update(d.id_detalle_programa_modulo, this.buildPatch())
         : of(null)),
@@ -638,11 +656,10 @@ export class DetalleGestionarComponent implements OnInit {
           this.pendingActions.set([]);
           this.saving.set(false);
           this.snackbar.open('Cambios guardados con éxito', 'OK', { duration: 3000 });
-          if (this.tieneCambiosDetalle) {
-            this.cargarDetalle(d.id_detalle_programa_modulo);
-          } else {
-            this.volverAlCarrusel();
-          }
+          // Siempre vuelve al carrusel (a la tarjeta de este módulo, no a la
+          // primera) — antes, si cambiaban fecha/estado, se quedaba
+          // recargada en el formulario en vez de volver a mostrar la tarjeta.
+          this.volverAlCarrusel();
         },
         error: (err) => this.manejarError(err),
       });
