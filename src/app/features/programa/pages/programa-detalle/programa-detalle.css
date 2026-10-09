@@ -101,6 +101,42 @@
   flex-shrink: 0;
 }
 
+/* Código/horas/créditos/ediciones son datos cortos — van en una sola fila
+   horizontal (con wrap) en vez de apilados, para que la tarjeta no crezca
+   una línea entera por cada dato corto. Descripción sigue en su propia
+   línea (.meta-row) porque es texto libre que puede ser largo. */
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 4px;
+  column-gap: 18px;
+}
+
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+  white-space: nowrap;
+}
+
+.meta-item mat-icon {
+  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  color: var(--fich-text-faint);
+  flex-shrink: 0;
+}
+
+.meta-item.pending {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--fich-text-faint);
+}
+
 /* Badge de estado (Activo del programa / Vigente de la versión) — compartido
    entre el hero y la tarjeta de versión: envuelto en verde con un halo
    suave cuando está "on", gris neutro cuando no. Puede ser <span> (solo
@@ -187,10 +223,6 @@
 
 .estado-switch {
   transform: scale(0.85);
-}
-
-.spacer {
-  flex: 1;
 }
 
 .loading-state {
@@ -444,10 +476,10 @@
 .ediciones-rail {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   position: relative;
   padding-left: 14px;
-  width: 70%;
+  width: 80%;
   margin-inline: auto;
 }
 
@@ -465,8 +497,8 @@
 .edicion-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 23px 20px;
+  gap: 16px;
+  padding: 22px 24px;
   border-radius: var(--fich-radius-md);
   border: 1px solid color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 24%, var(--fich-border-light));
   background: color-mix(in srgb, var(--estado, var(--fich-text-faint, #64748b)) 5%, var(--fich-bg-card));
@@ -501,9 +533,9 @@
 
 .edicion-avatar {
   position: relative;
-  width: 50px;
-  height: 50px;
-  border-radius: 12px;
+  width: 60px;
+  height: 60px;
+  border-radius: 13px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -512,9 +544,9 @@
 }
 
 .edicion-avatar mat-icon {
-  font-size: 25px;
-  width: 25px;
-  height: 25px;
+  font-size: 29px;
+  width: 29px;
+  height: 29px;
 }
 
 .edicion-avatar .foto-corner-badge {
@@ -530,90 +562,29 @@
   min-width: 0;
 }
 
-.edicion-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.semestre-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--fich-radius-full);
-  background: var(--fich-bg-subtle);
-  color: var(--fich-text-secondary);
-  font-size: 0.66rem;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.codigo-edicion-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--fich-radius-full);
-  background: var(--fich-feature-programa);
+/* Único elemento que "destaca" de la fila — el resto de los datos usa
+   exactamente el mismo formato plano (.meta-item) que ya usan el hero del
+   programa y la tarjeta de versión en esta misma pantalla: un solo lenguaje
+   visual para "dato corto con etiqueta", no un chip de color por dato. */
+.edicion-numero-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   color: white;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
+  background: var(--estado, var(--fich-feature-programa));
+  padding: 4px 12px;
+  border-radius: var(--fich-radius-full);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--estado, var(--fich-feature-programa)) 45%, transparent);
+  margin-bottom: 8px;
 }
 
-.edicion-gestion {
-  font-size: 1rem;
-  font-weight: 650;
-  color: var(--fich-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.edicion-sub {
+.edicion-facts-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-top: 3px;
-  font-size: 0.78rem;
-  color: var(--fich-text-faint);
-  white-space: nowrap;
-}
-
-.edicion-modalidad {
-  text-transform: capitalize;
-  color: var(--fich-text-secondary);
-}
-
-.edicion-dot {
-  color: var(--fich-border);
-}
-
-.edicion-fechas {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.edicion-fechas mat-icon {
-  font-size: 13px;
-  width: 13px;
-  height: 13px;
-  color: var(--fich-text-faint);
-}
-
-.edicion-cupo {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--fich-text-secondary);
-}
-
-.edicion-cupo mat-icon {
-  font-size: 13px;
-  width: 13px;
-  height: 13px;
+  gap: 4px 18px;
+  margin-top: 4px;
 }
 
 .edicion-precio {

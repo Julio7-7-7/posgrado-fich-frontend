@@ -84,7 +84,7 @@ export class ProgramaExplorerComponent implements OnInit {
   totalVersiones = computed(() => this.versiones().length);
 
   totalEdiciones = computed(() =>
-    this.versiones().reduce((acc, v) => acc + (v.ediciones_count ?? 0), 0),
+    this.versiones().reduce((acc, v) => acc + (v.ediciones_total ?? 0), 0),
   );
 
   ngOnInit(): void {
@@ -144,7 +144,7 @@ export class ProgramaExplorerComponent implements OnInit {
   edicionesDe(programaId: number): number {
     return this.versiones()
       .filter(v => v.id_programa === programaId)
-      .reduce((acc, v) => acc + (v.ediciones_count ?? 0), 0);
+      .reduce((acc, v) => acc + (v.ediciones_total ?? 0), 0);
   }
 
   nuevaVersion(programa: Programa): void {

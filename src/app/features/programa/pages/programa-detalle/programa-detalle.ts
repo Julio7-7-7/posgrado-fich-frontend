@@ -92,7 +92,7 @@ export class ProgramaDetalleComponent implements OnInit {
   openVersions = signal<Set<number>>(new Set());
 
   totalEdiciones = computed(() =>
-    this.versiones().reduce((acc, v) => acc + (v.ediciones_count ?? 0), 0),
+    this.versiones().reduce((acc, v) => acc + (v.ediciones_total ?? 0), 0),
   );
 
   ngOnInit(): void {
@@ -305,12 +305,6 @@ export class ProgramaDetalleComponent implements OnInit {
   editarEdicion(versionId: number, edicionId: number): void {
     const programaId = this.programa()?.id_programa;
     this.router.navigate(['/programas', programaId, 'versiones', versionId, 'ediciones', 'editar', edicionId]);
-  }
-
-  verPostulantes(versionId: number, edicionId: number): void {
-    this.navBack.setReturn(this.router.url);
-    const programaId = this.programa()?.id_programa;
-    this.router.navigate(['/programas', programaId, 'versiones', versionId, 'ediciones', edicionId, 'postulantes']);
   }
 
   verHistorial(versionId: number, edicionId: number): void {
