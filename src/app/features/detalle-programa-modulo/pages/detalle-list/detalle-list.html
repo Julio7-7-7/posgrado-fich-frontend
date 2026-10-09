@@ -1,56 +1,57 @@
 <div class="page-container">
-  <div class="header-section">
-    <div class="header-left">
-      <button mat-icon-button (click)="volverAEdiciones()" class="back-btn" matTooltip="Volver a ediciones">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <div>
-        @if (contexto(); as ctx) {
-          <div class="breadcrumb-contexto">
-            <span class="breadcrumb-programa">{{ ctx.programa }}</span>
-            <span class="breadcrumb-sep">·</span>
-            <span class="breadcrumb-version">V{{ ctx.version }}</span>
-            <span class="breadcrumb-sep">·</span>
-            <span class="breadcrumb-edicion">E{{ ctx.edicion }}</span>
-          </div>
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="volverAEdiciones()" class="back-btn" matTooltip="Volver a ediciones">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>menu_book</mat-icon>
+        </div>
+        <div>
+          <h2>Módulos de la Edición</h2>
+          @if (contexto(); as ctx) {
+            <div class="breadcrumb-contexto">
+              <span class="breadcrumb-programa">{{ ctx.programa }}</span>
+              <span class="breadcrumb-pills">
+                <span class="breadcrumb-version">Versión {{ ctx.version }}</span>
+                <span class="breadcrumb-edicion">Edición {{ ctx.edicion }}</span>
+              </span>
+            </div>
+          }
+          <p class="subtitle">Vista rápida de módulos, docentes y horarios</p>
+        </div>
+      </div>
+      <div class="header-card-actions">
+        @if (puedeVerAlumnos()) {
+          <button mat-stroked-button (click)="irAInscripciones()" matTooltip="Ver inscripciones de la edición">
+            <mat-icon>group</mat-icon> Inscripciones
+          </button>
         }
-        <h2>Módulos de la Edición</h2>
-        <p class="subtitle">Vista rápida de módulos, docentes y horarios</p>
+        @if (puedeVerDocumentacion()) {
+          <button mat-stroked-button (click)="irADocumentacion()" matTooltip="Ver documentación de la edición">
+            <mat-icon>folder_open</mat-icon> Documentación
+          </button>
+        }
+        @if (puedeVerNotas()) {
+          <button mat-stroked-button (click)="verNotas()" matTooltip="Ver notas generales de la edición">
+            <mat-icon>grading</mat-icon> Notas
+          </button>
+        }
+        @if (puedeVerPagos()) {
+          <button mat-stroked-button (click)="irAPagos()" matTooltip="Ver pagos de la edición">
+            <mat-icon>payments</mat-icon> Pagos
+          </button>
+        }
+        @if (canEditar()) {
+          <button mat-stroked-button (click)="abrirReordenar()"
+            [disabled]="detalles().length < 2" matTooltip="Arrastrá los módulos para cambiar su orden de ejecución">
+            <mat-icon>swap_vert</mat-icon> Cronología de módulos
+          </button>
+        }
       </div>
     </div>
-    <div class="header-right">
-      @if (puedeVerAlumnos()) {
-        <button mat-stroked-button (click)="irAInscripciones()" matTooltip="Ver inscripciones de la edición">
-          <mat-icon>group</mat-icon> Inscripciones
-        </button>
-      }
-      @if (puedeVerDocumentacion()) {
-        <button mat-stroked-button (click)="irADocumentacion()" matTooltip="Ver documentación de la edición">
-          <mat-icon>folder_open</mat-icon> Documentación
-        </button>
-      }
-      @if (puedeVerNotas()) {
-        <button mat-stroked-button (click)="verNotas()" matTooltip="Ver notas generales de la edición">
-          <mat-icon>grading</mat-icon> Notas
-        </button>
-      }
-      @if (puedeVerPagos()) {
-        <button mat-stroked-button (click)="irAPagos()" matTooltip="Ver pagos de la edición">
-          <mat-icon>payments</mat-icon> Pagos
-        </button>
-      }
-    </div>
   </div>
-
-  @if (canEditar()) {
-    <div class="cronologia-bar">
-      <button mat-stroked-button (click)="abrirReordenar()" class="cronologia-btn"
-        [disabled]="detalles().length < 2" matTooltip="Reordenar módulos">
-        <mat-icon>swap_vert</mat-icon> Cronología de módulos
-      </button>
-      <span class="cronologia-hint">Arrastrá los módulos para cambiar su orden de ejecución</span>
-    </div>
-  }
 
   @if (isLoading()) {
     <div class="loading-container">
@@ -85,10 +86,36 @@
 
             <mat-card-header>
               <div class="card-header-content">
-                <span class="orden-badge">#{{ detalle.orden }}</span>
-                <span class="sigla-badge">{{ detalle.modulo.sigla }}</span>
-                <span class="modulo-nombre">{{ detalle.modulo.nombre_modulo }}</span>
-                <span class="horas-creditos">{{ detalle.modulo.horas_academicas }}h · {{ detalle.modulo.creditos }} cr</span>
+                <div class="header-top">
+                  <span class="orden-badge">#{{ detalle.orden }}</span>
+                  <span class="modulo-nombre">{{ detalle.modulo.nombre_modulo }}</span>
+                </div>
+                <div class="modulo-stats">
+                  <div class="stat-block">
+                    <span class="stat-label">Sigla</span>
+                    <span class="stat-value stat-sigla">{{ detalle.modulo.sigla }}</span>
+                  </div>
+                  <span class="stat-divider"></span>
+                  <div class="stat-block">
+                    <span class="stat-label">H. Académicas</span>
+                    <span class="stat-value">{{ detalle.modulo.horas_academicas }}h</span>
+                  </div>
+                  <span class="stat-divider"></span>
+                  <div class="stat-block">
+                    <span class="stat-label">H. Prácticas</span>
+                    <span class="stat-value">{{ detalle.modulo.horas_practicas }}h</span>
+                  </div>
+                  <span class="stat-divider"></span>
+                  <div class="stat-block">
+                    <span class="stat-label">Total</span>
+                    <span class="stat-value">{{ detalle.modulo.horas_academicas + detalle.modulo.horas_practicas }}h</span>
+                  </div>
+                  <span class="stat-divider"></span>
+                  <div class="stat-block stat-creditos">
+                    <span class="stat-label">Créditos</span>
+                    <span class="stat-value">{{ detalle.modulo.creditos }}</span>
+                  </div>
+                </div>
               </div>
             </mat-card-header>
 
