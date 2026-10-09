@@ -214,6 +214,13 @@
   text-decoration: line-through;
 }
 
+/* ─── Modalidad ─── */
+
+.modalidad-field {
+  width: 100%;
+  max-width: 360px;
+}
+
 /* ─── Fechas ─── */
 
 .fechas-body {

@@ -12,6 +12,9 @@ export interface ProgramaVersion {
   estado: 'activo' | 'inactivo';
   programa: Programa;
   ediciones_count: number;
+  ediciones_total: number;
+  horas_totales: number;
+  creditos_totales: number;
   created_at: string;
   updated_at: string;
 }

@@ -144,7 +144,14 @@ export class DetalleListComponent implements OnInit {
   }
 
   abrirGestionar(detalle: DetalleProgramaModulo) {
+    // Sin esto, "Guardar cambios" en /gestionar usaba el returnUrl que haya
+    // quedado pegado de una visita anterior y no relacionada a otra pantalla
+    // (NavigationBackService tiene un solo slot global) — volvía, por
+    // ejemplo, a /programas/1 en vez de acá, al carrusel de módulos. El
+    // ?destacar= hace que, al volver, el carrusel reabra en la tarjeta del
+    // módulo que se estaba editando — no siempre en la primera.
     const base = this.router.url.replace(/\/modulos.*/, '/modulos');
+    this.navBack.setReturn(`${base}?destacar=${detalle.id_detalle_programa_modulo}`);
     this.router.navigate([`${base}/gestionar/${detalle.id_detalle_programa_modulo}`]);
   }
 

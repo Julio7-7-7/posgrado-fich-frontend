@@ -86,7 +86,7 @@ export class DetalleGestionarComponent implements OnInit {
   // Espejo en signal de fecha_inicio/fecha_fin del form — los FormControl no
   // son signals, así que `resumenHoras` (computed) necesita esto para
   // reaccionar a los cambios de fecha igual que reacciona a horariosVisibles().
-  private fechaInicioSig = signal<Date | null>(null);
+  fechaInicioSig = signal<Date | null>(null);
   private fechaFinSig = signal<Date | null>(null);
 
   /** Horas de una franja día/hora (ej. "20:00"-"22:00" -> 2). */
@@ -306,6 +306,17 @@ export class DetalleGestionarComponent implements OnInit {
   estadoOriginal = '';
   fechaInicioOriginal: string | null = null;
   fechaFinOriginal: string | null = null;
+  modalidadOriginal: string | null = null;
+
+  readonly modalidadesDisponibles = [
+    { value: 'presencial', label: 'Presencial' },
+    { value: 'virtual', label: 'Virtual' },
+    { value: 'semipresencial', label: 'Semipresencial' },
+  ];
+
+  modalidadLabel(modalidad: string | null): string {
+    return this.modalidadesDisponibles.find(m => m.value === modalidad)?.label ?? '—';
+  }
 
   estadosDisponibles = computed(() => {
     const d = this.detalle();
@@ -338,12 +349,24 @@ export class DetalleGestionarComponent implements OnInit {
         || aFechaString(v.fecha_fin) !== this.fechaFinOriginal;
   }
 
+  get modalidadChanged(): boolean {
+    return (this.form.value.modalidad || null) !== this.modalidadOriginal;
+  }
+
   get tieneCambiosDetalle(): boolean {
     return this.estadoChanged || this.fechasChanged;
   }
 
+  /** Incluye modalidad además de estado/fechas — a diferencia de
+      tieneCambiosDetalle, NO exige motivo ni dispara el diálogo de
+      confirmación (ver motivoRequerido/guardar()); solo determina si hace
+      falta mandar el PATCH al detalle en ejecutarGuardar(). */
+  get debeActualizarDetalle(): boolean {
+    return this.tieneCambiosDetalle || this.modalidadChanged;
+  }
+
   get tieneCambios(): boolean {
-    return this.tieneCambiosDetalle || this.horariosChanged();
+    return this.debeActualizarDetalle || this.horariosChanged();
   }
 
   get motivoRequerido(): boolean {
@@ -362,6 +385,7 @@ export class DetalleGestionarComponent implements OnInit {
       nuevo_estado: ['', Validators.required],
       fecha_inicio: [null],
       fecha_fin: [null],
+      modalidad: [null],
       motivo: [''],
     });
   }
@@ -384,10 +408,12 @@ export class DetalleGestionarComponent implements OnInit {
         this.estadoOriginal = data.estado;
         this.fechaInicioOriginal = data.fecha_inicio;
         this.fechaFinOriginal = data.fecha_fin;
+        this.modalidadOriginal = data.modalidad;
         this.form.patchValue({
           nuevo_estado: data.estado,
           fecha_inicio: aDate(data.fecha_inicio),
           fecha_fin: aDate(data.fecha_fin),
+          modalidad: data.modalidad,
           motivo: '',
         });
         this.fechaInicioSig.set(aDate(data.fecha_inicio));
@@ -541,6 +567,9 @@ export class DetalleGestionarComponent implements OnInit {
       patch.fecha_fin = this.form.value.fecha_fin
         ? aFechaString(this.form.value.fecha_fin) : null;
     }
+    if (this.modalidadChanged) {
+      patch.modalidad = this.form.value.modalidad || null;
+    }
     patch.motivo = this.form.value.motivo;
     return patch;
   }
@@ -602,6 +631,13 @@ export class DetalleGestionarComponent implements OnInit {
         despues: ff ? aFechaDisplay(ff) : '—',
       });
     }
+    if (this.modalidadChanged) {
+      cambios.push({
+        campo: 'Modalidad',
+        antes: this.modalidadLabel(this.modalidadOriginal),
+        despues: this.modalidadLabel(this.form.value.modalidad),
+      });
+    }
 
     return {
       modulo: d.modulo.nombre_modulo,
@@ -622,13 +658,31 @@ export class DetalleGestionarComponent implements OnInit {
     const d = this.detalle();
     if (!d) return;
 
-    // Los horarios se guardan ANTES que las fechas — el backend valida que
-    // el horario cubra las horas académicas del módulo leyendo los Horario
-    // ya persistidos para este detalle; si se mandaran en paralelo, esa
-    // validación podría correr antes de que las franjas nuevas/editadas
-    // lleguen a la base de datos.
-    this.flushHorarios().pipe(
-      switchMap(() => this.tieneCambiosDetalle
+    // El horario es un patrón semanal sin fecha concreta — el backend exige
+    // que el módulo YA tenga fecha_inicio antes de dejar crear una franja
+    // nueva (fecha sin horario es válido; horario sin fecha no). Si en este
+    // mismo guardado se está fijando fecha_inicio por primera vez Y hay
+    // horarios nuevos pendientes, mandamos fecha_inicio sola primero —
+    // si no, el POST de horarios llegaría antes de que exista esa fecha.
+    const hayHorariosNuevos = this.pendingActions().some(a => a.type === 'crear');
+    const fechaInicioForm = this.form.value.fecha_inicio;
+    const fechaInicioNueva = fechaInicioForm ? aFechaString(fechaInicioForm) : null;
+    const necesitaFechaInicioPrimero = hayHorariosNuevos
+      && fechaInicioNueva !== null
+      && fechaInicioNueva !== this.fechaInicioOriginal;
+
+    const prepararFechaInicio$: Observable<unknown> = necesitaFechaInicioPrimero
+      ? this.detalleService.update(d.id_detalle_programa_modulo, { fecha_inicio: fechaInicioNueva })
+      : of(null);
+
+    // Los horarios se guardan ANTES que el resto de las fechas — el backend
+    // valida que el horario cubra las horas académicas del módulo leyendo
+    // los Horario ya persistidos para este detalle; si se mandaran en
+    // paralelo, esa validación podría correr antes de que las franjas
+    // nuevas/editadas lleguen a la base de datos.
+    prepararFechaInicio$.pipe(
+      switchMap(() => this.flushHorarios()),
+      switchMap(() => this.debeActualizarDetalle
         ? this.detalleService.update(d.id_detalle_programa_modulo, this.buildPatch())
         : of(null)),
       takeUntilDestroyed(this.destroyRef),
@@ -638,11 +692,10 @@ export class DetalleGestionarComponent implements OnInit {
           this.pendingActions.set([]);
           this.saving.set(false);
           this.snackbar.open('Cambios guardados con éxito', 'OK', { duration: 3000 });
-          if (this.tieneCambiosDetalle) {
-            this.cargarDetalle(d.id_detalle_programa_modulo);
-          } else {
-            this.volverAlCarrusel();
-          }
+          // Siempre vuelve al carrusel (a la tarjeta de este módulo, no a la
+          // primera) — antes, si cambiaban fecha/estado, se quedaba
+          // recargada en el formulario en vez de volver a mostrar la tarjeta.
+          this.volverAlCarrusel();
         },
         error: (err) => this.manejarError(err),
       });

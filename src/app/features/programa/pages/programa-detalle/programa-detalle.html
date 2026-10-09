@@ -36,24 +36,26 @@
             }
             {{ programa.estado === 'activo' ? 'Activo' : 'Inactivo' }}
           </span>
-          @if (programa.codigo) {
-            <span class="meta-row">
-              <mat-icon>bookmark</mat-icon>
-              Cód. {{ programa.codigo }}
+          <div class="meta-line">
+            @if (programa.codigo) {
+              <span class="meta-item">
+                <mat-icon>bookmark</mat-icon>
+                Código de programa: {{ programa.codigo }}
+              </span>
+            }
+            <span class="meta-item">
+              <mat-icon>category</mat-icon>
+              {{ programa.tipo_programa.nombre }}
             </span>
-          }
-          <span class="meta-row">
-            <mat-icon>category</mat-icon>
-            {{ programa.tipo_programa.nombre }}
-          </span>
-          <span class="meta-row">
-            <mat-icon>layers</mat-icon>
-            {{ versiones().length }} {{ versiones().length === 1 ? 'versión' : 'versiones' }}
-          </span>
-          <span class="meta-row">
-            <mat-icon>event</mat-icon>
-            {{ totalEdiciones() }} {{ totalEdiciones() === 1 ? 'edición' : 'ediciones' }}
-          </span>
+            <span class="meta-item">
+              <mat-icon>layers</mat-icon>
+              {{ versiones().length }} {{ versiones().length === 1 ? 'versión' : 'versiones' }}
+            </span>
+            <span class="meta-item">
+              <mat-icon>event</mat-icon>
+              {{ totalEdiciones() }} {{ totalEdiciones() === 1 ? 'edición' : 'ediciones' }}
+            </span>
+          </div>
           <span class="meta-row">
             <mat-icon>calendar_today</mat-icon>
             Fecha de creación: {{ programa.created_at ? (programa.created_at | date: 'dd/MM/yyyy') : '—' }}
@@ -107,16 +109,33 @@
                       Vigente
                     </span>
                   }
-                  @if (version.codigo_compuesto) {
-                    <span class="meta-row">
-                      <mat-icon>bookmark</mat-icon>
-                      Código: {{ version.codigo_compuesto }}
+                  <div class="meta-line">
+                    @if (version.codigo_compuesto) {
+                      <span class="meta-item">
+                        <mat-icon>bookmark</mat-icon>
+                        Código de versión: {{ version.codigo_compuesto }}
+                      </span>
+                    }
+                    @if (version.ediciones_count > 0) {
+                      <span class="meta-item">
+                        <mat-icon>schedule</mat-icon>
+                        {{ version.horas_totales }} {{ version.horas_totales === 1 ? 'hora total' : 'horas totales' }}
+                      </span>
+                      <span class="meta-item">
+                        <mat-icon>military_tech</mat-icon>
+                        {{ version.creditos_totales }} {{ version.creditos_totales === 1 ? 'crédito total' : 'créditos totales' }}
+                      </span>
+                    } @else {
+                      <span class="meta-item pending">
+                        <mat-icon>hourglass_empty</mat-icon>
+                        Horas y créditos pendientes
+                      </span>
+                    }
+                    <span class="meta-item">
+                      <mat-icon>event</mat-icon>
+                      {{ version.ediciones_total }} {{ version.ediciones_total === 1 ? 'edición' : 'ediciones' }}
                     </span>
-                  }
-                  <span class="meta-row">
-                    <mat-icon>event</mat-icon>
-                    {{ version.ediciones_count }} {{ version.ediciones_count === 1 ? 'edición' : 'ediciones' }}
-                  </span>
+                  </div>
                   <span class="meta-row">
                     <mat-icon>description</mat-icon>
                     {{ version.descripcion || 'Sin descripción' }}
@@ -160,33 +179,40 @@
                       <span class="foto-corner-badge">E{{ edicion.edicion }}</span>
                     </div>
                     <div class="edicion-main">
-                      <div class="edicion-title">
-                        @if (version.codigo_compuesto) {
-                          <span class="codigo-edicion-chip">Cód. {{ version.codigo_compuesto }}</span>
-                        }
-                        <span class="edicion-gestion">{{ edicion.gestion }}</span>
-                        @if (edicion.semestre) {
-                          <span class="semestre-chip">Sem. {{ edicion.semestre }}</span>
-                        }
-                      </div>
-                      <div class="edicion-sub">
-                        <span class="edicion-modalidad">{{ modalidadLabel(edicion.modalidad) }}</span>
-                        <span class="edicion-dot">·</span>
-                        <span class="edicion-fechas">
+                      <span class="edicion-numero-badge">Edición {{ edicion.edicion }}</span>
+                      <div class="edicion-facts-line">
+                        <span class="meta-item">
                           <mat-icon>event</mat-icon>
-                          {{ edicion.fecha_inicio ? (edicion.fecha_inicio | date: 'dd/MM/yyyy') : '—' }}
-                          – {{ edicion.fecha_fin ? (edicion.fecha_fin | date: 'dd/MM/yyyy') : '—' }}
+                          Gestión {{ edicion.gestion }}
                         </span>
+                        <span class="meta-item">
+                          <mat-icon>play_circle</mat-icon>
+                          Fecha inicio: {{ edicion.fecha_inicio ? (edicion.fecha_inicio | date: 'dd/MM/yyyy') : '—' }}
+                        </span>
+                        <span class="meta-item">
+                          <mat-icon>flag</mat-icon>
+                          Fecha fin: {{ edicion.fecha_fin ? (edicion.fecha_fin | date: 'dd/MM/yyyy') : '—' }}
+                        </span>
+                      </div>
+                      <div class="edicion-facts-line">
+                        <span class="meta-item">
+                          <mat-icon>{{ modalidadIcono(edicion.modalidad) }}</mat-icon>
+                          {{ modalidadLabel(edicion.modalidad) }}
+                        </span>
+                        @if (version.codigo_compuesto) {
+                          <span class="meta-item">
+                            <mat-icon>bookmark</mat-icon>
+                            Código: {{ version.codigo_compuesto }}
+                          </span>
+                        }
                         @if (edicion.cupo_maximo != null) {
-                          <span class="edicion-dot">·</span>
-                          <span class="edicion-cupo">
+                          <span class="meta-item">
                             <mat-icon>group</mat-icon>
-                            {{ edicion.cupo_maximo }} cupos
+                            Cupo: {{ edicion.cupo_maximo }}
                           </span>
                         }
                       </div>
                     </div>
-                    <div class="spacer"></div>
                     @if (edicion.precio != null) {
                       <span class="edicion-precio">Bs {{ edicion.precio }}</span>
                     }
@@ -198,9 +224,6 @@
                       @if (canEditar) {
                         <button mat-icon-button matTooltip="Editar edición" (click)="editarEdicion(version.id_programa_version, edicion.id_programa_version_edicion)">
                           <mat-icon>edit</mat-icon>
-                        </button>
-                        <button mat-icon-button matTooltip="Postulantes" (click)="verPostulantes(version.id_programa_version, edicion.id_programa_version_edicion)">
-                          <mat-icon>people</mat-icon>
                         </button>
                         <button mat-icon-button matTooltip="Historial" (click)="verHistorial(version.id_programa_version, edicion.id_programa_version_edicion)">
                           <mat-icon>history</mat-icon>
