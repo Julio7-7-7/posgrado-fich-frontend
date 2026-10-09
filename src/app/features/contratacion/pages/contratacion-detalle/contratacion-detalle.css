@@ -66,10 +66,10 @@
   border: 1px solid var(--fich-est-truncado-border);
 }
 
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--fich-space-md);
+.info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fich-space-sm);
   margin-bottom: var(--fich-space-lg);
 }
 
@@ -91,20 +91,20 @@
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
-  height: 4px;
+  bottom: 0;
+  width: 4px;
 }
 
 .docente-card::before {
-  background: linear-gradient(90deg, var(--fich-primary), var(--fich-primary));
+  background: var(--fich-primary);
 }
 
 .monto-card::before {
-  background: linear-gradient(90deg, var(--fich-feature-contratacion), var(--fich-feature-contratacion));
+  background: var(--fich-feature-contratacion);
 }
 
 .modulo-card::before {
-  background: linear-gradient(90deg, var(--fich-success), var(--fich-success));
+  background: var(--fich-success);
 }
 
 .info-card.clickable:hover {
@@ -116,10 +116,46 @@
   transform: translateY(0);
 }
 
+.card-row {
+  display: flex;
+  align-items: center;
+  gap: var(--fich-space-lg);
+  flex-wrap: wrap;
+  padding: 16px 22px;
+}
+
+.card-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-width: 220px;
+}
+
+.card-identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--fich-text);
+  line-height: 1.25;
+}
+
+.card-subtitle {
+  font-size: 0.78rem;
+  color: var(--fich-text-muted);
+}
+
 .card-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   border-radius: var(--fich-radius-md);
@@ -129,12 +165,12 @@
 }
 
 .docente-avatar {
-  background: linear-gradient(135deg, var(--fich-primary), var(--fich-primary));
+  background: var(--fich-primary);
   box-shadow: 0 2px 8px rgba(30, 58, 138, 0.3);
 }
 
 .modulo-avatar {
-  background: linear-gradient(135deg, var(--fich-success), var(--fich-success));
+  background: var(--fich-success);
   box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
 }
 
@@ -145,61 +181,84 @@
   height: 22px;
 }
 
-.info-card mat-card-header {
-  padding-bottom: 8px;
-}
-
-.info-card mat-card-title {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--fich-text);
-}
-
-.info-card mat-card-subtitle {
-  font-size: 0.8rem;
-  color: var(--fich-text-muted);
-}
-
-.info-card mat-card-content {
-  padding-top: 0;
-}
-
-.info-row {
+.card-fields {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--fich-border-light);
+  gap: 28px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
 }
 
-.info-row:last-of-type {
-  border-bottom: none;
+.field-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
-.info-label {
+.field-label {
   color: var(--fich-text-muted);
-  font-size: 0.82rem;
-  font-weight: 500;
-}
-
-.info-value {
-  color: var(--fich-text);
-  font-size: 0.9rem;
-  font-weight: 500;
-  text-align: right;
-}
-
-.monto {
-  color: var(--fich-success);
+  font-size: 0.68rem;
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.field-value {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  color: var(--fich-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.monto-card .info-value.monto {
+.field-value.sin-asignar {
+  color: var(--fich-text-faint);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.field-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--fich-border-light);
+  flex-shrink: 0;
+}
+
+.codigo-oferta-input {
+  width: 160px;
+  color: var(--fich-text);
+}
+
+.card-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--fich-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.info-card:hover .card-link {
+  opacity: 1;
+}
+
+.card-link mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.monto {
   color: var(--fich-feature-contratacion);
-  font-weight: 700;
 }
 
 .monto-avatar {
@@ -214,31 +273,25 @@
   height: 22px;
 }
 
-.monto-actions {
-  display: flex;
-  margin-top: 10px;
+.field-edit-btn {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  padding: 0;
 }
 
-.monto-edit-btn.clear-btn {
-  min-width: 140px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--fich-feature-contratacion);
-  border-color: var(--fich-est-pendiente-border);
-  background: var(--fich-est-pendiente-bg);
+.field-edit-btn mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--fich-text-faint);
 }
 
-.monto-edit-btn.clear-btn mat-icon {
-  font-size: 18px;
-  width: 18px;
-  height: 18px;
+.field-edit-btn:hover mat-icon {
+  color: var(--fich-primary);
 }
 
-.monto-edit-btn.clear-btn:hover {
-  background: var(--fich-bg-subtle);
-}
-
-.monto-edit-inline {
+.field-edit-inline {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -250,21 +303,20 @@
   font-weight: 600;
 }
 
-.monto-input {
+.field-input {
   width: 100px;
-  padding: 4px 8px;
+  padding: 3px 8px;
   border: 2px solid var(--fich-primary);
   border-radius: var(--fich-radius-sm);
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--fich-success);
+  color: var(--fich-text);
   background: var(--fich-bg-card);
   outline: none;
-  text-align: right;
   transition: border-color 0.15s;
 }
 
-.monto-input:focus {
+.field-input:focus {
   box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
 }
 
@@ -287,30 +339,6 @@
 .estado-reprogramado {
   background: var(--fich-est-reprogramado-bg);
   color: var(--fich-est-reprogramado);
-}
-
-.card-footer-link {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--fich-border);
-  color: var(--fich-primary);
-  font-size: 0.82rem;
-  font-weight: 500;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.info-card:hover .card-footer-link {
-  opacity: 1;
-}
-
-.card-footer-link mat-icon {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
 }
 
 .ruta-card {
