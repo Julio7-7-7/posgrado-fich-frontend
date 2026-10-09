@@ -59,6 +59,26 @@
 
       <div class="section">
         <div class="section-head">
+          <mat-icon class="section-icon">cast_for_education</mat-icon>
+          <span class="section-title">Modalidad</span>
+        </div>
+        <div class="section-body">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="modalidad-field">
+            <mat-label>Modalidad de dictado del módulo</mat-label>
+            <mat-select formControlName="modalidad">
+              @for (opt of modalidadesDisponibles; track opt.value) {
+                <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Hereda la de la edición al crearse; cambiala solo si este módulo puntual se dicta distinto</mat-hint>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="section">
+        <div class="section-head">
           <mat-icon class="section-icon">calendar_month</mat-icon>
           <span class="section-title">Fechas</span>
         </div>
