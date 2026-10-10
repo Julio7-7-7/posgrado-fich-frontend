@@ -23,73 +23,52 @@
     @let d = docente()!;
 
     <mat-card class="perfil-card">
-      <div class="perfil-header">
-        <div class="avatar">{{ iniciales() }}</div>
-        <div class="header-info">
-          <h1>{{ d.grado ? d.grado + '. ' : '' }}{{ nombreCompleto(d) }}</h1>
-          <div class="header-badges">
-            @if (d.estado === 'inactivo') {
-              <span class="estado-badge estado-inactivo">Inactivo</span>
-            } @else if (d.tiene_modulos_activos) {
-              <span class="dictando-badge">Dictando</span>
-            } @else {
-              <span class="estado-badge estado-activo">Activo</span>
-            }
+      <div class="card-row">
+        <div class="card-identity">
+          <div class="avatar">{{ iniciales() }}</div>
+          <div class="card-identity-text">
+            <span class="card-title">{{ d.grado ? d.grado + ' ' : '' }}{{ nombreCompleto(d) }}</span>
+            <span class="card-subtitle">
+              @if (d.estado === 'inactivo') {
+                <span class="estado-badge estado-inactivo">Inactivo</span>
+              } @else if (d.tiene_modulos_activos) {
+                <span class="dictando-badge">Dictando</span>
+              } @else {
+                <span class="estado-badge estado-activo">Activo</span>
+              }
+            </span>
+          </div>
+        </div>
+        <div class="card-fields">
+          <div class="field-item">
+            <span class="field-label">Cédula de Identidad</span>
+            <span class="field-value">{{ d.ci }} {{ d.expedido ? d.expedido : '' }}</span>
+          </div>
+          <div class="field-item">
+            <span class="field-label">Correo</span>
+            <span class="field-value">{{ d.correo }}</span>
+          </div>
+          <div class="field-item">
+            <span class="field-label">Celular</span>
+            <span class="field-value">{{ d.celular || '—' }}</span>
+          </div>
+          <div class="field-item">
+            <span class="field-label">Género</span>
+            <span class="field-value">{{ d.genero === 'masculino' ? 'Masculino' : d.genero === 'femenino' ? 'Femenino' : '—' }}</span>
+          </div>
+          <div class="field-item">
+            <span class="field-label">Grado</span>
+            <span class="field-value">{{ d.grado || '—' }}</span>
+          </div>
+          <div class="field-item">
+            <span class="field-label">Título</span>
+            <span class="field-value">{{ d.titulo || '—' }}</span>
           </div>
         </div>
         <div class="header-actions">
           <button mat-raised-button color="primary" (click)="abrirFormulario()">
             <mat-icon>edit</mat-icon> Editar
           </button>
-        </div>
-      </div>
-
-      <mat-divider></mat-divider>
-
-      <div class="perfil-body">
-        <div class="info-grid">
-          <div class="info-item">
-            <mat-icon>badge</mat-icon>
-            <div>
-              <span class="label">Cédula de Identidad</span>
-              <span class="value">{{ d.ci }} {{ d.expedido ? d.expedido : '' }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <mat-icon>email</mat-icon>
-            <div>
-              <span class="label">Correo</span>
-              <span class="value">{{ d.correo }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <mat-icon>phone</mat-icon>
-            <div>
-              <span class="label">Celular</span>
-              <span class="value">{{ d.celular || '—' }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <mat-icon>wc</mat-icon>
-            <div>
-              <span class="label">Género</span>
-              <span class="value">{{ d.genero === 'masculino' ? 'Masculino' : d.genero === 'femenino' ? 'Femenino' : '—' }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <mat-icon>school</mat-icon>
-            <div>
-              <span class="label">Grado</span>
-              <span class="value">{{ d.grado || '—' }}</span>
-            </div>
-          </div>
-          <div class="info-item">
-            <mat-icon>badge</mat-icon>
-            <div>
-              <span class="label">Título</span>
-              <span class="value">{{ d.titulo || '—' }}</span>
-            </div>
-          </div>
         </div>
       </div>
     </mat-card>
@@ -112,10 +91,10 @@
         </div>
       }
       @else {
-        <table mat-table [dataSource]="modulosActuales()" class="modulos-table">
+        <table mat-table [dataSource]="modulosActuales()" class="modulos-table full-width-table">
           <ng-container matColumnDef="sigla">
-            <th mat-header-cell *matHeaderCellDef> Sigla </th>
-            <td mat-cell *matCellDef="let m"> {{ m.modulo.sigla }} </td>
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Sigla </th>
+            <td mat-cell *matCellDef="let m" class="col-center"> {{ m.modulo.sigla }} </td>
           </ng-container>
 
           <ng-container matColumnDef="nombre">
@@ -124,15 +103,15 @@
           </ng-container>
 
           <ng-container matColumnDef="edicion">
-            <th mat-header-cell *matHeaderCellDef> Edición </th>
-            <td mat-cell *matCellDef="let m" class="edicion-cell">
-              #{{ m.id_programa_version_edicion }}
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Edición </th>
+            <td mat-cell *matCellDef="let m" class="edicion-cell col-center">
+              V{{ m.programa_version_numero }} · E{{ m.edicion }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="horas">
-            <th mat-header-cell *matHeaderCellDef> Horas </th>
-            <td mat-cell *matCellDef="let m"> {{ m.modulo.horas_academicas }}h </td>
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Horas </th>
+            <td mat-cell *matCellDef="let m" class="col-center"> {{ m.modulo.horas_academicas }}h </td>
           </ng-container>
 
           <ng-container matColumnDef="fechas">
@@ -145,11 +124,22 @@
           </ng-container>
 
           <ng-container matColumnDef="estado">
-            <th mat-header-cell *matHeaderCellDef> Estado </th>
-            <td mat-cell *matCellDef="let m">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+            <td mat-cell *matCellDef="let m" class="col-center">
               <span class="estado-pill" [class]="estadoModuloClass(m.estado)">
                 {{ m.estado }}
               </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="codigoOferta">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Código de Oferta </th>
+            <td mat-cell *matCellDef="let m" class="col-center">
+              @if (m.contratacion?.codigo_oferta) {
+                <span class="codigo-oferta-badge">{{ m.contratacion.codigo_oferta }}</span>
+              } @else {
+                <span class="sin-codigo">Sin cargar</span>
+              }
             </td>
           </ng-container>
 
@@ -184,10 +174,10 @@
         </div>
       }
       @else {
-        <table mat-table [dataSource]="modulosHistorial()" class="modulos-table">
+        <table mat-table [dataSource]="modulosHistorial()" class="modulos-table full-width-table">
           <ng-container matColumnDef="sigla">
-            <th mat-header-cell *matHeaderCellDef> Sigla </th>
-            <td mat-cell *matCellDef="let m"> {{ m.modulo.sigla }} </td>
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Sigla </th>
+            <td mat-cell *matCellDef="let m" class="col-center"> {{ m.modulo.sigla }} </td>
           </ng-container>
 
           <ng-container matColumnDef="nombre">
@@ -196,15 +186,15 @@
           </ng-container>
 
           <ng-container matColumnDef="edicion">
-            <th mat-header-cell *matHeaderCellDef> Edición </th>
-            <td mat-cell *matCellDef="let m" class="edicion-cell">
-              #{{ m.id_programa_version_edicion }}
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Edición </th>
+            <td mat-cell *matCellDef="let m" class="edicion-cell col-center">
+              V{{ m.programa_version_numero }} · E{{ m.edicion }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="horas">
-            <th mat-header-cell *matHeaderCellDef> Horas </th>
-            <td mat-cell *matCellDef="let m"> {{ m.modulo.horas_academicas }}h </td>
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Horas </th>
+            <td mat-cell *matCellDef="let m" class="col-center"> {{ m.modulo.horas_academicas }}h </td>
           </ng-container>
 
           <ng-container matColumnDef="fechas">
@@ -217,11 +207,22 @@
           </ng-container>
 
           <ng-container matColumnDef="estado">
-            <th mat-header-cell *matHeaderCellDef> Estado </th>
-            <td mat-cell *matCellDef="let m">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Estado </th>
+            <td mat-cell *matCellDef="let m" class="col-center">
               <span class="estado-pill" [class]="estadoModuloClass(m.estado)">
                 {{ m.estado }}
               </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="codigoOferta">
+            <th mat-header-cell *matHeaderCellDef class="col-center"> Código de Oferta </th>
+            <td mat-cell *matCellDef="let m" class="col-center">
+              @if (m.contratacion?.codigo_oferta) {
+                <span class="codigo-oferta-badge">{{ m.contratacion.codigo_oferta }}</span>
+              } @else {
+                <span class="sin-codigo">Sin cargar</span>
+              }
             </td>
           </ng-container>
 
