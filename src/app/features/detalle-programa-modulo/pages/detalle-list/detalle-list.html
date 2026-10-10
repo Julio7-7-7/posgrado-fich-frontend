@@ -43,6 +43,9 @@
             <mat-icon>payments</mat-icon> Pagos
           </button>
         }
+        <button mat-stroked-button (click)="verCuadroHorarioEdicion()" matTooltip="Ver e imprimir el cuadro horario de toda la edición">
+          <mat-icon>calendar_view_week</mat-icon> Cuadro Horario
+        </button>
         @if (canEditar()) {
           <button mat-stroked-button (click)="abrirReordenar()"
             [disabled]="detalles().length < 2" matTooltip="Arrastrá los módulos para cambiar su orden de ejecución">
