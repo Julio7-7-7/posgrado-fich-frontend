@@ -11,10 +11,6 @@
           <mat-icon>print</mat-icon>
           Informe económico
         </button>
-        <button mat-stroked-button class="sort-toggle" (click)="toggleOrden()" matTooltip="Alternar orden alfabético">
-          <mat-icon>{{ nombreDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
-          Orden alfabético
-        </button>
       </div>
     </div>
 
@@ -109,10 +105,12 @@
           <thead>
             <tr class="thead-group">
               <th class="col-alumno" rowspan="2" [style.width]="alumnoWidth()">
-                <span class="th-alumno-label">
+                <button type="button" class="th-alumno-label th-alumno-sort" (click)="toggleOrden()"
+                  [matTooltip]="nombreDir() === 'asc' ? 'Ordenar Z-A' : 'Ordenar A-Z'">
                   <mat-icon class="th-alumno-icon">person_outline</mat-icon>
                   Alumno
-                </span>
+                  <mat-icon class="th-sort-icon">{{ nombreDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                </button>
               </th>
               <th class="col-beca" rowspan="2"><span class="th-matricula-chip">Beca</span></th>
               <th [attr.colspan]="modulos().length" class="th-mod-group">
@@ -253,7 +251,13 @@
               <table class="matriz">
                 <thead>
                   <tr>
-                    <th class="col-alumno" [style.width]="alumnoWidth()"><span class="th-alumno-label">Alumno</span></th>
+                    <th class="col-alumno" [style.width]="alumnoWidth()">
+                      <button type="button" class="th-alumno-label th-alumno-sort" (click)="toggleOrden()"
+                        [matTooltip]="nombreDir() === 'asc' ? 'Ordenar Z-A' : 'Ordenar A-Z'">
+                        Alumno
+                        <mat-icon class="th-sort-icon">{{ nombreDir() === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+                      </button>
+                    </th>
                     @for (m of modulos(); track m.id_detalle_programa_modulo) {
                       <th class="col-mod" [matTooltip]="'Cuota ' + m.orden + ' — ' + m.nombre" [matTooltipPosition]="'above'">
                         <span class="th-chip"><span class="th-num">{{ m.orden }}</span></span>

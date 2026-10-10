@@ -178,6 +178,12 @@ export interface PagosEdicionData {
   alumnos: AlumnoPagosMatrix[];
 }
 
+export interface ResumenEdicionPagos {
+  id_programa_version_edicion: number;
+  total_recaudado: number;
+  deuda_pendiente: number;
+}
+
 /* ===== Búsqueda global de alumno (pagos-admin) ===== */
 
 export interface BusquedaPagosItem extends AlumnoPagosMatrix {

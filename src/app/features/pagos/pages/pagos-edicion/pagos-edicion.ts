@@ -17,6 +17,8 @@ import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { imprimirInformeEconomico, deudaAlumno as deudaAlumnoUtil } from '../../utils/informe-economico.util';
+import { EdicionService } from '../../../edicion/services/edicion.service';
+import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 
 @Component({
   selector: 'app-pagos-edicion',
@@ -38,6 +40,7 @@ export class PagosEdicionComponent implements OnInit {
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
+  private edicionService = inject(EdicionService);
 
   @ViewChild('matrizWrap', { read: ElementRef }) private matrizWrap!: ElementRef<HTMLElement>;
 
@@ -48,6 +51,7 @@ export class PagosEdicionComponent implements OnInit {
   refreshing = signal(false);
   showRetirados = signal(false);
   usuarioSesion = signal('');
+  edicionInfo = signal<ProgramaVersionEdicion | null>(null);
   idEdicion = 0;
   alumnoWidth = signal('auto');
 
@@ -160,6 +164,14 @@ export class PagosEdicionComponent implements OnInit {
     }
     this.cargarDatos();
     this.cargarUsuarioSesion();
+    this.cargarEdicionInfo();
+  }
+
+  private cargarEdicionInfo(): void {
+    this.edicionService.getById(this.idEdicion).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (ed) => this.edicionInfo.set(ed),
+      error: () => this.edicionInfo.set(null),
+    });
   }
 
   private cargarUsuarioSesion(): void {
@@ -336,7 +348,16 @@ export class PagosEdicionComponent implements OnInit {
   imprimirInforme(): void {
     const data = this.data();
     if (!data) return;
-    imprimirInformeEconomico(data, { idEdicion: this.idEdicion, usuarioSesion: this.usuarioSesion() });
+    const ed = this.edicionInfo();
+    imprimirInformeEconomico(data, {
+      idEdicion: this.idEdicion,
+      usuarioSesion: this.usuarioSesion(),
+      programa: ed?.programa_version.programa.nombre_programa,
+      version: ed?.programa_version.version,
+      edicion: ed?.edicion,
+      anio: ed?.anio,
+      semestre: ed?.semestre,
+    });
   }
 
   deudaAlumno(a: AlumnoPagosMatrix): number {
