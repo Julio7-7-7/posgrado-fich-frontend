@@ -210,118 +210,120 @@
             @for (doc of documentos(); track doc.id_control_doc_contratacion) {
               @let subido = !!doc.url_documento;
               @let puedeEditarDoc = canEditar() && !bloqueada();
-              <div class="doc-item" [class]="'doc-estado-' + doc.estado">
-                <div class="doc-indicador">
-                  @switch (doc.estado) {
-                    @case ('aceptado') { <mat-icon class="doc-icon-ok">check_circle</mat-icon> }
-                    @case ('rechazado') { <mat-icon class="doc-icon-rechazado">cancel</mat-icon> }
-                    @case ('entregado') { <mat-icon class="doc-icon-entregado">radio_button_checked</mat-icon> }
-                    @default { <mat-icon class="doc-icon-pendiente">radio_button_unchecked</mat-icon> }
-                  }
-                </div>
-                <div class="doc-contenido">
+              @let expandido = docExpandido(doc);
+              <div class="doc-item" [class]="'doc-estado-' + doc.estado"
+                   [class.doc-activo]="esDocActivo(doc)"
+                   [class.doc-locked]="!expandido && !esDocActivo(doc) && doc.estado !== 'aceptado'">
+                <div class="doc-header" [class.clickable]="doc.estado === 'aceptado'" (click)="toggleDoc(doc)">
+                  <div class="doc-indicador">
+                    @switch (doc.estado) {
+                      @case ('aceptado') { <mat-icon class="doc-icon-ok">check_circle</mat-icon> }
+                      @case ('rechazado') { <mat-icon class="doc-icon-rechazado">cancel</mat-icon> }
+                      @case ('entregado') { <mat-icon class="doc-icon-entregado">radio_button_checked</mat-icon> }
+                      @default { <mat-icon class="doc-icon-pendiente">radio_button_unchecked</mat-icon> }
+                    }
+                  </div>
                   <div class="doc-titulo-row">
                     <span class="doc-titulo">{{ doc.requisito_nombre }}</span>
                     <span class="doc-estado-badge" [class]="'estado-' + doc.estado">{{ docEstadoLabel(doc.estado) }}</span>
                   </div>
-
-                  @if (doc.revisado_por) {
-                    <span class="doc-revisado">
-                      <mat-icon>how_to_reg</mat-icon> Revisado por {{ doc.revisado_por }}
-                      @if (doc.fecha_revision) { · {{ doc.fecha_revision }} }
-                    </span>
+                  @if (doc.estado === 'aceptado') {
+                    <mat-icon class="doc-toggle-icon" [class.open]="expandido">expand_more</mat-icon>
                   }
+                </div>
 
-                  <div class="doc-campos">
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="doc-field">
-                      <mat-label>Número de documento</mat-label>
-                      <input matInput #citeInput placeholder="Ej: CITE UPG 238/2026"
-                             [value]="citeValorActual(doc)"
-                             [disabled]="!puedeEditarDoc"
-                             (input)="onCiteInput(doc, citeInput.value)"
-                             (blur)="guardarCite(doc, citeInput.value)">
-                      @if (puedeEditarDoc && doc.estado !== 'aceptado') {
-                        <mat-hint>Obligatorio para aceptar el requisito</mat-hint>
-                      }
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="doc-field">
-                      <mat-label>Comentario</mat-label>
-                      <input matInput #notaInput placeholder="Observaciones..."
-                             [value]="doc.notas ?? ''"
-                             [disabled]="!puedeEditarDoc"
-                             (blur)="guardarNota(doc, notaInput.value)">
-                    </mat-form-field>
-                  </div>
+                @if (expandido) {
+                  <div class="doc-body">
+                    @if (doc.revisado_por) {
+                      <span class="doc-revisado">
+                        <mat-icon>how_to_reg</mat-icon> Revisado por {{ doc.revisado_por }}
+                        @if (doc.fecha_revision) { · {{ doc.fecha_revision }} }
+                      </span>
+                    }
 
-                  @if (subido) {
-                    <div class="doc-actions">
+                    <div class="doc-campos">
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="doc-field">
+                        <mat-label>Número de documento</mat-label>
+                        <input matInput #citeInput placeholder="Ej: CITE UPG 238/2026"
+                               [value]="citeValorActual(doc)"
+                               [disabled]="!puedeEditarDoc"
+                               (input)="onCiteInput(doc, citeInput.value)"
+                               (blur)="guardarCite(doc, citeInput.value)">
+                        @if (puedeEditarDoc && doc.estado !== 'aceptado') {
+                          <mat-hint>Obligatorio para aceptar el requisito</mat-hint>
+                        }
+                      </mat-form-field>
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="doc-field">
+                        <mat-label>Comentario</mat-label>
+                        <input matInput #notaInput placeholder="Observaciones..."
+                               [value]="doc.notas ?? ''"
+                               [disabled]="!puedeEditarDoc"
+                               (blur)="guardarNota(doc, notaInput.value)">
+                      </mat-form-field>
+                    </div>
+
+                    @if (subido) {
                       <a [href]="urlPdf(doc.url_documento)" target="_blank" class="doc-link" matTooltip="Ver PDF">
                         <mat-icon>picture_as_pdf</mat-icon> Ver PDF
                       </a>
                       @if (puedeEditarDoc) {
                         <app-upload-box
                           accept="application/pdf"
-                          [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
-                          [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
-                          [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
+                          class="upload-box-reemplazar"
                           [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
                             && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
                           [uploadDone]="uploadingDocId() === doc.id_control_doc_contratacion
                             && subiendo() === 'completado'"
-                          [uploadLabel]="subiendo() === 'file-read' ? 'Leyendo archivo...' : 'Subiendo al servidor...'"
+                          uploadLabel="Subiendo al servidor..."
                           [disabled]="subiendo() !== 'ninguno'"
-                          label="Reemplazar"
+                          label="Reemplazar documento"
+                          hint="Solo PDF — reemplaza el archivo ya cargado"
+                          (picked)="subirReemplazo($event, doc)"></app-upload-box>
+                      }
+                    } @else if (puedeEditarDoc) {
+                      <div class="doc-upload">
+                        <app-upload-box
+                          accept="application/pdf"
+                          [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
+                          [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
+                          [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
+                          [showConfirmButtons]="false"
+                          [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
+                            && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
+                          uploadLabel="Subiendo al servidor..."
+                          [disabled]="subiendo() !== 'ninguno'"
+                          label="Seleccionar o arrastrar PDF"
                           hint="Solo PDF"
                           (picked)="onFileSelected($event, doc.id_control_doc_contratacion)"
-                          (confirm)="confirmUpload()"
-                          (cancel)="cancelUpload()"></app-upload-box>
-                      }
-                    </div>
-                  } @else if (puedeEditarDoc) {
-                    <div class="doc-upload">
-                      <app-upload-box
-                        accept="application/pdf"
-                        [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
-                        [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
-                        [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
-                        [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
-                          && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
-                        [uploadDone]="uploadingDocId() === doc.id_control_doc_contratacion
-                          && subiendo() === 'completado'"
-                        [uploadLabel]="subiendo() === 'file-read' ? 'Leyendo archivo...' : 'Subiendo al servidor...'"
-                        [disabled]="subiendo() !== 'ninguno'"
-                        label="Seleccionar o arrastrar PDF (opcional)"
-                        hint="Solo PDF"
-                        (picked)="onFileSelected($event, doc.id_control_doc_contratacion)"
-                        (confirm)="confirmUpload()"
-                        (cancel)="cancelUpload()"></app-upload-box>
-                    </div>
-                  }
+                          (remove)="cancelUpload()"></app-upload-box>
+                      </div>
+                    }
 
-                  @if (puedeEditarDoc && doc.estado !== 'aceptado') {
-                    <div class="doc-tick-actions">
-                      <button type="button" mat-stroked-button color="primary"
-                              [disabled]="guardandoDocId() === doc.id_control_doc_contratacion || !puedeAceptar(doc)"
-                              [matTooltip]="!puedeAceptar(doc) ? 'Ingresá el número de documento antes de aceptar' : ''"
-                              (click)="aceptarDoc(doc)">
-                        <mat-icon>check</mat-icon> Aceptar
-                      </button>
-                      @if (doc.estado !== 'rechazado') {
+                    @if (puedeEditarDoc && (subido || tienePendiente(doc)) && doc.estado !== 'aceptado') {
+                      <div class="doc-tick-actions">
+                        <button type="button" mat-stroked-button color="primary"
+                                [disabled]="guardandoDocId() === doc.id_control_doc_contratacion || !puedeAceptar(doc)"
+                                [matTooltip]="!puedeAceptar(doc) ? 'Ingresá el número de documento antes de aceptar' : ''"
+                                (click)="aceptarDoc(doc)">
+                          <mat-icon>check</mat-icon> Aceptar
+                        </button>
+                        @if (doc.estado !== 'rechazado') {
+                          <button type="button" mat-stroked-button color="warn" [disabled]="guardandoDocId() === doc.id_control_doc_contratacion"
+                                  (click)="rechazarDoc(doc)">
+                            <mat-icon>close</mat-icon> Rechazar
+                          </button>
+                        }
+                      </div>
+                    } @else if (puedeEditarDoc && doc.estado === 'aceptado') {
+                      <div class="doc-tick-actions">
                         <button type="button" mat-stroked-button color="warn" [disabled]="guardandoDocId() === doc.id_control_doc_contratacion"
                                 (click)="rechazarDoc(doc)">
-                          <mat-icon>close</mat-icon> Rechazar
+                          <mat-icon>undo</mat-icon> Revertir a rechazado
                         </button>
-                      }
-                    </div>
-                  } @else if (puedeEditarDoc && doc.estado === 'aceptado') {
-                    <div class="doc-tick-actions">
-                      <button type="button" mat-stroked-button color="warn" [disabled]="guardandoDocId() === doc.id_control_doc_contratacion"
-                              (click)="rechazarDoc(doc)">
-                        <mat-icon>undo</mat-icon> Revertir a rechazado
-                      </button>
-                    </div>
-                  }
-                </div>
+                      </div>
+                    }
+                  </div>
+                }
               </div>
             }
           </div>
