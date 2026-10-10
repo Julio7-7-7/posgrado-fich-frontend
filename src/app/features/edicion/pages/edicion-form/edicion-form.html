@@ -99,7 +99,7 @@
             <input matInput [matDatepicker]="pickerFin" formControlName="fecha_fin" [matDatepickerFilter]="filtroFechaFin()" placeholder="DD/MM/AAAA">
             <mat-datepicker-toggle matSuffix [for]="pickerFin"></mat-datepicker-toggle>
             <mat-datepicker #pickerFin></mat-datepicker>
-            <mat-hint align="end">{{ duracionMinimaMeses() && fechaInicioValor() ? 'mín ' + duracionMinimaMeses() + ' meses' : '—' }}</mat-hint>
+            <mat-hint align="end">{{ duracionMinimaHint() }}</mat-hint>
           </mat-form-field>
         </div>
 

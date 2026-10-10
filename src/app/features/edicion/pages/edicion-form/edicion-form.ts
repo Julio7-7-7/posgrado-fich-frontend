@@ -65,7 +65,7 @@ export class EdicionFormComponent implements OnInit {
   cargandoDatos = signal(false);
   modalidadOptions: ModalidadType[] = ['presencial', 'virtual', 'semipresencial'];
   infoVersion = signal('');
-  duracionMinimaMeses = signal<number | null>(null);
+  duracionMinimaDias = signal<number | null>(null);
   tipoNombre = signal('');
   edicionesVersion = signal<ProgramaVersionEdicion[]>([]);
   // Mismo criterio que el backend (modulos.py): solo las ediciones NO
@@ -184,7 +184,7 @@ export class EdicionFormComponent implements OnInit {
       next: (data) => {
         this.infoVersion.set(`${data.programa.nombre_programa} — V${data.version}`);
         const tipo = data.programa.tipo_programa;
-        this.duracionMinimaMeses.set(tipo.duracion_minima_meses);
+        this.duracionMinimaDias.set(tipo.duracion_minima_dias);
         this.tipoNombre.set(tipo.nombre);
       },
       error: () => this.router.navigate(['/programas']),
@@ -242,7 +242,7 @@ export class EdicionFormComponent implements OnInit {
 
   filtroFechaFin = computed(() => {
     const inicio = this.fechaInicioValor();
-    const meses = this.duracionMinimaMeses();
+    const dias = this.duracionMinimaDias();
 
     return (f: Date | null): boolean => {
       if (!f) return false;
@@ -251,9 +251,9 @@ export class EdicionFormComponent implements OnInit {
       hoy.setHours(0, 0, 0, 0);
       if (f < hoy) return false;
 
-      if (inicio && meses) {
+      if (inicio && dias) {
         const minFin = new Date(inicio);
-        minFin.setMonth(minFin.getMonth() + meses);
+        minFin.setDate(minFin.getDate() + dias);
         if (f < minFin) return false;
       }
 
@@ -273,24 +273,29 @@ export class EdicionFormComponent implements OnInit {
     });
   }
 
+  duracionMinimaHint(): string {
+    const dias = this.duracionMinimaDias();
+    if (!dias || !this.fechaInicioValor()) return '—';
+    const meses = Math.round(dias / 30);
+    return `mín ${dias} día${dias === 1 ? '' : 's'} (≈${meses} mes${meses === 1 ? '' : 'es'})`;
+  }
+
   errorFechaFin(): string | null {
     if (this.esHistorico()) return null;
     const inicio = this.form.get('fecha_inicio')?.value;
     const fin = this.form.get('fecha_fin')?.value;
-    const meses = this.duracionMinimaMeses();
+    const dias = this.duracionMinimaDias();
 
-    if (!inicio || !fin || !meses) return null;
+    if (!inicio || !fin || !dias) return null;
 
     const dInicio = new Date(inicio);
     const dFin = new Date(fin);
     if (dFin <= dInicio) return 'La fecha de fin debe ser posterior a la fecha de inicio';
 
-    const diffMeses = (dFin.getFullYear() - dInicio.getFullYear()) * 12
-      + (dFin.getMonth() - dInicio.getMonth());
-    const diffDias = diffMeses * 30 + (dFin.getDate() - dInicio.getDate());
+    const diffDias = Math.round((dFin.getTime() - dInicio.getTime()) / 86400000);
 
-    if (diffDias < meses * 30) {
-      return `Duración mínima: ${meses} mes(es) para ${this.tipoNombre()}`;
+    if (diffDias < dias) {
+      return `Duración mínima: ${dias} día(s) para ${this.tipoNombre()}`;
     }
     return null;
   }
