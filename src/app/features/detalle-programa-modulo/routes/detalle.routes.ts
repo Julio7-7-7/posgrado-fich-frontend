@@ -24,4 +24,9 @@ export const DETALLE_ROUTES: Routes = [
     loadComponent: () =>
       import('../pages/historial-page/historial-page').then(m => m.HistorialPageComponent),
   },
+  {
+    path: 'horario',
+    loadComponent: () =>
+      import('../pages/cuadro-horario-edicion/cuadro-horario-edicion').then(m => m.CuadroHorarioEdicionComponent),
+  },
 ];

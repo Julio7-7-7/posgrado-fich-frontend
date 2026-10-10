@@ -1,0 +1,144 @@
+<div class="ch-page">
+
+  <div class="ch-toolbar">
+    <button mat-stroked-button (click)="volver()">
+      <mat-icon>arrow_back</mat-icon> Volver
+    </button>
+    <span class="ch-toolbar-title">
+      <mat-icon>calendar_view_week</mat-icon> Cuadro Horario
+    </span>
+    @if (!loading() && !error()) {
+      <button mat-raised-button color="primary" (click)="imprimir()">
+        <mat-icon>print</mat-icon> Imprimir
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="ch-estado">
+      <mat-spinner diameter="46" color="primary"></mat-spinner>
+      <p>Cargando cuadro horario...</p>
+    </div>
+  } @else if (error()) {
+    <div class="ch-estado">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+    </div>
+  } @else if (edicion(); as ed) {
+    <div class="print-area">
+      <div class="ch-documento">
+
+        <div class="ch-encabezado">
+          <img [src]="LOGO_FICH" class="ch-logo ch-logo-fich" alt="FICH">
+          <div class="ch-titulo-inst">
+            <h1>Universidad Autónoma "Gabriel René Moreno"</h1>
+            <h2>Facultad Integral del Chaco</h2>
+            <h3>Unidad de Postgrado Chaco</h3>
+          </div>
+          <img [src]="LOGO_UPGC" class="ch-logo ch-logo-upgc" alt="Unidad de Postgrado Chaco">
+        </div>
+
+        <hr class="ch-separador">
+
+        <div class="ch-programa-encabezado">
+          <h2 class="ch-programa-nombre">{{ ed.programa_version.programa.nombre_programa }}</h2>
+          <p class="ch-programa-version">({{ ed.programa_version.version }}ª Versión {{ ed.edicion }}° Edición)</p>
+          <p class="ch-programacion-academica">PROGRAMACIÓN ACADÉMICA {{ ed.anio }}</p>
+        </div>
+
+        <div class="ch-info-boxes">
+          <div class="ch-info-box ch-info-gestion">
+            <span class="ch-info-label">Gestión</span>
+            <span class="ch-info-valor">{{ ed.gestion }}</span>
+          </div>
+          <div class="ch-info-box ch-info-modalidad">
+            <span class="ch-info-label">Modalidad</span>
+            <span class="ch-info-valor">{{ modalidadLabel(ed.modalidad) }}</span>
+          </div>
+        </div>
+
+        <h3 class="ch-tabla-titulo">{{ ed.programa_version.programa.nombre_programa }}</h3>
+
+        @if (filas().length === 0) {
+          <div class="ch-vacio">
+            <mat-icon>event_busy</mat-icon>
+            <p>Esta edición todavía no tiene módulos cargados</p>
+          </div>
+        } @else {
+          <table class="ch-tabla">
+            <colgroup>
+              <col class="ch-col-sigla">
+              <col class="ch-col-nombre">
+              <col class="ch-col-num">
+              <col class="ch-col-num">
+              <col class="ch-col-realizacion">
+              <col class="ch-col-dia">
+              <col class="ch-col-horario">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Sigla</th>
+                <th>Nombre del Módulo</th>
+                <th>Horas Acad.</th>
+                <th>Créd.</th>
+                <th>Realización</th>
+                <th>Días</th>
+                <th>Horarios</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of filas(); track fila.detalle.id_detalle_programa_modulo) {
+                @if (fila.horarios.length > 0) {
+                  @for (h of fila.horarios; track h.dia + h.hora_ini; let first = $first) {
+                    <tr>
+                      @if (first) {
+                        <td [attr.rowspan]="fila.horarios.length" class="ch-sigla">
+                          <span class="ch-sigla-badge">{{ fila.detalle.modulo.sigla }}</span>
+                        </td>
+                        <td [attr.rowspan]="fila.horarios.length" class="ch-nombre">{{ fila.detalle.modulo.nombre_modulo }}</td>
+                        <td [attr.rowspan]="fila.horarios.length" class="ch-num">{{ fila.detalle.modulo.horas_academicas }}</td>
+                        <td [attr.rowspan]="fila.horarios.length" class="ch-num ch-num-creditos">{{ fila.detalle.modulo.creditos }}</td>
+                        <td [attr.rowspan]="fila.horarios.length" class="ch-realizacion">
+                          <span>{{ fmtFecha(fila.detalle.fecha_inicio) }}</span>
+                          <span class="ch-realizacion-sep">→</span>
+                          <span>{{ fmtFecha(fila.detalle.fecha_fin) }}</span>
+                        </td>
+                      }
+                      <td class="ch-dia" [class]="'ch-dia-' + h.diaKey">{{ h.dia }}</td>
+                      <td class="ch-horario">{{ fmtHora(h.hora_ini) }} a {{ fmtHora(h.hora_fin) }}</td>
+                    </tr>
+                  }
+                } @else {
+                  <tr>
+                    <td class="ch-sigla">
+                      <span class="ch-sigla-badge">{{ fila.detalle.modulo.sigla }}</span>
+                    </td>
+                    <td class="ch-nombre">{{ fila.detalle.modulo.nombre_modulo }}</td>
+                    <td class="ch-num">{{ fila.detalle.modulo.horas_academicas }}</td>
+                    <td class="ch-num ch-num-creditos">{{ fila.detalle.modulo.creditos }}</td>
+                    <td class="ch-realizacion">
+                      <span>{{ fmtFecha(fila.detalle.fecha_inicio) }}</span>
+                      <span class="ch-realizacion-sep">→</span>
+                      <span>{{ fmtFecha(fila.detalle.fecha_fin) }}</span>
+                    </td>
+                    <td class="ch-dia ch-sin-horario" colspan="2">Sin horario configurado</td>
+                  </tr>
+                }
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2" class="ch-total-label">TOTAL: {{ ed.programa_version.programa.nombre_programa }}</td>
+                <td class="ch-num">{{ totalHoras() }}</td>
+                <td class="ch-num">{{ totalCreditos() }}</td>
+                <td colspan="3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        }
+
+      </div>
+    </div>
+  }
+
+</div>
