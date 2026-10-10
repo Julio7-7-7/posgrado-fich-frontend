@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, inject, computed, DestroyRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject, computed, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -26,6 +26,7 @@ import { Programa } from '../../../programa/models/programa.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 import { PrintReporteDocentesComponent } from '../../../imprimibles/reporte-docentes/print-reporte-docentes';
+import { ContratacionListStateService } from '../../services/contratacion-list-state.service';
 
 @Component({
   selector: 'app-contratacion-list',
@@ -40,7 +41,7 @@ import { PrintReporteDocentesComponent } from '../../../imprimibles/reporte-doce
   templateUrl: './contratacion-list.html',
   styleUrl: './contratacion-list.css',
 })
-export class ContratacionListComponent implements OnInit {
+export class ContratacionListComponent implements OnInit, OnDestroy {
   private service = inject(ContratacionService);
   private programaService = inject(ProgramaService);
   private dialog = inject(MatDialog);
@@ -48,6 +49,8 @@ export class ContratacionListComponent implements OnInit {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
+  private listState = inject(ContratacionListStateService);
+  private estadoInicial = this.listState.obtener();
 
   puedeEditar = computed(() => this.auth.hasPermiso('contrataciones.editar'));
   canCrear = computed(() => this.auth.hasPermiso('contrataciones.crear'));
@@ -58,16 +61,16 @@ export class ContratacionListComponent implements OnInit {
   isLoading = signal(true);
   error = signal<string | null>(null);
 
-  terminoBusqueda = signal('');
-  filtroProgramaId = signal<number | null>(null);
-  filtroVersionId = signal<number | null>(null);
-  filtroEdicionId = signal<number | null>(null);
-  filtroAnio = signal<number | null>(null);
-  sortField = signal<'estado' | 'docente' | 'programa' | 'fecha_inicio'>('estado');
-  sortDirection = signal<'asc' | 'desc'>('asc');
-  agruparPor = signal<'ninguno' | 'docente' | 'modulo'>('ninguno');
-  pageIndex = signal(0);
-  pageSize = signal(20);
+  terminoBusqueda = signal(this.estadoInicial.terminoBusqueda);
+  filtroProgramaId = signal<number | null>(this.estadoInicial.filtroProgramaId);
+  filtroVersionId = signal<number | null>(this.estadoInicial.filtroVersionId);
+  filtroEdicionId = signal<number | null>(this.estadoInicial.filtroEdicionId);
+  filtroAnio = signal<number | null>(this.estadoInicial.filtroAnio);
+  sortField = signal<'estado' | 'docente' | 'programa' | 'fecha_inicio'>(this.estadoInicial.sortField);
+  sortDirection = signal<'asc' | 'desc'>(this.estadoInicial.sortDirection);
+  agruparPor = signal<'ninguno' | 'docente' | 'modulo'>(this.estadoInicial.agruparPor);
+  pageIndex = signal(this.estadoInicial.pageIndex);
+  pageSize = signal(this.estadoInicial.pageSize);
 
   versionesDisponibles = computed(() => {
     const progId = this.filtroProgramaId();
@@ -126,7 +129,8 @@ export class ContratacionListComponent implements OnInit {
       if (busqueda) {
         const nombre = coincideNombre(c.docente, busqueda);
         const ci = c.docente.ci.toLowerCase();
-        if (!nombre && !ci.includes(busqueda)) return false;
+        const codigoOferta = (c.codigo_oferta || '').toLowerCase();
+        if (!nombre && !ci.includes(busqueda) && !codigoOferta.includes(busqueda)) return false;
       }
       return true;
     });
@@ -231,6 +235,21 @@ export class ContratacionListComponent implements OnInit {
       next: (data) => this.programas.set(data),
     });
     this.cargarDatos();
+  }
+
+  ngOnDestroy(): void {
+    this.listState.guardar({
+      terminoBusqueda: this.terminoBusqueda(),
+      filtroProgramaId: this.filtroProgramaId(),
+      filtroVersionId: this.filtroVersionId(),
+      filtroEdicionId: this.filtroEdicionId(),
+      filtroAnio: this.filtroAnio(),
+      sortField: this.sortField(),
+      sortDirection: this.sortDirection(),
+      agruparPor: this.agruparPor(),
+      pageIndex: this.pageIndex(),
+      pageSize: this.pageSize(),
+    });
   }
 
   cargarDatos(): void {
