@@ -13,6 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { TipoProgramaService } from '../../../tipo-programa/services/tipo-programa.service';
 import { TipoPrograma } from '../../../tipo-programa/models/tipo-programa.model';
+import { duracionLabel } from '../../../../core/utils/duracion-utils';
 
 @Component({
   selector: 'app-disposicion-horas-index',
@@ -67,4 +68,6 @@ export class DisposicionHorasIndexComponent implements OnInit {
   irADetalle(tipo: TipoPrograma): void {
     this.router.navigate(['/disposicion-horas', tipo.id_tipo_programa]);
   }
+
+  duracionLabel = duracionLabel;
 }

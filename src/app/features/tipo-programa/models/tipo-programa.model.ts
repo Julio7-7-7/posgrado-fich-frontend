@@ -8,7 +8,7 @@ export interface TipoPrograma {
   nombre: string;
   estado: 'activo' | 'inactivo';
   cupo_minimo: number | null;
-  duracion_minima_meses: number | null;
+  duracion_minima_dias: number | null;
   modalidades: ModalidadResumen[];
   created_at: string;
   updated_at: string;
@@ -18,6 +18,6 @@ export interface TipoProgramaCreate {
   nombre: string;
   estado: 'activo' | 'inactivo';
   cupo_minimo: number | null;
-  duracion_minima_meses: number | null;
+  duracion_minima_dias: number | null;
   modalidades: number[];
 }

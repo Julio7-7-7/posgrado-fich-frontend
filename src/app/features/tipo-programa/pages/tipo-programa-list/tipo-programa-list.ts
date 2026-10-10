@@ -22,6 +22,7 @@ import { TipoProgramaFormComponent } from '../tipo-programa-form/tipo-programa-f
 import { TipoProgramaService } from '../../services/tipo-programa.service'; 
 import { TipoPrograma } from '../../models/tipo-programa.model';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
+import { duracionLabel } from '../../../../core/utils/duracion-utils';
 
 @Component({
   selector: 'app-tipo-programa-list',
@@ -98,7 +99,7 @@ export class TipoProgramaListComponent implements OnInit {
     switch (col) {
       case 'nombre': return t.nombre;
       case 'cupo': return t.cupo_minimo;
-      case 'duracion': return t.duracion_minima_meses;
+      case 'duracion': return t.duracion_minima_dias;
       default: return t.id_tipo_programa;
     }
   }
@@ -120,6 +121,8 @@ export class TipoProgramaListComponent implements OnInit {
   sortClase(col: string): string {
     return this.sortKey() === col ? `sorted ${this.sortDir()}` : '';
   }
+
+  duracionLabel = duracionLabel;
 
   cargarDatos(): void {
     this.isLoading.set(true);
