@@ -45,7 +45,14 @@
 .search-field { width: 100%; margin-bottom: 14px; }
 .search-field ::ng-deep .mat-mdc-text-field-wrapper { background: var(--fich-bg-subtle, var(--fich-bg-subtle, #f8fafc)); border-radius: 10px; }
 
-/* ─── Grid de tarjetas de requisitos (asociados y disponibles) ─── */
+/* ─── Lista ordenable de requisitos exigidos: una fila por requisito ─── */
+.req-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ─── Grid de tarjetas de requisitos disponibles (picker, sin orden) ─── */
 .req-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -63,17 +70,42 @@
 }
 
 .req-card.associated {
-  background: linear-gradient(135deg, var(--fich-success-light, var(--fich-success-light, #ecfdf5)), var(--fich-bg-subtle, var(--fich-bg-subtle, #f8fafc)));
-  border: 1px solid var(--fich-success-border, var(--fich-success-border, #a7f3d0));
+  background: linear-gradient(135deg, var(--fich-feature-contratacion-light), var(--fich-bg-subtle, #f8fafc));
+  border: 1px solid color-mix(in srgb, var(--fich-feature-contratacion) 30%, transparent);
 }
 .req-card.associated:hover {
-  box-shadow: 0 2px 8px rgba(4, 120, 87, 0.12);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--fich-feature-contratacion) 20%, transparent);
+}
+.req-card.associated.cdk-drag-preview {
+  box-shadow: var(--fich-shadow-lg);
+  border-color: var(--fich-feature-contratacion);
+}
+.req-card.associated.cdk-drag-placeholder {
+  opacity: 0.3;
 }
 
-.req-card-icon {
-  color: var(--fich-success, var(--fich-success, #047857));
-  font-size: 20px; width: 20px; height: 20px; flex-shrink: 0;
+.orden-hint {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.78rem; color: var(--fich-text-faint, #94a3b8);
+  margin: -4px 0 12px;
 }
+.orden-hint mat-icon { font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom; }
+
+.req-orden {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px;
+  background: var(--fich-feature-contratacion); color: #fff;
+  font-weight: 800; font-size: 0.72rem;
+  border-radius: 7px; flex-shrink: 0;
+  font-family: 'Roboto Mono', monospace;
+}
+
+.req-drag-handle {
+  color: var(--fich-text-faint, #94a3b8);
+  font-size: 18px; width: 18px; height: 18px; flex-shrink: 0;
+  cursor: grab;
+}
+.req-drag-handle:active, .cdk-drag-preview .req-drag-handle { cursor: grabbing; }
 
 .req-card.available {
   background: var(--fich-bg-subtle, var(--fich-bg-subtle, #f8fafc));
@@ -81,24 +113,36 @@
   cursor: pointer;
 }
 .req-card.available:hover {
-  border-color: var(--fich-success, var(--fich-success, #047857));
+  border-color: var(--fich-feature-contratacion);
   border-style: solid;
-  background: var(--fich-success-light, var(--fich-success-light, #ecfdf5));
+  background: var(--fich-feature-contratacion-light);
   transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgba(4, 120, 87, 0.14);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--fich-feature-contratacion) 25%, transparent);
 }
 .req-card.available:active {
   transform: translateY(0);
 }
 
-.req-nombre { font-size: 0.88rem; font-weight: 600; color: var(--fich-text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.req-nombre {
+  font-size: 0.88rem; font-weight: 600; color: var(--fich-text); flex: 1; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-decoration: none;
+}
+.req-card.associated .req-nombre { cursor: pointer; }
+.req-card.associated .req-nombre:hover { color: var(--fich-feature-contratacion); text-decoration: underline; }
 
-.remove-btn { width: 28px; height: 28px; flex-shrink: 0; margin-left: auto; opacity: 0.5; transition: opacity 0.15s; }
+.remove-btn {
+  width: 28px; height: 28px; flex-shrink: 0; margin-left: auto; opacity: 0.5; transition: opacity 0.15s;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
 .req-card.associated:hover .remove-btn { opacity: 1; }
-.remove-btn mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--fich-text-faint, #94a3b8); }
+.remove-btn mat-icon {
+  font-size: 16px; width: 16px; height: 16px; line-height: 16px; color: var(--fich-text-faint, #94a3b8);
+  display: inline-flex; align-items: center; justify-content: center;
+}
 .remove-btn:hover mat-icon { color: var(--fich-danger, var(--fich-est-truncado, #b91c1c)); }
 
-.add-icon { color: var(--fich-success, var(--fich-success, #047857)); font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
+.add-icon { color: var(--fich-feature-contratacion); font-size: 20px; width: 20px; height: 20px; flex-shrink: 0; }
 
 @keyframes popIn {
   from { opacity: 0; transform: scale(0.94); }

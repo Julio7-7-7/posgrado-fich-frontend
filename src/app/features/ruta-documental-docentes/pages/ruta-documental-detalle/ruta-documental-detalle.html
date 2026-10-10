@@ -35,14 +35,16 @@
         </h4>
 
         @if (asociados().length > 0) {
-          <div class="req-grid associated">
-            @for (req of asociados(); track req.id_requisito) {
-              <div class="req-card associated">
-                <mat-icon class="req-card-icon">task_alt</mat-icon>
-                <span class="req-nombre" [matTooltip]="req.nombre">{{ req.nombre }}</span>
+          <p class="orden-hint">Arrastre del ícono <mat-icon inline>drag_indicator</mat-icon> para cambiar el orden — define la secuencia en que se revisan los documentos de cada contratación.</p>
+          <div class="req-list associated" cdkDropList (cdkDropListDropped)="onDropAsociado($event)">
+            @for (req of asociados(); track req.id_requisito; let i = $index) {
+              <div class="req-card associated" cdkDrag [cdkDragDisabled]="guardando()">
+                <span class="req-orden">{{ i + 1 }}</span>
+                <a class="req-nombre" [routerLink]="['/requisitos', req.id_requisito]" matTooltip="Ver descripción del documento">{{ req.nombre }}</a>
                 <button mat-icon-button class="remove-btn" matTooltip="Quitar requisito" (click)="quitarRequisito(req)">
                   <mat-icon>close</mat-icon>
                 </button>
+                <mat-icon class="req-drag-handle" cdkDragHandle matTooltip="Arrastrar para reordenar">drag_indicator</mat-icon>
               </div>
             }
           </div>
