@@ -1,0 +1,108 @@
+@if (inscripcion(); as ins) {
+  <div class="ra-doc">
+
+    <div class="ra-encabezado">
+      <img [src]="LOGO_FICH" class="ra-logo ra-logo-fich" alt="FICH">
+      <div class="ra-titulo-inst">
+        <h1>Universidad Autónoma "Gabriel René Moreno"</h1>
+        <h2>Facultad Integral del Chaco</h2>
+        <h3>Unidad de Postgrado Chaco</h3>
+      </div>
+      <img [src]="LOGO_UPGC" class="ra-logo ra-logo-upgc" alt="Unidad de Postgrado Chaco">
+    </div>
+
+    <hr class="ra-separador">
+
+    <h2 class="ra-doc-titulo">Resumen Académico</h2>
+
+    <div class="ra-alumno">
+      <h3 class="ra-alumno-nombre">{{ alumnoNombreCompleto() }}</h3>
+      <span class="ra-alumno-ci">C.I. {{ alumnoCi() || 'Sin CI' }}</span>
+    </div>
+
+    <div class="ra-ident">
+      <div class="ra-ident-cell ra-ident-wide">
+        <span class="ra-ident-label">Programa</span>
+        <span class="ra-ident-valor">{{ ins.programa_nombre }}</span>
+      </div>
+      <div class="ra-ident-cell">
+        <span class="ra-ident-label">Edición</span>
+        <span class="ra-ident-valor">E{{ ins.edicion_numero }} · {{ semestreLabel(ins.edicion_semestre) }}-{{ ins.edicion_anio }}</span>
+      </div>
+      <div class="ra-ident-cell">
+        <span class="ra-ident-label">Modalidad</span>
+        <span class="ra-ident-valor">{{ ins.modalidad_nombre || '—' }}</span>
+      </div>
+      @if (ins.carrera_nombre) {
+        <div class="ra-ident-cell">
+          <span class="ra-ident-label">Carrera</span>
+          <span class="ra-ident-valor">{{ ins.carrera_nombre }}</span>
+        </div>
+      }
+      <div class="ra-ident-cell">
+        <span class="ra-ident-label">Estado</span>
+        <span class="ra-ident-valor">{{ estadoLabel(ins.estado) }}</span>
+      </div>
+      <div class="ra-ident-cell">
+        <span class="ra-ident-label">Emitido el</span>
+        <span class="ra-ident-valor">{{ fechaImpresion() }}</span>
+      </div>
+    </div>
+
+    @if (situacionTexto()) {
+      <p class="ra-situacion">{{ situacionTexto() }}</p>
+    }
+
+    <table class="ra-tabla">
+      <colgroup>
+        <col class="ra-col-n">
+        <col class="ra-col-nombre">
+        <col class="ra-col-nota">
+        <col class="ra-col-calif">
+        <col class="ra-col-estado">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Módulo</th>
+          <th>Nota</th>
+          <th>Calificación</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of modulos(); track m.numero) {
+          <tr>
+            <td class="ra-col-n">{{ m.numero }}</td>
+            <td class="ra-col-nombre">{{ m.nombre }}</td>
+            <td class="ra-col-nota">{{ m.nota === null ? '—' : m.nota }}</td>
+            <td class="ra-col-calif">{{ m.calificacionLabel || '—' }}</td>
+            <td class="ra-col-estado">
+              <span class="ra-estado-pill" [class]="'ra-estado-' + m.estadoClase">{{ m.estadoLabel }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="ra-promedio">
+      <span class="ra-promedio-label">Promedio general</span>
+      <span class="ra-promedio-valor">{{ promedioTexto() }}</span>
+      @if (promedioClasificacion()) {
+        <span class="ra-promedio-clasif">{{ promedioClasificacion() }}</span>
+      }
+    </div>
+
+    <footer class="ra-footer">
+      <div class="ra-footer-logo">
+        <img [src]="LOGO_UPGC" alt="UPGC">
+        <div class="ra-footer-text">
+          <strong>Unidad de Postgrado Chaco</strong>
+          <span>Facultad Integral del Chaco</span>
+        </div>
+      </div>
+      <p class="ra-footer-nota">Documento informativo de uso interno — no constituye certificado oficial. Impreso el {{ fechaImpresion() }}.</p>
+    </footer>
+
+  </div>
+}

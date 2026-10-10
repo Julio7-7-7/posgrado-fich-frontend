@@ -5,6 +5,14 @@
 
 .page-container { width: 90%; max-width: 1560px; margin: 0 auto; padding: 24px 32px; }
 
+.header-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
 /* ─── Hero: top (situación del alumno) ─── */
 .hero-top {
   display: flex; align-items: center; gap: 16px;
@@ -644,4 +652,17 @@
   .doc-main { flex-direction: column; align-items: flex-start; }
   .doc-obl { margin-left: 0; }
   .doc-ver-link { margin-left: 0; }
+}
+
+/* ===== Impresión: resumen académico =====
+   El documento (encabezado legal, @page propio) vive en
+   features/imprimibles/resumen-academico/print-resumen-academico.css */
+.resumen-print-area {
+  display: none;
+}
+
+@media print {
+  .resumen-print-area {
+    display: block !important;
+  }
 }
