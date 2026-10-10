@@ -1,7 +1,7 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
@@ -14,6 +14,7 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 
 import { TipoProgramaService } from '../../../tipo-programa/services/tipo-programa.service';
 import { TipoProgramaRequisitoService } from '../../services/tipo-programa-requisito.service';
@@ -26,9 +27,10 @@ import { AuthService } from '../../../../core/services/auth.service';
   selector: 'app-ruta-documental-detalle',
   standalone: true,
   imports: [
-    CommonModule, FormsModule,
+    CommonModule, FormsModule, RouterLink,
     MatIconModule, MatButtonModule, MatInputModule, MatFormFieldModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatDividerModule, MatDialogModule, MatTooltipModule,
+    DragDropModule,
   ],
   templateUrl: './ruta-documental-detalle.html',
   styleUrl: './ruta-documental-detalle.css',
@@ -113,6 +115,13 @@ export class RutaDocumentalDetalleComponent implements OnInit {
 
   quitarRequisito(requisito: RequisitoResponse): void {
     const nuevos = this.asociados().filter(r => r.id_requisito !== requisito.id_requisito);
+    this.guardar(nuevos);
+  }
+
+  onDropAsociado(event: CdkDragDrop<RequisitoResponse[]>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    const nuevos = [...this.asociados()];
+    moveItemInArray(nuevos, event.previousIndex, event.currentIndex);
     this.guardar(nuevos);
   }
 

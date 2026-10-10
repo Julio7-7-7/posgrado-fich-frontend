@@ -71,6 +71,9 @@ export class ContratacionDetalleComponent implements OnInit {
   codigoOfertaInput = signal<string | null>(null);
   guardandoDocId = signal<number | null>(null);
   citeDrafts = signal<Record<number, string>>({});
+  /** Documentos 'aceptado' que el usuario reabrió a mano (para reemplazar el
+      archivo) — todo lo demás se expande/colapsa solo, según docActivo(). */
+  docsExpandidosManual = signal<Set<number>>(new Set());
 
   contratacionId = 0;
 
@@ -158,6 +161,12 @@ export class ContratacionDetalleComponent implements OnInit {
     });
   }
 
+  /** true si hay un archivo elegido (todavía no subido al servidor) para este
+      documento — aceptarDoc() lo sube como parte de la misma acción. */
+  tienePendiente(doc: ControlDocContratacion): boolean {
+    return this.pendingDocId() === doc.id_control_doc_contratacion && !!this.pendingFile();
+  }
+
   aceptarDoc(doc: ControlDocContratacion): void {
     const cite = this.citeValorActual(doc).trim();
     if (!cite) {
@@ -165,6 +174,14 @@ export class ContratacionDetalleComponent implements OnInit {
       return;
     }
 
+    if (this.tienePendiente(doc)) {
+      this.subirPendiente(doc, () => this.confirmarAceptacion(doc, cite));
+    } else {
+      this.confirmarAceptacion(doc, cite);
+    }
+  }
+
+  private confirmarAceptacion(doc: ControlDocContratacion, cite: string): void {
     this.guardandoDocId.set(doc.id_control_doc_contratacion);
     this.docService.actualizarEstado(doc.id_control_doc_contratacion, { estado: 'aceptado', numero_cite: cite })
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -225,25 +242,53 @@ export class ContratacionDetalleComponent implements OnInit {
     this.pendingDocId.set(docId);
   }
 
-  confirmUpload(): void {
+  /** Sube el archivo elegido para `doc` y recién después ejecuta `luego` —
+      fusiona "subir" + la acción que corresponda (aceptar) en un solo click,
+      en vez de exigir un botón "Subir" intermedio. */
+  private subirPendiente(doc: ControlDocContratacion, luego: () => void): void {
     const file = this.pendingFile();
     const docId = this.pendingDocId();
-    if (!file || !docId) return;
+    if (!file || !docId) { luego(); return; }
 
     this.uploadingDocId.set(docId);
-    this.pendingFile.set(null);
-    this.pendingFileName.set('');
-    this.pendingFileSize.set('');
-    this.pendingDocId.set(null);
-
-    this.subiendo.set('file-read');
+    this.guardandoDocId.set(docId);
     this.subiendo.set('subiendo');
 
     this.docService.subirDocumento(docId, file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (doc) => {
-        this.actualizarDocLocal(doc);
+      next: (actualizado) => {
+        this.actualizarDocLocal(actualizado);
+        this.pendingFile.set(null);
+        this.pendingFileName.set('');
+        this.pendingFileSize.set('');
+        this.pendingDocId.set(null);
+        this.subiendo.set('ninguno');
+        this.uploadingDocId.set(null);
+        luego();
+      },
+      error: (err) => {
+        this.subiendo.set('ninguno');
+        this.uploadingDocId.set(null);
+        this.guardandoDocId.set(null);
+        this.snackbar.open(err.error?.detail || 'Error al subir documento', 'Cerrar', { duration: 4000 });
+      },
+    });
+  }
+
+  /** Reemplazar el PDF de un documento ya subido (activo o aceptado reabierto)
+      sube de una — no hay un botón "aceptar" natural con el que fusionarlo
+      acá, así que el pick ya dispara la subida. */
+  subirReemplazo(file: File, doc: ControlDocContratacion): void {
+    if (file.type !== 'application/pdf') {
+      this.snackbar.open('Solo se aceptan archivos PDF', 'Cerrar', { duration: 4000 });
+      return;
+    }
+    this.uploadingDocId.set(doc.id_control_doc_contratacion);
+    this.subiendo.set('subiendo');
+    this.docService.subirDocumento(doc.id_control_doc_contratacion, file).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (actualizado) => {
+        this.actualizarDocLocal(actualizado);
         this.subiendo.set('completado');
-        this.snackbar.open('Documento subido correctamente', 'OK', { duration: 3000 });
+        this.snackbar.open('Documento reemplazado correctamente', 'OK', { duration: 3000 });
         setTimeout(() => {
           this.subiendo.set('ninguno');
           this.uploadingDocId.set(null);
@@ -394,6 +439,33 @@ export class ContratacionDetalleComponent implements OnInit {
   });
 
   hayDocumentos = computed(() => this.documentos().length > 0);
+
+  /** Primer documento no aceptado en el orden en que vienen del backend — el
+      único que se trabaja a la vez (subir en orden, ver AGENTS.md). Null
+      cuando ya está todo aceptado. */
+  docActivo = computed(() => this.documentos().find(d => d.estado !== 'aceptado') ?? null);
+
+  esDocActivo(doc: ControlDocContratacion): boolean {
+    return this.docActivo()?.id_control_doc_contratacion === doc.id_control_doc_contratacion;
+  }
+
+  /** Aceptados: colapsados por default, pero el usuario los puede reabrir
+      (reemplazar archivo). El activo: siempre abierto, sin toggle. El resto
+      (todavía no les toca el turno): siempre cerrado, sin opción a abrir. */
+  docExpandido(doc: ControlDocContratacion): boolean {
+    if (doc.estado === 'aceptado') return this.docsExpandidosManual().has(doc.id_control_doc_contratacion);
+    return this.esDocActivo(doc);
+  }
+
+  toggleDoc(doc: ControlDocContratacion): void {
+    if (doc.estado !== 'aceptado') return;
+    this.docsExpandidosManual.update(set => {
+      const next = new Set(set);
+      if (next.has(doc.id_control_doc_contratacion)) next.delete(doc.id_control_doc_contratacion);
+      else next.add(doc.id_control_doc_contratacion);
+      return next;
+    });
+  }
 
   protected readonly urlPdf = (ruta: string | null) => this.docService.urlPdf(ruta);
 }

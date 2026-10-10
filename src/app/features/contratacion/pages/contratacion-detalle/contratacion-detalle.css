@@ -414,12 +414,12 @@
 
 .doc-item {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 16px;
+  flex-direction: column;
   border-radius: var(--fich-radius-md);
   background: var(--fich-bg-card);
   border: 1px solid var(--fich-border-light);
+  overflow: hidden;
+  transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .doc-item.doc-estado-aceptado {
@@ -430,11 +430,36 @@
   border-left: 3px solid var(--fich-danger);
 }
 
+/* El que toca ahora: se destaca para que sea obvio dónde seguir */
+.doc-item.doc-activo {
+  border-color: var(--fich-primary);
+  box-shadow: 0 0 0 1px var(--fich-primary);
+}
+
+/* Todavía no le toca el turno — colapsado, sin opción a abrir */
+.doc-item.doc-locked {
+  opacity: 0.55;
+}
+
+.doc-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.doc-header.clickable {
+  cursor: pointer;
+}
+
+.doc-header.clickable:hover {
+  background: var(--fich-bg-subtle);
+}
+
 .doc-indicador {
   display: flex;
   align-items: center;
-  min-width: 24px;
-  padding-top: 2px;
+  flex-shrink: 0;
 }
 
 .doc-indicador mat-icon {
@@ -460,15 +485,26 @@
   color: var(--fich-text-faint);
 }
 
-.doc-contenido {
-  flex: 1;
-  min-width: 0;
+.doc-toggle-icon {
+  color: var(--fich-text-faint);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.doc-toggle-icon.open {
+  transform: rotate(180deg);
+}
+
+.doc-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 0 16px 14px 52px;
 }
 
 .doc-titulo-row {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -532,9 +568,13 @@
   height: 14px;
 }
 
+/* Apilados (no en grilla lado a lado): "Número de documento" lleva un hint
+   propio ("Obligatorio para aceptar...") que el campo "Comentario" no tiene —
+   en una grilla de 2 columnas esa asimetría de alto entre celdas se leía
+   descuadrada. Uno abajo del otro, mismo ancho completo, sin ese problema. */
 .doc-campos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 
@@ -543,35 +583,48 @@
 }
 
 .doc-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 0.82rem;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--fich-primary);
   text-decoration: none;
-  padding: 3px 10px;
-  border-radius: var(--fich-radius-sm);
-  background: var(--fich-bg-subtle);
-  transition: background 0.15s, color 0.15s;
+  padding: 10px 16px;
+  border-radius: var(--fich-radius-md);
+  border: 1.5px solid color-mix(in srgb, var(--fich-primary) 28%, transparent);
+  background: var(--fich-primary-light);
+  transition: background 0.15s, border-color 0.15s;
 }
 
 .doc-link:hover {
-  background: var(--fich-primary-light);
+  background: color-mix(in srgb, var(--fich-primary) 14%, var(--fich-primary-light));
+  border-color: var(--fich-primary);
   text-decoration: none;
 }
 
 .doc-link mat-icon {
-  font-size: 16px;
-  width: 16px;
-  height: 16px;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
   color: var(--fich-danger);
 }
 
-.doc-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+/* Reemplazar un documento ya subido — misma caja ancha que la de subir, pero
+   en naranja/advertencia (re-abrir algo ya aceptado merece más cuidado que
+   subir por primera vez, que es verde). Redefinimos los custom properties
+   que lee upload-box.css en vez de ::ng-deep: cascadean igual a través del
+   encapsulamiento de Angular sin tocar el componente compartido. */
+.upload-box-reemplazar {
+  --fich-success: var(--fich-warning);
+  --fich-success-light: var(--fich-warning-light);
+  --fich-success-lighter: var(--fich-warning-lighter);
+  display: block;
+  width: 100%;
 }
 
 .doc-tick-actions {

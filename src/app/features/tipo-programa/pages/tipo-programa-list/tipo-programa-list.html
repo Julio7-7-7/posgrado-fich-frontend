@@ -102,7 +102,7 @@
 
         <ng-container matColumnDef="duracion">
           <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('duracion')" [class]="'col-center sortable-active ' + sortClase('duracion')"> Duración Mín. <mat-icon>{{ sortIcon('duracion') }}</mat-icon></th>
-          <td mat-cell *matCellDef="let element" class="col-center"> {{ element.duracion_minima_meses ? element.duracion_minima_meses + ' meses' : '---' }} </td>
+          <td mat-cell *matCellDef="let element" class="col-center"> {{ duracionLabel(element.duracion_minima_dias) }} </td>
         </ng-container>
 
         <ng-container matColumnDef="estado">
@@ -175,7 +175,7 @@
 
             <ng-container matColumnDef="duracion">
               <th mat-header-cell *matHeaderCellDef (click)="ordenarPor('duracion')" [class]="'col-center sortable-active ' + sortClase('duracion')"> Duración Mín. <mat-icon>{{ sortIcon('duracion') }}</mat-icon></th>
-              <td mat-cell *matCellDef="let element" class="col-center"> {{ element.duracion_minima_meses ? element.duracion_minima_meses + ' meses' : '---' }} </td>
+              <td mat-cell *matCellDef="let element" class="col-center"> {{ duracionLabel(element.duracion_minima_dias) }} </td>
             </ng-container>
 
             <ng-container matColumnDef="estado">

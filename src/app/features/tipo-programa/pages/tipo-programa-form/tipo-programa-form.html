@@ -43,8 +43,8 @@
       </div>
     }
 
-    <div class="form-row">
-      <mat-form-field appearance="outline">
+    <div class="field">
+      <mat-form-field appearance="outline" class="full-width">
         <mat-label>Cupo Mínimo Requerido</mat-label>
         <input
           matInput
@@ -56,20 +56,35 @@
           <mat-error>Debe ser mayor a 0</mat-error>
         }
       </mat-form-field>
+    </div>
 
+    <div class="form-row">
       <mat-form-field appearance="outline">
-        <mat-label>Duración Mínima (meses)</mat-label>
+        <mat-label>Duración Mínima</mat-label>
         <input
           matInput
           type="number"
-          formControlName="duracion_minima_meses"
+          min="1"
+          [value]="duracionValor()"
+          (input)="onDuracionValorInput($event)"
           placeholder="Opcional"
         >
-        @if (form.get('duracion_minima_meses')?.hasError('min')) {
-          <mat-error>Debe ser mayor a 0</mat-error>
-        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Unidad</mat-label>
+        <mat-select [value]="duracionUnidad()" (selectionChange)="onDuracionUnidadChange($event.value)">
+          <mat-option value="dias">Días</mat-option>
+          <mat-option value="semanas">Semanas</mat-option>
+          <mat-option value="meses">Meses</mat-option>
+        </mat-select>
       </mat-form-field>
     </div>
+    @if (duracionValor() !== null && duracionValor()! <= 0) {
+      <p class="duracion-error">Debe ser mayor a 0</p>
+    } @else if (duracionConversionTexto(); as conversion) {
+      <p class="duracion-conversion">{{ conversion }}</p>
+    }
 
     <div class="section-divider"></div>
 

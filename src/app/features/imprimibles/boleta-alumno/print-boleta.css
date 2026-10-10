@@ -21,6 +21,8 @@
 
 app-print-boleta {
   display: block;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 app-print-boleta .print-doc {
@@ -30,43 +32,61 @@ app-print-boleta .print-doc {
   color: #0f172a;
 }
 
+/* ─── Encabezado institucional: mismo patrón de 2 logos que
+   orden-pago/resumen-academico (LOGO_FICH + LOGO_UPGC) ─── */
 app-print-boleta .print-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 3px double #15803d;
-  margin-bottom: 18px;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 app-print-boleta .print-logo {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #1e3a8a, #15803d);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 0.9rem;
-  letter-spacing: 0.02em;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+app-print-boleta .print-logo-fich {
+  width: 50px;
+  max-height: 50px;
+}
+
+app-print-boleta .print-logo-upgc {
+  width: 56px;
+  max-height: 56px;
 }
 
 app-print-boleta .print-head-txt {
-  display: flex;
-  flex-direction: column;
+  flex: 1;
+  text-align: center;
 }
 
 app-print-boleta .print-institucion {
-  font-weight: 800;
-  font-size: 1rem;
-  color: #1e3a8a;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 0.86rem;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+app-print-boleta .print-facultad {
+  margin-top: 1px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #0f172a;
 }
 
 app-print-boleta .print-sub {
-  font-size: 0.78rem;
+  margin-top: 1px;
+  font-size: 0.76rem;
+  font-weight: 600;
   color: #475569;
+}
+
+app-print-boleta .print-separador {
+  border: none;
+  border-top: 2px solid #15803d;
+  margin: 12px 0 14px;
 }
 
 app-print-boleta .print-titulo {
@@ -163,29 +183,59 @@ app-print-boleta .print-vacio {
 app-print-boleta .print-resumen {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
   margin: 12px 0 8px;
 }
 
 app-print-boleta .pr-item {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  border: 1px solid #15803d;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid #cbd5e1;
   border-radius: 10px;
-  padding: 8px 16px;
-  background: #f0fdf4;
+  padding: 7px 14px;
+  background: #f8fafc;
+  min-width: 130px;
 }
 
 app-print-boleta .pr-item span {
-  font-size: 0.76rem;
-  color: #166534;
-  font-weight: 600;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
 }
 
 app-print-boleta .pr-item b {
-  font-size: 1rem;
-  color: #15803d;
+  font-size: 0.98rem;
+  color: #334155;
   font-variant-numeric: tabular-nums;
+}
+
+app-print-boleta .pr-item-ok {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+app-print-boleta .pr-item-ok span {
+  color: #166534;
+}
+
+app-print-boleta .pr-item-ok b {
+  color: #15803d;
+}
+
+app-print-boleta .pr-item-deuda {
+  border-color: #b91c1c;
+  background: #fef2f2;
+}
+
+app-print-boleta .pr-item-deuda span {
+  color: #991b1b;
+}
+
+app-print-boleta .pr-item-deuda b {
+  color: #b91c1c;
 }
 
 app-print-boleta .print-footer {

@@ -14,7 +14,7 @@ import { mediaUrl } from '../../../../core/services/media.service';
 import { PagoService } from '../../services/pago.service';
 import { OrdenPagoService } from '../../services/orden-pago.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { TransaccionTranscript } from '../../models/pago.model';
+import { FinancieroAlumno, TransaccionTranscript } from '../../models/pago.model';
 import { OrdenPagoResponse } from '../../models/orden-pago.model';
 import { AnularBoletaDialog } from '../anular-boleta-dialog/anular-boleta-dialog';
 import { PrintBoletaComponent } from '../../../imprimibles/boleta-alumno/print-boleta';
@@ -61,8 +61,9 @@ export class BoletasAlumnoDialog implements OnInit {
   anulandoOrdenId = signal<number | null>(null);
   motivoAnulacion = '';
 
-  informe = signal<{ numero: string; fecha: string; beca: string; ordenes: OrdenPagoResponse[] } | null>(null);
+  informe = signal<{ numero: string; fecha: string; beca: string; ordenes: OrdenPagoResponse[]; deuda: number; totalEsperado: number; pct: number } | null>(null);
   informeLoading = signal(false);
+  financiero = signal<FinancieroAlumno | null>(null);
 
   usuarioSesion = signal('');
 
@@ -107,6 +108,7 @@ export class BoletasAlumnoDialog implements OnInit {
           [...ins.transacciones].sort((a, b) => (a.fecha_pago < b.fecha_pago ? 1 : -1)),
         );
         this.totalPagado.set(ins.total_pagado);
+        this.financiero.set(ins.financiero ?? null);
         this.isLoading.set(false);
       },
       error: () => {
@@ -184,11 +186,15 @@ export class BoletasAlumnoDialog implements OnInit {
   }
 
   emitirInforme(): void {
+    const fin = this.financiero();
     this.informe.set({
       numero: new Date().toLocaleDateString('es-BO'),
       fecha: this.data.edicion,
       beca: this.becaLabel(),
       ordenes: this.ordenes(),
+      deuda: fin?.saldo ?? 0,
+      totalEsperado: fin?.total_esperado ?? this.totalPagado(),
+      pct: fin?.pct ?? 100,
     });
     setTimeout(() => window.print(), 200);
   }

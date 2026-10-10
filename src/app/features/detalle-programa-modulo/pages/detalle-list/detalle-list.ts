@@ -1,5 +1,5 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
@@ -43,6 +43,7 @@ export class DetalleListComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
   private navBack = inject(NavigationBackService);
+  private location = inject(Location);
 
   nombreCompleto = nombreCompleto;
 
@@ -139,7 +140,14 @@ export class DetalleListComponent implements OnInit {
 
   verContratacion(detalle: DetalleProgramaModulo): void {
     if (!detalle.contratacion) return;
-    this.navBack.setReturn(this.router.url);
+    const base = this.router.url.replace(/\/modulos.*/, '/modulos');
+    const returnUrl = `${base}?destacar=${detalle.id_detalle_programa_modulo}`;
+    this.navBack.setReturn(returnUrl);
+    // Reemplaza la URL actual en el historial del navegador (no solo el
+    // returnUrl en memoria de NavigationBackService) para que el botón
+    // "atrás" nativo del navegador también vuelva al módulo correcto — ver
+    // el comentario de abrirGestionar() más abajo.
+    this.location.replaceState(returnUrl);
     this.router.navigate(['/contrataciones', detalle.contratacion.id_contratacion]);
   }
 
@@ -151,7 +159,14 @@ export class DetalleListComponent implements OnInit {
     // ?destacar= hace que, al volver, el carrusel reabra en la tarjeta del
     // módulo que se estaba editando — no siempre en la primera.
     const base = this.router.url.replace(/\/modulos.*/, '/modulos');
-    this.navBack.setReturn(`${base}?destacar=${detalle.id_detalle_programa_modulo}`);
+    const returnUrl = `${base}?destacar=${detalle.id_detalle_programa_modulo}`;
+    this.navBack.setReturn(returnUrl);
+    // navBack solo cubre el botón "Volver" propio de /gestionar — el botón
+    // atrás NATIVO del navegador no lo consulta, recorre el historial real,
+    // que hasta acá solo tenía la URL sin ?destacar=. replaceState corrige
+    // la entrada actual del historial (sin disparar una navegación de
+    // Angular) para que ambos caminos de vuelta lleven al mismo módulo.
+    this.location.replaceState(returnUrl);
     this.router.navigate([`${base}/gestionar/${detalle.id_detalle_programa_modulo}`]);
   }
 
@@ -293,5 +308,12 @@ export class DetalleListComponent implements OnInit {
 
   irAPagos(): void {
     this.router.navigate(['/pagos', this.idEdicion()]);
+  }
+
+  verCuadroHorarioEdicion(): void {
+    const base = this.router.url.replace(/\/modulos.*/, '/modulos');
+    this.navBack.setReturn(base);
+    this.location.replaceState(base);
+    this.router.navigate([`${base}/horario`]);
   }
 }

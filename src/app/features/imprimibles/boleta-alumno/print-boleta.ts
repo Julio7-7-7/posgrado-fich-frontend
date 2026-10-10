@@ -1,12 +1,16 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ViewEncapsulation } from '@angular/core';
 import { TransaccionTranscript } from '../../pagos/models/pago.model';
 import { OrdenPagoResponse } from '../../pagos/models/orden-pago.model';
+import { LOGO_FICH, LOGO_UPGC } from '../../../core/utils/imagenes';
 
 export interface BoletasInformeData {
   numero: string;
   fecha: string;
   beca: string;
   ordenes: OrdenPagoResponse[];
+  deuda: number;
+  totalEsperado: number;
+  pct: number;
 }
 
 @Component({
@@ -15,8 +19,12 @@ export interface BoletasInformeData {
   imports: [],
   templateUrl: './print-boleta.html',
   styleUrl: './print-boleta.css',
+  encapsulation: ViewEncapsulation.None,
 })
 export class PrintBoletaComponent {
+  readonly LOGO_FICH = LOGO_FICH;
+  readonly LOGO_UPGC = LOGO_UPGC;
+
   informe = input<BoletasInformeData | null>(null);
   transacciones = input<TransaccionTranscript[]>([]);
   nombre = input('');

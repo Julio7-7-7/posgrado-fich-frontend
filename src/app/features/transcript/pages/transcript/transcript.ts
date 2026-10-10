@@ -17,6 +17,7 @@ import { HistorialMovimiento } from '../../../notas/models/nota.model';
 import { TranscriptPagosResponse, TranscriptPagosInscripcion } from '../../../pagos/models/pago.model';
 import { clasificarNota } from '../../../../core/utils/nota-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { PrintResumenAcademicoComponent, ModuloResumenRow } from '../../../imprimibles/resumen-academico/print-resumen-academico';
 
 const CLASIF_LABELS: Record<string, string> = {
   'cal-abandono': 'Abandono',
@@ -39,6 +40,7 @@ interface CaptionPart {
     CommonModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
     MatProgressSpinnerModule, MatSelectModule, MatSnackBarModule,
+    PrintResumenAcademicoComponent,
   ],
   templateUrl: './transcript.html',
   styleUrl: './transcript.css',
@@ -197,6 +199,43 @@ export class TranscriptComponent implements OnInit {
     partes.push(P('.'));
     return { icono: 'flag', partes };
   });
+
+  situacionTextoPlano = computed(() => this.situacion().partes.map(p => p.t).join(''));
+
+  modulosParaImprimir = computed<ModuloResumenRow[]>(() => {
+    const ins = this.lastInscripcion();
+    if (!ins) return [];
+    return ins.modulos.map((m, i) => {
+      const { label, clase } = this.filaEstadoImpresion(m, ins);
+      return {
+        numero: i + 1,
+        nombre: m.modulo_nombre,
+        nota: m.nota !== null ? this.round(m.nota) : null,
+        calificacionLabel: m.nota !== null ? (CLASIF_LABELS[this.notaClass(m.nota)] ?? '') : '',
+        estadoLabel: label,
+        estadoClase: clase,
+      };
+    });
+  });
+
+  private filaEstadoImpresion(mod: ModuloTranscript, ins: InscripcionTranscript): { label: string; clase: ModuloResumenRow['estadoClase'] } {
+    if (mod.nota !== null) {
+      if (mod.es_migrada) return { label: 'Migrada', clase: 'migrada' };
+      return this.aprobado(mod) ? { label: 'Aprobado', clase: 'ok' } : { label: 'Reprobado', clase: 'bad' };
+    }
+    if (mod.modulo_orden < ins.modulo_inicio) return { label: 'No cursado', clase: 'saltado' };
+    const idx = ins.modulos.indexOf(mod);
+    if (idx === this.currentModIdx(ins)) return { label: 'En curso', clase: 'curso' };
+    return { label: 'Pendiente', clase: 'pend' };
+  }
+
+  fechaImpresionTexto(): string {
+    return new Date().toLocaleDateString('es-BO', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  imprimirResumen(): void {
+    window.print();
+  }
 
   ngOnInit(): void {
     this.idAlumno = Number(this.route.snapshot.paramMap.get('idAlumno'));

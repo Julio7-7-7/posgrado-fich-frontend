@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
-  BusquedaPagosResponse, MisPagosResponse, PagosEdicionData, TransaccionPagoBaja,
+  BusquedaPagosResponse, MisPagosResponse, PagosEdicionData, ResumenEdicionPagos, TransaccionPagoBaja,
   TransaccionPagoResponse, TranscriptPagosResponse,
 } from '../models/pago.model';
 
@@ -11,6 +11,10 @@ export class PagoService extends ApiService {
 
   getPagosPorEdicion(idEdicion: number): Observable<PagosEdicionData> {
     return this.http.get<PagosEdicionData>(`${this.baseUrl}/pagos/por-edicion/${idEdicion}`);
+  }
+
+  getResumenEdiciones(): Observable<ResumenEdicionPagos[]> {
+    return this.http.get<ResumenEdicionPagos[]>(`${this.baseUrl}/pagos/resumen-ediciones`);
   }
 
   buscarAlumnos(q: string): Observable<BusquedaPagosResponse> {

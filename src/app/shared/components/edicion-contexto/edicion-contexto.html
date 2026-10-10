@@ -15,9 +15,8 @@
         <div class="bcx-card-spine"></div>
         @if (ctx.foto) {
           <img class="bcx-card-foto" [src]="getFotoUrl(ctx.foto)" alt="" />
-        } @else {
-          <mat-icon class="bcx-card-seal">workspace_premium</mat-icon>
         }
+        <mat-icon class="bcx-card-seal" [class.con-foto]="!!ctx.foto">workspace_premium</mat-icon>
         <div class="bcx-card-body">
           @if (titulo) {
             <div class="bcx-card-titulo">

@@ -13,6 +13,13 @@
           <p class="subtitle">El recorrido del alumno: situaci&oacute;n, m&oacute;dulos y ediciones cursadas</p>
         </div>
       </div>
+      @if (!isLoading() && lastInscripcion()) {
+        <div class="header-card-actions">
+          <button mat-stroked-button (click)="imprimirResumen()" matTooltip="Imprimir el resumen de la inscripci&oacute;n seleccionada">
+            <mat-icon>print</mat-icon> Imprimir Resumen
+          </button>
+        </div>
+      }
     </div>
   </div>
 
@@ -437,5 +444,21 @@
         </section>
       }
     }
+  }
+</div>
+
+<div class="print-area resumen-print-area">
+  @if (transcript(); as t) {
+    <app-print-resumen-academico
+      [alumnoNombre]="t.alumno_nombre"
+      [alumnoApellido]="t.alumno_apellido"
+      [alumnoCi]="t.alumno_ci"
+      [inscripcion]="lastInscripcion()"
+      [situacionTexto]="situacionTextoPlano()"
+      [promedio]="promedioInscripcion()"
+      [promedioClasificacion]="promClasifLabel(promedioInscripcion())"
+      [modulos]="modulosParaImprimir()"
+      [fechaImpresion]="fechaImpresionTexto()"
+    />
   }
 </div>

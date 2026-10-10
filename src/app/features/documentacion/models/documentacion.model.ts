@@ -61,7 +61,7 @@ export interface TipoProgramaResponse {
   nombre: string;
   estado: string;
   cupo_minimo: number | null;
-  duracion_minima_meses: number | null;
+  duracion_minima_dias: number | null;
   modalidades: { id_modalidad_academica: number; nombre_modalidad: string }[];
   created_at: string;
   updated_at: string;

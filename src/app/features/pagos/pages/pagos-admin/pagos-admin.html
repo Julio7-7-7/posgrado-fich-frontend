@@ -108,9 +108,24 @@
               <div class="card-meta">
                 <span class="meta-tag tipo">{{ tipoPrograma(ed) }}</span>
                 <span class="meta-tag gestion">{{ gestionLabel(ed) }}</span>
-                @if (ed.modalidad) {
-                  <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
-                }
+              </div>
+              <div class="card-economico">
+                <span class="economico-item recaudado">
+                  <span class="economico-label">Recaudado</span>
+                  @if (resumenCargando()) {
+                    <span class="economico-valor economico-skeleton"></span>
+                  } @else {
+                    <span class="economico-valor">{{ fmt(recaudadoDe(ed)) }} Bs</span>
+                  }
+                </span>
+                <span class="economico-item deuda" [class.sin-deuda]="!resumenCargando() && deudaDe(ed) === 0">
+                  <span class="economico-label">Deuda</span>
+                  @if (resumenCargando()) {
+                    <span class="economico-valor economico-skeleton"></span>
+                  } @else {
+                    <span class="economico-valor">{{ fmt(deudaDe(ed)) }} Bs</span>
+                  }
+                </span>
               </div>
             </div>
             <div class="card-hover-actions">
@@ -146,9 +161,24 @@
                     <div class="card-meta">
                       <span class="meta-tag tipo">{{ tipoPrograma(ed) }}</span>
                       <span class="meta-tag gestion">{{ gestionLabel(ed) }}</span>
-                      @if (ed.modalidad) {
-                        <span class="meta-tag modalidad">{{ ed.modalidad }}</span>
-                      }
+                    </div>
+                    <div class="card-economico">
+                      <span class="economico-item recaudado">
+                        <span class="economico-label">Recaudado</span>
+                        @if (resumenCargando()) {
+                          <span class="economico-valor economico-skeleton"></span>
+                        } @else {
+                          <span class="economico-valor">{{ fmt(recaudadoDe(ed)) }} Bs</span>
+                        }
+                      </span>
+                      <span class="economico-item deuda" [class.sin-deuda]="!resumenCargando() && deudaDe(ed) === 0">
+                        <span class="economico-label">Deuda</span>
+                        @if (resumenCargando()) {
+                          <span class="economico-valor economico-skeleton"></span>
+                        } @else {
+                          <span class="economico-valor">{{ fmt(deudaDe(ed)) }} Bs</span>
+                        }
+                      </span>
                     </div>
                   </div>
                   <div class="card-hover-actions">

@@ -64,7 +64,7 @@ export class DocenteDetalleComponent implements OnInit {
     this.modulos().filter(m => m.estado === 'finalizado')
   );
 
-  columnasModulo: string[] = ['sigla', 'nombre', 'edicion', 'horas', 'fechas', 'estado', 'accion'];
+  columnasModulo: string[] = ['sigla', 'nombre', 'edicion', 'horas', 'fechas', 'estado', 'codigoOferta', 'accion'];
 
   navegarAModulo(m: DetalleProgramaModulo): void {
     this.router.navigate(

@@ -1,38 +1,66 @@
-h2[mat-dialog-title] {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1.05rem;
+/* ─── Header del diálogo: patrón canónico .dialog-header/.header-icon
+   (global, Regla 4 FrontendDesignUPGC) — sin badge +/lápiz porque este
+   diálogo no crea ni edita, solo muestra boletas/órdenes ya existentes. */
+.header-icon mat-icon {
+  color: #fff;
 }
 
-h2[mat-dialog-title] mat-icon {
-  color: var(--fich-feature-pagos);
+/* ─── Impresión: el documento imprimible (app-print-boleta) vive en
+   features/imprimibles/boleta-alumno/. Acá solo se oculta el área en
+   pantalla; la visibilidad al imprimir la maneja la regla global de
+   styles.css (.print-area). Sin esto, el informe queda renderizado
+   visible debajo del diálogo apenas se emite (bug real 2026-10-10). */
+.print-area {
+  display: none;
 }
 
-.title-sub {
-  margin-left: auto;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--fich-text-muted);
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
+/* ─── Franja de stats (total/órdenes/boletas): mismo patrón label-arriba-
+   valor-abajo que .ra-ident-cell/.ch-info-box usados en otros imprimibles
+   de este proyecto, para que el dato nunca vaya sin su etiqueta. ─── */
 .dialog-subtitle {
-  font-size: 0.85rem;
-  color: var(--fich-text-secondary);
-  margin: -6px 0 14px;
+  display: flex;
+  gap: 10px;
+  margin: 0 0 16px;
 }
 
-.dialog-subtitle b {
+.ds-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--fich-bg-subtle);
+  border: 1px solid var(--fich-border-light);
+}
+
+.ds-stat-total {
+  background: var(--fich-feature-pagos-light);
+  border-color: color-mix(in srgb, var(--fich-feature-pagos) 30%, transparent);
+}
+
+.ds-stat-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fich-text-muted);
+}
+
+.ds-stat-valor {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--fich-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-stat-total .ds-stat-valor {
   color: var(--fich-feature-pagos);
 }
 
 .boletas-canvas {
   background: var(--fich-bg-subtle);
-  border: 1px solid var(--fich-border-light);
+  border: 1px solid var(--fich-border);
   border-radius: 14px;
   padding: 16px;
   display: flex;
@@ -72,35 +100,73 @@ mat-dialog-content {
 }
 
 .boleta {
-  border: 1px solid var(--fich-border-light);
+  border: 1px solid var(--fich-border);
   border-radius: 14px;
-  padding: 18px 20px;
-  background: linear-gradient(180deg, #fbfefc, var(--fich-bg-subtle));
+  padding: 16px 20px 18px;
+  background: var(--fich-bg-card);
+  box-shadow: var(--fich-shadow-sm);
 }
 
 .boleta.anulada {
   opacity: 0.62;
   background: var(--fich-bg-subtle);
+  box-shadow: none;
 }
 
 .boleta-head {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--fich-border-light);
 }
 
-.boleta-fecha {
+/* ─── Campo etiquetado: label arriba, valor abajo — para que fecha/código/
+   monto NUNCA aparezcan como un ícono+valor suelto sin decir qué son. ─── */
+.dato-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dato-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fich-text-faint);
+}
+
+.dato-valor {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 0.78rem;
-  color: var(--fich-text-muted);
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--fich-text);
 }
 
-.boleta-fecha mat-icon {
+.dato-valor mat-icon {
   font-size: 15px;
   width: 15px;
   height: 15px;
+  color: var(--fich-text-faint);
+}
+
+.dato-campo-monto {
+  margin-left: 4px;
+}
+
+.dato-monto {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--fich-feature-pagos);
+  font-variant-numeric: tabular-nums;
+}
+
+.dato-monto.muted {
+  color: var(--fich-text-muted);
 }
 
 .boleta-orden {
@@ -121,13 +187,6 @@ mat-dialog-content {
   font-size: 13px;
   width: 13px;
   height: 13px;
-}
-
-.boleta-total {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--fich-feature-pagos);
-  font-variant-numeric: tabular-nums;
 }
 
 .estado-pill {
@@ -152,7 +211,7 @@ mat-dialog-content {
 
 .asignaciones {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
 }
 
@@ -314,10 +373,11 @@ mat-dialog-content {
 }
 
 .orden-card {
-  border: 1px solid var(--fich-border-strong);
+  border: 1px solid var(--fich-warning);
   border-radius: 14px;
-  padding: 14px 16px;
-  background: linear-gradient(180deg, #fdfef8, var(--fich-bg-subtle));
+  padding: 14px 16px 16px;
+  background: var(--fich-bg-card);
+  box-shadow: var(--fich-shadow-sm);
   margin-bottom: 12px;
 }
 
@@ -326,16 +386,16 @@ mat-dialog-content {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-}
-
-.orden-card-total {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--fich-feature-pagos);
-  font-variant-numeric: tabular-nums;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--fich-border-light);
 }
 
 .orden-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
   font-size: 0.72rem;
   color: var(--fich-text-muted);
   margin-top: 6px;
@@ -364,66 +424,6 @@ mat-dialog-content {
 
 .anular-orden-actions button {
   font-size: 0.75rem;
-}
-
-/* ─── Subtitle descriptivo (fix letras recortadas) ─── */
-.dialog-subtitle {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 14px;
-  font-size: 0.88rem;
-  color: var(--fich-text-secondary);
-}
-
-.ds-item {
-  line-height: 1.4;
-}
-
-.ds-edicion {
-  font-weight: 700;
-  color: var(--fich-text);
-  background: var(--fich-feature-pagos-light);
-  border: 1px solid var(--fich-border-light);
-  padding: 4px 10px;
-  border-radius: var(--fich-radius-full);
-}
-
-.ds-sep {
-  width: 2px;
-  height: 18px;
-  background: var(--fich-border-light);
-  border-radius: 1px;
-}
-
-.ds-item b {
-  color: var(--fich-feature-pagos);
-}
-
-.ds-aux {
-  font-size: 0.74rem;
-  color: var(--fich-text-muted);
-}
-
-/* ─── Código de boleta ─── */
-.boleta-codigo {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.72rem;
-  color: var(--fich-text-secondary);
-  border: 1px dashed var(--fich-border-strong);
-  border-radius: 8px;
-  padding: 2px 7px;
-  font-variant-numeric: tabular-nums;
-}
-
-.boleta-codigo mat-icon {
-  font-size: 13px;
-  width: 13px;
-  height: 13px;
-  color: var(--fich-feature-pagos);
 }
 
 /* ─── Actions de sección (botón informe) ─── */
@@ -468,11 +468,9 @@ mat-dialog-content {
 .orden-card.anulada {
   opacity: 0.78;
   background: var(--fich-bg-subtle);
+  box-shadow: none;
 }
 
-.orden-card-total.muted {
-  color: var(--fich-text-muted);
-}
 
 .boleta-orden.anulada {
   border-color: var(--fich-est-truncado-border);

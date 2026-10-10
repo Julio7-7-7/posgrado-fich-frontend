@@ -1,0 +1,381 @@
+@media print {
+  @page cuadroHorario {
+    size: Letter portrait;
+    margin: 14mm;
+  }
+
+  app-cuadro-horario-edicion .print-area {
+    page: cuadroHorario;
+  }
+}
+
+app-cuadro-horario-edicion .ch-page {
+  min-height: 100vh;
+  background: var(--fich-bg-subtle, #f1f5f9);
+  padding: 24px;
+}
+
+/* ─── Toolbar de pantalla (oculta en impresión vía el mecanismo global .print-area) ─── */
+
+app-cuadro-horario-edicion .ch-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto 20px;
+}
+
+app-cuadro-horario-edicion .ch-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--fich-text);
+}
+
+app-cuadro-horario-edicion .ch-toolbar-title mat-icon {
+  color: var(--fich-primary);
+}
+
+app-cuadro-horario-edicion .ch-toolbar button:last-child {
+  margin-left: auto;
+}
+
+app-cuadro-horario-edicion .ch-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 80px 20px;
+  color: var(--fich-text-secondary);
+}
+
+/* ─── Documento ─── */
+
+app-cuadro-horario-edicion .ch-documento {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  background: #fff;
+  color: #111827;
+  font-family: Arial, sans-serif;
+  padding: 32px 34px 28px;
+  border-radius: 12px;
+  border: 1px solid var(--fich-border-light, #e2e8f0);
+  box-shadow: var(--fich-shadow-md);
+  overflow: hidden;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Banda superior — mismo lenguaje visual que .header-card (Regla 1), en
+   degradé índigo→teal para anclar el documento a la paleta del sistema
+   sin competir con el membrete institucional de abajo. */
+app-cuadro-horario-edicion .ch-documento::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 7px;
+  background: linear-gradient(90deg, #4338ca 0%, #4338ca 55%, #0f766e 100%);
+}
+
+app-cuadro-horario-edicion .ch-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+app-cuadro-horario-edicion .ch-logo {
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+app-cuadro-horario-edicion .ch-logo-fich { width: 56px; max-height: 56px; }
+app-cuadro-horario-edicion .ch-logo-upgc { width: 62px; max-height: 62px; }
+
+app-cuadro-horario-edicion .ch-titulo-inst {
+  flex: 1;
+  text-align: center;
+}
+
+app-cuadro-horario-edicion .ch-titulo-inst h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.25;
+}
+
+app-cuadro-horario-edicion .ch-titulo-inst h2 {
+  margin: 1px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+app-cuadro-horario-edicion .ch-titulo-inst h3 {
+  margin: 1px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+app-cuadro-horario-edicion .ch-separador {
+  border: none;
+  border-top: 2px solid #4338ca;
+  margin: 14px 0 18px;
+}
+
+app-cuadro-horario-edicion .ch-programa-encabezado {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+app-cuadro-horario-edicion .ch-programa-nombre {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #3730a3;
+  line-height: 1.3;
+}
+
+app-cuadro-horario-edicion .ch-programa-version {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+app-cuadro-horario-edicion .ch-programacion-academica {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+app-cuadro-horario-edicion .ch-info-boxes {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+app-cuadro-horario-edicion .ch-info-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+}
+
+app-cuadro-horario-edicion .ch-info-gestion .ch-info-label { background: #4338ca; }
+app-cuadro-horario-edicion .ch-info-gestion .ch-info-valor { color: #3730a3; }
+
+app-cuadro-horario-edicion .ch-info-modalidad .ch-info-label { background: #0f766e; }
+app-cuadro-horario-edicion .ch-info-modalidad .ch-info-valor { color: #0f766e; }
+
+app-cuadro-horario-edicion .ch-info-label {
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+}
+
+app-cuadro-horario-edicion .ch-info-valor {
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  background: #f8fafc;
+}
+
+app-cuadro-horario-edicion .ch-tabla-titulo {
+  position: relative;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-align: center;
+  color: #111827;
+}
+
+app-cuadro-horario-edicion .ch-tabla-titulo::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 64px; height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #4338ca, #0f766e);
+}
+
+/* ─── Tabla ─── */
+
+app-cuadro-horario-edicion .ch-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+  border: 1px solid #4338ca;
+}
+
+app-cuadro-horario-edicion .ch-tabla th {
+  background: #4338ca;
+  color: #fff;
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 7px 8px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+app-cuadro-horario-edicion .ch-tabla td {
+  padding: 5px 8px;
+  border: 1px solid #e2e8f0;
+  vertical-align: middle;
+}
+
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) td {
+  background: #eef2ff;
+}
+
+app-cuadro-horario-edicion .ch-sigla {
+  text-align: center;
+  white-space: nowrap;
+}
+
+app-cuadro-horario-edicion .ch-sigla-badge {
+  display: inline-block;
+  background: #0f766e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+
+app-cuadro-horario-edicion .ch-nombre {
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1e293b;
+}
+
+app-cuadro-horario-edicion .ch-num {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #334155;
+}
+
+app-cuadro-horario-edicion .ch-num-creditos {
+  color: #4338ca;
+}
+
+app-cuadro-horario-edicion .ch-realizacion {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #b45309;
+}
+
+app-cuadro-horario-edicion .ch-realizacion span {
+  display: block;
+}
+
+app-cuadro-horario-edicion .ch-realizacion-sep {
+  color: #cbd5e1;
+  font-weight: 400;
+  font-size: 9px;
+}
+
+app-cuadro-horario-edicion .ch-dia {
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+/* Un color distinto por día de la semana (paleta de features ya usada en
+   el resto del sistema) — identifica de un vistazo qué días dicta cada
+   módulo, en vez de un bloque de texto gris uniforme. */
+app-cuadro-horario-edicion .ch-dia-lunes     { color: #4338ca; }
+app-cuadro-horario-edicion .ch-dia-martes    { color: #0f766e; }
+app-cuadro-horario-edicion .ch-dia-miercoles { color: #b45309; }
+app-cuadro-horario-edicion .ch-dia-jueves    { color: #7c3aed; }
+app-cuadro-horario-edicion .ch-dia-viernes   { color: #0369a1; }
+app-cuadro-horario-edicion .ch-dia-sabado    { color: #be123c; }
+app-cuadro-horario-edicion .ch-dia-domingo   { color: #047857; }
+
+app-cuadro-horario-edicion .ch-horario {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+app-cuadro-horario-edicion .ch-sin-horario {
+  color: #94a3b8;
+  font-style: italic;
+  font-weight: 400;
+}
+
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) .ch-dia-lunes     { color: #4338ca; }
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) .ch-dia-martes    { color: #0f766e; }
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) .ch-dia-miercoles { color: #b45309; }
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) .ch-dia-jueves    { color: #7c3aed; }
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) .ch-dia-viernes   { color: #0369a1; }
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) .ch-dia-sabado    { color: #be123c; }
+app-cuadro-horario-edicion .ch-tabla tbody tr:nth-child(even) .ch-dia-domingo   { color: #047857; }
+
+app-cuadro-horario-edicion .ch-tabla tfoot td {
+  border-top: 2px solid #4338ca;
+  font-weight: 800;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+app-cuadro-horario-edicion .ch-total-label {
+  text-align: right;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+app-cuadro-horario-edicion .ch-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  color: #64748b;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+}
+
+/* ─── Reglas específicas de impresión ─── */
+
+@media print {
+  app-cuadro-horario-edicion .ch-tabla tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  app-cuadro-horario-edicion .ch-tabla thead {
+    display: table-header-group;
+  }
+
+  app-cuadro-horario-edicion .ch-documento {
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+    max-width: none;
+    padding: 0;
+  }
+}

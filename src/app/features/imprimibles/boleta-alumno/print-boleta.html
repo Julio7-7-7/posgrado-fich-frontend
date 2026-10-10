@@ -1,12 +1,17 @@
 @if (informe(); as inf) {
   <div class="print-doc">
     <div class="print-head">
-      <div class="print-logo">FICH</div>
+      <img [src]="LOGO_FICH" class="print-logo print-logo-fich" alt="FICH">
       <div class="print-head-txt">
-        <div class="print-institucion">Facultad Integral del Chaco — FICH</div>
+        <div class="print-institucion">Universidad Autónoma &quot;Gabriel René Moreno&quot;</div>
+        <div class="print-facultad">Facultad Integral del Chaco</div>
         <div class="print-sub">Unidad de Postgrado Chaco</div>
       </div>
+      <img [src]="LOGO_UPGC" class="print-logo print-logo-upgc" alt="Unidad de Postgrado Chaco">
     </div>
+
+    <hr class="print-separador">
+
     <div class="print-titulo">INFORME ECONÓMICO DEL ESTUDIANTE</div>
     <div class="print-numero">{{ nombre() }} · {{ edicion() }}</div>
 
@@ -82,7 +87,15 @@
     </table>
 
     <div class="print-resumen">
-      <div class="pr-item"><span>Total confirmado</span><b>{{ fmt(totalPagado()) }} Bs</b></div>
+      <div class="pr-item pr-item-neutro">
+        <span>Total esperado</span><b>{{ fmt(inf.totalEsperado) }} Bs</b>
+      </div>
+      <div class="pr-item pr-item-ok">
+        <span>Total confirmado</span><b>{{ fmt(totalPagado()) }} Bs</b>
+      </div>
+      <div class="pr-item" [class.pr-item-ok]="inf.deuda === 0" [class.pr-item-deuda]="inf.deuda > 0">
+        <span>Deuda pendiente</span><b>{{ fmt(inf.deuda) }} Bs</b>
+      </div>
     </div>
 
     <div class="print-footer">

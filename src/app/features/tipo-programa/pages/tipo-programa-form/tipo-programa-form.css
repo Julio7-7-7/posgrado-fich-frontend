@@ -9,6 +9,18 @@ mat-dialog-content { padding: 16px 24px; }
   gap: 12px;
 }
 
+.duracion-conversion {
+  margin: -4px 0 4px 2px;
+  font-size: 0.75rem;
+  color: var(--fich-text-faint);
+}
+
+.duracion-error {
+  margin: -4px 0 4px 2px;
+  font-size: 0.75rem;
+  color: var(--fich-danger);
+}
+
 .section-divider {
   height: 1px;
   background: var(--fich-border);

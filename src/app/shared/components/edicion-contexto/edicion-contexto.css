@@ -173,6 +173,7 @@
 
 .bcx-card-seal {
   position: absolute;
+  z-index: 1;
   right: -18px;
   top: 50%;
   transform: translateY(-50%) rotate(-10deg);
@@ -182,6 +183,17 @@
   color: var(--fich-primary, #4338ca);
   opacity: 0.06;
   pointer-events: none;
+}
+
+/* Sobre una foto (z-index 0) el watermark índigo casi invisible (opacity
+   0.06) se pierde contra la imagen. Relleno blanco translúcido (sigue
+   "matecito", no un blanco sólido/brillante) + glow concentrado en el
+   borde del ícono (dos drop-shadow angostos en vez de uno difuso), para
+   que el listón quede delineado en neón sin perder su sutileza. */
+.bcx-card-seal.con-foto {
+  color: #fff;
+  opacity: 0.4;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
 }
 
 .bcx-card-body {
@@ -267,7 +279,7 @@
 
 .bcx-estado-card {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex-shrink: 0;
   font-size: 0.74rem;
   padding: 6px 16px;

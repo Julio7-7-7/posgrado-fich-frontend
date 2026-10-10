@@ -13,7 +13,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DocumentacionService } from '../../../documentacion/services/documentacion.service';
 import { ProgramaVersionEdicionResponse } from '../../../documentacion/models/documentacion.model';
 import { PagoService } from '../../services/pago.service';
-import { BusquedaPagosItem } from '../../models/pago.model';
+import { BusquedaPagosItem, ResumenEdicionPagos } from '../../models/pago.model';
 import { OrdenPagoDialog } from '../orden-pago-dialog/orden-pago-dialog';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { mediaUrl } from '../../../../core/services/media.service';
@@ -42,6 +42,8 @@ export class PagosAdminComponent implements OnInit {
 
 
   ediciones = signal<ProgramaVersionEdicionResponse[]>([]);
+  resumenPorEdicion = signal<Record<number, ResumenEdicionPagos>>({});
+  resumenCargando = signal(true);
   isLoading = signal(true);
   verFinalizadas = signal(false);
 
@@ -64,6 +66,27 @@ export class PagosAdminComponent implements OnInit {
         this.snackbar.open('Error al cargar ediciones', 'Cerrar', { duration: 3000 });
       },
     });
+
+    this.service.getResumenEdiciones().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: data => {
+        const map: Record<number, ResumenEdicionPagos> = {};
+        for (const r of data) map[r.id_programa_version_edicion] = r;
+        this.resumenPorEdicion.set(map);
+        this.resumenCargando.set(false);
+      },
+      error: () => {
+        this.resumenPorEdicion.set({});
+        this.resumenCargando.set(false);
+      },
+    });
+  }
+
+  recaudadoDe(ed: ProgramaVersionEdicionResponse): number {
+    return this.resumenPorEdicion()[ed.id_programa_version_edicion]?.total_recaudado ?? 0;
+  }
+
+  deudaDe(ed: ProgramaVersionEdicionResponse): number {
+    return this.resumenPorEdicion()[ed.id_programa_version_edicion]?.deuda_pendiente ?? 0;
   }
 
   onBusqueda(event: Event): void {
