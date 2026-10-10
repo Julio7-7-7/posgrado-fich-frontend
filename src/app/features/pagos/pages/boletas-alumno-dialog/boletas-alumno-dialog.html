@@ -1,14 +1,27 @@
-<h2 mat-dialog-title>
-  <mat-icon>receipt_long</mat-icon> Pagos y órdenes
-  <span class="title-sub">{{ data.nombre }}</span>
-</h2>
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>receipt_long</mat-icon>
+  </div>
+  <div class="header-info">
+    <h2 mat-dialog-title>Pagos y Órdenes</h2>
+    <p class="header-sub">{{ data.nombre }} &middot; {{ data.edicion }}</p>
+  </div>
+</div>
 
 <div mat-dialog-content>
   <div class="dialog-subtitle">
-    <span class="ds-item ds-edicion">{{ data.edicion }}</span>
-    <span class="ds-sep"></span>
-    <span class="ds-item">Total confirmado: <b>{{ fmt(totalPagado()) }} Bs</b></span>
-    <span class="ds-item ds-aux">{{ ordenes().length }} orden(es) · {{ transacciones().length }} boleta(s)</span>
+    <div class="ds-stat ds-stat-total">
+      <span class="ds-stat-label">Total confirmado</span>
+      <span class="ds-stat-valor">{{ fmt(totalPagado()) }} Bs</span>
+    </div>
+    <div class="ds-stat">
+      <span class="ds-stat-label">Órdenes</span>
+      <span class="ds-stat-valor">{{ ordenes().length }}</span>
+    </div>
+    <div class="ds-stat">
+      <span class="ds-stat-label">Boletas</span>
+      <span class="ds-stat-valor">{{ transacciones().length }}</span>
+    </div>
   </div>
 
   <div class="boletas-canvas">
@@ -23,14 +36,20 @@
       @for (o of ordenesPendientes(); track o.id_orden_pago) {
         <div class="orden-card">
           <div class="orden-card-head">
-            <span class="boleta-orden"><mat-icon>receipt</mat-icon> {{ o.numero }}</span>
-            <span class="orden-card-total">{{ fmt(ordenTotal(o)) }} Bs</span>
+            <div class="dato-campo">
+              <span class="dato-label">N&deg; Orden</span>
+              <span class="dato-valor boleta-orden"><mat-icon>receipt</mat-icon> {{ o.numero }}</span>
+            </div>
+            <div class="dato-campo dato-campo-monto">
+              <span class="dato-label">Monto</span>
+              <span class="dato-valor dato-monto">{{ fmt(ordenTotal(o)) }} Bs</span>
+            </div>
           </div>
           <div class="orden-card-meta">
             <span class="meta-item"><mat-icon>event</mat-icon> Emitida el {{ fecha(o.fecha_emision) }}</span>
             @if (o.creado_por) {
-              <span class="meta-item" [matTooltip]="'Generada por ' + o.creado_por" [matTooltipPosition]="'above'">
-                <mat-icon>person</mat-icon> {{ o.creado_por }}
+              <span class="meta-item">
+                <mat-icon>person</mat-icon> Generada por {{ o.creado_por }}
               </span>
             }
             <span class="meta-item">{{ o.items.length }} concepto(s)</span>
@@ -105,13 +124,18 @@
       @for (t of transacciones(); track t.id_transaccion) {
         <div class="boleta" [class.anulada]="t.estado === 'anulado'">
           <div class="boleta-head">
-            <span class="boleta-fecha">
-              <mat-icon>event</mat-icon> {{ fecha(t.fecha_pago) }}
-            </span>
-            <span class="boleta-codigo" [matTooltip]="'Código de boleta (recibo de caja)'" [matTooltipPosition]="'above'">
-              <mat-icon>tag</mat-icon> {{ t.codigo_boleta || '—' }}
-            </span>
-            <span class="boleta-total">{{ fmt(t.monto_total) }} Bs</span>
+            <div class="dato-campo">
+              <span class="dato-label">Fecha</span>
+              <span class="dato-valor"><mat-icon>event</mat-icon> {{ fecha(t.fecha_pago) }}</span>
+            </div>
+            <div class="dato-campo" [matTooltip]="'Código de boleta (recibo de caja)'" [matTooltipPosition]="'above'">
+              <span class="dato-label">N&deg; Boleta</span>
+              <span class="dato-valor"><mat-icon>tag</mat-icon> {{ t.codigo_boleta || '—' }}</span>
+            </div>
+            <div class="dato-campo dato-campo-monto">
+              <span class="dato-label">Monto</span>
+              <span class="dato-valor dato-monto">{{ fmt(t.monto_total) }} Bs</span>
+            </div>
             <span class="estado-pill" [class.confirmado]="t.estado === 'confirmado'"
                   [class.anulado]="t.estado === 'anulado'">
               {{ t.estado === 'confirmado' ? 'Confirmado' : 'Anulado' }}
@@ -132,7 +156,7 @@
 
           <div class="boleta-meta">
             @if (t.orden_numero) {
-              <span class="meta-item"><mat-icon>receipt</mat-icon> {{ t.orden_numero }}</span>
+              <span class="meta-item"><mat-icon>receipt</mat-icon> Orden: {{ t.orden_numero }}</span>
             }
             @if (t.comprobante) {
               <a class="comprobante-link" [href]="comprobanteUrl(t.comprobante)" target="_blank" rel="noopener">
@@ -140,8 +164,8 @@
               </a>
             }
             @if (t.creado_por) {
-              <span class="meta-item" [matTooltip]="'Registrado por ' + t.creado_por" [matTooltipPosition]="'above'">
-                <mat-icon>person</mat-icon> {{ t.creado_por }}
+              <span class="meta-item">
+                <mat-icon>person</mat-icon> Registrado por {{ t.creado_por }}
               </span>
             }
             @if (t.estado === 'confirmado' && t.cobrado_por) {
@@ -179,8 +203,14 @@
           @for (o of ordenesAnuladas(); track o.id_orden_pago) {
             <div class="orden-card anulada">
               <div class="orden-card-head">
-                <span class="boleta-orden anulada"><mat-icon>block</mat-icon> {{ o.numero }}</span>
-                <span class="orden-card-total muted">{{ fmt(ordenTotal(o)) }} Bs</span>
+                <div class="dato-campo">
+                  <span class="dato-label">N&deg; Orden</span>
+                  <span class="dato-valor boleta-orden anulada"><mat-icon>block</mat-icon> {{ o.numero }}</span>
+                </div>
+                <div class="dato-campo dato-campo-monto">
+                  <span class="dato-label">Monto</span>
+                  <span class="dato-valor dato-monto muted">{{ fmt(ordenTotal(o)) }} Bs</span>
+                </div>
               </div>
               <div class="orden-card-meta">
                 <span class="meta-item"><mat-icon>event</mat-icon> Emitida el {{ fecha(o.fecha_emision) }}</span>
