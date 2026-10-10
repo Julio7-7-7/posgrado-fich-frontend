@@ -100,7 +100,78 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
+}
+
+.card-economico {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
   margin-bottom: 12px;
+}
+
+.economico-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--fich-bg-subtle);
+  border: 1px solid var(--fich-border-light);
+}
+
+.economico-item.recaudado {
+  background: var(--fich-success-lighter);
+  border-color: var(--fich-success-light);
+}
+
+.economico-item.deuda {
+  background: var(--fich-danger-lighter);
+  border-color: var(--fich-danger-light);
+}
+
+.economico-item.deuda.sin-deuda {
+  background: var(--fich-success-lighter);
+  border-color: var(--fich-success-light);
+}
+
+.economico-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fich-text-muted);
+}
+
+.economico-valor {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--fich-success);
+  font-variant-numeric: tabular-nums;
+}
+
+.economico-item.deuda .economico-valor {
+  color: var(--fich-danger);
+}
+
+.economico-item.deuda.sin-deuda .economico-valor {
+  color: var(--fich-success);
+}
+
+.economico-skeleton {
+  display: inline-block;
+  width: 44px;
+  height: 11px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  animation: economico-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes economico-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }
 
 .card-hover-actions {
