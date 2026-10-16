@@ -121,8 +121,12 @@ export class LoginComponent implements OnInit {
       this.snackBar.open('Las contraseñas no coinciden', 'Cerrar', { duration: 4000 });
       return;
     }
-    if (this.nuevaPassword.length < 6) {
-      this.snackBar.open('La contraseña debe tener al menos 6 caracteres', 'Cerrar', { duration: 4000 });
+    if (this.nuevaPassword.length < 8) {
+      this.snackBar.open('La contraseña debe tener al menos 8 caracteres', 'Cerrar', { duration: 4000 });
+      return;
+    }
+    if (!/[A-Za-z]/.test(this.nuevaPassword) || !/\d/.test(this.nuevaPassword)) {
+      this.snackBar.open('La contraseña debe incluir al menos una letra y un número', 'Cerrar', { duration: 4000 });
       return;
     }
 
