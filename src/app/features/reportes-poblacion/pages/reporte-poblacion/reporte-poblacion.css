@@ -111,6 +111,24 @@
   min-width: 380px;
 }
 
+/* Tablas que van solas en su panel: ancho real del panel, no encogidas al
+   contenido (dejaban una franja blanca vacía al costado). */
+.table-box-stretch {
+  margin: 0;
+}
+
+.table-box-stretch .full-width-table {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Nombre de programa: dato principal de la fila, no se trunca con "...". */
+.celda-programa {
+  white-space: normal;
+  line-height: 1.3;
+  max-width: none;
+}
+
 .col-num {
   text-align: right;
   font-variant-numeric: tabular-nums;

@@ -55,9 +55,9 @@ import { ReporteEconomicoService } from '../../services/reporte-economico.servic
 Chart.register(...registerables);
 
 const PALETA_CARRERAS = [
-  '#1e3a8a', '#0e7490', '#047857', '#b45309', '#9333ea',
-  '#be123c', '#4338ca', '#0369a1', '#7c3aed', '#15803d',
+  '#1e3a8a', '#0e7490', '#047857', '#b45309', '#9333ea', '#be123c', '#4338ca',
 ];
+const COLOR_OTROS = '#94a3b8';
 
 type OrdenDeudores = 'saldo' | 'nombre';
 
@@ -94,7 +94,7 @@ export class ReporteEconomicoComponent implements OnInit {
   protected readonly fmtEntero = fmtEntero;
 
   protected readonly columnasPrograma = ['programa', 'ingresos', 'porcentaje'];
-  protected readonly columnasCarrera = ['carrera', 'cantidad', 'deuda'];
+  protected readonly columnasCarrera = ['carrera', 'cantidad', 'deuda', 'porcentaje'];
   protected readonly columnasDeudor = ['alumno', 'carrera', 'programa', 'estado', 'contacto', 'saldo'];
 
   protected readonly puedeGenerar = computed(() => this.auth.hasPermiso('reportes.generar'));
@@ -127,6 +127,15 @@ export class ReporteEconomicoComponent implements OnInit {
   protected readonly carreraData = signal<ReporteDeuda | null>(null);
   protected readonly carreraCargando = signal(true);
   protected readonly carreraError = signal<string | null>(null);
+
+  protected readonly porCarrera = computed(() => {
+    const d = this.carreraData();
+    if (!d) return [];
+    const total = d.deuda.total || 1;
+    return [...d.deudores_por_carrera]
+      .map(g => ({ ...g, porcentaje: (g.deuda / total) * 100 }))
+      .sort((a, b) => b.deuda - a.deuda);
+  });
 
   // ---- Sección Deudores ----
   protected readonly segmentoDeudores = signal<SegmentoFiltro>(segmentoVacio());
@@ -435,36 +444,64 @@ export class ReporteEconomicoComponent implements OnInit {
             data: d.ingresos.por_mes.map(p => p.monto ?? 0),
             backgroundColor: '#15803d',
             borderRadius: 6,
+            maxBarThickness: 46,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true, ticks: { callback: v => fmtEntero(Number(v)) } } },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => fmtBs(Number(ctx.raw)) } },
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            ticks: { callback: v => fmtEntero(Number(v)) },
+            grid: { color: 'rgba(15, 23, 42, 0.06)' },
+          },
+        },
       },
     });
   }
 
+  /** Top 7 carreras por deuda + "Otros" agrupando el resto — un donut con 14
+   * sectores finitos y su leyenda propia es ilegible (el motivo de este
+   * cambio: AGENTS.md pedía justo arreglar ese caos). La tabla de al lado
+   * sigue mostrando el desglose completo, sin agrupar — el donut es solo
+   * la vista rápida. */
   private renderDeudaPorCarrera(canvas: HTMLCanvasElement, d: ReporteDeuda): void {
     this.chartDeuda?.destroy();
+    const ordenado = [...d.deudores_por_carrera].sort((a, b) => b.deuda - a.deuda);
+    const top = ordenado.slice(0, 7);
+    const resto = ordenado.slice(7);
+    const otros = resto.reduce((acc, g) => acc + g.deuda, 0);
+
+    const labels = top.map(g => g.carrera);
+    const data = top.map(g => g.deuda);
+    const colores = PALETA_CARRERAS.slice(0, top.length);
+    if (otros > 0) {
+      labels.push(`Otros (${resto.length} carreras)`);
+      data.push(otros);
+      colores.push(COLOR_OTROS);
+    }
+
     this.chartDeuda = new Chart(canvas, {
       type: 'doughnut',
       data: {
-        labels: d.deudores_por_carrera.map(g => g.carrera),
-        datasets: [
-          {
-            data: d.deudores_por_carrera.map(g => g.deuda),
-            backgroundColor: PALETA_CARRERAS,
-            borderWidth: 0,
-          },
-        ],
+        labels,
+        datasets: [{ data, backgroundColor: colores, borderWidth: 2, borderColor: '#fff' }],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } },
+        cutout: '62%',
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtBs(Number(ctx.raw))}` } },
+        },
       },
     });
   }
