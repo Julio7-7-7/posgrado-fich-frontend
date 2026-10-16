@@ -75,6 +75,12 @@ export const routes: Routes = [
       .then(m => m.DOCENTE_PORTAL_ROUTES),
   },
   {
+    path: 'mi-perfil-administrativo',
+    loadComponent: () =>
+      import('../../features/administrativos/pages/administrativo-perfil/administrativo-perfil').then(m => m.AdministrativoPerfilComponent),
+    canActivate: [permisoGuard('dashboard.ver')],
+  },
+  {
     path: 'solicitudes/:idSolicitud/revisar',
     loadComponent: () =>
       import('../../features/inscripciones/pages/revisar-incorporacion/revisar-incorporacion').then(m => m.RevisarIncorporacionComponent),

@@ -31,6 +31,29 @@ export class NavbarComponent implements OnDestroy {
   openModule = signal<string | null>(null);
   menuAbierto = signal(false);
 
+  /* Con etiqueta, cada módulo ocupa ~155px: los 11 del admin necesitan
+     ~2100px de barra, más de lo que tiene cualquier laptop. Por debajo de
+     ese ancho los módulos pasan a ícono + flecha (nombre en tooltip y como
+     cabecera del desplegable); el activo conserva su etiqueta. Roles con
+     pocos módulos (alumno, docente) nunca entran en modo compacto. */
+  private anchoVentana = signal(typeof window !== 'undefined' ? window.innerWidth : 1920);
+  compacto = computed(() => {
+    const n = this.visibleModules().length;
+    return this.anchoVentana() < n * 155 + 420;
+  });
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.anchoVentana.set(window.innerWidth);
+  }
+
+  /* Bajo 1100px ni el activo lleva etiqueta: con una larga ("Documentación")
+     la fila ya no entra; el activo igual se distingue por su fondo blanco. */
+  mostrarEtiqueta(mod: NavModuleGroup): boolean {
+    if (!this.compacto()) return true;
+    return this.anchoVentana() >= 1100 && this.isModuleActive(mod);
+  }
+
   toggleMenu(): void {
     this.menuAbierto.set(!this.menuAbierto());
     if (this.menuAbierto()) this.openModule.set(null);
