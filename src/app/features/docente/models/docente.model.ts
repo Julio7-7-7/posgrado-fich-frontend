@@ -1,5 +1,5 @@
 export type GeneroDocente = 'masculino' | 'femenino';
-export type ExpedidoDocente = 'LP' | 'CB' | 'SC' | 'CH' | 'OR' | 'PT' | 'TRJ' | 'BN' | 'PD';
+export type ExpedidoDocente = 'LP' | 'CB' | 'SC' | 'CH' | 'OR' | 'PT' | 'TJ' | 'BN' | 'PD';
 export type GradoDocente = 'Dr.' | 'MSc.' | 'Mg.' | 'Esp.' | 'Ing.' | 'Lic.' | 'Otro';
 export type EstadoDocente = 'activo' | 'inactivo';
 
