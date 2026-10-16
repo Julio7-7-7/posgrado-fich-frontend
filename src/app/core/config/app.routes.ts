@@ -38,6 +38,11 @@ export const routes: Routes = [
       import('../../features/postulacion/pages/postular/postular').then(m => m.PostularComponent),
   },
   {
+    path: 'registro',
+    loadComponent: () =>
+      import('../../features/login/pages/register').then(m => m.RegisterComponent),
+  },
+  {
     path: 'dashboard',
     loadComponent: () =>
       import('../../features/home/pages/home').then(m => m.HomeComponent),

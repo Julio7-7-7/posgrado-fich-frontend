@@ -61,6 +61,23 @@ export interface LoginStep1Response {
   roles: RolInfo[];
 }
 
+export interface RegistroRequest {
+  email: string;
+  password: string;
+  ci?: string | null;
+  expedido?: string | null;
+  pasaporte?: string | null;
+  numero_registro?: string | null;
+  nombre?: string;
+  apellido?: string;
+  fecha_nacimiento?: string | null;
+  genero?: string | null;
+  celular?: string | null;
+  direccion?: string | null;
+  honeypot?: string;
+  turnstile_token?: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
@@ -94,6 +111,10 @@ export class AuthService {
     return this.http.post<LoginStep1Response>(`${this.apiUrl}/auth/login`, {
       email, password
     });
+  }
+
+  register(data: RegistroRequest) {
+    return this.http.post<TokenResponse>(`${this.apiUrl}/auth/registro`, data);
   }
 
   cambiarPassword(passwordActual: string, passwordNuevo: string) {
