@@ -26,6 +26,10 @@ export class DocenteService extends ApiService {
     return this.http.get<Docente>(`${this.baseUrl}/${this.endpoint}/${id}`);
   }
 
+  getMiPerfil(): Observable<Docente> {
+    return this.http.get<Docente>(`${this.baseUrl}/${this.endpoint}/mi-perfil`);
+  }
+
   create(data: DocenteCreate): Observable<Docente> {
     return this.http.post<Docente>(`${this.baseUrl}/${this.endpoint}/`, data);
   }

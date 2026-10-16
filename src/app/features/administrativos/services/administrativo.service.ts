@@ -25,6 +25,10 @@ export class AdministrativoService extends ApiService {
     return this.http.get<Administrativo>(`${this.baseUrl}/${this.endpoint}/${id}`);
   }
 
+  getMiPerfil(): Observable<Administrativo> {
+    return this.http.get<Administrativo>(`${this.baseUrl}/${this.endpoint}/mi-perfil`);
+  }
+
   create(data: AdministrativoCreate): Observable<Administrativo> {
     return this.http.post<Administrativo>(`${this.baseUrl}/${this.endpoint}/`, data);
   }
