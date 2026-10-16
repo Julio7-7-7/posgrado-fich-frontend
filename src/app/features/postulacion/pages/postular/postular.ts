@@ -87,7 +87,7 @@ export class PostularComponent implements OnInit {
   honeypot = '';
   turnstileToken = '';
   generos = ['masculino', 'femenino'];
-  expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TJ', 'BN', 'PD'];
 
   selectedModalidad = signal<number | null>(null);
   selectedDescuento = signal<number | null>(null);

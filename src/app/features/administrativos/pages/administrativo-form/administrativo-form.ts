@@ -57,7 +57,7 @@ export class AdministrativoFormComponent implements OnInit {
   personaVinculada = signal<AdministrativoBuscarResponse | null>(null);
   private confirmarVinculo = signal(false);
 
-  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TJ', 'BN', 'PD'];
 
   constructor() {
     this.form = this.fb.group({

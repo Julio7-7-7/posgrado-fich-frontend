@@ -51,7 +51,7 @@ export class UsuarioEditDialog {
   };
 
   readonly generos = ['masculino', 'femenino'];
-  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TJ', 'BN', 'PD'];
   readonly grados = ['Dr.', 'MSc.', 'Mg.', 'Esp.', 'Ing.', 'Lic.', 'Otro'];
 
   tieneAlumno = false;

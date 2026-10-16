@@ -60,7 +60,7 @@ export class AlumnoAdminFormComponent implements OnInit {
   personaVinculada = signal<AlumnoBuscarResponse | null>(null);
   private confirmarVinculo = signal(false);
 
-  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TJ', 'BN', 'PD'];
 
   constructor() {
     this.form = this.fb.group({
