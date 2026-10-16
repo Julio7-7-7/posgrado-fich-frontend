@@ -207,7 +207,11 @@ export class ReportePoblacionComponent implements OnInit {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } },
+        cutout: '62%',
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => `${ctx.label}: ${fmtEntero(Number(ctx.raw))}` } },
+        },
       },
     });
   }
@@ -234,7 +238,10 @@ export class ReportePoblacionComponent implements OnInit {
         responsive: true,
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, grid: { color: 'rgba(15, 23, 42, 0.06)' } },
+        },
       },
     });
   }

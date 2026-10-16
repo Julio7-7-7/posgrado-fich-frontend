@@ -60,7 +60,10 @@
 
     <div class="grid-2">
       <section class="panel">
-        <div class="panel-head"><h3>Distribución por estado</h3></div>
+        <div class="panel-head">
+          <h3>Distribución por estado</h3>
+          <span class="panel-meta">Detalle completo a la derecha</span>
+        </div>
         @if (porEstado().length) {
           <div class="chart-wrap">
             <canvas #canvas></canvas>
@@ -75,11 +78,11 @@
           <h3>Detalle por estado</h3>
           <span class="panel-meta">{{ fmtEntero(d.total) }} inscripciones</span>
         </div>
-        <div class="table-box">
+        <div class="table-box table-box-stretch">
           <table mat-table [dataSource]="porEstado()" class="full-width-table">
             <ng-container matColumnDef="estado">
               <th mat-header-cell *matHeaderCellDef> Estado </th>
-              <td mat-cell *matCellDef="let row" class="name-cell">{{ row.label }}</td>
+              <td mat-cell *matCellDef="let row">{{ row.label }}</td>
             </ng-container>
             <ng-container matColumnDef="cantidad">
               <th mat-header-cell *matHeaderCellDef class="col-num"> Cantidad </th>
@@ -145,11 +148,11 @@
         <span class="panel-meta">{{ d.por_programa.length }} programas</span>
       </div>
       @if (d.por_programa.length) {
-        <div class="table-box">
+        <div class="table-box table-box-stretch">
           <table mat-table [dataSource]="d.por_programa" class="full-width-table">
             <ng-container matColumnDef="programa">
               <th mat-header-cell *matHeaderCellDef> Programa </th>
-              <td mat-cell *matCellDef="let row" class="name-cell">{{ row.programa }}</td>
+              <td mat-cell *matCellDef="let row" class="celda-programa" [title]="row.programa">{{ row.programa }}</td>
             </ng-container>
             <ng-container matColumnDef="cantidad">
               <th mat-header-cell *matHeaderCellDef class="col-num"> Inscritos </th>
