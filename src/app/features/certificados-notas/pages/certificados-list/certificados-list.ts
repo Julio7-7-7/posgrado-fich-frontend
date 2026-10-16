@@ -10,6 +10,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
+import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
@@ -30,7 +31,7 @@ import { AuthService } from '../../../../core/services/auth.service';
   imports: [
     CommonModule, FormsModule,
     MatButtonModule, MatIconModule, MatTooltipModule,
-    MatFormFieldModule, MatSelectModule, MatChipsModule, MatInputModule,
+    MatFormFieldModule, MatSelectModule, MatChipsModule, MatInputModule, MatTableModule,
     MatProgressSpinnerModule, MatDialogModule, MatSnackBarModule,
   ],
   templateUrl: './certificados-list.html',
@@ -60,6 +61,8 @@ export class CertificadosListComponent implements OnInit {
 
   certificados = signal<CertificadoNotas[]>([]);
   buscador = signal('');
+
+  columnas = ['numero', 'codigo', 'alumno', 'ci', 'procedencia', 'fecha', 'impresiones', 'acciones'];
 
   cargandoInicio = signal(true);
   cargando = signal(false);
