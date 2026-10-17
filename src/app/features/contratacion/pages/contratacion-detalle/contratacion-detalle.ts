@@ -230,9 +230,11 @@ export class ContratacionDetalleComponent implements OnInit {
       });
   }
 
+  private readonly formatosPermitidos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
+
   onFileSelected(file: File, docId: number): void {
-    if (file.type !== 'application/pdf') {
-      this.snackbar.open('Solo se aceptan archivos PDF', 'Cerrar', { duration: 4000 });
+    if (!this.formatosPermitidos.includes(file.type)) {
+      this.snackbar.open('Formato no soportado. Use jpg, png, gif, webp o PDF', 'Cerrar', { duration: 4000 });
       return;
     }
 
@@ -278,8 +280,8 @@ export class ContratacionDetalleComponent implements OnInit {
       sube de una — no hay un botón "aceptar" natural con el que fusionarlo
       acá, así que el pick ya dispara la subida. */
   subirReemplazo(file: File, doc: ControlDocContratacion): void {
-    if (file.type !== 'application/pdf') {
-      this.snackbar.open('Solo se aceptan archivos PDF', 'Cerrar', { duration: 4000 });
+    if (!this.formatosPermitidos.includes(file.type)) {
+      this.snackbar.open('Formato no soportado. Use jpg, png, gif, webp o PDF', 'Cerrar', { duration: 4000 });
       return;
     }
     this.uploadingDocId.set(doc.id_control_doc_contratacion);
