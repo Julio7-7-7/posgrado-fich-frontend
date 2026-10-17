@@ -62,7 +62,8 @@ mat-dialog-actions button mat-spinner {
   color: var(--fich-text-faint);
 }
 
-.upload-zone:hover {
+.upload-zone:hover,
+.upload-zone.drag-over {
   border-color: var(--fich-feature-programa);
   background: var(--fich-feature-programa-light);
   color: var(--fich-feature-programa);

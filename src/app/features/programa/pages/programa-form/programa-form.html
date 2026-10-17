@@ -63,7 +63,8 @@
 
     <div class="foto-section">
       <label class="foto-label">Foto del Programa</label>
-      <div class="foto-upload-area" (click)="fileInput.click()">
+      <div class="foto-upload-area" [class.drag-over]="dragOver()" (click)="fileInput.click()"
+           (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
         @if (fotoPreview()) {
           <div class="foto-preview-wrapper">
             <img [src]="fotoPreview()" class="foto-preview" alt="Preview" />
