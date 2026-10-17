@@ -62,6 +62,7 @@ export class ProgramaVersionFormComponent implements OnInit {
   fotoBase64 = signal<string | null>(null);
   fotoActual = signal<string | null>(null);
   archivoSeleccionado = signal<boolean>(false);
+  dragOver = signal(false);
 
   constructor() {
     this.form = this.fb.group({
@@ -114,12 +115,34 @@ export class ProgramaVersionFormComponent implements OnInit {
   onFotoSeleccionada(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (!file) return;
+    input.value = '';
+    if (file) this.procesarArchivo(file);
+  }
 
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dragOver.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dragOver.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dragOver.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) this.procesarArchivo(file);
+  }
+
+  private procesarArchivo(file: File): void {
     const formatosPermitidos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!formatosPermitidos.includes(file.type)) {
       this.snackbar.open('Formato no soportado. Use jpg, png, gif o webp', 'Cerrar', { duration: 4000 });
-      input.value = '';
       return;
     }
 

@@ -40,6 +40,7 @@ export class RequisitosFormComponent implements OnInit {
   imagenPreview = signal<string | null>(null);
   imagenBase64 = signal<string | null>(null);
   imagenEliminada = signal(false);
+  dragOver = signal(false);
 
   ngOnInit(): void {
     this.esEdicion = !!(this.data as RequisitoResponse)?.id_requisito;
@@ -58,12 +59,34 @@ export class RequisitosFormComponent implements OnInit {
   onImagenSeleccionada(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (!file) return;
+    input.value = '';
+    if (file) this.procesarArchivo(file);
+  }
 
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dragOver.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dragOver.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.dragOver.set(false);
+    const file = event.dataTransfer?.files?.[0];
+    if (file) this.procesarArchivo(file);
+  }
+
+  private procesarArchivo(file: File): void {
     const formatosPermitidos = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!formatosPermitidos.includes(file.type)) {
       this.snackbar.open('Formato no soportado. Use jpg, png, gif o webp', 'Cerrar', { duration: 4000 });
-      input.value = '';
       return;
     }
 
