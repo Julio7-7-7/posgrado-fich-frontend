@@ -28,7 +28,7 @@ export interface OrdenPagoDialogData {
 }
 
 const MAX_SIZE = 10 * 1024 * 1024;
-const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+const ACCEPTED = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
 
 @Component({
   selector: 'app-orden-pago-dialog',
