@@ -13,8 +13,9 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../../core/services/auth.service';
 import { LOGO_UPGC } from '../../../core/utils/imagenes';
 import { TurnstileWidgetComponent } from '../../../shared/components/turnstile-widget/turnstile-widget';
+import { EDAD_MINIMA_ANIOS, cumpleEdadMinima } from '../../../core/utils/edad-utils';
 
-const MIN_EDAD_ANIOS = 3;
+const MIN_EDAD_ANIOS = EDAD_MINIMA_ANIOS;
 
 @Component({
   selector: 'app-register',
@@ -125,15 +126,12 @@ export class RegisterComponent implements OnInit {
       return false;
     }
     const nacimiento = new Date(this.fechaNacimiento + 'T12:00:00');
-    const hoy = new Date();
-    if (isNaN(nacimiento.getTime()) || nacimiento > hoy) {
+    if (isNaN(nacimiento.getTime()) || nacimiento > new Date()) {
       this.snackBar.open('La fecha de nacimiento no puede ser hoy ni en el futuro', 'Cerrar', { duration: 3000 });
       return false;
     }
-    const edadAnios = hoy.getFullYear() - nacimiento.getFullYear()
-      - (hoy.getMonth() < nacimiento.getMonth() || (hoy.getMonth() === nacimiento.getMonth() && hoy.getDate() < nacimiento.getDate()) ? 1 : 0);
-    if (edadAnios < MIN_EDAD_ANIOS) {
-      this.snackBar.open(`La fecha de nacimiento debe ser anterior a ${MIN_EDAD_ANIOS} años`, 'Cerrar', { duration: 3000 });
+    if (!cumpleEdadMinima(nacimiento, MIN_EDAD_ANIOS)) {
+      this.snackBar.open(`Debés tener al menos ${MIN_EDAD_ANIOS} años para registrarte`, 'Cerrar', { duration: 3000 });
       return false;
     }
     if (!this.celular.trim()) {

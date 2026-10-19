@@ -177,6 +177,9 @@
         <input matInput [matDatepicker]="pickerNac" formControlName="fecha_nacimiento">
         <mat-datepicker-toggle matSuffix [for]="pickerNac"></mat-datepicker-toggle>
         <mat-datepicker #pickerNac></mat-datepicker>
+        @if (form.get('fecha_nacimiento')?.hasError('edadMinima')) {
+          <mat-error>Debe tener al menos {{ EDAD_MINIMA_ANIOS }} años</mat-error>
+        }
       </mat-form-field>
     </div>
 

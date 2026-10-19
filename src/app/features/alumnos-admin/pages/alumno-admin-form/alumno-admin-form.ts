@@ -17,6 +17,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { AlumnosAdminService } from '../../services/alumnos-admin.service';
 import { AlumnoAdmin, AlumnoAdminCreate } from '../../models/alumnos-admin.model';
 import { AlumnoBuscarResponse } from '../../../alumno/models/alumno.model';
+import { EDAD_MINIMA_ANIOS, edadMinimaValidator } from '../../../../core/utils/edad-utils';
 
 const CAMPOS_PERSONA = ['ci', 'pasaporte', 'expedido', 'nombre', 'apellido', 'genero', 'celular', 'correo'] as const;
 
@@ -61,6 +62,7 @@ export class AlumnoAdminFormComponent implements OnInit {
   private confirmarVinculo = signal(false);
 
   readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TJ', 'BN', 'PD'];
+  readonly EDAD_MINIMA_ANIOS = EDAD_MINIMA_ANIOS;
 
   constructor() {
     this.form = this.fb.group({
@@ -72,7 +74,7 @@ export class AlumnoAdminFormComponent implements OnInit {
       genero: [this.data?.genero ?? null, Validators.required],
       celular: [this.data?.celular ?? null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],
       correo: [this.data?.correo ?? '', [Validators.required, Validators.email]],
-      fecha_nacimiento: [this.data?.fecha_nacimiento ? new Date(this.data.fecha_nacimiento) : null],
+      fecha_nacimiento: [this.data?.fecha_nacimiento ? new Date(this.data.fecha_nacimiento) : null, edadMinimaValidator()],
       direccion: [this.data?.direccion ?? null],
     });
   }

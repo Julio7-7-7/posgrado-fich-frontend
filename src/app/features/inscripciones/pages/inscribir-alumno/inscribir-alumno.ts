@@ -30,6 +30,7 @@ import { TipoDescuento } from '../../../alumno/models/tipo-descuento.model';
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
+import { cumpleEdadMinima } from '../../../../core/utils/edad-utils';
 
 const ITEMS_POR_PAGINA = 10;
 
@@ -209,7 +210,8 @@ export class InscribirAlumnoComponent implements OnInit {
 
   formAlumnoValido = computed(() => {
     const f = this.formAlumno();
-    return f.email.includes('@') && f.ci.length >= 5 && f.nombre.length >= 2 && f.apellido.length >= 2 && !!f.genero;
+    return f.email.includes('@') && f.ci.length >= 5 && f.nombre.length >= 2 && f.apellido.length >= 2 && !!f.genero
+      && cumpleEdadMinima(f.fecha_nacimiento);
   });
 
   ngOnInit() {
