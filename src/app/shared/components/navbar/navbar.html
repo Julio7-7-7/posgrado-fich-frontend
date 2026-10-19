@@ -1,5 +1,5 @@
 @if (isLogged()) {
-  <mat-toolbar class="navbar" [class.nav-compact]="compacto()">
+  <mat-toolbar class="navbar">
     <button
       mat-icon-button
       class="nav-hamburger"
@@ -31,14 +31,9 @@
             [routerLink]="mod.items[0].path"
             [routerLinkActiveOptions]="{ exact: mod.items[0].exact ?? false }"
             routerLinkActive="nav-active"
-            [matTooltip]="mod.label"
-            [matTooltipDisabled]="mostrarEtiqueta(mod)"
-            [attr.aria-label]="mod.label"
           >
             <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
-            @if (mostrarEtiqueta(mod)) {
-              <span class="module-label">{{ mod.label }}</span>
-            }
+            <span class="module-label">{{ mod.label }}</span>
           </a>
         } @else {
           <div class="nav-module" [class.nav-module-active]="isModuleActive(mod)">
@@ -48,21 +43,13 @@
               [class.module-trigger-active]="isModuleActive(mod)"
               [matMenuTriggerFor]="moduleMenu"
               #menuTrigger="matMenuTrigger"
-              [matTooltip]="mod.label"
-              [matTooltipDisabled]="mostrarEtiqueta(mod) || menuTrigger.menuOpen"
-              [attr.aria-label]="mod.label"
             >
               <mat-icon class="module-icon">{{ mod.icon }}</mat-icon>
-              @if (mostrarEtiqueta(mod)) {
-                <span class="module-label">{{ mod.label }}</span>
-              }
+              <span class="module-label">{{ mod.label }}</span>
               <mat-icon class="module-chevron" [class.chevron-open]="menuTrigger.menuOpen">expand_more</mat-icon>
             </button>
 
             <mat-menu #moduleMenu="matMenu" class="module-mat-menu">
-              @if (compacto()) {
-                <div class="module-dropdown-header">{{ mod.label }}</div>
-              }
               @for (item of mod.items; track item.path) {
                 <a
                   mat-menu-item
