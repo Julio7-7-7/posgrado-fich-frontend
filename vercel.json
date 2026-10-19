@@ -2,7 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/frontend/browser",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://backend-production-74f87.up.railway.app/:path*" },
+    { "source": "/api/(.*)", "destination": "https://backend-production-74f87.up.railway.app/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
