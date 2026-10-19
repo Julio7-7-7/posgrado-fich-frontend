@@ -46,6 +46,10 @@ export class AlumnoService extends ApiService {
     return this.http.patch<Alumno>(`${this.baseUrl}/${this.endpoint}/${id}`, data);
   }
 
+  actualizarMiPerfil(data: AlumnoUpdate): Observable<Alumno> {
+    return this.http.patch<Alumno>(`${this.baseUrl}/${this.endpoint}/mi-perfil`, data);
+  }
+
   getMiPerfil(): Observable<Alumno> {
     return this.http.get<Alumno>(`${this.baseUrl}/${this.endpoint}/mi-perfil`);
   }

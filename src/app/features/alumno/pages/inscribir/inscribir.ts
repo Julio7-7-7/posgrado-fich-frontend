@@ -33,6 +33,7 @@ import { Solicitud, DocumentoSolicitud } from '../../models/solicitud-incorporac
 import { mediaUrl } from '../../../../core/services/media.service';
 import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
+import { EDAD_MINIMA_ANIOS, cumpleEdadMinima } from '../../../../core/utils/edad-utils';
 
 @Component({
   selector: 'app-inscribir',
@@ -70,6 +71,8 @@ export class InscribirComponent implements OnInit {
   formTocado = signal(false);
 
   editData: AlumnoUpdate = {};
+  readonly EDAD_MINIMA_ANIOS = EDAD_MINIMA_ANIOS;
+  cumpleEdadMinima = cumpleEdadMinima;
   selectedModalidad = signal<number | null>(null);
   selectedDescuento = signal<number | null>(null);
   selectedCarrera = signal<number | null>(null);
@@ -295,6 +298,8 @@ export class InscribirComponent implements OnInit {
   inscribir(): void {
     this.formTocado.set(true);
 
+    if (!this._validarDatosPersonales()) return;
+
     const idModalidad = this.selectedModalidad();
     if (!idModalidad) {
       this.snackBar.open('Seleccioná una modalidad académica', 'Cerrar', { duration: 3000 });
@@ -316,7 +321,38 @@ export class InscribirComponent implements OnInit {
 
     this.guardando.set(true);
 
-    this._confirmarInscripcion(ed);
+    this.alumnoService.actualizarMiPerfil(this.editData).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this._confirmarInscripcion(ed),
+      error: (err) => {
+        this.guardando.set(false);
+        const msg = err.error?.detail || 'No se pudieron guardar tus datos personales';
+        this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
+      },
+    });
+  }
+
+  private _validarDatosPersonales(): boolean {
+    if (!this.editData.nombre?.trim() || !this.editData.apellido?.trim()) {
+      this.snackBar.open('Completá nombre y apellido', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    if (!this.editData.ci?.trim() && !this.editData.pasaporte?.trim()) {
+      this.snackBar.open('Debés proporcionar al menos CI o pasaporte', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    if (!this.editData.correo?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.editData.correo)) {
+      this.snackBar.open('Ingresá un correo electrónico válido', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    if (!this.editData.genero) {
+      this.snackBar.open('Seleccioná un género', 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    if (!cumpleEdadMinima(this.editData.fecha_nacimiento ?? null)) {
+      this.snackBar.open(`Revisá tu fecha de nacimiento (mínimo ${EDAD_MINIMA_ANIOS} años)`, 'Cerrar', { duration: 3000 });
+      return false;
+    }
+    return true;
   }
 
   private _confirmarInscripcion(ed: ProgramaVersionEdicion): void {
