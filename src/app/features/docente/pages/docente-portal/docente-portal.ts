@@ -37,17 +37,16 @@ export class DocentePortalComponent implements OnInit {
   loading = signal(true);
 
   ngOnInit(): void {
-    const idDocente = this.auth.user()?.id_profile;
-    if (!idDocente) {
+    if (!this.auth.user()?.id_profile) {
       this.router.navigate(['/login']);
       return;
     }
-    this.cargarDatos(idDocente);
+    this.cargarDatos();
   }
 
-  private cargarDatos(id: number): void {
+  private cargarDatos(): void {
     this.loading.set(true);
-    this.service.getById(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.service.getMiPerfil().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: docente => {
         this.docente.set(docente);
         this.loading.set(false);

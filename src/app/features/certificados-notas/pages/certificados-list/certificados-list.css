@@ -148,72 +148,15 @@
   overflow-x: auto;
 }
 
-.cert-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-
-.cert-table th {
-  padding: 10px 12px;
-  text-align: left;
-  white-space: nowrap;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--fich-text-secondary, #475569);
-  background: var(--fich-bg-subtle, #f8fafc);
-  border-bottom: 1px solid var(--fich-border-strong, #cbd5e1);
-}
-
-.cert-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--fich-border-light, #e8edf3);
-  color: var(--fich-text, #0f172a);
-}
-
-.cert-table tr:last-child td {
-  border-bottom: none;
-}
-
-.cert-table tr:hover td {
-  background: var(--fich-bg-active, #eef6fb);
-}
-
-.th-num {
-  width: var(--table-number-width, 60px);
-  text-align: center;
-}
-
-.th-codigo {
-  width: 170px;
-  white-space: nowrap;
-}
-
-.th-ci {
-  width: 110px;
-  white-space: nowrap;
-}
-
-.th-fecha {
-  width: 120px;
-  white-space: nowrap;
-}
-
-.th-imp {
-  width: 90px;
-  text-align: center;
-}
-
-.th-accion {
-  width: 168px;
-  text-align: right;
-}
-
-.col-num {
-  text-align: center;
-}
+/* ─── Ancho de columnas propias de esta tabla (Regla 1.58/1.59): numero y
+   acciones ya heredan var(--table-number-width)/var(--table-actions-width)
+   del global por nombre de matColumnDef, acá solo lo que es específico de
+   certificados. ─── */
+.cert-table .mat-column-codigo { width: 160px; }
+.cert-table .mat-column-ci { width: 100px; }
+.cert-table .mat-column-procedencia { width: 150px; }
+.cert-table .mat-column-fecha { width: 110px; white-space: nowrap; }
+.cert-table .mat-column-impresiones { width: 110px; }
 
 .codigo-chip {
   display: inline-block;

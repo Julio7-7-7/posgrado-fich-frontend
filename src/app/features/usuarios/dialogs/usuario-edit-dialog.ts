@@ -12,6 +12,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { UserAdminResponse, UserAdminUpdate } from '../models/usuarios.model';
 import { UsuariosService } from '../services/usuarios.service';
+import { EDAD_MINIMA_ANIOS, cumpleEdadMinima } from '../../../core/utils/edad-utils';
 
 export interface UsuarioEditData {
   usuario: UserAdminResponse;
@@ -51,7 +52,7 @@ export class UsuarioEditDialog {
   };
 
   readonly generos = ['masculino', 'femenino'];
-  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  readonly expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TJ', 'BN', 'PD'];
   readonly grados = ['Dr.', 'MSc.', 'Mg.', 'Esp.', 'Ing.', 'Lic.', 'Otro'];
 
   tieneAlumno = false;
@@ -90,6 +91,14 @@ export class UsuarioEditDialog {
   guardar(): void {
     if (!this.form.email.trim()) {
       this.snackBar.open('El email es obligatorio', 'Cerrar', { duration: 3000 });
+      return;
+    }
+    if ((this.tieneAlumno || this.tieneDocente) && !this.form.genero) {
+      this.snackBar.open('Seleccioná un género', 'Cerrar', { duration: 3000 });
+      return;
+    }
+    if (!cumpleEdadMinima(this.form.fecha_nacimiento)) {
+      this.snackBar.open(`Debe tener al menos ${EDAD_MINIMA_ANIOS} años`, 'Cerrar', { duration: 3000 });
       return;
     }
 

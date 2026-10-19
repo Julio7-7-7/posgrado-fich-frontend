@@ -1,0 +1,59 @@
+<div class="portal-container">
+
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="50" color="primary"></mat-spinner>
+      <p>Cargando tu perfil...</p>
+    </div>
+  }
+  @else if (administrativo()) {
+    @let a = administrativo()!;
+
+    <mat-card class="perfil-card">
+      <div class="perfil-header">
+        <div class="avatar">{{ iniciales() }}</div>
+        <div class="header-info">
+          <h1>{{ nombreCompleto(a) }}</h1>
+          <div class="header-badges">
+            <span class="estado-badge">{{ a.cargo || 'Administrativo' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="perfil-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <mat-icon>badge</mat-icon>
+            <div>
+              <span class="label">Cédula de Identidad</span>
+              <span class="value">{{ a.ci }} {{ a.expedido ? a.expedido : '' }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>email</mat-icon>
+            <div>
+              <span class="label">Correo</span>
+              <span class="value">{{ a.correo }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>phone</mat-icon>
+            <div>
+              <span class="label">Celular</span>
+              <span class="value">{{ a.celular || '—' }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>work</mat-icon>
+            <div>
+              <span class="label">Cargo</span>
+              <span class="value">{{ a.cargo || '—' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+  }
+</div>

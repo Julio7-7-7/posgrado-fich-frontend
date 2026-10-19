@@ -268,7 +268,7 @@
                       </a>
                       @if (puedeEditarDoc) {
                         <app-upload-box
-                          accept="application/pdf"
+                          accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
                           class="upload-box-reemplazar"
                           [uploading]="uploadingDocId() === doc.id_control_doc_contratacion
                             && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
@@ -277,13 +277,13 @@
                           uploadLabel="Subiendo al servidor..."
                           [disabled]="subiendo() !== 'ninguno'"
                           label="Reemplazar documento"
-                          hint="Solo PDF — reemplaza el archivo ya cargado"
+                          hint="Foto o PDF — reemplaza el archivo ya cargado"
                           (picked)="subirReemplazo($event, doc)"></app-upload-box>
                       }
                     } @else if (puedeEditarDoc) {
                       <div class="doc-upload">
                         <app-upload-box
-                          accept="application/pdf"
+                          accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
                           [file]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFile() : null"
                           [fileName]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileName() : ''"
                           [fileSize]="pendingDocId() === doc.id_control_doc_contratacion ? pendingFileSize() : ''"
@@ -292,8 +292,8 @@
                             && subiendo() !== 'ninguno' && subiendo() !== 'completado'"
                           uploadLabel="Subiendo al servidor..."
                           [disabled]="subiendo() !== 'ninguno'"
-                          label="Seleccionar o arrastrar PDF"
-                          hint="Solo PDF"
+                          label="Seleccionar o arrastrar archivo"
+                          hint="Foto o PDF"
                           (picked)="onFileSelected($event, doc.id_control_doc_contratacion)"
                           (remove)="cancelUpload()"></app-upload-box>
                       </div>

@@ -48,8 +48,9 @@ export class NavbarComponent implements OnDestroy {
   profileRoute = computed(() => {
     const user = this.auth.user();
     if (!user) return null;
-    if (user.rol === 'alumno') return '/alumnos/perfil';
-    if (user.rol === 'docente') return '/docente';
+    if (user.profile_type === 'alumno') return '/alumnos/perfil';
+    if (user.profile_type === 'docente') return '/docente';
+    if (user.profile_type === 'administrativo') return '/mi-perfil-administrativo';
     return null;
   });
 

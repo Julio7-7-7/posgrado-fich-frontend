@@ -38,6 +38,11 @@ export const routes: Routes = [
       import('../../features/postulacion/pages/postular/postular').then(m => m.PostularComponent),
   },
   {
+    path: 'registro',
+    loadComponent: () =>
+      import('../../features/login/pages/register').then(m => m.RegisterComponent),
+  },
+  {
     path: 'dashboard',
     loadComponent: () =>
       import('../../features/home/pages/home').then(m => m.HomeComponent),
@@ -73,6 +78,12 @@ export const routes: Routes = [
     loadChildren: () =>
       import('../../features/docente/routes/docente-portal.routes')
       .then(m => m.DOCENTE_PORTAL_ROUTES),
+  },
+  {
+    path: 'mi-perfil-administrativo',
+    loadComponent: () =>
+      import('../../features/administrativos/pages/administrativo-perfil/administrativo-perfil').then(m => m.AdministrativoPerfilComponent),
+    canActivate: [permisoGuard('dashboard.ver')],
   },
   {
     path: 'solicitudes/:idSolicitud/revisar',

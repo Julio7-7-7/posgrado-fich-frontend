@@ -33,6 +33,21 @@
     </div>
   </div>
 
+  <div class="eco-kpis">
+    <div class="eco-kpi eco-kpi-ingresos">
+      <span class="eco-kpi-label">Ingresos del periodo</span>
+      <span class="eco-kpi-valor">{{ ingresosData() ? fmtBs(ingresosData()!.ingresos.total) : '—' }}</span>
+    </div>
+    <div class="eco-kpi eco-kpi-deuda">
+      <span class="eco-kpi-label">Deuda pendiente</span>
+      <span class="eco-kpi-valor">{{ distribucionData() ? fmtBs(distribucionData()!.deuda.total) : '—' }}</span>
+    </div>
+    <div class="eco-kpi">
+      <span class="eco-kpi-label">Deudores</span>
+      <span class="eco-kpi-valor">{{ distribucionData() ? fmtEntero(distribucionData()!.deuda.cantidad_deudores) : '—' }}</span>
+    </div>
+  </div>
+
   @if (opciones(); as o) {
     <app-reporte-filtros [filtros]="filtros()" (filtrosChange)="filtros.set($event)" (cambio)="onFiltrosCambio()" [opciones]="o" />
   }
@@ -57,20 +72,20 @@
     } @else if (ingresosCargando()) {
       <div class="panel-cargando"><mat-spinner diameter="28" color="primary"></mat-spinner></div>
     } @else if (ingresosData(); as ing) {
+      @if (!ing.ingresos.por_mes.length && !porPrograma().length) {
+        <div class="panel-vacio">Sin pagos confirmados en el periodo.</div>
+      }
       @if (ing.ingresos.por_mes.length) {
         <div class="chart-wrap chart-wrap-ancho">
           <canvas #canvasIngresos></canvas>
         </div>
-      } @else {
-        <div class="panel-vacio">Sin pagos confirmados en el periodo.</div>
       }
-
       @if (porPrograma().length) {
-        <div class="table-box">
+        <div class="table-box table-box-stretch">
           <table mat-table [dataSource]="porPrograma()" class="full-width-table">
             <ng-container matColumnDef="programa">
               <th mat-header-cell *matHeaderCellDef> Programa </th>
-              <td mat-cell *matCellDef="let row" class="name-cell">{{ row.programa }}</td>
+              <td mat-cell *matCellDef="let row" class="celda-programa" [title]="row.programa">{{ row.programa }}</td>
             </ng-container>
             <ng-container matColumnDef="ingresos">
               <th mat-header-cell *matHeaderCellDef class="col-num"> Ingresos (Bs) </th>
@@ -94,6 +109,7 @@
       <div class="panel-head">
         <div class="panel-head-titulo">
           <h3><mat-icon>donut_small</mat-icon> Distribución de deuda</h3>
+          <span class="panel-meta">Top 7 carreras · detalle completo a la derecha</span>
         </div>
         @if (opciones(); as o) {
           <app-reporte-segmento-filtro [segmento]="segmentoDistribucion()"
@@ -133,12 +149,12 @@
       } @else if (carreraCargando()) {
         <div class="panel-cargando"><mat-spinner diameter="28" color="primary"></mat-spinner></div>
       } @else if (carreraData(); as d) {
-        @if (d.deudores_por_carrera.length) {
-          <div class="table-box">
-            <table mat-table [dataSource]="d.deudores_por_carrera" class="full-width-table">
+        @if (porCarrera().length) {
+          <div class="table-box table-box-stretch">
+            <table mat-table [dataSource]="porCarrera()" class="full-width-table">
               <ng-container matColumnDef="carrera">
                 <th mat-header-cell *matHeaderCellDef> Carrera </th>
-                <td mat-cell *matCellDef="let row" class="name-cell">{{ row.carrera }}</td>
+                <td mat-cell *matCellDef="let row" class="celda-programa" [title]="row.carrera">{{ row.carrera }}</td>
               </ng-container>
               <ng-container matColumnDef="cantidad">
                 <th mat-header-cell *matHeaderCellDef class="col-num"> Deudores </th>
@@ -147,6 +163,10 @@
               <ng-container matColumnDef="deuda">
                 <th mat-header-cell *matHeaderCellDef class="col-num"> Deuda (Bs) </th>
                 <td mat-cell *matCellDef="let row" class="col-num danger">{{ fmtBs(row.deuda) }}</td>
+              </ng-container>
+              <ng-container matColumnDef="porcentaje">
+                <th mat-header-cell *matHeaderCellDef class="col-num"> % </th>
+                <td mat-cell *matCellDef="let row" class="col-num">{{ row.porcentaje.toFixed(1) }}%</td>
               </ng-container>
               <tr mat-header-row *matHeaderRowDef="columnasCarrera"></tr>
               <tr mat-row *matRowDef="let row; columns: columnasCarrera" class="clickable-row"
@@ -202,7 +222,7 @@
     } @else if (totalDeudores() === 0) {
       <div class="panel-vacio">No hay deudores que coincidan con el filtro.</div>
     } @else {
-      <div class="table-box">
+      <div class="table-box table-box-stretch">
         <table mat-table [dataSource]="deudoresPagina()" class="full-width-table">
           <ng-container matColumnDef="alumno">
             <th mat-header-cell *matHeaderCellDef>

@@ -3,7 +3,7 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -14,6 +14,7 @@ import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, debounceTime, distinctUntilChanged, of, startWith, switchMap } from 'rxjs';
 import { AlumnoService } from '../../../alumno/services/alumno.service';
+import { AlumnoAdminFormComponent } from '../../../alumnos-admin/pages/alumno-admin-form/alumno-admin-form';
 import { ModalidadAcademicaService } from '../../../alumno/services/modalidad-academica.service';
 import { CarreraService } from '../../../carreras/services/carrera.service';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
@@ -47,6 +48,7 @@ import { extraerMensajeError, extraerSolicitudExistente } from '../../../../core
 export class EmpezarIncorporacionDialogComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogRef = inject<MatDialogRef<EmpezarIncorporacionDialogComponent>>(MatDialogRef);
+  private readonly dialog = inject(MatDialog);
   private readonly data: ProgramaVersionEdicion = inject(MAT_DIALOG_DATA);
   private readonly alumnoService = inject(AlumnoService);
   private readonly modalidadService = inject(ModalidadAcademicaService);
@@ -146,6 +148,16 @@ export class EmpezarIncorporacionDialogComponent implements OnInit {
     this.alumnoSeleccionado.set(alumno);
     this.busquedaControl.setValue('');
     this.resultados.set([]);
+  }
+
+  abrirCrearAlumno(): void {
+    this.dialog
+      .open(AlumnoAdminFormComponent, { width: '820px', maxWidth: '95vw', data: null })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((creado) => {
+        if (creado) this.seleccionarAlumno(creado as Alumno);
+      });
   }
 
   quitarAlumno(): void {

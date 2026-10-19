@@ -105,7 +105,7 @@
           <mat-option value="CH">Chuquisaca</mat-option>
           <mat-option value="OR">Oruro</mat-option>
           <mat-option value="PT">Potosí</mat-option>
-          <mat-option value="TRJ">Tarija</mat-option>
+          <mat-option value="TJ">Tarija</mat-option>
           <mat-option value="BN">Beni </mat-option>
           <mat-option value="PD">Pando</mat-option>
         </mat-select>
@@ -143,11 +143,13 @@
       <mat-form-field appearance="outline">
         <mat-label>Género</mat-label>
         <mat-select formControlName="genero">
-          <mat-option [value]="null">Seleccionar</mat-option>
           <mat-option value="masculino">Masculino</mat-option>
           <mat-option value="femenino">Femenino</mat-option>
         </mat-select>
         <mat-icon matPrefix>wc</mat-icon>
+        @if (form.get('genero')?.hasError('required') && form.get('genero')?.touched) {
+          <mat-error>Seleccioná un género</mat-error>
+        }
       </mat-form-field>
     </div>
 

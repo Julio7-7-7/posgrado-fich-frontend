@@ -73,42 +73,48 @@
           </mat-form-field>
         }
       } @else {
-        <mat-form-field appearance="outline" class="alumno-search autocomplete-field">
-          <mat-label>Buscar alumno por nombre o CI</mat-label>
-          <mat-icon matPrefix>search</mat-icon>
-          <input matInput [formControl]="busquedaControl" [matAutocomplete]="autoAlumno" placeholder="Ej: Juan Pérez" />
-          @if (busquedaControl.value) {
-            <button mat-icon-button matSuffix (click)="limpiarBusqueda()" matTooltip="Limpiar búsqueda" aria-label="Limpiar búsqueda">
-              <mat-icon>close</mat-icon>
-            </button>
-          }
-          <mat-autocomplete
-            #autoAlumno="matAutocomplete"
-            (optionSelected)="seleccionarAlumno($event.option.value)"
-            [displayWith]="displayAlumno"
-          >
-            @if (buscando()) {
-              <mat-option disabled>
-                <div class="autocomplete-loading">
-                  <mat-spinner diameter="18" />
-                </div>
-              </mat-option>
-            } @else if (resultados().length === 0) {
-              <mat-option disabled>
-                <div class="no-results">No se encontraron alumnos</div>
-              </mat-option>
-            } @else {
-              @for (alumno of resultados(); track alumno.id_alumno) {
-                <mat-option [value]="alumno">
-                  <div class="option-alumno">
-                    <span class="option-alumno-nombre">{{ nombreChip(alumno) }}</span>
-                    <span class="option-alumno-ci">{{ alumno.ci ?? 'Sin CI' }}</span>
+        <div class="alumno-search-row">
+          <mat-form-field appearance="outline" class="alumno-search autocomplete-field">
+            <mat-label>Buscar alumno por nombre o CI</mat-label>
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput [formControl]="busquedaControl" [matAutocomplete]="autoAlumno" placeholder="Ej: Juan Pérez" />
+            @if (busquedaControl.value) {
+              <button mat-icon-button matSuffix (click)="limpiarBusqueda()" matTooltip="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+            <mat-autocomplete
+              #autoAlumno="matAutocomplete"
+              (optionSelected)="seleccionarAlumno($event.option.value)"
+              [displayWith]="displayAlumno"
+            >
+              @if (buscando()) {
+                <mat-option disabled>
+                  <div class="autocomplete-loading">
+                    <mat-spinner diameter="18" />
                   </div>
                 </mat-option>
+              } @else if (resultados().length === 0) {
+                <mat-option disabled>
+                  <div class="no-results">No se encontraron alumnos</div>
+                </mat-option>
+              } @else {
+                @for (alumno of resultados(); track alumno.id_alumno) {
+                  <mat-option [value]="alumno">
+                    <div class="option-alumno">
+                      <span class="option-alumno-nombre">{{ nombreChip(alumno) }}</span>
+                      <span class="option-alumno-ci">{{ alumno.ci ?? 'Sin CI' }}</span>
+                    </div>
+                  </mat-option>
+                }
               }
-            }
-          </mat-autocomplete>
-        </mat-form-field>
+            </mat-autocomplete>
+          </mat-form-field>
+          <button mat-stroked-button color="primary" type="button" class="btn-crear-alumno" (click)="abrirCrearAlumno()">
+            <mat-icon>person_add</mat-icon>
+            Crear nuevo alumno
+          </button>
+        </div>
       }
     </div>
   }

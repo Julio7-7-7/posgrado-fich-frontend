@@ -72,7 +72,8 @@ mat-form-field mat-icon[matPrefix] {
   background: var(--fich-bg-subtle);
 }
 
-.foto-upload-area:hover {
+.foto-upload-area:hover,
+.foto-upload-area.drag-over {
   border-color: var(--fich-primary-hover);
   background: var(--fich-primary-light);
 }

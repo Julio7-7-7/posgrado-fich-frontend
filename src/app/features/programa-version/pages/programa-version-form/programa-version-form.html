@@ -60,7 +60,8 @@
           <span>Cargando imagen...</span>
         </div>
       } @else {
-        <div class="foto-upload-area" (click)="fileInput.click()">
+        <div class="foto-upload-area" [class.drag-over]="dragOver()" (click)="fileInput.click()"
+             (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
           @if (fotoPreview()) {
             <div class="foto-preview-wrapper">
               <img [src]="fotoPreview()" alt="Vista previa" class="foto-preview" />

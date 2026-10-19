@@ -1,3 +1,45 @@
+/* ─── Franja de KPIs: lectura inmediata antes de entrar en el detalle,
+   mismo lenguaje visual que el resumen de informe-economico (pagos). ─── */
+.eco-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.eco-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  background: var(--fich-bg-card);
+  border: 1px solid var(--fich-border-light);
+  border-radius: var(--fich-radius-lg);
+  box-shadow: var(--fich-shadow-sm);
+}
+
+.eco-kpi-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fich-text-muted);
+}
+
+.eco-kpi-valor {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--fich-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.eco-kpi-ingresos .eco-kpi-valor { color: var(--fich-success); }
+.eco-kpi-deuda .eco-kpi-valor { color: var(--fich-danger); }
+
+@media (max-width: 760px) {
+  .eco-kpis { grid-template-columns: 1fr; }
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -97,6 +139,28 @@
 
 .table-box .full-width-table {
   min-width: 420px;
+}
+
+/* Tablas que van SOLAS en su panel (no compitiendo con un gráfico de otra
+   altura en la misma tarjeta — ver nota más abajo sobre por qué eso se
+   sacó): ocupan el ancho real del panel en vez de encogerse al contenido
+   y dejar una franja blanca vacía al costado. */
+.table-box-stretch {
+  margin: 0;
+}
+
+.table-box-stretch .full-width-table {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Nombre de programa/carrera: es el dato principal de la fila, no se
+   trunca con "..." — con la tabla ya a ancho completo entra en 1-2 líneas
+   en vez de cortarse ("Diplomado en Tecnologías, Gestión y Seguridad..."). */
+.celda-programa {
+  white-space: normal;
+  line-height: 1.3;
+  max-width: none;
 }
 
 .col-num {

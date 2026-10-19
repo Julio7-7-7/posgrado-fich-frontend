@@ -31,8 +31,9 @@ import { mediaUrl } from '../../../../core/services/media.service';
 import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { TurnstileWidgetComponent } from '../../../../shared/components/turnstile-widget/turnstile-widget';
+import { EDAD_MINIMA_ANIOS, cumpleEdadMinima } from '../../../../core/utils/edad-utils';
 
-const MIN_EDAD_ANIOS = 3;
+const MIN_EDAD_ANIOS = EDAD_MINIMA_ANIOS;
 
 @Component({
   selector: 'app-postular',
@@ -87,7 +88,7 @@ export class PostularComponent implements OnInit {
   honeypot = '';
   turnstileToken = '';
   generos = ['masculino', 'femenino'];
-  expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TRJ', 'BN', 'PD'];
+  expedidos = ['LP', 'CB', 'SC', 'CH', 'OR', 'PT', 'TJ', 'BN', 'PD'];
 
   selectedModalidad = signal<number | null>(null);
   selectedDescuento = signal<number | null>(null);
@@ -234,6 +235,10 @@ export class PostularComponent implements OnInit {
       this.snackBar.open('Debés proporcionar al menos CI o pasaporte', 'Cerrar', { duration: 3000 });
       return false;
     }
+    if (!this.genero) {
+      this.snackBar.open('Seleccioná un género', 'Cerrar', { duration: 3000 });
+      return false;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
       this.snackBar.open('Ingresá un correo electrónico válido', 'Cerrar', { duration: 3000 });
       return false;
@@ -244,11 +249,8 @@ export class PostularComponent implements OnInit {
     }
     if (this.fechaNacimiento) {
       const nacimiento = new Date(this.fechaNacimiento + 'T12:00:00');
-      const hoy = new Date();
-      const edadAnios = hoy.getFullYear() - nacimiento.getFullYear()
-        - (hoy.getMonth() < nacimiento.getMonth() || (hoy.getMonth() === nacimiento.getMonth() && hoy.getDate() < nacimiento.getDate()) ? 1 : 0);
-      if (isNaN(nacimiento.getTime()) || nacimiento > hoy || edadAnios < MIN_EDAD_ANIOS) {
-        this.snackBar.open('Revisá la fecha de nacimiento', 'Cerrar', { duration: 3000 });
+      if (!cumpleEdadMinima(nacimiento, MIN_EDAD_ANIOS)) {
+        this.snackBar.open(`Revisá la fecha de nacimiento (mínimo ${MIN_EDAD_ANIOS} años)`, 'Cerrar', { duration: 3000 });
         return false;
       }
     }
