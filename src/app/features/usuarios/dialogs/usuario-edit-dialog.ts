@@ -92,6 +92,10 @@ export class UsuarioEditDialog {
       this.snackBar.open('El email es obligatorio', 'Cerrar', { duration: 3000 });
       return;
     }
+    if ((this.tieneAlumno || this.tieneDocente) && !this.form.genero) {
+      this.snackBar.open('Seleccioná un género', 'Cerrar', { duration: 3000 });
+      return;
+    }
 
     const payload: UserAdminUpdate = {
       email: this.form.email.trim().toLowerCase(),

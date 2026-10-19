@@ -69,7 +69,7 @@ export class AlumnoAdminFormComponent implements OnInit {
       expedido: [this.data?.expedido ?? null],
       nombre: [this.data?.nombre ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       apellido: [this.data?.apellido ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      genero: [this.data?.genero ?? null],
+      genero: [this.data?.genero ?? null, Validators.required],
       celular: [this.data?.celular ?? null, [Validators.maxLength(20), Validators.pattern('^[0-9]+$')]],
       correo: [this.data?.correo ?? '', [Validators.required, Validators.email]],
       fecha_nacimiento: [this.data?.fecha_nacimiento ? new Date(this.data.fecha_nacimiento) : null],

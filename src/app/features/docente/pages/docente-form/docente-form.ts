@@ -62,7 +62,7 @@ export class DocenteFormComponent implements OnInit {
       ci: [this.data?.ci ?? '', [Validators.required, Validators.minLength(5)]],
       nombre: [this.data?.nombre ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       apellido: [this.data?.apellido ?? '', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-      genero: [this.data?.genero ?? null],
+      genero: [this.data?.genero ?? null, Validators.required],
       expedido: [this.data?.expedido ?? null],
       grado: [this.data?.grado ?? null],
       titulo: [this.data?.titulo ?? null, [Validators.maxLength(100)]],

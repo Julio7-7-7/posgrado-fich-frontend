@@ -234,6 +234,10 @@ export class PostularComponent implements OnInit {
       this.snackBar.open('Debés proporcionar al menos CI o pasaporte', 'Cerrar', { duration: 3000 });
       return false;
     }
+    if (!this.genero) {
+      this.snackBar.open('Seleccioná un género', 'Cerrar', { duration: 3000 });
+      return false;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
       this.snackBar.open('Ingresá un correo electrónico válido', 'Cerrar', { duration: 3000 });
       return false;
