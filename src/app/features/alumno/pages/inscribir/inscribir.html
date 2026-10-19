@@ -153,7 +153,6 @@
             <mat-form-field appearance="outline">
               <mat-label>Género</mat-label>
               <mat-select [(ngModel)]="editData.genero">
-                <mat-option [value]="null">Sin especificar</mat-option>
                 @for (g of generos; track g) {
                   <mat-option [value]="g">{{ g }}</mat-option>
                 }

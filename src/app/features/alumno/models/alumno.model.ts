@@ -1,4 +1,4 @@
-export type GeneroAlumno = 'masculino' | 'femenino' | 'otro';
+export type GeneroAlumno = 'masculino' | 'femenino';
 
 export interface Alumno {
   id_alumno: number;

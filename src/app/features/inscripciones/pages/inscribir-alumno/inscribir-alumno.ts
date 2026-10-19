@@ -209,7 +209,7 @@ export class InscribirAlumnoComponent implements OnInit {
 
   formAlumnoValido = computed(() => {
     const f = this.formAlumno();
-    return f.email.includes('@') && f.ci.length >= 5 && f.nombre.length >= 2 && f.apellido.length >= 2;
+    return f.email.includes('@') && f.ci.length >= 5 && f.nombre.length >= 2 && f.apellido.length >= 2 && !!f.genero;
   });
 
   ngOnInit() {

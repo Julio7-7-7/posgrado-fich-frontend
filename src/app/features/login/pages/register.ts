@@ -144,6 +144,10 @@ export class RegisterComponent implements OnInit {
       this.snackBar.open('El celular debe tener solo números (6 a 12 dígitos)', 'Cerrar', { duration: 3000 });
       return false;
     }
+    if (!this.genero) {
+      this.snackBar.open('Seleccioná un género', 'Cerrar', { duration: 3000 });
+      return false;
+    }
     return true;
   }
 
