@@ -108,7 +108,15 @@
 }
 
 .table-box .full-width-table {
+  width: 100%;
   min-width: 420px;
+}
+
+/* Esta tabla no compite por ancho con muchas columnas angostas (solo 6, la
+   mitad numéricas de ancho fijo) — el tope global de 260px de .name-cell
+   dejaba "Módulo" truncado aunque sobrara espacio a la derecha. */
+.table-box .full-width-table td.mat-mdc-cell.name-cell {
+  max-width: 480px;
 }
 
 .col-num {
