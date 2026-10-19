@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { Chart, registerables } from 'chart.js';
@@ -51,6 +52,7 @@ Chart.register(...registerables);
     CommonModule,
     MatButtonModule,
     MatIconModule,
+    MatPaginatorModule,
     MatProgressSpinnerModule,
     MatTableModule,
     ReporteFiltrosComponent,
@@ -120,6 +122,19 @@ export class ReporteRendimientoComponent implements OnInit {
 
   protected readonly porModulo = computed<ModuloRendimiento[]>(() => this.datos()?.por_modulo ?? []);
 
+  protected readonly moduloPage = signal(0);
+  protected readonly moduloPerPage = signal(10);
+  protected readonly moduloPerPageOptions = [10, 20, 50, 100];
+  protected readonly porModuloPagina = computed(() => {
+    const inicio = this.moduloPage() * this.moduloPerPage();
+    return this.porModulo().slice(inicio, inicio + this.moduloPerPage());
+  });
+
+  protected onModuloPageChange(event: PageEvent): void {
+    this.moduloPage.set(event.pageIndex);
+    this.moduloPerPage.set(event.pageSize);
+  }
+
   protected readonly peorModulo = computed(() => {
     const lista = this.porModulo();
     if (lista.length < 2) return null;
@@ -175,8 +190,8 @@ export class ReporteRendimientoComponent implements OnInit {
       `<h2>Rendimiento por módulo</h2>` +
       tablaImpresion(
         ['#', 'Módulo', 'Promedio', 'Notas', 'Aprobados', 'Reprobados'],
-        d.por_modulo.map(m => [
-          m.orden,
+        d.por_modulo.map((m, i) => [
+          i + 1,
           m.nombre,
           m.promedio.toFixed(2),
           m.cantidad,
@@ -197,6 +212,7 @@ export class ReporteRendimientoComponent implements OnInit {
       .subscribe({
         next: r => {
           this.datos.set(r);
+          this.moduloPage.set(0);
           this.cargando.set(false);
         },
         error: e => {
