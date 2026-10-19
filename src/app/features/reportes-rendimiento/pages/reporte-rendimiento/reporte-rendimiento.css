@@ -50,7 +50,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-bottom: 18px;
-  align-items: start;
 }
 
 .panel {
@@ -98,7 +97,8 @@
 }
 
 .chart-wrap {
-  height: 260px;
+  flex: 1;
+  min-height: 260px;
   position: relative;
 }
 
