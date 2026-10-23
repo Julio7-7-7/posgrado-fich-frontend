@@ -7,7 +7,11 @@ export interface DisposicionHoras {
   motivo: string | null;
   estado: 'activo' | 'inactivo';
   creado_por_id_usuario: number | null;
+  creado_por_nombre: string | null;
+  desactivado_por_id_usuario: number | null;
+  desactivado_por_nombre: string | null;
   created_at: string;
+  vigencia_fin: string | null;
 }
 
 export interface DisposicionHorasCreate {
