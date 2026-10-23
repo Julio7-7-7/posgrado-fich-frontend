@@ -69,29 +69,53 @@
     <div class="config-list">
       @for (c of configuraciones(); track c.id_disposicion_horas) {
         <div class="config-card" [class.activa]="c.estado === 'activo'">
-          <div class="config-main">
+          <div class="config-header">
             @if (c.estado === 'activo') {
               <span class="pill-activa"><span class="pill-dot"></span>Activa</span>
+            } @else {
+              <span class="pill-inactiva">Inactiva</span>
             }
-            <div class="config-valores">
-              <span><strong>{{ c.horas_totales_por_credito }}</strong> h. totales = 1 crédito</span>
-              <span>mínimo <strong>{{ c.creditos_minimos }}</strong> créditos por edición</span>
-              <span>mínimo <strong>{{ c.dias_minimos_modulo }}</strong> días por módulo</span>
-            </div>
-            @if (c.motivo) {
-              <p class="config-motivo">{{ c.motivo }}</p>
-            }
-            <span class="config-fecha">{{ formatearFecha(c.created_at) }}</span>
           </div>
-          @if (c.estado !== 'activo') {
-            <button mat-stroked-button color="primary" [disabled]="activando() === c.id_disposicion_horas" (click)="activar(c)">
-              @if (activando() === c.id_disposicion_horas) {
-                <mat-spinner diameter="16"></mat-spinner>
-              } @else {
-                <mat-icon>check_circle</mat-icon>
-              }
-              Activar
-            </button>
+
+          <div class="config-stats">
+            <div class="config-stat">
+              <div class="config-stat-icon"><mat-icon>calculate</mat-icon></div>
+              <div class="config-stat-texto">
+                <strong>{{ c.horas_totales_por_credito }}</strong>
+                <span>horas = 1 crédito</span>
+              </div>
+            </div>
+            <div class="config-stat">
+              <div class="config-stat-icon"><mat-icon>military_tech</mat-icon></div>
+              <div class="config-stat-texto">
+                <strong>{{ c.creditos_minimos }}</strong>
+                <span>créditos mín. por edición</span>
+              </div>
+            </div>
+            <div class="config-stat">
+              <div class="config-stat-icon"><mat-icon>date_range</mat-icon></div>
+              <div class="config-stat-texto">
+                <strong>{{ c.dias_minimos_modulo }}</strong>
+                <span>días mín. por módulo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-audit">
+            <span class="audit-linea">
+              <mat-icon>add_circle</mat-icon>
+              Creado por <strong>{{ c.creado_por_nombre || 'Sistema' }}</strong> · {{ formatearFecha(c.created_at) }}
+            </span>
+            @if (c.vigencia_fin) {
+              <span class="audit-linea audit-desactivado">
+                <mat-icon>cancel</mat-icon>
+                Desactivado por <strong>{{ c.desactivado_por_nombre || 'Sistema' }}</strong> · {{ formatearFecha(c.vigencia_fin) }}
+              </span>
+            }
+          </div>
+
+          @if (c.motivo) {
+            <p class="config-motivo"><mat-icon>sticky_note_2</mat-icon>{{ c.motivo }}</p>
           }
         </div>
       }

@@ -10,12 +10,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 import { DisposicionHorasService } from '../../services/disposicion-horas.service';
 import { DisposicionHoras } from '../../models/disposicion-horas.model';
 import { TipoProgramaService } from '../../../tipo-programa/services/tipo-programa.service';
-import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-disposicion-horas-detalle',
@@ -23,7 +21,7 @@ import { ConfirmDialogComponent } from '../../../../shared/components/confirm-di
   imports: [
     CommonModule, FormsModule,
     MatIconModule, MatButtonModule, MatInputModule, MatFormFieldModule,
-    MatProgressSpinnerModule, MatSnackBarModule, MatTooltipModule, MatDialogModule,
+    MatProgressSpinnerModule, MatSnackBarModule, MatTooltipModule,
   ],
   templateUrl: './disposicion-horas-detalle.html',
   styleUrl: './disposicion-horas-detalle.css',
@@ -35,7 +33,6 @@ export class DisposicionHorasDetalleComponent implements OnInit {
   private tipoProgramaService = inject(TipoProgramaService);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
-  private dialog = inject(MatDialog);
 
   tipoProgramaId = 0;
   tipoProgramaNombre = signal('');
@@ -43,7 +40,6 @@ export class DisposicionHorasDetalleComponent implements OnInit {
   configuraciones = signal<DisposicionHoras[]>([]);
   loading = signal(true);
   guardando = signal(false);
-  activando = signal<number | null>(null);
 
   formVisible = signal(false);
   horasTotalesPorCredito = signal<number | null>(10);
@@ -113,10 +109,10 @@ export class DisposicionHorasDetalleComponent implements OnInit {
       dias_minimos_modulo: diasMin,
       motivo: this.motivo().trim() || null,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (nueva) => {
-        this.configuraciones.update(list => [nueva, ...list.map(c => ({ ...c, estado: 'inactivo' as const }))]);
+      next: () => {
         this.guardando.set(false);
         this.formVisible.set(false);
+        this.cargarDatos();
         this.snackbar.open('Nueva disposición de horas activada', 'OK', { duration: 3000 });
       },
       error: (err) => {
@@ -126,30 +122,4 @@ export class DisposicionHorasDetalleComponent implements OnInit {
     });
   }
 
-  activar(config: DisposicionHoras): void {
-    if (config.estado === 'activo') return;
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        titulo: 'Activar disposición de horas',
-        mensaje: `¿Volver a activar esta configuración (creada el ${new Date(config.created_at).toLocaleDateString('es-BO')})? Se desactivará la que esté activa ahora.`,
-      },
-    });
-    dialogRef.afterClosed().subscribe(ok => {
-      if (!ok) return;
-      this.activando.set(config.id_disposicion_horas);
-      this.service.activar(config.id_disposicion_horas).pipe(
-        takeUntilDestroyed(this.destroyRef),
-      ).subscribe({
-        next: () => {
-          this.activando.set(null);
-          this.cargarDatos();
-          this.snackbar.open('Configuración activada', 'OK', { duration: 3000 });
-        },
-        error: (err) => {
-          this.activando.set(null);
-          this.snackbar.open(err.error?.detail || 'Error al activar', 'Cerrar', { duration: 4000 });
-        },
-      });
-    });
-  }
 }

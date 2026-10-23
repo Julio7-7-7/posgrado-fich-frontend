@@ -1,0 +1,83 @@
+<div class="page-container">
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>grading</mat-icon>
+        </div>
+        <div>
+          <h2>Escala de Calificación</h2>
+          <p class="subtitle">Elegí un tipo de programa para ver o configurar sus tramos de nota</p>
+        </div>
+      </div>
+      @if (!isLoading()) {
+        <div class="header-card-stats">
+          <div class="summary-stat">
+            <mat-icon>category</mat-icon>
+            <span class="summary-label">Tipo{{ totalTipos() === 1 ? '' : 's' }} de programa</span>
+            <span class="summary-num">{{ totalTipos() }}</span>
+          </div>
+        </div>
+        <mat-form-field appearance="outline" class="header-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [ngModel]="terminoBusqueda()" (ngModelChange)="terminoBusqueda.set($event)" placeholder="Buscar por nombre...">
+          @if (terminoBusqueda()) {
+            <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+      }
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40" color="primary"></mat-spinner>
+      <p>Cargando tipos de programa...</p>
+    </div>
+  } @else {
+    <div class="table-section">
+      <table mat-table [dataSource]="lista()" class="full-width-table">
+
+        <ng-container matColumnDef="numero">
+          <th mat-header-cell *matHeaderCellDef class="col-center"> N° </th>
+          <td mat-cell *matCellDef="let element; let i = index" class="numero-cell col-center"><span class="num-badge">{{ i + 1 }}</span></td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef> Nombre </th>
+          <td mat-cell *matCellDef="let element" class="name-cell"> {{ element.nombre }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="escala">
+          <th mat-header-cell *matHeaderCellDef> Escala actual </th>
+          <td mat-cell *matCellDef="let element">
+            @if (tramosDe(element.id_tipo_programa).length > 0) {
+              <div class="tramos-preview">
+                @for (t of tramosDe(element.id_tipo_programa); track t.id_tramo) {
+                  <span class="tramo-chip" [class]="t.color_token">{{ t.nombre }}</span>
+                }
+              </div>
+            } @else {
+              <span class="sin-escala">Sin escala configurada</span>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;"
+            class="clickable-row"
+            matTooltip="Ver escala de calificación"
+            (click)="irADetalle(row)"></tr>
+      </table>
+
+      @if (lista().length === 0) {
+        <div class="empty-state">
+          <mat-icon>search_off</mat-icon>
+          <p>No se encontraron tipos de programa.</p>
+        </div>
+      }
+    </div>
+  }
+</div>
