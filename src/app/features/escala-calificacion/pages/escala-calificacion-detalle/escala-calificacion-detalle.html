@@ -1,0 +1,210 @@
+<div class="page-container">
+
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="irAtras()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>grading</mat-icon>
+        </div>
+        <div>
+          <h2>Escala de Calificación</h2>
+          <p class="subtitle">{{ tipoProgramaNombre() || 'Tipo de programa' }} — tramos de nota, color y mínimo de aprobación</p>
+        </div>
+      </div>
+      <button mat-flat-button color="primary" (click)="abrirForm()" [disabled]="formVisible()">
+        <mat-icon>add</mat-icon> Nueva configuración
+      </button>
+    </div>
+  </div>
+
+  @if (formVisible()) {
+    <p class="form-hint">
+      Solo se escribe la nota tope de cada tramo — el rango se calcula solo. Al guardar se activa esta
+      escala y se desactiva la anterior (nunca se edita ni se reactiva una fila vieja; querer volver a una
+      escala anterior es crear una nueva igual, con su propia vigencia).
+    </p>
+
+    <div class="timeline">
+      @for (t of tramos(); track $index; let i = $index) {
+        <div class="timeline-item">
+          <div class="timeline-connector">
+            <div class="timeline-dot">{{ i + 1 }}</div>
+            @if (i < tramos().length - 1) {
+              <div class="timeline-line"></div>
+            }
+          </div>
+
+          <mat-card class="tramo-card">
+            <div class="card-header">
+              <span class="card-title">{{ i === 0 ? 'Tramo más bajo (reprobado)' : (i === tramos().length - 1 ? 'Tramo más alto' : 'Tramo') }}</span>
+              @if (i > 0) {
+                <button mat-icon-button class="btn-remove" (click)="eliminarTramo(i)" matTooltip="Eliminar este tramo">
+                  <mat-icon>close</mat-icon>
+                </button>
+              }
+            </div>
+
+            <div class="card-body">
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Nombre</mat-label>
+                  <input matInput [ngModel]="t.nombre" (ngModelChange)="cambiarNombre(i, $event)" placeholder="Ej: Suficiente">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Color</mat-label>
+                  <mat-select [ngModel]="t.color_token" (ngModelChange)="cambiarColor(i, $event)">
+                    <mat-select-trigger>
+                      <span class="color-dot" [class]="t.color_token"></span> {{ colorLabel(t.color_token) }}
+                    </mat-select-trigger>
+                    @for (c of colorTokens; track c.value) {
+                      <mat-option [value]="c.value">
+                        <span class="color-dot" [class]="c.value"></span> {{ c.label }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+
+                @if (i === tramos().length - 1) {
+                  <mat-form-field appearance="outline">
+                    <mat-label>Nota tope</mat-label>
+                    <input matInput value="100" disabled>
+                    <mat-hint>Siempre llega a 100</mat-hint>
+                  </mat-form-field>
+                } @else {
+                  <mat-form-field appearance="outline">
+                    <mat-label>Nota tope</mat-label>
+                    <input matInput type="number" min="0" max="99"
+                      [ngModel]="t.nota_tope" (ngModelChange)="cambiarNotaTope(i, $event)">
+                  </mat-form-field>
+                }
+              </div>
+
+              @if (errorDe(i)) {
+                <p class="campo-error">
+                  <mat-icon>error_outline</mat-icon>
+                  {{ errorDe(i) }}
+                </p>
+              } @else {
+                <p class="rango-resultante">
+                  <mat-icon>calculate</mat-icon>
+                  Rango resultante: <strong>{{ rangoDe(i) }}</strong>
+                </p>
+              }
+            </div>
+          </mat-card>
+        </div>
+      }
+    </div>
+
+    <div class="batch-actions">
+      <button mat-stroked-button type="button" class="btn-add" (click)="agregarTramo()">
+        <mat-icon>add</mat-icon>
+        Añadir tramo
+      </button>
+
+      <div class="batch-footer-actions">
+        <mat-checkbox [ngModel]="aplicarATodos()" (ngModelChange)="aplicarATodos.set($event)" class="checkbox-aplicar-todos">
+          Aplicar a todos los tipos de programa
+        </mat-checkbox>
+        <div class="footer-botones">
+          <button mat-stroked-button type="button" (click)="cancelarForm()" class="btn-cancelar">
+            Cancelar
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            class="btn-guardar-todo"
+            [disabled]="!puedeGuardar() || guardando()"
+            (click)="guardar()"
+          >
+            <mat-icon>{{ guardando() ? 'hourglass_empty' : 'save' }}</mat-icon>
+            {{ guardando() ? 'Guardando...' : 'Guardar escala' }}
+          </button>
+        </div>
+      </div>
+
+      @if (aplicarATodos()) {
+        <p class="aviso-aplicar-todos">
+          <mat-icon>warning</mat-icon>
+          Va a reemplazar la escala activa de TODOS los tipos de programa, no solo {{ tipoProgramaNombre() }}.
+        </p>
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <span>Cargando escalas...</span>
+    </div>
+  } @else if (historial().length === 0) {
+    <div class="empty-state">
+      <mat-icon>grading</mat-icon>
+      <h4>Sin escala de calificación configurada</h4>
+      <p>Mientras no haya una escala activa, las notas de este tipo de programa se clasifican con la escala por defecto del sistema.</p>
+    </div>
+  } @else {
+    <div class="config-list">
+      @for (e of historial(); track e.id_escala_calificacion) {
+        <div class="config-card" [class.activa]="e.estado === 'activo'">
+          <div class="config-header">
+            @if (e.estado === 'activo') {
+              <span class="pill-activa"><span class="pill-dot"></span>Activa</span>
+            } @else {
+              <span class="pill-inactiva">Inactiva</span>
+            }
+            <button
+              mat-stroked-button
+              type="button"
+              class="btn-aplicar-todos"
+              [disabled]="aplicandoCard() === e.id_escala_calificacion"
+              (click)="aplicarCardATodos(e)"
+            >
+              @if (aplicandoCard() === e.id_escala_calificacion) {
+                <mat-spinner diameter="16"></mat-spinner>
+              } @else {
+                <mat-icon>content_copy</mat-icon>
+              }
+              Aplicar a todos
+            </button>
+          </div>
+
+          <div class="escala-visual">
+            <div class="escala-barra">
+              @for (t of e.tramos; track t.id_tramo; let i = $index) {
+                <div
+                  class="escala-segmento"
+                  [class]="t.color_token"
+                  [style.left.%]="segmentoLeft(e.tramos, i)"
+                  [style.width.%]="segmentoWidth(e.tramos, i)"
+                  [matTooltip]="t.nombre + ': ' + rangoDeTramo(e.tramos, i)"
+                >
+                  <span class="escala-segmento-nombre">{{ t.nombre }}</span>
+                  <span class="escala-segmento-rango">{{ rangoDeTramo(e.tramos, i) }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="config-audit">
+            <span class="audit-linea">
+              <mat-icon>add_circle</mat-icon>
+              Creado por <strong>{{ e.creado_por_nombre || 'Sistema' }}</strong> · {{ formatearFecha(e.created_at) }}
+            </span>
+            @if (e.vigencia_fin) {
+              <span class="audit-linea audit-desactivado">
+                <mat-icon>cancel</mat-icon>
+                Desactivado por <strong>{{ e.desactivado_por_nombre || 'Sistema' }}</strong> · {{ formatearFecha(e.vigencia_fin) }}
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
