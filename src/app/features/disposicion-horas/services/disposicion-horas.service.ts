@@ -16,8 +16,4 @@ export class DisposicionHorasService extends ApiService {
   create(data: DisposicionHorasCreate): Observable<DisposicionHoras> {
     return this.http.post<DisposicionHoras>(`${this.baseUrl}/${this.endpoint}/`, data);
   }
-
-  activar(id: number): Observable<DisposicionHoras> {
-    return this.http.patch<DisposicionHoras>(`${this.baseUrl}/${this.endpoint}/${id}/activar`, {});
-  }
 }
