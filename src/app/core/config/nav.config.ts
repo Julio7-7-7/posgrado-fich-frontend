@@ -262,6 +262,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         kind: 'children',
         load: () => import('../../features/certificados-notas/routes/certificados.routes').then(m => m.CERTIFICADOS_ROUTES),
       },
+      {
+        path: '/escala-notas',
+        label: 'Escala de Calificación',
+        icon: 'grading',
+        feature: 'escala-notas',
+        permiso: 'escala_calificacion.ver',
+        kind: 'children',
+        load: () => import('../../features/escala-calificacion/routes/escala-calificacion.routes').then(m => m.ESCALA_CALIFICACION_ROUTES),
+      },
     ],
   },
   {

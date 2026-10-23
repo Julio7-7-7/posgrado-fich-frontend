@@ -1,0 +1,35 @@
+.table-section {
+  background: var(--fich-bg-card);
+  border-radius: var(--fich-radius-lg);
+  border: 1px solid var(--fich-border-light);
+  overflow: hidden;
+  box-shadow: var(--fich-shadow-lg);
+}
+
+.tramos-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tramo-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--fich-radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tramo-chip.danger { background: var(--fich-danger-light); color: var(--fich-danger); }
+.tramo-chip.warning { background: var(--fich-warning-light); color: var(--fich-warning); }
+.tramo-chip.info { background: var(--fich-info-light); color: var(--fich-info); }
+.tramo-chip.primary { background: var(--fich-primary-light); color: var(--fich-primary); }
+.tramo-chip.success { background: var(--fich-success-light); color: var(--fich-success); }
+.tramo-chip.neutral { background: var(--fich-bg-subtle); color: var(--fich-text-muted); }
+
+.sin-escala {
+  color: var(--fich-text-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
