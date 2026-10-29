@@ -264,7 +264,8 @@
                       <div class="mod-nota-wrap">
                         @let nota = notaDe(mod);
                         @if (nota != null) {
-                          <span class="nota-bubble {{ notaClase(nota) }}" matTooltip="{{ notaLabel(nota) }}">{{ nota }}</span>
+                          <span class="nota-bubble {{ notaClase(nota) }}" matTooltip="{{ notaLabel(nota) }}"
+                                (click)="verHistorialNota(mod)">{{ nota }}</span>
                         } @else {
                           <span class="nota-bubble vacia" matTooltip="Sin nota">—</span>
                         }

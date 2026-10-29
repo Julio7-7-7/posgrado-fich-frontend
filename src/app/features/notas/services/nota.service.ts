@@ -4,7 +4,7 @@ import { ApiService } from '../../../core/services/api.service';
 import {
   NotaCreate, NotaUpdate, NotaResponse,
   DocenteEdicionCompleta, DocenteModuloDetalle, HistorialMovimientosResponse,
-  NotasEdicionData,
+  NotasEdicionData, NotaHistorialItem,
 } from '../models/nota.model';
 import { ProgramaVersionEdicionResponse } from '../../documentacion/models/documentacion.model';
 
@@ -37,5 +37,9 @@ export class NotaService extends ApiService {
 
   getHistorialMovimientos(idAlumno: number): Observable<HistorialMovimientosResponse> {
     return this.http.get<HistorialMovimientosResponse>(`${this.baseUrl}/detalle-programa-alumno/historial-movimientos/${idAlumno}`);
+  }
+
+  getHistorialDeNota(idNota: number): Observable<NotaHistorialItem[]> {
+    return this.http.get<NotaHistorialItem[]>(`${this.baseUrl}/notas/${idNota}/historial`);
   }
 }

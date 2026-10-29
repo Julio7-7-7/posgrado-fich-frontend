@@ -1,0 +1,103 @@
+<div class="page-container">
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>history_edu</mat-icon>
+        </div>
+        <div>
+          <h2>Cargar recuperatorio</h2>
+          @if (modulo()) {
+            <p class="subtitle">
+              {{ modulo()!.modulo_nombre }} — Edición {{ modulo()!.edicion_numero }}/{{ modulo()!.edicion_anio }}-{{ modulo()!.edicion_semestre }} — {{ modulo()!.programa_nombre }}
+            </p>
+          }
+        </div>
+      </div>
+      <a mat-stroked-button routerLink="/recuperatorios">
+        <mat-icon>arrow_back</mat-icon> Volver
+      </a>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40" color="primary"></mat-spinner>
+      <p>Cargando módulo...</p>
+    </div>
+  } @else if (!modulo()) {
+    <div class="empty-state">
+      <mat-icon>check_circle</mat-icon>
+      <p>Este módulo ya no tiene notas pendientes.</p>
+    </div>
+  } @else {
+    <div class="form-section">
+      <h3>Alumnos pendientes</h3>
+      <p class="hint">Marcá a quién le vas a cargar la nota ahora. Podés elegir uno solo o varios — todos los que marques comparten el mismo comprobante y motivo.</p>
+
+      <table class="alumnos-tabla">
+        <thead>
+          <tr>
+            <th class="col-check"></th>
+            <th>Alumno</th>
+            <th class="col-pago">Pago</th>
+            <th class="col-nota">Nota</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of filas(); track fila.id_detalle_programa_alumno) {
+            <tr [class.fila-excluida]="!fila.incluir">
+              <td class="col-check">
+                <mat-checkbox [checked]="fila.incluir" (change)="actualizarIncluir(fila, $event.checked)"></mat-checkbox>
+              </td>
+              <td>{{ fila.nombreCompleto }}</td>
+              <td class="col-pago">
+                @if (fila.pagado) {
+                  <mat-icon class="pago-ok" matTooltip="Módulo pagado">check_circle</mat-icon>
+                } @else {
+                  <mat-icon class="pago-pendiente" matTooltip="Módulo sin pagar">error</mat-icon>
+                }
+              </td>
+              <td class="col-nota">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <input matInput type="number" min="0" max="100" [disabled]="!fila.incluir"
+                         [ngModel]="fila.nota" (ngModelChange)="actualizarNota(fila, $event)">
+                </mat-form-field>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <h3>Motivo y comprobante</h3>
+      <mat-form-field appearance="outline" class="motivo-field">
+        <mat-label>Motivo del recuperatorio</mat-label>
+        <textarea matInput rows="3" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"
+                  placeholder="Ej: recuperatorio pactado con el docente por enfermedad justificada"></textarea>
+      </mat-form-field>
+
+      <app-upload-box
+        accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
+        [showConfirmButtons]="false"
+        [file]="archivo()"
+        [fileName]="archivoNombre()"
+        [fileSize]="archivoTamano()"
+        label="Subir comprobante"
+        hint="PDF o imagen, max. 10 MB"
+        (picked)="onFileSelected($event)"
+        (remove)="quitarArchivo()">
+      </app-upload-box>
+
+      <div class="acciones">
+        <button mat-flat-button color="primary" [disabled]="!puedeGuardar() || isGuardando()" (click)="guardar()">
+          @if (isGuardando()) {
+            <mat-spinner diameter="18"></mat-spinner>
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          Registrar {{ seleccionados().length }} nota{{ seleccionados().length === 1 ? '' : 's' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

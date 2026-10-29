@@ -7,7 +7,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { NotaService } from '../../services/nota.service';
+import { NotaHistorialDialogComponent } from '../../../../shared/components/nota-historial-dialog/nota-historial-dialog';
 import { AlumnoNotas, NotasEdicionData, NotaResponse } from '../../models/nota.model';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
@@ -22,7 +24,7 @@ import { PrintPlanillaComponent } from '../../../imprimibles/planilla-notas/prin
   imports: [
     CommonModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
-    MatProgressSpinnerModule, MatSnackBarModule,
+    MatProgressSpinnerModule, MatSnackBarModule, MatDialogModule,
     EdicionContextoComponent,
     PrintPlanillaComponent,
   ],
@@ -37,6 +39,7 @@ export class NotasEdicionComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
   private navBack = inject(NavigationBackService);
+  private dialog = inject(MatDialog);
 
   @ViewChild('matrizWrap', { read: ElementRef }) private matrizWrap!: ElementRef<HTMLElement>;
 
@@ -152,6 +155,15 @@ export class NotasEdicionComponent implements OnInit {
   cellClass(a: AlumnoNotas, idDpm: number): string {
     const nota = this.notaDe(a, idDpm);
     return nota ? `cal-${nota.calificacion}` : '';
+  }
+
+  verHistorial(a: AlumnoNotas, idDpm: number): void {
+    const nota = this.notaDe(a, idDpm);
+    if (!nota) return;
+    this.dialog.open(NotaHistorialDialogComponent, {
+      width: '480px',
+      data: { idNota: nota.id_nota, moduloNombre: nota.modulo_nombre },
+    });
   }
 
   cellTooltip(a: AlumnoNotas, idDpm: number): string {
