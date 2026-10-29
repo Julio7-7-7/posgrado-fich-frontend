@@ -33,6 +33,16 @@ export interface NotaUpdate {
   fecha?: string;
 }
 
+export interface NotaHistorialItem {
+  id_historial: number;
+  nota_anterior: number | null;
+  nota_nueva: number;
+  usuario: string | null;
+  created_at: string;
+  motivo: string | null;
+  comprobante_url: string | null;
+}
+
 export interface AlumnoNotas {
   id_detalle_programa_alumno: number;
   alumno: {

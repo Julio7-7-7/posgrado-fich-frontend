@@ -26,6 +26,7 @@ import { OrdenEstudianteDialogComponent, OrdenEstudianteData } from '../../../pa
 import { AuthService } from '../../../../core/services/auth.service';
 import { clasificarNota } from '../../../../core/utils/nota-utils';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { NotaHistorialDialogComponent } from '../../../../shared/components/nota-historial-dialog/nota-historial-dialog';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { extraerMensajeError } from '../../../../core/utils/error-utils';
@@ -689,6 +690,14 @@ export class InscripcionDetailComponent implements OnInit {
   notaDe(mod: ModuloTranscript): number | null {
     if (mod.nota == null) return null;
     return Math.floor(Number(mod.nota) + 0.5);
+  }
+
+  verHistorialNota(mod: ModuloTranscript): void {
+    if (!mod.id_nota) return;
+    this.dialog.open(NotaHistorialDialogComponent, {
+      width: '480px',
+      data: { idNota: mod.id_nota, moduloNombre: mod.modulo_nombre },
+    });
   }
 
   notaClase(nota: number | null): string {

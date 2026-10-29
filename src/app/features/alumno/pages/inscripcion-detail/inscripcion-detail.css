@@ -558,7 +558,9 @@
   min-width: 46px; height: 28px; padding: 0 10px; border-radius: 999px;
   font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  cursor: pointer;
 }
+.nota-bubble.vacia { cursor: default; }
 .nota-bubble.cal-sobresaliente { background: var(--fich-est-convocatoria-bg); color: var(--fich-est-convocatoria); }
 .nota-bubble.cal-distinguido { background: var(--fich-est-en-curso-bg); color: var(--fich-est-en-curso); }
 .nota-bubble.cal-bueno { background: var(--fich-est-programado-bg); color: var(--fich-est-verificacion); }

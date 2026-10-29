@@ -5,6 +5,8 @@ export type EstadoDocente = 'activo' | 'inactivo';
 
 export interface Docente {
   id_docente: number;
+  id_persona: number;
+  id_usuario: number | null;
   ci: string;
   nombre: string;
   apellido: string;

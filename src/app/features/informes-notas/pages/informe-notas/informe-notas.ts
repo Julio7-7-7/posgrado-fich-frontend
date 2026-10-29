@@ -193,7 +193,9 @@ export class InformeNotasComponent implements OnInit {
             .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
         );
       },
-      error: () => {},
+      error: err => {
+        this.snackBar.open(err.error?.detail || 'No se pudieron cargar las carreras de esta edición', 'Cerrar', { duration: 4000 });
+      },
     });
   }
 
