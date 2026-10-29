@@ -26,6 +26,14 @@
           </div>
         </div>
       }
+      <mat-button-toggle-group [value]="vista()" (change)="vista.set($event.value)" aria-label="Vista">
+        <mat-button-toggle value="lista" matTooltip="Vista lista">
+          <mat-icon>view_list</mat-icon>
+        </mat-button-toggle>
+        <mat-button-toggle value="matriz" matTooltip="Vista matriz rol × permiso">
+          <mat-icon>grid_view</mat-icon>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
       @if (canGestionar()) {
         <button mat-raised-button color="primary" class="btn-nuevo" (click)="abrirFormulario()">
           <mat-icon>add</mat-icon>
@@ -35,7 +43,9 @@
     </div>
   </div>
 
-  @if (isLoading()) {
+  @if (vista() === 'matriz') {
+    <app-rol-permiso-matriz />
+  } @else if (isLoading()) {
     <div class="loading-state">
       <mat-spinner diameter="50" color="primary"></mat-spinner>
       <p>Cargando roles...</p>

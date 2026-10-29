@@ -1,0 +1,59 @@
+<div class="matriz-container">
+  @if (isLoading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40" color="primary"></mat-spinner>
+      <p>Cargando matriz...</p>
+    </div>
+  } @else if (error()) {
+    <div class="empty-state error">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-stroked-button (click)="cargarDatos()">Reintentar</button>
+    </div>
+  } @else {
+    @if (!canGestionar()) {
+      <div class="matriz-aviso">
+        <mat-icon>lock</mat-icon>
+        Solo lectura — no tenés el permiso <code>roles.gestionar</code>.
+      </div>
+    }
+    <div class="matriz-scroll">
+      <table class="permiso-matriz">
+        <thead>
+          <tr>
+            <th class="col-permiso">Permiso</th>
+            @for (rol of roles(); track rol.id_rol) {
+              <th class="col-rol" [matTooltip]="rol.nombre">{{ rol.nombre }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (grupo of grupos(); track grupo.prefix) {
+            <tr class="group-row">
+              <td [attr.colspan]="roles().length + 1">{{ grupo.label }}</td>
+            </tr>
+            @for (permiso of grupo.permisos; track permiso.id_permiso) {
+              <tr>
+                <td class="col-permiso">
+                  <span class="permiso-codigo">{{ permiso.codigo }}</span>
+                  @if (permiso.descripcion) {
+                    <span class="permiso-desc">{{ permiso.descripcion }}</span>
+                  }
+                </td>
+                @for (rol of roles(); track rol.id_rol) {
+                  <td class="col-rol">
+                    <mat-checkbox
+                      [checked]="estaMarcado(rol, permiso)"
+                      [disabled]="!canGestionar() || estaGuardando(rol, permiso)"
+                      (change)="toggle(rol, permiso)">
+                    </mat-checkbox>
+                  </td>
+                }
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

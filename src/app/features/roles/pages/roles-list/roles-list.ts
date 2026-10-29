@@ -9,11 +9,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { AuthService } from '../../../../core/services/auth.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { RolesService } from '../../services/roles.service';
 import { RolResponse } from '../../models/roles.model';
 import { RolFormComponent } from '../rol-form/rol-form';
+import { RolPermisoMatrizComponent } from '../rol-permiso-matriz/rol-permiso-matriz';
 
 @Component({
   selector: 'app-roles-list',
@@ -22,7 +24,8 @@ import { RolFormComponent } from '../rol-form/rol-form';
     CommonModule,
     MatButtonModule, MatIconModule, MatTooltipModule, MatTableModule,
     MatProgressSpinnerModule, MatSlideToggleModule, MatSnackBarModule,
-    MatDialogModule,
+    MatDialogModule, MatButtonToggleModule,
+    RolPermisoMatrizComponent,
   ],
   templateUrl: './roles-list.html',
   styleUrl: './roles-list.css',
@@ -40,6 +43,7 @@ export class RolesListComponent implements OnInit {
   isLoading = signal(true);
   error = signal<string | null>(null);
   showInactivos = signal(false);
+  vista = signal<'lista' | 'matriz'>('lista');
 
   roles = computed(() => this.listaTotal().filter(r => r.estado === 'activo'));
   rolesInactivos = computed(() => this.listaTotal().filter(r => r.estado === 'inactivo'));
