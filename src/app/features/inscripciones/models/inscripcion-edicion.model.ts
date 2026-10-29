@@ -39,6 +39,7 @@ export interface PaginatedInscripciones {
 
 export interface ModuloTranscript {
   id_detalle_programa_modulo: number;
+  id_nota: number | null;
   modulo_nombre: string;
   modulo_orden: number;
   nota: number | null;

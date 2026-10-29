@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>
+  <mat-icon>history</mat-icon>
+  Historial de la nota — {{ data.moduloNombre }}
+</h2>
+
+<mat-dialog-content>
+  @if (cargando()) {
+    <div class="historial-loading">
+      <mat-spinner diameter="28"></mat-spinner>
+    </div>
+  } @else if (error()) {
+    <p class="historial-error">No se pudo cargar el historial.</p>
+  } @else if (registros().length === 0) {
+    <p class="historial-vacio">Sin registros de historial.</p>
+  } @else {
+    <div class="mov-diff">
+      <table class="mov-diff-tabla">
+        <thead>
+          <tr>
+            <th>Antes</th>
+            <th>Después</th>
+            <th>Quién</th>
+            <th>Cuándo</th>
+            <th>Comprobante</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of registros(); track r.id_historial) {
+            <tr>
+              <td class="diff-antes">{{ r.nota_anterior ?? '—' }}</td>
+              <td class="diff-despues">{{ r.nota_nueva }}</td>
+              <td>{{ r.usuario ?? '—' }}</td>
+              <td>{{ formatFecha(r.created_at) }}</td>
+              <td>
+                @if (r.comprobante_url) {
+                  <a [href]="mediaUrl(r.comprobante_url)" target="_blank" [matTooltip]="r.motivo ?? ''" class="comprobante-link">
+                    <mat-icon>attach_file</mat-icon> Ver
+                  </a>
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="dialogRef.close()">Cerrar</button>
+</mat-dialog-actions>

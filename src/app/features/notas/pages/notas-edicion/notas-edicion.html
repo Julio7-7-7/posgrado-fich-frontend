@@ -104,7 +104,8 @@
                   <td class="col-mod" [class.col-destacada]="esColumnaDestacada(m.id_detalle_programa_modulo)"
                       [matTooltip]="cellTooltip(a, m.id_detalle_programa_modulo)">
                     @if (notaValor(a, m.id_detalle_programa_modulo) !== null) {
-                      <span class="nota-bubble" [class]="cellClass(a, m.id_detalle_programa_modulo)">
+                      <span class="nota-bubble" [class]="cellClass(a, m.id_detalle_programa_modulo)"
+                            (click)="verHistorial(a, m.id_detalle_programa_modulo)">
                         {{ notaValor(a, m.id_detalle_programa_modulo) }}
                       </span>
                     } @else {
