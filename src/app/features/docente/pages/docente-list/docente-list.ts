@@ -23,6 +23,10 @@ import { DocenteFormComponent } from '../docente-form/docente-form';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
+import { RolesService } from '../../../roles/services/roles.service';
+import { RolResponse } from '../../../roles/models/roles.model';
+import { AsignarCredencialesDialog } from '../../../usuarios/dialogs/asignar-credenciales-dialog';
+import { PersonaCombinada } from '../../../usuarios/models/usuarios.model';
 
 @Component({
   selector: 'app-docente-list',
@@ -46,6 +50,7 @@ import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 })
 export class DocenteListComponent implements OnInit {
   private service = inject(DocenteService);
+  private rolesService = inject(RolesService);
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
   private router = inject(Router);
@@ -57,6 +62,7 @@ export class DocenteListComponent implements OnInit {
   canEditar = computed(() => this.auth.hasPermiso('docentes.editar'));
   nombreCompleto = nombreCompleto;
 
+  roles = signal<RolResponse[]>([]);
   listaTotal = signal<Docente[]>([]);
   terminoBusqueda = signal('');
   isLoading = signal(true);
@@ -81,6 +87,7 @@ export class DocenteListComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarDatos();
+    this.rolesService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => this.roles.set(data));
   }
 
   private filtrarYOrdenar(estado: string) {
@@ -160,6 +167,39 @@ export class DocenteListComponent implements OnInit {
     });
     ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(r => {
       if (r) this.cargarDatos();
+    });
+  }
+
+  asignarCredenciales(docente: Docente, event: Event): void {
+    event.stopPropagation();
+    const persona: PersonaCombinada = {
+      tipo: 'docente',
+      id_persona: docente.id_persona,
+      ci: docente.ci,
+      pasaporte: null,
+      correo: docente.correo,
+      nombre: docente.nombre,
+      apellido: docente.apellido,
+      celular: docente.celular,
+      cargo: null,
+      grado: docente.grado,
+      titulo: docente.titulo,
+      estado: docente.estado,
+      id_usuario: docente.id_usuario,
+      email_login: null,
+      activo: null,
+      roles: [],
+    };
+    const dialogRef = this.dialog.open(AsignarCredencialesDialog, {
+      width: '520px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: { persona, opciones: this.roles() },
+    });
+    dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      if (result) {
+        this.cargarDatos();
+        this.snackbar.open('Cuenta creada. Credenciales entregadas.', 'Cerrar', { duration: 4000 });
+      }
     });
   }
 
