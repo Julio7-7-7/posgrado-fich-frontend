@@ -12,12 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { RolesService } from '../../services/roles.service';
 import { PermisoResponse, RolResponse, RolCreate, RolUpdate, PermisoDependencias } from '../../models/roles.model';
-
-interface PermisoGroup {
-  prefix: string;
-  label: string;
-  permisos: PermisoResponse[];
-}
+import { PermisoGroup, agruparPermisos } from '../../utils/permiso-grupos';
 
 @Component({
   selector: 'app-rol-form',
@@ -73,7 +68,7 @@ export class RolFormComponent implements OnInit {
     this.service.getAllPermisos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: data => {
         this.allPermisos.set(data);
-        this.grupos.set(this.agruparPermisos(data));
+        this.grupos.set(agruparPermisos(data));
         this.isLoadingPermisos.set(false);
       },
       error: () => {
@@ -99,43 +94,6 @@ export class RolFormComponent implements OnInit {
       this.allPermisos().filter(p => this.selectedIds().has(p.id_permiso)).map(p => p.codigo)
     );
     return requeridos.filter(codigo => !codigosMarcados.has(codigo));
-  }
-
-  private agruparPermisos(permisos: PermisoResponse[]): PermisoGroup[] {
-    const prefixLabel: Record<string, string> = {
-      dashboard: 'Dashboard',
-      programas: 'Programas',
-      versiones: 'Versiones',
-      ediciones: 'Ediciones',
-      modulos: 'Módulos',
-      programacion_modulo: 'Programación de Módulos',
-      docentes: 'Docentes',
-      contrataciones: 'Contrataciones',
-      horarios: 'Horarios',
-      alumnos: 'Alumnos',
-      documentos: 'Documentación',
-      pagos: 'Pagos',
-      tipos_programa: 'Tipos de Programa',
-      modalidades_academicas: 'Modalidades Académicas',
-      requisitos: 'Requisitos',
-      tipos_descuento: 'Tipos de Descuento',
-      historial: 'Historial',
-      notas: 'Notas',
-      roles: 'Roles y Usuarios',
-      usuarios: 'Roles y Usuarios',
-    };
-    const groups = new Map<string, PermisoResponse[]>();
-    for (const p of permisos) {
-      const prefix = p.codigo.split('.')[0];
-      const key = prefixLabel[prefix] || prefix;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key)!.push(p);
-    }
-    return Array.from(groups.entries()).map(([label, items]) => ({
-      prefix: label,
-      label,
-      permisos: items,
-    }));
   }
 
   togglePermiso(id: number, checked: boolean): void {
