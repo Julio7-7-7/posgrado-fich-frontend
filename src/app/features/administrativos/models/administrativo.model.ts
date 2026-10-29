@@ -2,6 +2,8 @@ export type EstadoAdministrativo = 'activo' | 'inactivo';
 
 export interface Administrativo {
   id_administrativo: number;
+  id_persona: number;
+  id_usuario: number | null;
   ci: string;
   expedido: string | null;
   nombre: string;

@@ -22,6 +22,10 @@ import { Administrativo } from '../../models/administrativo.model';
 import { AdministrativoFormComponent } from '../administrativo-form/administrativo-form';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
+import { RolesService } from '../../../roles/services/roles.service';
+import { RolResponse } from '../../../roles/models/roles.model';
+import { AsignarCredencialesDialog } from '../../../usuarios/dialogs/asignar-credenciales-dialog';
+import { PersonaCombinada } from '../../../usuarios/models/usuarios.model';
 
 @Component({
   selector: 'app-administrativo-list',
@@ -46,6 +50,7 @@ import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 })
 export class AdministrativoListComponent implements OnInit {
   private service = inject(AdministrativoService);
+  private rolesService = inject(RolesService);
   private dialog = inject(MatDialog);
   private snackbar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
@@ -55,6 +60,7 @@ export class AdministrativoListComponent implements OnInit {
   canEditar = computed(() => this.auth.hasPermiso('administrativos.editar'));
   nombreCompleto = nombreCompleto;
 
+  roles = signal<RolResponse[]>([]);
   listaTotal = signal<Administrativo[]>([]);
   terminoBusqueda = signal('');
   isLoading = signal(true);
@@ -75,10 +81,11 @@ export class AdministrativoListComponent implements OnInit {
   totalAdministrativos = computed(() => this.listaTotal().length);
   totalActivos = computed(() => this.listaTotal().filter(a => a.estado === 'activo').length);
 
-  columnas: string[] = ['numero', 'nombre', 'ci', 'cargo', 'correo', 'estado'];
+  columnas: string[] = ['numero', 'nombre', 'ci', 'cargo', 'correo', 'estado', 'acciones'];
 
   ngOnInit(): void {
     this.cargarDatos();
+    this.rolesService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => this.roles.set(data));
   }
 
   private filtrarYOrdenar(estado: string) {
@@ -152,6 +159,39 @@ export class AdministrativoListComponent implements OnInit {
     });
     ref.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(r => {
       if (r) this.cargarDatos();
+    });
+  }
+
+  asignarCredenciales(admin: Administrativo, event: Event): void {
+    event.stopPropagation();
+    const persona: PersonaCombinada = {
+      tipo: 'administrativo',
+      id_persona: admin.id_persona,
+      ci: admin.ci,
+      pasaporte: null,
+      correo: admin.correo,
+      nombre: admin.nombre,
+      apellido: admin.apellido,
+      celular: admin.celular,
+      cargo: admin.cargo,
+      grado: null,
+      titulo: null,
+      estado: admin.estado,
+      id_usuario: admin.id_usuario,
+      email_login: null,
+      activo: null,
+      roles: admin.roles,
+    };
+    const dialogRef = this.dialog.open(AsignarCredencialesDialog, {
+      width: '520px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: { persona, opciones: this.roles() },
+    });
+    dialogRef.afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(result => {
+      if (result) {
+        this.cargarDatos();
+        this.snackbar.open('Cuenta creada. Credenciales entregadas.', 'Cerrar', { duration: 4000 });
+      }
     });
   }
 
