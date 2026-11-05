@@ -180,9 +180,6 @@
                       <div class="doc-info">
                         <span class="doc-name">
                           {{ d.requisito_nombre || ('Requisito #' + d.id_requisito) }}
-                          @if (!d.obligatorio) {
-                            <span class="opcional-tag">opcional</span>
-                          }
                         </span>
                         <span class="doc-dates">
                           @if (d.fecha_entrega) {

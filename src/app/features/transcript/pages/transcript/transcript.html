@@ -275,6 +275,11 @@
                     <div class="movimiento-motivo">
                       <mat-icon>description</mat-icon>
                       <span>{{ tr.motivo }}</span>
+                      @if (tr.comprobante_url) {
+                        <a [href]="mediaUrl(tr.comprobante_url)" target="_blank" class="comprobante-link" matTooltip="Ver respaldo">
+                          <mat-icon>attach_file</mat-icon>
+                        </a>
+                      }
                     </div>
                   }
                 }
@@ -402,9 +407,6 @@
                     <mat-icon>{{ docEstadoIcon(doc.estado) }}</mat-icon>
                     {{ docEstadoLabel(doc.estado) }}
                   </span>
-                  @if (doc.obligatorio) {
-                    <span class="doc-obl"><mat-icon>star</mat-icon>Obligatorio</span>
-                  }
                 </div>
 
                 <div class="doc-meta">

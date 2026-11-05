@@ -36,4 +36,12 @@ export class DocumentacionService extends ApiService {
       `${this.baseUrl}/detalle-programa-alumno/${idDetalle}/formulario-descuento`,
       { numero_formulario_descuento: numeroFormularioDescuento });
   }
+
+  confirmar(idDetalle: number, ambito: 'inscripcion' | 'beca'): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/confirmar/${ambito}`, {});
+  }
+
+  rechazarBeca(idDetalle: number, motivo: string): Observable<unknown> {
+    return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/rechazar-beca`, { motivo });
+  }
 }

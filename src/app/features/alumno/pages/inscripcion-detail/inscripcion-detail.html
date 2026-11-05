@@ -1049,7 +1049,7 @@
             <mat-icon [style.color]="'#0d9488'">description</mat-icon>
             <div>
               <h3>Documentación</h3>
-              <p class="section-sub">{{ progresoDocs().aceptados }} de {{ progresoDocs().total }} obligatorios aceptados</p>
+              <p class="section-sub">{{ progresoDocs().aceptados }} de {{ progresoDocs().total }} documentos aceptados</p>
             </div>
           </div>
 
@@ -1062,10 +1062,9 @@
             </div>
           }
 
-          @if (docsObligatorios().length > 0) {
-            <h4 class="docs-group-title">Documentos Obligatorios</h4>
+          @if (docsVisibles().length > 0) {
             <div class="docs-list">
-              @for (doc of docsObligatorios(); track doc.id_control_documentacion) {
+              @for (doc of docsVisibles(); track doc.id_control_documentacion) {
                 <div class="doc-item" [class.doc-uploading]="isUploading(doc.id_control_documentacion)"
                      [class.doc-success]="uploadState() === 'completado' && isUploading(doc.id_control_documentacion)"
                      [class.doc-aceptado]="doc.estado === 'aceptado'"
@@ -1127,70 +1126,6 @@
                         <span class="doc-approved-badge">
                           <mat-icon>verified</mat-icon>
                           Aprobado
-                        </span>
-                      }
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-          }
-
-          @if (docsExtras().length > 0) {
-            <h4 class="docs-group-title extras">Documentos Adicionales (Descuento)</h4>
-            <div class="docs-list">
-              @for (doc of docsExtras(); track doc.id_control_documentacion) {
-                <div class="doc-item" [class.doc-uploading]="isUploading(doc.id_control_documentacion)"
-                     [class.doc-aceptado]="doc.estado === 'aceptado'"
-                     [class.doc-rechazado]="doc.estado === 'rechazado'"
-                     [class.doc-entregado]="doc.estado === 'entregado'"
-                     [class.doc-pending-confirm]="pendingDocId() === doc.id_control_documentacion">
-                  <div class="doc-row-main">
-                    <div class="doc-left">
-                      <div class="doc-status-icon" [style.background]="docEstadoColor(doc.estado) + '15'"
-                           [style.color]="docEstadoColor(doc.estado)">
-                        <mat-icon>{{ docEstadoIcon(doc.estado) }}</mat-icon>
-                      </div>
-                      <div class="doc-info">
-                        <span class="doc-name" (click)="verRequisito(doc.id_requisito)">{{ doc.requisito.nombre }}</span>
-                        <div class="doc-meta">
-                          <span class="doc-status-text" [style.color]="docEstadoColor(doc.estado)">{{ docEstadoLabel(doc.estado) }}</span>
-                        </div>
-                        @if (doc.observaciones) {
-                          <div class="doc-rechazo">
-                            <mat-icon>info_outline</mat-icon>
-                            <span>{{ doc.observaciones }}</span>
-                          </div>
-                        }
-                      </div>
-                    </div>
-                    <div class="doc-right doc-acciones">
-                      @if (doc.url_documento) {
-                        <a class="doc-view-btn" [href]="getDocUrl(doc.url_documento)" target="_blank"
-                           matTooltip="Ver documento subido">
-                          <mat-icon>visibility</mat-icon>
-                        </a>
-                      }
-                      @if (doc.estado === 'pendiente' || doc.estado === 'rechazado') {
-                        <app-upload-box
-                          accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
-                          [file]="pendingDocId() === doc.id_control_documentacion ? pendingFile() : null"
-                          [fileName]="pendingFileName()"
-                          [fileSize]="pendingFileSize()"
-                          [uploading]="isUploading(doc.id_control_documentacion)"
-                          [uploadDone]="uploadState() === 'completado' && isUploading(doc.id_control_documentacion)"
-                          [uploadLabel]="uploadState() === 'leyendo' ? 'Leyendo...' : 'Subiendo...'"
-                          [disabled]="isUploading(doc.id_control_documentacion)"
-                          label="Seleccionar o arrastrar archivo"
-                          hint="Imagen o PDF, m&aacute;x. 10 MB"
-                          (picked)="onFileSelected($event, doc)"
-                          (confirm)="confirmUpload()"
-                          (cancel)="cancelUpload()"></app-upload-box>
-                      }
-                      @if (doc.estado === 'entregado') {
-                        <span class="doc-waiting-badge">
-                          <mat-icon>hourglass_top</mat-icon>
-                          En revisión
                         </span>
                       }
                     </div>

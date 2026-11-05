@@ -2,6 +2,12 @@
 
 <mat-dialog-content>
   <p>{{ data.mensaje }}</p>
+  @if (data.pedirMotivo) {
+    <mat-form-field appearance="outline" class="motivo-field">
+      <mat-label>{{ data.motivoLabel || 'Motivo' }}</mat-label>
+      <textarea matInput rows="2" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" name="motivo"></textarea>
+    </mat-form-field>
+  }
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
@@ -11,7 +17,7 @@
   <button mat-flat-button
           type="button"
           [color]="data.color || 'primary'"
-          [mat-dialog-close]="true">
+          (click)="confirmar()">
     Confirmar
   </button>
 </mat-dialog-actions>
