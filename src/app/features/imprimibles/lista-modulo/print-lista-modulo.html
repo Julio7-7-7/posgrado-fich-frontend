@@ -1,0 +1,92 @@
+@if (alumnos(); as lista) {
+  <div class="print-doc">
+    <div class="m-encabezado">
+      <img [src]="LOGO_FICH" class="m-logo m-logo-fich" alt="FICH">
+      <div class="m-titulo">
+        <h1>Universidad Autónoma Gabriel René Moreno <br>
+        Unidad de Postgrado Chaco </h1>
+        <h2 class="m-subtitle">Lista de Programación de Módulo</h2>
+      </div>
+      <img [src]="LOGO_UPGC" class="m-logo m-logo-upgc" alt="Unidad de Postgrado Chaco">
+    </div>
+
+    <hr class="m-separador">
+
+    <div class="m-meta">
+      <div class="m-programa-banner">
+        <span class="m-programa-etiqueta">Programa</span>
+        <span class="m-programa-valor">
+          {{ programa() }}
+          @if (programaCodigo()) {
+            <span class="m-codigo">({{ programaCodigo() }})</span>
+          }
+        </span>
+      </div>
+
+      <table class="m-meta-tabla">
+        <thead>
+          <tr>
+            <th>Edición</th>
+            <th>N°</th>
+            <th>Sigla</th>
+            <th class="m-mt-modulo">Módulo</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>E{{ edicion() }}</td>
+            <td>{{ moduloOrden() }}</td>
+            <td>{{ moduloSigla() }}</td>
+            <td class="m-mt-modulo">{{ moduloNombre() }}</td>
+            <td>{{ fecha() }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      @if (incluyoNoPagados()) {
+        <div class="m-aviso">
+          Esta lista incluye alumnos que no pagaron la cuota de este módulo — marcados en la
+          columna "Pago".
+        </div>
+      }
+    </div>
+
+    <div class="m-tabla-wrap">
+      <table class="m-tabla">
+        <thead>
+          <tr>
+            <th class="m-col-n">#</th>
+            <th>Nombres</th>
+            <th>Apellidos</th>
+            <th>C.I.</th>
+            <th>Exp</th>
+            <th>N° Registro</th>
+            <th class="m-col-pago">Pago</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of lista; track item.id_detalle_programa_alumno; let i = $index) {
+            <tr [class.m-fila-sin-pagar]="!item.pago_ok">
+              <td class="m-col-n">{{ i + 1 }}</td>
+              <td>{{ item.alumno.nombre }}</td>
+              <td>{{ item.alumno.apellido }}</td>
+              <td>{{ item.alumno.ci || '—' }}</td>
+              <td>{{ item.alumno.expedido || '—' }}</td>
+              <td>{{ item.alumno.numero_registro || '—' }}</td>
+              <td class="m-col-pago">
+                @if (item.pago_ok) {
+                  OK
+                } @else {
+                  SIN PAGAR
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="m-footer">Total de alumnos: {{ lista.length }}</div>
+  </div>
+}

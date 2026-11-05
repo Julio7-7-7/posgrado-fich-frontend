@@ -230,7 +230,11 @@
 <div class="print-area matriz-print-area">
   <app-print-matriz-doc
     [grupos]="gruposImpresion()"
-    [contexto]="contextoPrint()"
+    [programa]="contextoPrint().programa"
+    [programaCodigo]="contextoPrint().programaCodigo"
+    [version]="contextoPrint().version"
+    [edicion]="contextoPrint().edicion"
+    [gestion]="contextoPrint().gestion"
     [fecha]="fechaImpresion()"
     [total]="total()" />
 </div>

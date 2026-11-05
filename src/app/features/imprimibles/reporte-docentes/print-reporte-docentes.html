@@ -13,22 +13,26 @@
     <hr class="rd-separador">
 
     <div class="rd-meta">
-      <div class="rd-fila-inline">
-        <span class="rd-etiqueta">Programa</span>
-        <span class="rd-valor rd-valor-clip">{{ filtroPrograma() }}</span>
-        <span class="rd-sep">·</span>
-        <span class="rd-etiqueta">Versión</span>
-        <span class="rd-valor">{{ filtroVersion() }}</span>
-        <span class="rd-sep">·</span>
-        <span class="rd-etiqueta">Edición</span>
-        <span class="rd-valor">{{ filtroEdicion() }}</span>
-        <span class="rd-sep">·</span>
-        <span class="rd-etiqueta">Año</span>
-        <span class="rd-valor">{{ filtroAnio() }}</span>
-        <span class="rd-sep">·</span>
-        <span class="rd-etiqueta">Fecha</span>
-        <span class="rd-valor">{{ fecha() }}</span>
-      </div>
+      <table class="rd-meta-tabla">
+        <thead>
+          <tr>
+            <th class="rd-mt-programa">Programa</th>
+            <th>Versión</th>
+            <th>Edición</th>
+            <th>Año</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rd-mt-programa rd-valor-clip" [title]="filtroPrograma()">{{ filtroPrograma() }}</td>
+            <td>{{ filtroVersion() }}</td>
+            <td>{{ filtroEdicion() }}</td>
+            <td>{{ filtroAnio() }}</td>
+            <td>{{ fecha() }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="rd-tabla-wrap">

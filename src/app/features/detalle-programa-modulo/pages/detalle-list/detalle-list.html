@@ -20,6 +20,25 @@
             </div>
           }
           <p class="subtitle">Vista rápida de módulos, docentes y horarios</p>
+          @if (reglasVigentes(); as r) {
+            <div class="reglas-vigentes">
+              @if (r.horasPorCredito !== null) {
+                <span class="regla-chip" matTooltip="Disposición de horas vigente, anclada al crear esta edición">
+                  <mat-icon>schedule</mat-icon> {{ r.horasPorCredito }} h/crédito
+                </span>
+              }
+              @if (r.diasPlazoNotas !== null) {
+                <span class="regla-chip" matTooltip="Plazo de calificación vigente: días hábiles tras el cierre del módulo para subir notas">
+                  <mat-icon>event_available</mat-icon> {{ r.diasPlazoNotas }} días plazo notas
+                </span>
+              }
+              @if (r.escalaDesde) {
+                <span class="regla-chip" matTooltip="Escala de calificación vigente, anclada al crear esta edición">
+                  <mat-icon>grading</mat-icon> Escala desde {{ r.escalaDesde }}
+                </span>
+              }
+            </div>
+          }
         </div>
       </div>
       <div class="header-card-actions">
@@ -118,6 +137,13 @@
                     <span class="stat-label">Créditos</span>
                     <span class="stat-value">{{ detalle.modulo.creditos }}</span>
                   </div>
+                  @if (precioModulo()) {
+                    <span class="stat-divider"></span>
+                    <div class="stat-block">
+                      <span class="stat-label">Precio real (sin descuento)</span>
+                      <span class="stat-value">Bs {{ precioModulo()!.toLocaleString('es-BO') }}</span>
+                    </div>
+                  }
                 </div>
               </div>
             </mat-card-header>
@@ -203,6 +229,11 @@
               <button mat-stroked-button (click)="verHistorial(detalle)" class="action-btn historial-btn" matTooltip="Ver historial de cambios">
                 <mat-icon>history</mat-icon> Historial
               </button>
+              @if (canEditar()) {
+                <button mat-stroked-button (click)="abrirListaModulo(detalle)" class="action-btn lista-modulo-btn" matTooltip="Generar lista de programación para CPD">
+                  <mat-icon>assignment</mat-icon> Lista de programación
+                </button>
+              }
               <button mat-stroked-button (click)="verCuadroHorario(detalle)" class="action-btn cuadro-btn" matTooltip="Ver calendario con días de clase">
                 <mat-icon>calendar_view_month</mat-icon> Ver Cuadro Horario
               </button>

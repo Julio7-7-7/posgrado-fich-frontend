@@ -13,7 +13,9 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { DetalleService } from '../../services/detalle.service';
 import { HorarioService } from '../../../horario/services/horario.service';
+import { EdicionService } from '../../../edicion/services/edicion.service';
 import { DetalleProgramaModulo } from '../../models/detalle.model';
+import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { Horario } from '../../../horario/models/horario.model';
 import { ReordenarModulosDialogComponent, ReordenarModulosData } from '../../components/reordenar-modulos-dialog/reordenar-modulos-dialog';
 import { CuadroHorarioDialogComponent, CuadroHorarioData } from '../../../../shared/components/cuadro-horario-dialog/cuadro-horario-dialog';
@@ -36,6 +38,7 @@ import { nombreCompleto } from '../../../../core/utils/nombre-utils';
 export class DetalleListComponent implements OnInit {
   private detalleService = inject(DetalleService);
   private horarioService = inject(HorarioService);
+  private edicionService = inject(EdicionService);
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
   private router = inject(Router);
@@ -58,6 +61,27 @@ export class DetalleListComponent implements OnInit {
   error = signal<string | null>(null);
 
   horarios = signal<Record<number, Horario[]>>({});
+  edicionPrecio = signal<number | null>(null);
+  edicionData = signal<ProgramaVersionEdicion | null>(null);
+
+  precioModulo = computed(() => {
+    const precio = this.edicionPrecio();
+    const n = this.detalles().length;
+    return precio && n ? Math.round(precio / n) : null;
+  });
+
+  reglasVigentes = computed(() => {
+    const ed = this.edicionData();
+    if (!ed) return null;
+    if (!ed.disposicion_horas && !ed.plazo_calificacion && !ed.escala_calificacion) return null;
+    return {
+      horasPorCredito: ed.disposicion_horas?.horas_totales_por_credito ?? null,
+      diasPlazoNotas: ed.plazo_calificacion?.dias_habiles_plazo ?? null,
+      escalaDesde: ed.escala_calificacion?.vigencia_inicio
+        ? new Date(ed.escala_calificacion.vigencia_inicio).toLocaleDateString('es-BO')
+        : null,
+    };
+  });
 
   contexto = computed(() => {
     const d = this.detalles();
@@ -79,6 +103,10 @@ export class DetalleListComponent implements OnInit {
     }
     this.idEdicion.set(+match[1]);
     this.cargarDetalles();
+    this.edicionService.getById(this.idEdicion()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (ed) => { this.edicionPrecio.set(ed.precio ?? null); this.edicionData.set(ed); },
+      error: () => { this.edicionPrecio.set(null); this.edicionData.set(null); },
+    });
   }
 
   cargarDetalles() {
@@ -206,6 +234,12 @@ export class DetalleListComponent implements OnInit {
           } satisfies CuadroHorarioData,
         });
       });
+  }
+
+  abrirListaModulo(detalle: DetalleProgramaModulo): void {
+    this.navBack.setReturn(this.router.url);
+    const base = this.router.url.replace(/\/modulos.*/, '/modulos');
+    this.router.navigate([`${base}/lista-programacion/${detalle.id_detalle_programa_modulo}`]);
   }
 
   private cargarTodosHorarios() {

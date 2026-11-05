@@ -68,7 +68,7 @@ export class DocMatrizComponent implements OnInit {
   private auth = inject(AuthService);
 
   get canAprobar(): boolean {
-    return this.auth.hasPermiso('documentos.aprobar');
+    return this.auth.hasPermiso('documentos.aprobar_inscripcion') || this.auth.hasPermiso('documentos.aprobar_beca');
   }
 
   idEdicion = 0;
@@ -382,11 +382,16 @@ export class DocMatrizComponent implements OnInit {
     return map[estado] || '·';
   }
 
-  contextoPrint(): string {
+  contextoPrint(): { programa: string; programaCodigo: string | null; version: number | string; edicion: number | string; gestion: string } {
     const ed = this.edicionData();
     const pv = ed?.programa_version;
-    const programa = pv?.programa?.nombre_programa || 'Programa';
-    return `${programa} · V${pv?.version ?? '?'} · E${ed?.edicion ?? '?'} · ${ed?.semestre ?? '?'}-${ed?.anio ?? '?'}`;
+    return {
+      programa: pv?.programa?.nombre_programa || 'Programa',
+      programaCodigo: pv?.codigo_compuesto || pv?.programa?.codigo || null,
+      version: pv?.version ?? '?',
+      edicion: ed?.edicion ?? '?',
+      gestion: `${ed?.semestre ?? '?'}-${ed?.anio ?? '?'}`,
+    };
   }
 
   fechaImpresion(): string {

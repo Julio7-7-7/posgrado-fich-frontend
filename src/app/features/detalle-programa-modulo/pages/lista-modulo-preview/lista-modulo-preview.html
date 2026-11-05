@@ -1,0 +1,39 @@
+<div class="preview-shell">
+  <div class="preview-toolbar">
+    <button mat-stroked-button (click)="volver()" type="button">
+      <mat-icon>arrow_back</mat-icon> Volver
+    </button>
+    @if (data(); as d) {
+      <span class="toolbar-edicion">{{ d.programa }} · E{{ d.edicion }} · #{{ d.modulo_orden }} — {{ d.modulo_nombre }}</span>
+    }
+    <button mat-flat-button color="primary" (click)="imprimir()" type="button" [disabled]="!data()">
+      <mat-icon>print</mat-icon> Imprimir
+    </button>
+  </div>
+
+  @if (cargando()) {
+    <div class="loading-state">
+      <mat-spinner diameter="36"></mat-spinner>
+      <span>Cargando lista...</span>
+    </div>
+  } @else if (data(); as d) {
+    <div class="print-area">
+      <app-print-lista-modulo
+        [alumnos]="d.alumnos"
+        [programa]="d.programa"
+        [programaCodigo]="d.programa_codigo"
+        [moduloNombre]="d.modulo_nombre"
+        [moduloSigla]="d.modulo_sigla"
+        [moduloOrden]="d.modulo_orden"
+        [edicion]="d.edicion"
+        [incluyoNoPagados]="d.incluyo_no_pagados"
+        [fecha]="fechaDisplay()"
+      />
+    </div>
+  } @else {
+    <div class="empty-state">
+      <mat-icon>description</mat-icon>
+      <p>No hay lista para mostrar</p>
+    </div>
+  }
+</div>

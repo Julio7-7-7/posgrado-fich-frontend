@@ -52,6 +52,20 @@
                 <span class="bcx-stat-valor">{{ ctx.semestre }}-{{ ctx.anio }}</span>
               </div>
             }
+            @if (mostrarPrecios && ctx.precio) {
+              <span class="bcx-stat-divider"></span>
+              <div class="bcx-stat">
+                <span class="bcx-stat-label">Precio programa</span>
+                <span class="bcx-stat-valor">Bs {{ ctx.precio.toLocaleString('es-BO') }}</span>
+              </div>
+            }
+            @if (mostrarPrecios && ctx.matricula) {
+              <span class="bcx-stat-divider"></span>
+              <div class="bcx-stat">
+                <span class="bcx-stat-label">Matrícula</span>
+                <span class="bcx-stat-valor">Bs {{ ctx.matricula.toLocaleString('es-BO') }}</span>
+              </div>
+            }
           </div>
         </div>
         <span class="bcx-estado bcx-estado-card" [class]="estadoClass(ctx.estado)">{{ estadoLabel(ctx.estado) }}</span>

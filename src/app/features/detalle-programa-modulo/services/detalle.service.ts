@@ -3,6 +3,7 @@ import { HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { DetalleProgramaModulo, DetalleUpdate } from '../models/detalle.model';
+import { ListaModuloGenerarResponse, ListaModuloHistorialResponse, AlumnoListaModulo } from '../models/lista-modulo.model';
 
 export interface ReordenarItem {
   id_detalle: number;
@@ -42,6 +43,31 @@ export class DetalleService extends ApiService {
 
   reordenar(data: ReordenarRequest): Observable<any> {
     return this.http.post(`${this.baseUrl}/${this.endpoint}/reordenar`, data);
+  }
+
+  candidatosListaProgramacion(id: number): Observable<AlumnoListaModulo[]> {
+    return this.http.get<AlumnoListaModulo[]>(
+      `${this.baseUrl}/${this.endpoint}/${id}/lista-programacion/candidatos`,
+    );
+  }
+
+  generarListaProgramacion(id: number, idsAlumnos: number[]): Observable<ListaModuloGenerarResponse> {
+    return this.http.post<ListaModuloGenerarResponse>(
+      `${this.baseUrl}/${this.endpoint}/${id}/lista-programacion`,
+      { ids_alumnos: idsAlumnos },
+    );
+  }
+
+  historialListaProgramacion(id: number): Observable<ListaModuloHistorialResponse[]> {
+    return this.http.get<ListaModuloHistorialResponse[]>(
+      `${this.baseUrl}/${this.endpoint}/${id}/lista-programacion/historial`,
+    );
+  }
+
+  obtenerListaProgramacion(id: number, idLista: number): Observable<ListaModuloGenerarResponse> {
+    return this.http.get<ListaModuloGenerarResponse>(
+      `${this.baseUrl}/${this.endpoint}/${id}/lista-programacion/${idLista}`,
+    );
   }
 
 }

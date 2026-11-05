@@ -73,61 +73,77 @@ app-print-lista .l-separador {
   margin: 0 0 3mm;
 }
 
-/* ─── Bloque de metadatos ─── */
+/* ─── Bloque de metadatos ───
+   Banner de programa (etiqueta chica arriba, nombre grande abajo) + una
+   tablita de ficha técnica para el resto de los datos: la ETIQUETA (header
+   de la tabla, fondo navy) va más grande/fuerte que el VALOR (fila de
+   datos, fondo celeste) — a propósito, es la jerarquía que pidió Julio. */
 
 app-print-lista .l-meta {
   margin-bottom: 4mm;
 }
 
-app-print-lista .l-datos {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5mm;
-}
-
-app-print-lista .l-fila {
+app-print-lista .l-programa-banner {
   display: flex;
   align-items: baseline;
-}
-
-app-print-lista .l-fila-programa {
   gap: 3mm;
+  padding: 2mm 3mm;
+  margin-bottom: 2mm;
+  background: linear-gradient(135deg, #eff6ff, #f8fafc);
+  border-left: 3px solid #1e3a8a;
+  border-radius: 1mm;
 }
 
-app-print-lista .l-fila-inline,
-app-print-lista .l-fila-fecha {
-  gap: 2mm;
-  flex-wrap: wrap;
-}
-
-app-print-lista .l-etiqueta {
-  flex: 0 0 26mm;
-  font-size: 9pt;
+app-print-lista .l-programa-etiqueta {
+  font-size: 8.5pt;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: #1e3a8a;
-}
-
-app-print-lista .l-etiqueta-inline {
   flex: 0 0 auto;
 }
 
-app-print-lista .l-valor {
-  font-size: 11.5pt;
-  font-weight: 600;
+app-print-lista .l-programa-valor {
+  font-size: 13pt;
+  font-weight: 800;
   color: #111827;
 }
 
-app-print-lista .l-valor-programa {
-  font-size: 13pt;
+app-print-lista .l-meta-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #1e3a8a;
 }
 
-app-print-lista .l-sep-inline,
-app-print-lista .l-sep-fecha {
-  color: #94a3b8;
-  font-weight: 300;
-  font-size: 11pt;
+app-print-lista .l-meta-tabla th {
+  background: #1e3a8a;
+  color: #fff;
+  font-size: 9pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2.5px 6px;
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+app-print-lista .l-meta-tabla th:last-child {
+  border-right: none;
+}
+
+app-print-lista .l-meta-tabla td {
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 8pt;
+  font-weight: 700;
+  padding: 3px 6px;
+  text-align: center;
+  border-right: 1px solid #bfdbfe;
+  border-top: 1px solid #bfdbfe;
+}
+
+app-print-lista .l-meta-tabla td:last-child {
+  border-right: none;
 }
 
 /* ─── Tabla: auto-ajuste al contenido ─── */
