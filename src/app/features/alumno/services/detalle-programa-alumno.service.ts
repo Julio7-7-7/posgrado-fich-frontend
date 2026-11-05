@@ -20,8 +20,8 @@ export class DetalleProgramaAlumnoService extends ApiService {
     return this.http.post<DetalleProgramaAlumno>(`${this.baseUrl}/${this.endpoint}/auto-inscribir`, data);
   }
 
-  retirar(id: number): Observable<DetalleProgramaAlumno> {
-    return this.http.patch<DetalleProgramaAlumno>(`${this.baseUrl}/${this.endpoint}/${id}/retirar`, {});
+  retirar(id: number, motivo?: string): Observable<DetalleProgramaAlumno> {
+    return this.http.patch<DetalleProgramaAlumno>(`${this.baseUrl}/${this.endpoint}/${id}/retirar`, { motivo: motivo ?? null });
   }
 
   subirDocumento(idControl: number, urlDocumento: string): Observable<ControlDocumentacionAlumno> {

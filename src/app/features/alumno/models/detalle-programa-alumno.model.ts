@@ -12,7 +12,6 @@ export interface ControlDocumentacionAlumno {
   id_requisito: number;
   id_detalle_programa_alumno: number;
   url_documento: string | null;
-  obligatorio: boolean;
   estado: string;
   fecha_entrega: string | null;
   fecha_revision: string | null;

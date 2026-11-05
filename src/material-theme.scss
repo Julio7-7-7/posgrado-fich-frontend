@@ -241,6 +241,10 @@ body {
   --fich-feature-descuentos-light: #fffbeb;
   --fich-feature-documentacion: #0369a1;
   --fich-feature-documentacion-light: #f0f9ff;
+  --fich-origen-inscripcion: #0369a1;
+  --fich-origen-inscripcion-light: #dbeafe;
+  --fich-origen-beca: #047857;
+  --fich-origen-beca-light: #d1fae5;
   --fich-feature-inscripciones: #4f46e5;
   --fich-feature-inscripciones-light: #eef2ff;
   --fich-feature-pagos: #15803d;
@@ -420,6 +424,10 @@ body {
     --fich-feature-descuentos-light: color-mix(in srgb, var(--fich-feature-descuentos) 16%, var(--fich-bg-card));
     --fich-feature-documentacion: #38bdf8;
     --fich-feature-documentacion-light: color-mix(in srgb, var(--fich-feature-documentacion) 16%, var(--fich-bg-card));
+    --fich-origen-inscripcion: #38bdf8;
+    --fich-origen-inscripcion-light: color-mix(in srgb, var(--fich-origen-inscripcion) 26%, var(--fich-bg-card));
+    --fich-origen-beca: #4ade80;
+    --fich-origen-beca-light: color-mix(in srgb, var(--fich-origen-beca) 26%, var(--fich-bg-card));
     --fich-feature-inscripciones: #a5b4fc;
     --fich-feature-inscripciones-light: color-mix(in srgb, var(--fich-feature-inscripciones) 16%, var(--fich-bg-card));
     --fich-feature-pagos: #4ade80;

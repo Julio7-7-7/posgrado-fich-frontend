@@ -164,6 +164,7 @@ export interface HistorialMovimiento {
   motivo: string;
   cambios?: { campo: string; antes: string | number; despues: string | number }[] | null;
   usuario?: string | null;
+  comprobante_url?: string | null;
   fecha: string;
 }
 

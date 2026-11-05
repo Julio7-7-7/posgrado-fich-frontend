@@ -307,17 +307,6 @@
 
 .doc-name { font-weight: 600; color: var(--fich-text); font-size: 0.88rem; }
 
-.opcional-tag {
-  font-size: 0.62rem;
-  font-weight: 600;
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: var(--fich-border-light);
-  color: var(--fich-text-muted);
-  margin-left: 6px;
-  vertical-align: middle;
-}
-
 .doc-dates {
   display: flex;
   flex-wrap: wrap;

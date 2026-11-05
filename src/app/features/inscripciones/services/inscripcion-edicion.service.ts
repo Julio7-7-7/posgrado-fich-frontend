@@ -50,6 +50,12 @@ export class InscripcionEdicionService extends ApiService {
     );
   }
 
+  retirarAdministrativo(idDetalle: number, data: { motivo: string; respaldo?: string | null }): Observable<DetalleProgramaAlumno> {
+    return this.http.patch<DetalleProgramaAlumno>(
+      `${this.baseUrl}/detalle-programa-alumno/${idDetalle}/retirar-administrativo`, data
+    );
+  }
+
   getSolicitudes(
     tipo?: string, estado?: string, creadoPorMi?: boolean, idEdicion?: number,
     page?: number, perPage?: number,

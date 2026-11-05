@@ -17,6 +17,7 @@ import { HistorialMovimiento } from '../../../notas/models/nota.model';
 import { TranscriptPagosResponse, TranscriptPagosInscripcion } from '../../../pagos/models/pago.model';
 import { clasificarNota } from '../../../../core/utils/nota-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
+import { mediaUrl } from '../../../../core/services/media.service';
 import { PrintResumenAcademicoComponent, ModuloResumenRow } from '../../../imprimibles/resumen-academico/print-resumen-academico';
 
 const CLASIF_LABELS: Record<string, string> = {
@@ -512,5 +513,9 @@ export class TranscriptComponent implements OnInit {
 
   movimientoSelf(tr: HistorialMovimiento): boolean {
     return tr.origen.id_detalle_programa_alumno === tr.destino.id_detalle_programa_alumno;
+  }
+
+  mediaUrl(ruta: string | null | undefined): string {
+    return mediaUrl(ruta);
   }
 }
