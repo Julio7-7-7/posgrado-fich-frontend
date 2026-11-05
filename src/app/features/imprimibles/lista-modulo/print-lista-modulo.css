@@ -1,0 +1,103 @@
+@media print {
+  @page modulo-lista {
+    size: Letter landscape;
+    margin: 10mm;
+  }
+
+  app-print-lista-modulo {
+    page: modulo-lista;
+  }
+}
+
+app-print-lista-modulo {
+  display: block;
+  font-family: Arial, sans-serif;
+  color: #111827;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+app-print-lista-modulo .m-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+  margin-bottom: 1.4mm;
+}
+
+app-print-lista-modulo .m-logo { object-fit: contain; flex: 0 0 auto; }
+app-print-lista-modulo .m-logo-fich { width: 16mm; max-height: 16mm; }
+app-print-lista-modulo .m-logo-upgc { width: 18mm; max-height: 18mm; }
+
+app-print-lista-modulo .m-titulo { flex: 1; text-align: center; padding: 0 2mm; }
+app-print-lista-modulo .m-titulo h1 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.15; }
+app-print-lista-modulo .m-subtitle { margin: 1mm 0 0; font-weight: bold; font-size: 20px; color: #1e3a8a; line-height: 1; }
+
+app-print-lista-modulo .m-separador { border: none; border-top: 2px solid #1e3a8a; margin: 0 0 3mm; }
+
+app-print-lista-modulo .m-meta { margin-bottom: 4mm; }
+
+app-print-lista-modulo .m-programa-banner {
+  display: flex; align-items: baseline; gap: 3mm;
+  padding: 2mm 3mm; margin-bottom: 2mm;
+  background: linear-gradient(135deg, #eff6ff, #f8fafc);
+  border-left: 3px solid #1e3a8a; border-radius: 1mm;
+}
+app-print-lista-modulo .m-programa-etiqueta {
+  font-size: 8.5pt; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: #1e3a8a; flex: 0 0 auto;
+}
+app-print-lista-modulo .m-programa-valor { font-size: 13pt; font-weight: 800; color: #111827; }
+app-print-lista-modulo .m-codigo { font-size: 10pt; font-weight: 600; color: #475569; }
+
+app-print-lista-modulo .m-meta-tabla { width: 100%; border-collapse: collapse; border: 1px solid #1e3a8a; }
+app-print-lista-modulo .m-meta-tabla th {
+  background: #1e3a8a; color: #fff; font-size: 9pt; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.05em; padding: 2.5px 6px;
+  text-align: center; border-right: 1px solid rgba(255, 255, 255, 0.25);
+}
+app-print-lista-modulo .m-meta-tabla th:last-child { border-right: none; }
+app-print-lista-modulo .m-meta-tabla td {
+  background: #eff6ff; color: #1e3a8a; font-size: 8pt; font-weight: 700;
+  padding: 3px 6px; text-align: center;
+  border-right: 1px solid #bfdbfe; border-top: 1px solid #bfdbfe;
+}
+app-print-lista-modulo .m-meta-tabla td:last-child { border-right: none; }
+
+/* Edición/N°/Sigla/Fecha son cortas, al mínimo funcional; Módulo es la única
+   columna de texto variable — se queda con el ancho sobrante (Regla 1.58 de
+   la skill FrontendDesignUPGC) y se alinea a la izquierda, no al centro. */
+app-print-lista-modulo .m-meta-tabla th.m-mt-modulo,
+app-print-lista-modulo .m-meta-tabla td.m-mt-modulo { width: auto; text-align: left; }
+
+app-print-lista-modulo .m-aviso {
+  margin-top: 2mm; padding: 2mm 3mm; font-size: 9pt; font-weight: 700;
+  color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 2mm;
+}
+
+app-print-lista-modulo .m-tabla-wrap { border: 1px solid #1e3a8a; }
+app-print-lista-modulo .m-tabla { width: 100%; table-layout: auto; border-collapse: collapse; font-size: 8.5pt; }
+
+app-print-lista-modulo .m-tabla th {
+  text-align: left; padding: 4px 6px; background: #1e3a8a; color: #fff;
+  font-weight: 700; font-size: 8pt; line-height: 1.1;
+  border-right: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap;
+}
+app-print-lista-modulo .m-tabla th:last-child { border-right: none; }
+
+app-print-lista-modulo .m-tabla td { padding: 3px 6px; border-top: 1px solid #cbd5e1; white-space: nowrap; }
+app-print-lista-modulo .m-tabla tbody tr:nth-child(even) td { background: #f1f5f9; }
+app-print-lista-modulo .m-tabla tr.m-fila-sin-pagar td { background: #fef2f2; }
+
+app-print-lista-modulo .m-col-n { text-align: center; }
+app-print-lista-modulo .m-col-pago { text-align: center; font-weight: 700; }
+app-print-lista-modulo tr.m-fila-sin-pagar .m-col-pago { color: #b91c1c; }
+
+app-print-lista-modulo .m-footer { margin-top: 10px; font-size: 9pt; font-weight: 600; color: #111827; }
+
+@media print {
+  app-print-lista-modulo .print-doc { page-break-after: avoid; break-after: avoid; }
+  app-print-lista-modulo .m-tabla tr { page-break-inside: avoid; break-inside: avoid; }
+  app-print-lista-modulo .m-tabla thead { display: table-header-group; }
+  app-print-lista-modulo .m-footer { page-break-inside: avoid; break-inside: avoid; page-break-before: avoid; break-before: avoid; }
+}

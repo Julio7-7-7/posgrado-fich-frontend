@@ -1,0 +1,178 @@
+<div class="page-container">
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="volver()" class="back-btn" matTooltip="Volver al carrusel">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>assignment</mat-icon>
+        </div>
+        <div>
+          <h2>Lista de programación de módulo</h2>
+          @if (modulo(); as m) {
+            <p class="subtitle">
+              {{ m.programa_nombre }} · V{{ m.programa_version_numero }} E{{ m.edicion }}
+              · #{{ m.orden }} — {{ m.modulo.nombre_modulo }}
+            </p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="50" color="primary"></mat-spinner>
+      <p>Cargando módulo...</p>
+    </div>
+  } @else if (error()) {
+    <div class="error-state">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+    </div>
+  } @else {
+    <div class="lm-canvas">
+      <div class="lm-block">
+        <div class="block-head">
+          <mat-icon>add_circle</mat-icon>
+          <div>
+            <h2>Generar nueva lista</h2>
+            <p class="block-sub">Vienen tildados los que ya pagaron la cuota de este módulo — destildá o tildá a mano para ajustar quién entra</p>
+          </div>
+        </div>
+
+        @if (cargandoCandidatos()) {
+          <div class="lm-loading"><mat-spinner diameter="28"></mat-spinner></div>
+        } @else if (candidatos().length === 0) {
+          <p class="lm-vacio">No hay alumnos inscritos en esta edición.</p>
+        } @else {
+          <div class="lm-sel-toolbar">
+            <div class="lm-sel-actions">
+              <button type="button" class="lm-link-btn" (click)="seleccionarTodos()">Todos</button>
+              <span class="lm-sel-sep">·</span>
+              <button type="button" class="lm-link-btn" (click)="soloConPago()">Solo pagados</button>
+              <span class="lm-sel-sep">·</span>
+              <button type="button" class="lm-link-btn" (click)="deseleccionarTodos()">Ninguno</button>
+            </div>
+            <span class="lm-sel-count">{{ seleccionados().size }} de {{ candidatos().length }} seleccionados</span>
+          </div>
+
+          @if (incluyeNoPagados()) {
+            <div class="dialog-nota">
+              <mat-icon>warning</mat-icon>
+              <span>
+                La selección incluye alumnos que <strong>no pagaron</strong> la cuota de este módulo.
+                Quedarán marcados en la lista impresa y la generación queda registrada en el historial
+                de auditoría con tu usuario.
+              </span>
+            </div>
+          }
+
+          <div class="lm-sel-tabla-wrap">
+            <table class="lm-sel-tabla">
+              <thead>
+                <tr>
+                  <th class="lm-col-check"></th>
+                  <th class="lm-col-num">N°</th>
+                  <th>Alumno</th>
+                  <th class="lm-col-ci">C.I.</th>
+                  <th class="lm-col-pago">Pago</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of candidatos(); track c.id_detalle_programa_alumno; let i = $index) {
+                  <tr
+                    [class.lm-row-no-pago]="!c.pago_ok"
+                    [class.lm-row-selected]="estaSeleccionado(c.id_detalle_programa_alumno)"
+                    (click)="toggleAlumno(c.id_detalle_programa_alumno)">
+                    <td class="lm-col-check" (click)="$event.stopPropagation()">
+                      <input type="checkbox"
+                        [checked]="estaSeleccionado(c.id_detalle_programa_alumno)"
+                        (change)="toggleAlumno(c.id_detalle_programa_alumno)" />
+                    </td>
+                    <td class="lm-col-num"><span class="num-badge">{{ i + 1 }}</span></td>
+                    <td>
+                      <div class="lm-alumno-cell">
+                        <span class="lm-avatar">{{ inicialesNombre(c.alumno) }}</span>
+                        <div class="lm-alumno-text">
+                          <span class="lm-alumno-nombre">{{ nombreCompleto(c.alumno) }}</span>
+                          @if (c.alumno.correo) {
+                            <span class="lm-alumno-correo">{{ c.alumno.correo }}</span>
+                          }
+                        </div>
+                      </div>
+                    </td>
+                    <td class="lm-col-ci">{{ c.alumno.ci || '—' }}</td>
+                    <td class="lm-col-pago">
+                      @if (c.pago_ok) {
+                        <span class="lm-pago-chip lm-pago-ok">OK</span>
+                      } @else {
+                        <span class="lm-pago-chip lm-pago-no">Sin pagar</span>
+                      }
+                      @if (esManual(c)) {
+                        <span class="lm-manual-badge" matTooltip="Tildado/destildado a mano, distinto de su estado de pago real">
+                          <mat-icon>touch_app</mat-icon>
+                        </span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lm-action-bar">
+            <button mat-raised-button color="primary" [disabled]="generando() || seleccionados().size === 0" (click)="generar()">
+              @if (generando()) {
+                <ng-container><mat-spinner diameter="16"></mat-spinner> Generando...</ng-container>
+              } @else {
+                <ng-container><mat-icon>print</mat-icon> Generar e imprimir ({{ seleccionados().size }})</ng-container>
+              }
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="lm-block">
+        <div class="block-head">
+          <mat-icon>history</mat-icon>
+          <div>
+            <h2>Historial de listas generadas</h2>
+            <p class="block-sub">Cada generación queda auditada — podés reimprimir cualquiera</p>
+          </div>
+        </div>
+
+        @if (cargandoHistorial()) {
+          <div class="lm-loading"><mat-spinner diameter="28"></mat-spinner></div>
+        } @else if (historial().length === 0) {
+          <p class="lm-vacio">Todavía no se generó ninguna lista para este módulo.</p>
+        } @else {
+          <div class="informes-list">
+            @for (h of historial(); track h.id_lista_modulo) {
+              <div class="informe-row" [class.is-final]="!h.incluyo_no_pagados">
+                <span class="tipo-badge" [class.final]="!h.incluyo_no_pagados">
+                  @if (h.incluyo_no_pagados) {
+                    <mat-icon>warning</mat-icon> Con no pagados
+                  } @else {
+                    <mat-icon>verified</mat-icon> Solo pagados
+                  }
+                </span>
+                <div class="informe-info">
+                  <span class="informe-line">{{ h.cantidad_alumnos }} alumnos</span>
+                  <span class="informe-meta">
+                    Generado {{ fechaDisplay(h.created_at) }}
+                    @if (h.generado_por) { por {{ h.generado_por }} }
+                  </span>
+                </div>
+                <button mat-stroked-button (click)="verLista(h)" type="button">
+                  <mat-icon>visibility</mat-icon> Ver / Reimprimir
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

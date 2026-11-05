@@ -12,12 +12,34 @@
   <hr class="dm-separador">
 
   <div class="dm-meta">
-    <div class="dm-fila-inline">
-      <span class="dm-valor">{{ contexto() }}</span>
-      <span class="dm-sep">·</span>
-      <span class="dm-etiqueta">Fecha</span>
-      <span class="dm-valor">{{ fecha() }}</span>
+    <div class="dm-programa-banner">
+      <span class="dm-programa-etiqueta">Programa</span>
+      <span class="dm-programa-valor">
+        {{ programa() }}
+        @if (programaCodigo()) {
+          <span class="dm-codigo">({{ programaCodigo() }})</span>
+        }
+      </span>
     </div>
+
+    <table class="dm-meta-tabla">
+      <thead>
+        <tr>
+          <th>Versión</th>
+          <th>Edición</th>
+          <th>Gestión</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>V{{ version() }}</td>
+          <td>E{{ edicion() }}</td>
+          <td>{{ gestion() }}</td>
+          <td>{{ fecha() }}</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   @for (grupo of grupos(); track grupo.id_modalidad) {

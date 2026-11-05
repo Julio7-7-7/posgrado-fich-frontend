@@ -35,6 +35,34 @@
   border-radius: var(--fich-radius-full);
 }
 
+/* Reglas de negocio ancladas a la edición (SCRUM-14) — informativo, solo
+   lectura, por eso en gris neutro y no en el color de acento del feature
+   (no son una métrica accionable como las burbujas de stats). */
+.reglas-vigentes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.regla-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--fich-text-secondary);
+  background: var(--fich-bg-hover);
+  border: 1px solid var(--fich-border-light);
+  padding: 3px 10px;
+  border-radius: var(--fich-radius-full);
+}
+.regla-chip mat-icon {
+  font-size: 14px;
+  width: 14px;
+  height: 14px;
+  color: var(--fich-text-faint);
+}
+
 .header-card-actions {
   display: flex;
   align-items: center;
