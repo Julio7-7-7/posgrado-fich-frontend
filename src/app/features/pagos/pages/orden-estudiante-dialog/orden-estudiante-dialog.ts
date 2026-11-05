@@ -102,7 +102,15 @@ export interface OrdenEstudianteData {
           <p>No hay conceptos pendientes de pago.</p>
         </div>
       } @else {
-        @if (bloqueoBeca()) {
+        @if (motivoBloqueo(); as motivo) {
+          <div class="orden-beca-bloqueo">
+            <mat-icon>gpp_maybe</mat-icon>
+            <div>
+              <strong>No se puede generar la orden</strong>
+              <p>{{ motivo }}</p>
+            </div>
+          </div>
+        } @else if (bloqueoBeca()) {
           <div class="orden-beca-bloqueo">
             <mat-icon>gpp_maybe</mat-icon>
             <div>
@@ -371,12 +379,13 @@ export class OrdenEstudianteDialogComponent implements OnInit {
   creando = signal(false);
   ordenActiva = signal<OrdenPagoResponse | null>(null);
   docsBecaPendientes = signal<{ id_requisito: number; nombre: string; estado: string }[]>([]);
+  motivoBloqueo = signal<string | null>(null);
 
   modulosIncluidos = computed(() =>
     this.data.modulosPendientes.slice(0, this.cantidadModulos())
   );
 
-  bloqueoBeca = computed(() => this.docsBecaPendientes().length > 0);
+  bloqueoBeca = computed(() => this.motivoBloqueo() !== null || this.docsBecaPendientes().length > 0);
 
   listaDocBeca = computed(() =>
     this.docsBecaPendientes().map(d => d.nombre).join(', ')
@@ -402,7 +411,10 @@ export class OrdenEstudianteDialogComponent implements OnInit {
     });
 
     this.ordenService.puedeEmitir(this.data.idDetalleProgramaAlumno).subscribe({
-      next: (res) => this.docsBecaPendientes.set(res.documentos_beca_pendientes),
+      next: (res) => {
+        this.docsBecaPendientes.set(res.documentos_beca_pendientes);
+        this.motivoBloqueo.set(res.motivo_bloqueo);
+      },
       error: () => this.docsBecaPendientes.set([]),
     });
   }
