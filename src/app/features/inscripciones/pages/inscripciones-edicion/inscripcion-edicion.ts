@@ -16,6 +16,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { InscripcionEdicionService } from '../../services/inscripcion-edicion.service';
 import { RotuloDialogComponent } from '../../components/rotulo-dialog/rotulo-dialog';
 import { EditarInscripcionDialogComponent } from '../../components/editar-inscripcion-dialog/editar-inscripcion-dialog';
+import { RetirarAdministrativoDialogComponent } from '../../components/retirar-administrativo-dialog/retirar-administrativo-dialog';
 import { InscripcionEdicionItem } from '../../models/inscripcion-edicion.model';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { AuthService } from '../../../../core/services/auth.service';
@@ -53,6 +54,7 @@ export class InscripcionesEdicionComponent implements OnInit {
 
   puedeInscribir = computed(() => this.auth.hasPermiso('alumnos.crear'));
   puedeEditarInscripcion = computed(() => this.auth.hasPermiso('alumnos.editar'));
+  puedeRetirarAdminGlobal = computed(() => this.auth.hasPermiso('alumnos.retirar_administrativo'));
   esEnCurso = computed(() => this.edicionData()?.estado === 'en_curso');
 
   nombreCompleto = nombreCompleto;
@@ -104,6 +106,12 @@ export class InscripcionesEdicionComponent implements OnInit {
 
   total = computed(() => this.items().length);
   sortedItems = computed(() => this.sortItemsBy(this.items()));
+  // El print es "para matricular" (CPD inscribe físicamente al alumno en el
+  // programa) — solo corresponde a quien YA está confirmado como 'inscrito'.
+  // Un postulante puede no terminar nunca su documentación (no hay forma de
+  // aceptarlo todavía), y un retirado directamente se bajó — bug real 2026-11:
+  // con filtroEstado='' el print mostraba cualquier estado.
+  itemsImprimibles = computed(() => this.sortedItems().filter(i => i.estado === 'inscrito'));
   paginatedItems = computed(() => {
     const start = this.page() * this.perPage();
     return this.sortedItems().slice(start, start + this.perPage());
@@ -362,7 +370,22 @@ export class InscripcionesEdicionComponent implements OnInit {
     });
   }
 
-  contextoPrint(): { programa: string; version: number; codigo: string | null; edicion: number; semestre: string } {
+  puedeRetirarAdmin(item: InscripcionEdicionItem): boolean {
+    return this.puedeRetirarAdminGlobal() && ['inscrito', 'incorporado', 'finalizado'].includes(item.estado);
+  }
+
+  retirarAdministrativo(item: InscripcionEdicionItem): void {
+    const ref = this.dialog.open(RetirarAdministrativoDialogComponent, {
+      data: { item },
+      width: '560px',
+      autoFocus: false,
+    });
+    ref.afterClosed().subscribe(ok => {
+      if (ok) this.cargarDatos();
+    });
+  }
+
+  contextoPrint(): { programa: string; version: number; codigo: string | null; edicion: number; semestre: string; precio: number | null; matricula: number | null } {
     const ed = this.edicionData();
     const pv = ed?.programa_version;
     return {
@@ -371,6 +394,8 @@ export class InscripcionesEdicionComponent implements OnInit {
       codigo: pv?.codigo_compuesto ?? pv?.programa?.codigo ?? null,
       edicion: ed?.edicion ?? 0,
       semestre: ed ? `${ed.semestre}-${ed.anio}` : '',
+      precio: ed?.precio ?? null,
+      matricula: ed?.matricula ?? null,
     };
   }
 

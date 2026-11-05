@@ -1,5 +1,5 @@
 <div class="page-container">
-  <app-edicion-contexto [idEdicion]="idEdicion" layout="card"
+  <app-edicion-contexto [idEdicion]="idEdicion" layout="card" [mostrarPrecios]="true"
                         [titulo]="'Inscripciones de esta edición'" [tituloIcon]="'how_to_reg'" />
 
   <div class="control-panel">
@@ -222,6 +222,12 @@
                     <mat-icon>edit_note</mat-icon>
                   </button>
                 }
+                @if (puedeRetirarAdmin(element)) {
+                  <button mat-icon-button class="action-btn retirar-btn"
+                          (click)="$event.stopPropagation(); retirarAdministrativo(element)" matTooltip="Retiro administrativo (anula beca, rechaza documentos pendientes)">
+                    <mat-icon>person_remove</mat-icon>
+                  </button>
+                }
               </div>
             </td>
           </ng-container>
@@ -245,12 +251,14 @@
 
 <div class="print-area lista-print-area">
   <app-print-lista
-    [items]="sortedItems()"
+    [items]="itemsImprimibles()"
     [programa]="contextoPrint().programa"
     [version]="contextoPrint().version"
     [codigo]="contextoPrint().codigo ?? ''"
     [edicion]="contextoPrint().edicion"
     [semestre]="contextoPrint().semestre"
     [fecha]="fechaImpresion()"
+    [precio]="contextoPrint().precio"
+    [matricula]="contextoPrint().matricula"
   />
 </div>

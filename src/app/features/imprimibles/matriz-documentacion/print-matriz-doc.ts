@@ -14,7 +14,11 @@ import { LOGO_UPGC, LOGO_FICH } from '../../../core/utils/imagenes';
 })
 export class PrintMatrizDocComponent {
   grupos = input<GrupoModalidad[]>([]);
-  contexto = input('');
+  programa = input('');
+  programaCodigo = input<string | null>(null);
+  version = input<number | string>('');
+  edicion = input<number | string>('');
+  gestion = input('');
   fecha = input('');
   total = input(0);
 

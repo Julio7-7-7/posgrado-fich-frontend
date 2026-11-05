@@ -16,12 +16,13 @@ export class EdicionContextoComponent implements OnInit {
   @Input() layout: 'inline' | 'stacked' | 'card' = 'inline';
   @Input() titulo: string | null = null;
   @Input() tituloIcon = 'how_to_reg';
+  @Input() mostrarPrecios = false;
 
   private edicionService = inject(EdicionService);
 
   cargando = signal(true);
   error = signal(false);
-  datos = signal<{ programa: string; tipoPrograma: string | null; version: number; codigo: string | null; codigoCompuesto: string | null; edicion: number; anio: number | null; semestre: number | null; estado: string; foto: string | null } | null>(null);
+  datos = signal<{ programa: string; tipoPrograma: string | null; version: number; codigo: string | null; codigoCompuesto: string | null; edicion: number; anio: number | null; semestre: number | null; estado: string; foto: string | null; precio: number | null; matricula: number | null } | null>(null);
 
   contexto = computed(() => this.datos());
 
@@ -45,6 +46,8 @@ export class EdicionContextoComponent implements OnInit {
           semestre: ed.semestre ?? null,
           estado: ed.estado,
           foto: pv?.foto ?? null,
+          precio: ed.precio ?? null,
+          matricula: ed.matricula ?? null,
         });
         this.cargando.set(false);
       },

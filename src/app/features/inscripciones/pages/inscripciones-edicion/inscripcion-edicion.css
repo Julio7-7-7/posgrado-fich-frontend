@@ -406,6 +406,10 @@ app-edicion-contexto { display: block; margin-bottom: 16px; }
   color: var(--fich-feature-inscripciones, var(--fich-primary-hover, #4f46e5));
 }
 
+.retirar-btn {
+  color: var(--fich-danger, #b91c1c);
+}
+
 /* Responsive */
 
 @media (max-width: 768px) {

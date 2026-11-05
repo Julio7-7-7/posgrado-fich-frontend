@@ -25,6 +25,18 @@ export const DETALLE_ROUTES: Routes = [
       import('../pages/historial-page/historial-page').then(m => m.HistorialPageComponent),
   },
   {
+    path: 'lista-programacion/:detalleId',
+    loadComponent: () =>
+      import('../pages/lista-modulo-page/lista-modulo-page').then(m => m.ListaModuloPageComponent),
+    canActivate: [permisoGuard('programacion_modulo.ver')],
+  },
+  {
+    path: 'lista-programacion/:detalleId/preview',
+    loadComponent: () =>
+      import('../pages/lista-modulo-preview/lista-modulo-preview').then(m => m.ListaModuloPreviewComponent),
+    canActivate: [permisoGuard('programacion_modulo.ver')],
+  },
+  {
     path: 'horario',
     loadComponent: () =>
       import('../pages/cuadro-horario-edicion/cuadro-horario-edicion').then(m => m.CuadroHorarioEdicionComponent),

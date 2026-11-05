@@ -19,6 +19,8 @@ import {
 } from '../../models/documentacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { RetirarAdministrativoDialogComponent } from '../../../inscripciones/components/retirar-administrativo-dialog/retirar-administrativo-dialog';
+import { RechazarBecaDialogComponent } from '../../components/rechazar-beca-dialog/rechazar-beca-dialog';
 
 export interface DocMatrizDialogData {
   postulante: PostulanteResponse;
@@ -77,8 +79,15 @@ export class DocMatrizDialogComponent {
     return Math.round((this.p.docs_completados / this.p.docs_total) * 100);
   }
 
-  getCelda(reqId: number): ControlDocumentacionResponse | null {
-    return this.p.control_documentacion.find(d => d.id_requisito === reqId) || null;
+  get filasOrdenadas(): ControlDocumentacionResponse[] {
+    return [...this.p.control_documentacion].sort((a, b) =>
+      a.origen === b.origen ? 0 : a.origen === 'inscripcion' ? -1 : 1
+    );
+  }
+
+  esPrimeraFilaDeOrigen(index: number): boolean {
+    const filas = this.filasOrdenadas;
+    return index === 0 || filas[index - 1].origen !== filas[index].origen;
   }
 
   cellIcon(estado: string): string {
@@ -133,8 +142,12 @@ export class DocMatrizDialogComponent {
     return doc.estado === 'aceptado' && !doc.url_documento;
   }
 
-  get canAprobar(): boolean {
-    return this.auth.hasPermiso('documentos.aprobar');
+  puedeAprobarOrigen(origen: 'inscripcion' | 'beca'): boolean {
+    return this.auth.hasPermiso(origen === 'beca' ? 'documentos.aprobar_beca' : 'documentos.aprobar_inscripcion');
+  }
+
+  get tieneAlgunPermisoAprobar(): boolean {
+    return this.puedeAprobarOrigen('inscripcion') || this.puedeAprobarOrigen('beca');
   }
 
   get tienePendientes(): boolean {
@@ -146,7 +159,33 @@ export class DocMatrizDialogComponent {
   }
 
   esAprobarSeleccionable(doc: ControlDocumentacionResponse): boolean {
-    return (doc.estado === 'pendiente' || doc.estado === 'entregado') && this.canAprobar;
+    return (doc.estado === 'pendiente' || doc.estado === 'entregado') && this.puedeAprobarOrigen(doc.origen);
+  }
+
+  get puedeConfirmarInscripcion(): boolean {
+    return this.auth.hasPermiso('alumnos.confirmar_inscripcion_beca')
+      && this.p.estado === 'postulante' && !this.p.inscripcion_confirmada
+      && this.p.control_documentacion
+           .filter(d => d.origen === 'inscripcion')
+           .every(d => d.estado === 'aceptado');
+  }
+
+  get puedeConfirmarBeca(): boolean {
+    return this.auth.hasPermiso('alumnos.confirmar_inscripcion_beca')
+      && !!this.p.id_tipo_descuento && !this.p.beca_confirmada
+      && this.p.control_documentacion
+           .filter(d => d.origen === 'beca')
+           .every(d => d.estado === 'aceptado');
+  }
+
+  get puedeRechazarInscripcion(): boolean {
+    return this.auth.hasPermiso('alumnos.retirar_administrativo') && this.p.estado === 'postulante';
+  }
+
+  get puedeRechazarBeca(): boolean {
+    return this.auth.hasPermiso('alumnos.confirmar_inscripcion_beca')
+      && !!this.p.id_tipo_descuento && !this.p.beca_confirmada
+      && (this.p.estado === 'postulante' || this.p.estado === 'observado');
   }
 
   estaSeleccionado(doc: ControlDocumentacionResponse): boolean {
@@ -214,14 +253,18 @@ export class DocMatrizDialogComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (respuesta: ControlDocumentacionResponse[]) => {
-          const aprobadosIds = new Set(aprobables.map(d => d.id_control_documentacion));
+          // Solo se marcan como aceptados los docs que el backend realmente aprobó
+          // (filtrados por origen según el permiso del usuario) — no todos los `aprobables`
+          // locales, porque un usuario con un solo permiso (ej. aprobar_beca) nunca toca
+          // los docs de origen='inscripcion' aunque estén pendientes en la misma lista.
+          const aprobadosPorBackend = new Map(respuesta.map(r => [r.id_control_documentacion, r]));
           for (const d of this.p.control_documentacion) {
-            if (aprobadosIds.has(d.id_control_documentacion)) {
+            const r = aprobadosPorBackend.get(d.id_control_documentacion);
+            if (r) {
               d.estado = 'aceptado';
-              const r = respuesta.find(x => x.id_control_documentacion === d.id_control_documentacion);
-              d.revisado_por = r?.revisado_por ?? d.revisado_por;
-              d.revisado_por_id_usuario = r?.revisado_por_id_usuario ?? d.revisado_por_id_usuario;
-              d.fecha_revision = r?.fecha_revision ?? d.fecha_revision;
+              d.revisado_por = r.revisado_por ?? d.revisado_por;
+              d.revisado_por_id_usuario = r.revisado_por_id_usuario ?? d.revisado_por_id_usuario;
+              d.fecha_revision = r.fecha_revision ?? d.fecha_revision;
             }
           }
           this.seleccionados.set(new Set());
@@ -229,7 +272,7 @@ export class DocMatrizDialogComponent {
           this.recalcProgress();
           this.cdr.detectChanges();
           this.snackbar.open(
-            `Documentación aprobada (${aprobables.length} documento${aprobables.length === 1 ? '' : 's'})`,
+            `Documentación aprobada (${respuesta.length} documento${respuesta.length === 1 ? '' : 's'})`,
             'Cerrar', { duration: 2500 },
           );
         },
@@ -329,10 +372,83 @@ export class DocMatrizDialogComponent {
 
   private recalcProgress(): void {
     this.p.docs_completados = this.p.control_documentacion.filter(d => d.estado === 'aceptado').length;
-    const obligatorios = this.p.control_documentacion.filter(d => d.obligatorio);
-    if (obligatorios.length > 0 && obligatorios.every(d => d.estado === 'aceptado') && this.p.estado === 'postulante') {
-      this.p.estado = 'inscrito';
+  }
+
+  procederInscripcion(): void {
+    if (this.p.id_tipo_descuento && !this.p.beca_confirmada) {
+      const ref = this.dialog.open(ConfirmDialogComponent, {
+        width: '420px',
+        data: {
+          titulo: 'Beca sin resolver',
+          mensaje: 'La beca de este alumno todavía no fue confirmada ni rechazada. ¿Seguro que querés proceder solo con la inscripción?',
+          color: 'warn',
+        },
+      });
+      ref.afterClosed().subscribe(ok => { if (ok) this._procederInscripcion(); });
+      return;
     }
+    this._procederInscripcion();
+  }
+
+  private _procederInscripcion(): void {
+    this.service.confirmar(this.p.id_detalle_programa_alumno, 'inscripcion')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.p.estado = 'inscrito';
+          this.p.inscripcion_confirmada = true;
+          this.cdr.detectChanges();
+          this.snackbar.open('Inscripción confirmada', 'Cerrar', { duration: 2500 });
+        },
+        error: err => this.snackbar.open(err.error?.detail || 'Error al confirmar la inscripción', 'Cerrar', { duration: 4000 }),
+      });
+  }
+
+  procederBeca(): void {
+    this.service.confirmar(this.p.id_detalle_programa_alumno, 'beca')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.p.beca_confirmada = true;
+          this.cdr.detectChanges();
+          this.snackbar.open('Beca confirmada', 'Cerrar', { duration: 2500 });
+        },
+        error: err => this.snackbar.open(err.error?.detail || 'Error al confirmar la beca', 'Cerrar', { duration: 4000 }),
+      });
+  }
+
+  abrirRechazoInscripcion(): void {
+    if (!this.p.alumno) return;
+    const ref = this.dialog.open(RetirarAdministrativoDialogComponent, {
+      width: '560px',
+      autoFocus: false,
+      data: { item: { id_detalle_programa_alumno: this.p.id_detalle_programa_alumno, alumno: this.p.alumno } },
+    });
+    ref.afterClosed().subscribe(ok => {
+      if (ok) this.dialogRef.close(this.p);
+    });
+  }
+
+  abrirRechazoBeca(): void {
+    const ref = this.dialog.open(RechazarBecaDialogComponent, {
+      width: '480px',
+      autoFocus: false,
+      data: { idDetalle: this.p.id_detalle_programa_alumno },
+    });
+    ref.afterClosed().subscribe((ok: boolean) => {
+      if (ok) {
+        this.p.id_tipo_descuento = null;
+        this.p.descuento_aplicado = 0;
+        this.p.beca_confirmada = false;
+        for (const d of this.p.control_documentacion) {
+          if (d.origen === 'beca' && (d.estado === 'pendiente' || d.estado === 'entregado')) {
+            d.estado = 'rechazado';
+          }
+        }
+        this.recalcProgress();
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   close(): void {

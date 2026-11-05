@@ -184,6 +184,66 @@
   background: var(--fich-bg-card, #fff);
 }
 
+/* ─── Decisiones (SCRUM-8) ─── */
+
+.decisiones-card {
+  margin-top: 10px;
+}
+
+.decisiones-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px dashed var(--fich-border-light);
+}
+
+.decisiones-row:first-child {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: none;
+}
+
+.decisiones-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fich-text-muted);
+}
+
+.decisiones-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.decisiones-actions button {
+  white-space: nowrap;
+}
+
+.confirmado-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--fich-success);
+  background: var(--fich-success-lighter);
+  padding: 4px 10px;
+  border-radius: 16px;
+}
+
+.confirmado-pill mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+}
+
 /* ─── Content ─── */
 
 .dialog-content {
@@ -207,6 +267,41 @@
 .doc-row.doc-aceptado { border-left: 3px solid var(--fich-success); }
 .doc-row.doc-rechazado { border-left: 3px solid var(--fich-danger); }
 .doc-row.doc-entregado { border-left: 3px solid var(--fich-warning); }
+
+/* Origen (SCRUM-8): agrupa visualmente inscripción/beca — tiene precedencia
+   sobre el borde de estado de arriba (el estado ya se ve en la burbuja y el
+   badge, el borde queda libre para marcar a qué grupo pertenece la fila). */
+.doc-row.origen-inscripcion {
+  border-left: 7px solid var(--fich-origen-inscripcion);
+}
+.doc-row.origen-beca {
+  border-left: 7px solid var(--fich-origen-beca);
+}
+
+.origen-subtitulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fich-text-secondary);
+}
+
+.origen-subtitulo:first-child {
+  margin-top: 0;
+}
+
+.origen-subtitulo mat-icon {
+  font-size: 19px;
+  width: 19px;
+  height: 19px;
+}
+
+.origen-subtitulo.subtitulo-inscripcion mat-icon { color: var(--fich-origen-inscripcion); }
+.origen-subtitulo.subtitulo-beca mat-icon { color: var(--fich-origen-beca); }
 
 .doc-main {
   display: flex;

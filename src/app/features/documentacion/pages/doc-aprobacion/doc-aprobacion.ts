@@ -82,7 +82,7 @@ export class DocAprobacionComponent implements OnInit {
   readonly sinCarreraConst = '__sin_carrera__';
 
   get canAprobar(): boolean {
-    return this.auth.hasPermiso('documentos.aprobar');
+    return this.auth.hasPermiso('documentos.aprobar_inscripcion') || this.auth.hasPermiso('documentos.aprobar_beca');
   }
 
   filtrados = computed(() => {

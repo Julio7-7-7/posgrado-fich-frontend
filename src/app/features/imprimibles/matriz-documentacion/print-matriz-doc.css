@@ -75,31 +75,38 @@ app-print-matriz-doc .dm-separador {
 
 app-print-matriz-doc .dm-meta { margin-bottom: 3mm; }
 
-app-print-matriz-doc .dm-fila-inline {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2mm;
+app-print-matriz-doc .dm-programa-banner {
+  display: flex; align-items: baseline; gap: 3mm;
+  padding: 1.8mm 3mm; margin-bottom: 1.8mm;
+  background: linear-gradient(135deg, var(--fich-primary-lighter, #eff6ff), #f8fafc);
+  border-left: 3px solid var(--fich-feature-programa);
+  border-radius: 1mm;
 }
+app-print-matriz-doc .dm-programa-etiqueta {
+  font-size: 8pt; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--fich-feature-programa); flex: 0 0 auto;
+}
+app-print-matriz-doc .dm-programa-valor { font-size: 11.5pt; font-weight: 800; color: var(--fich-text); }
+app-print-matriz-doc .dm-codigo { font-size: 9pt; font-weight: 600; color: var(--fich-text-secondary); }
 
-app-print-matriz-doc .dm-etiqueta {
-  font-size: 8pt;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--fich-feature-programa);
+app-print-matriz-doc .dm-meta-tabla {
+  border-collapse: collapse;
+  border: 1px solid var(--fich-feature-programa);
+  display: table;
+  margin: 0 auto 0 0;
 }
-
-app-print-matriz-doc .dm-valor {
-  font-size: 9.5pt;
-  font-weight: 600;
-  color: var(--fich-text);
+app-print-matriz-doc .dm-meta-tabla th {
+  background: var(--fich-feature-programa); color: #fff;
+  font-size: 8pt; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 2px 8px; text-align: center; border-right: 1px solid rgba(255, 255, 255, 0.25);
 }
-
-app-print-matriz-doc .dm-sep {
-  color: var(--fich-text-faint);
-  font-weight: 300;
+app-print-matriz-doc .dm-meta-tabla th:last-child { border-right: none; }
+app-print-matriz-doc .dm-meta-tabla td {
+  background: var(--fich-primary-lighter, #eff6ff); color: var(--fich-feature-programa);
+  font-size: 8.5pt; font-weight: 700; padding: 3px 8px; text-align: center;
+  border-right: 1px solid var(--fich-border-light); border-top: 1px solid var(--fich-border-light);
 }
+app-print-matriz-doc .dm-meta-tabla td:last-child { border-right: none; }
 
 /* ─── Grupos por modalidad + tabla ─── */
 

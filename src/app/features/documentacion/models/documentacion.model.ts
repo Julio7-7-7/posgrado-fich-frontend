@@ -6,8 +6,8 @@ export interface RequisitoColumn {
 export interface ControlDocumentacionResponse {
   id_control_documentacion: number;
   id_requisito: number;
+  origen: 'inscripcion' | 'beca';
   estado: string;
-  obligatorio: boolean;
   url_documento: string | null;
   fecha_entrega: string | null;
   fecha_revision: string | null;
@@ -31,7 +31,10 @@ export interface PostulanteResponse {
   carrera: string | null;
   estado: string;
   fecha_inscripcion: string | null;
+  id_tipo_descuento: number | null;
   descuento_aplicado: number;
+  inscripcion_confirmada: boolean;
+  beca_confirmada: boolean;
   numero_formulario_descuento: string | null;
   modulo_inicio: number;
   alumno: {

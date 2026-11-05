@@ -24,6 +24,8 @@ export class PrintListaComponent {
   edicion = input<number | string>('');
   semestre = input('');
   fecha = input('');
+  precio = input<number | null>(null);
+  matricula = input<number | null>(null);
 
   readonly LOGO_FICH = LOGO_FICH;
   readonly LOGO_UPGC = LOGO_UPGC;

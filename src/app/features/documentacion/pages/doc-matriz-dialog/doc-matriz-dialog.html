@@ -15,7 +15,7 @@
     </div>
   </div>
   <div class="header-right">
-    @if (canAprobar && tienePendientes) {
+    @if (tieneAlgunPermisoAprobar && tienePendientes) {
       <button mat-flat-button color="primary"
               class="aprobar-todo-btn"
               (click)="confirmarAprobarTodo()"
@@ -97,9 +97,9 @@
       <input matInput placeholder="Escribí el número de formulario"
              [ngModel]="numeroFormulario()"
              (ngModelChange)="numeroFormulario.set($event)"
-             (keyup.enter)="canAprobar && guardarFormulario()"
-             [disabled]="!canAprobar || guardandoNumero()">
-      @if (canAprobar) {
+             (keyup.enter)="puedeAprobarOrigen('beca') && guardarFormulario()"
+             [disabled]="!puedeAprobarOrigen('beca') || guardandoNumero()">
+      @if (puedeAprobarOrigen('beca')) {
         <button matSuffix mat-icon-button
                 matTooltip="Guardar número"
                 [disabled]="guardandoNumero() || numeroFormulario().trim() === (p.numero_formulario_descuento || '')"
@@ -109,50 +109,104 @@
       }
     </mat-form-field>
   </div>
+
+  <div class="decisiones-row">
+    <span class="decisiones-label">Inscripción</span>
+    <div class="decisiones-actions">
+      @if (puedeConfirmarInscripcion) {
+        <button mat-flat-button color="primary" (click)="procederInscripcion()">
+          <mat-icon>how_to_reg</mat-icon> Proceder con inscripción
+        </button>
+      }
+      @if (puedeRechazarInscripcion) {
+        <button mat-stroked-button color="warn" (click)="abrirRechazoInscripcion()">
+          <mat-icon>block</mat-icon> Rechazar inscripción
+        </button>
+      }
+      @if (p.inscripcion_confirmada) {
+        <span class="confirmado-pill"><mat-icon>check_circle</mat-icon> Confirmada</span>
+      }
+    </div>
+  </div>
+
+  @if (p.id_tipo_descuento) {
+    <div class="decisiones-row">
+      <span class="decisiones-label">Beca</span>
+      <div class="decisiones-actions">
+        @if (puedeConfirmarBeca) {
+          <button mat-flat-button color="primary" (click)="procederBeca()">
+            <mat-icon>verified</mat-icon> Proceder con beca
+          </button>
+        }
+        @if (puedeRechazarBeca) {
+          <button mat-stroked-button color="warn" (click)="abrirRechazoBeca()">
+            <mat-icon>block</mat-icon> Rechazar beca
+          </button>
+        }
+        @if (p.beca_confirmada) {
+          <span class="confirmado-pill"><mat-icon>check_circle</mat-icon> Confirmada</span>
+        }
+      </div>
+    </div>
+  }
 </div>
 
 <mat-dialog-content class="dialog-content">
-  @for (req of requisitos; track req.id) {
-    @let doc = getCelda(req.id);
-    <div class="doc-row" [class.doc-aceptado]="doc?.estado === 'aceptado'"
-         [class.doc-rechazado]="doc?.estado === 'rechazado'"
-         [class.doc-entregado]="doc?.estado === 'entregado'">
+  @for (doc of filasOrdenadas; track doc.id_control_documentacion; let i = $index) {
+    @if (esPrimeraFilaDeOrigen(i)) {
+      @if (doc.origen === 'inscripcion') {
+        <div class="origen-subtitulo subtitulo-inscripcion">
+          <mat-icon>school</mat-icon>
+          Requisitos de inscripción
+        </div>
+      } @else {
+        <div class="origen-subtitulo subtitulo-beca">
+          <mat-icon>savings</mat-icon>
+          Requisitos de beca
+        </div>
+      }
+    }
+    <div class="doc-row" [class.doc-aceptado]="doc.estado === 'aceptado'"
+         [class.doc-rechazado]="doc.estado === 'rechazado'"
+         [class.doc-entregado]="doc.estado === 'entregado'"
+         [class.origen-inscripcion]="doc.origen === 'inscripcion'"
+         [class.origen-beca]="doc.origen === 'beca'">
       <div class="doc-main">
-        <div class="status-bubble" [class]="'bubble-' + (doc?.estado || 'pendiente')">
-          <mat-icon>{{ cellIcon(doc?.estado || 'pendiente') }}</mat-icon>
+        <div class="status-bubble" [class]="'bubble-' + doc.estado">
+          <mat-icon>{{ cellIcon(doc.estado) }}</mat-icon>
         </div>
         <div class="doc-info">
-          <span class="doc-name">{{ req.nombre }}</span>
-          @if (doc?.fecha_entrega || doc?.fecha_revision) {
+          <span class="doc-name">{{ doc.requisito_nombre }}</span>
+          @if (doc.fecha_entrega || doc.fecha_revision) {
             <span class="doc-dates">
-              @if (doc!.fecha_entrega) { <span class="date-item"><mat-icon>upload_file</mat-icon> {{ doc!.fecha_entrega }}</span> }
-              @if (doc!.fecha_revision) {
-                <span class="date-item"><mat-icon>task_alt</mat-icon> {{ doc!.fecha_revision }}</span>
+              @if (doc.fecha_entrega) { <span class="date-item"><mat-icon>upload_file</mat-icon> {{ doc.fecha_entrega }}</span> }
+              @if (doc.fecha_revision) {
+                <span class="date-item"><mat-icon>task_alt</mat-icon> {{ doc.fecha_revision }}</span>
               }
-              @if (doc!.revisado_por) {
-                <span class="date-item"><mat-icon>person</mat-icon> {{ doc!.revisado_por }}</span>
+              @if (doc.revisado_por) {
+                <span class="date-item"><mat-icon>person</mat-icon> {{ doc.revisado_por }}</span>
               }
             </span>
           }
-          @if (doc?.observaciones) {
+          @if (doc.observaciones) {
             <div class="doc-rechazo">
               <mat-icon>info_outline</mat-icon>
-              <span>{{ doc!.observaciones }}</span>
+              <span>{{ doc.observaciones }}</span>
             </div>
           }
         </div>
-        <span class="doc-badge" [class]="'badge-' + (doc?.estado || 'pendiente')">
-          {{ badgeLabel(doc?.estado || 'pendiente') }}
+        <span class="doc-badge" [class]="'badge-' + doc.estado">
+          {{ badgeLabel(doc.estado) }}
         </span>
       </div>
 
       <div class="doc-actions">
-        @if (doc?.url_documento) {
-          <button mat-stroked-button class="action-btn" (click)="verDocumento(doc!.url_documento!)">
+        @if (doc.url_documento) {
+          <button mat-stroked-button class="action-btn" (click)="verDocumento(doc.url_documento!)">
             <mat-icon>visibility</mat-icon> Ver
           </button>
         }
-        @if (doc && canApprove(doc) && canAprobar) {
+        @if (canApprove(doc) && puedeAprobarOrigen(doc.origen)) {
           <button mat-stroked-button class="action-btn select-btn"
                   [class.selected]="estaSeleccionado(doc)"
                   (click)="toggleSeleccion(doc)">
@@ -163,22 +217,22 @@
             <mat-icon>close</mat-icon> Rechazar
           </button>
         }
-        @if (doc?.estado === 'rechazado' && canAprobar) {
-          <button mat-flat-button color="primary" class="action-btn" (click)="approveDoc(doc!)">
+        @if (doc.estado === 'rechazado' && puedeAprobarOrigen(doc.origen)) {
+          <button mat-flat-button color="primary" class="action-btn" (click)="approveDoc(doc)">
             <mat-icon>check</mat-icon> Aprobar
           </button>
         }
-        @if (doc?.estado === 'aceptado') {
+        @if (doc.estado === 'aceptado') {
           <span class="approved-label">
             <mat-icon>verified</mat-icon> Aprobado
-            @if (isManualApproval(doc!)) {
+            @if (isManualApproval(doc)) {
               <span class="manual-badge">sin archivo</span>
             }
           </span>
         }
       </div>
 
-      @if (rejectingDocId() === doc?.id_control_documentacion && doc) {
+      @if (rejectingDocId() === doc.id_control_documentacion) {
         <div class="reject-form">
           <mat-form-field appearance="outline" class="reject-field">
             <mat-label>Motivo del rechazo</mat-label>
@@ -199,7 +253,7 @@
   }
 </mat-dialog-content>
 
-@if (canAprobar && seleccionadosCount > 0) {
+@if (tieneAlgunPermisoAprobar && seleccionadosCount > 0) {
   <div class="seleccion-bar">
     <span class="seleccion-info">
       <mat-icon>check_circle_outline</mat-icon>

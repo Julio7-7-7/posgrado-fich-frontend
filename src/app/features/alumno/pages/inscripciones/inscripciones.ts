@@ -101,16 +101,15 @@ export class InscripcionesComponent implements OnInit {
 
   docsProgreso(ins: DetalleProgramaAlumno): string {
     if (!ins.control_documentacion || ins.control_documentacion.length === 0) return '';
-    const total = ins.control_documentacion.filter(c => c.obligatorio).length;
-    const aceptados = ins.control_documentacion.filter(c => c.obligatorio && c.estado === 'aceptado').length;
+    const total = ins.control_documentacion.length;
+    const aceptados = ins.control_documentacion.filter(c => c.estado === 'aceptado').length;
     return `${aceptados}/${total}`;
   }
 
   docsPct(ins: DetalleProgramaAlumno): number {
     if (!ins.control_documentacion || ins.control_documentacion.length === 0) return 0;
-    const total = ins.control_documentacion.filter(c => c.obligatorio).length;
-    if (total === 0) return 0;
-    const aceptados = ins.control_documentacion.filter(c => c.obligatorio && c.estado === 'aceptado').length;
+    const total = ins.control_documentacion.length;
+    const aceptados = ins.control_documentacion.filter(c => c.estado === 'aceptado').length;
     return Math.round((aceptados / total) * 100);
   }
 }

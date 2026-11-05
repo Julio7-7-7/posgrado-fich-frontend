@@ -116,7 +116,7 @@
                         Código de versión: {{ version.codigo_compuesto }}
                       </span>
                     }
-                    @if (version.ediciones_count > 0) {
+                    @if (version.horas_totales > 0 || version.creditos_totales > 0) {
                       <span class="meta-item">
                         <mat-icon>schedule</mat-icon>
                         {{ version.horas_totales }} {{ version.horas_totales === 1 ? 'hora total' : 'horas totales' }}

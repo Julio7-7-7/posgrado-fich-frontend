@@ -221,7 +221,7 @@ export class InscripcionDetailComponent implements OnInit {
     recorrido: 0,
     notas: this.misNotas()?.modulos.length ?? 0,
     pagos: this.misPagos()?.transacciones.length ?? 0,
-    docs: this.docsObligatorios().length + this.docsExtras().length,
+    docs: this.docsVisibles().length,
     solicitudes: this.solicitudesActivas(),
   }));
 
@@ -278,27 +278,20 @@ export class InscripcionDetailComponent implements OnInit {
     return 'Esta edición finalizó. Solicitá migrar a una nueva edición para continuar tu plan de estudios.';
   });
 
-  docsObligatorios = computed(() => {
+  docsVisibles = computed(() => {
     const ins = this.inscripcion();
     if (!ins) return [];
     return ins.control_documentacion.filter(c => {
-      if (!c.obligatorio) return false;
       if (!ins.es_incorporacion && c.requisito?.nombre === 'Carta de Solicitud de Incorporación') return false;
       return true;
     });
   });
 
-  docsExtras = computed(() => {
-    const ins = this.inscripcion();
-    if (!ins) return [];
-    return ins.control_documentacion.filter(c => !c.obligatorio);
-  });
-
   progresoDocs = computed(() => {
-    const obligatorios = this.docsObligatorios();
-    if (obligatorios.length === 0) return { total: 0, aceptados: 0, pct: 0 };
-    const aceptados = obligatorios.filter(c => c.estado === 'aceptado').length;
-    return { total: obligatorios.length, aceptados, pct: Math.round((aceptados / obligatorios.length) * 100) };
+    const docs = this.docsVisibles();
+    if (docs.length === 0) return { total: 0, aceptados: 0, pct: 0 };
+    const aceptados = docs.filter(c => c.estado === 'aceptado').length;
+    return { total: docs.length, aceptados, pct: Math.round((aceptados / docs.length) * 100) };
   });
 
   cartaDoc = computed((): DocumentoSolicitud | null => {
@@ -440,12 +433,15 @@ export class InscripcionDetailComponent implements OnInit {
       data: {
         titulo: 'Retirarse de la inscripción',
         mensaje: `¿Estás seguro que deseas retirarte de "${ins.programa_version_edicion.programa_version.programa.nombre_programa}"? Esta acción no se puede deshacer.`,
+        pedirMotivo: true,
+        motivoLabel: 'Motivo (opcional)',
       },
     });
 
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
-        this.detalleService.retirar(ins.id_detalle_programa_alumno)
+        const motivo = typeof result === 'object' ? result.motivo : undefined;
+        this.detalleService.retirar(ins.id_detalle_programa_alumno, motivo || undefined)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: () => {
