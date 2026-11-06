@@ -989,6 +989,21 @@ export class InscripcionDetailComponent implements OnInit {
     return !!sol && sol.estado === 'rechazado';
   }
 
+  mostrarAvisoCarpetaFisica(): boolean {
+    const ins = this.inscripcion();
+    return !!ins && !ins.carpeta_fisica_recibida && ins.dias_restantes_carpeta_fisica !== null;
+  }
+
+  carpetaFisicaVencida(): boolean {
+    return (this.inscripcion()?.dias_restantes_carpeta_fisica ?? 0) < 0;
+  }
+
+  fechaLimiteCarpetaFisica(): string {
+    const fecha = this.inscripcion()?.fecha_limite_carpeta_fisica;
+    if (!fecha) return '';
+    return new Date(fecha + 'T00:00:00').toLocaleDateString('es-BO');
+  }
+
   getDocUrl(url: string | null): string {
     return url ? mediaUrl(url) : '#';
   }

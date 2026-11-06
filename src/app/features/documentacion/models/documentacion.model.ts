@@ -35,6 +35,7 @@ export interface PostulanteResponse {
   descuento_aplicado: number;
   inscripcion_confirmada: boolean;
   beca_confirmada: boolean;
+  carpeta_fisica_recibida: boolean;
   numero_formulario_descuento: string | null;
   modulo_inicio: number;
   alumno: {
