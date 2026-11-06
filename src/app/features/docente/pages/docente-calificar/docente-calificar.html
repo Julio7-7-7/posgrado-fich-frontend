@@ -16,6 +16,10 @@
     </div>
     @if (datos()) {
       <div class="header-right">
+        <button mat-stroked-button matTooltip="Descargar planilla Excel para marcar asistencia a mano" (click)="descargarAsistencia()">
+          <mat-icon>download</mat-icon>
+          <span>Asistencia (Excel)</span>
+        </button>
         @if (alumnosSinNota().length === 0) {
           <span class="todos-calificados" matTooltip="Ya no quedan alumnos sin nota en este módulo">
             <mat-icon>check_circle</mat-icon>
