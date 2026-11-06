@@ -52,6 +52,7 @@ export interface DashboardAtencion {
   documentacion_pendiente: number;
   contrataciones_pendientes: number;
   ordenes_pendientes_cobro: number;
+  carpetas_fisicas_vencidas: number;
 }
 
 @Injectable({ providedIn: 'root' })

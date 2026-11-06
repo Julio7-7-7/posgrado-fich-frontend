@@ -48,6 +48,7 @@ export class HomeComponent implements OnInit {
   documentacionPendiente = signal(0);
   contratacionesPendientes = signal(0);
   ordenesPendientesCobro = signal(0);
+  carpetasFisicasVencidas = signal(0);
   atencionCargando = signal(true);
 
   // Cada tarjeta de "Requiere tu atención" solo tiene sentido para quien
@@ -70,6 +71,7 @@ export class HomeComponent implements OnInit {
     + (this.puedeVerDocumentacion() ? this.documentacionPendiente() : 0)
     + (this.puedeVerContrataciones() ? this.contratacionesPendientes() : 0)
     + (this.puedeVerPagos() ? this.ordenesPendientesCobro() : 0)
+    + (this.puedeVerDocumentacion() ? this.carpetasFisicasVencidas() : 0)
   );
 
   cronograma = signal<CronogramaEdicion[]>([]);
@@ -136,6 +138,7 @@ export class HomeComponent implements OnInit {
         this.documentacionPendiente.set(data.documentacion_pendiente ?? 0);
         this.contratacionesPendientes.set(data.contrataciones_pendientes ?? 0);
         this.ordenesPendientesCobro.set(data.ordenes_pendientes_cobro ?? 0);
+        this.carpetasFisicasVencidas.set(data.carpetas_fisicas_vencidas ?? 0);
         this.atencionCargando.set(false);
       },
       error: () => this.atencionCargando.set(false),

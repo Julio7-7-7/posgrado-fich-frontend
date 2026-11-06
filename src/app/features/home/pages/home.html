@@ -130,6 +130,7 @@
           <div class="atencion-list">
             @if (puedeVerSolicitudes()) { <div class="atencion-skeleton"></div> }
             @if (puedeVerDocumentacion()) { <div class="atencion-skeleton"></div> }
+            @if (puedeVerDocumentacion()) { <div class="atencion-skeleton"></div> }
             @if (puedeVerContrataciones()) { <div class="atencion-skeleton"></div> }
             @if (puedeVerPagos()) { <div class="atencion-skeleton"></div> }
           </div>
@@ -156,6 +157,19 @@
                 <div class="atencion-item-body">
                   <span class="atencion-item-value">{{ documentacionPendiente() }}</span>
                   <span class="atencion-item-label">{{ documentacionPendiente() === 1 ? 'documento entregado sin revisar' : 'documentos entregados sin revisar' }}</span>
+                </div>
+                <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
+              </a>
+            }
+
+            @if (puedeVerDocumentacion()) {
+              <a class="atencion-item atencion-item--documentacion" [class.is-ok]="carpetasFisicasVencidas() === 0" routerLink="/documentacion">
+                <div class="atencion-item-icon">
+                  @if (carpetasFisicasVencidas() === 0) { <mat-icon>check</mat-icon> } @else { <mat-icon>local_shipping</mat-icon> }
+                </div>
+                <div class="atencion-item-body">
+                  <span class="atencion-item-value">{{ carpetasFisicasVencidas() }}</span>
+                  <span class="atencion-item-label">{{ carpetasFisicasVencidas() === 1 ? 'carpeta física vencida sin entregar' : 'carpetas físicas vencidas sin entregar' }}</span>
                 </div>
                 <mat-icon class="atencion-item-arrow">chevron_right</mat-icon>
               </a>

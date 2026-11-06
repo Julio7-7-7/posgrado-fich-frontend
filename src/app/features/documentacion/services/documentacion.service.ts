@@ -44,4 +44,8 @@ export class DocumentacionService extends ApiService {
   rechazarBeca(idDetalle: number, motivo: string): Observable<unknown> {
     return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/rechazar-beca`, { motivo });
   }
+
+  marcarCarpetaFisica(idDetalle: number, recibida: boolean): Observable<unknown> {
+    return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/carpeta-fisica`, { recibida });
+  }
 }

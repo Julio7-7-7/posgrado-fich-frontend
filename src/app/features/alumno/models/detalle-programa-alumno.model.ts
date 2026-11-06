@@ -46,6 +46,13 @@ export interface DetalleProgramaAlumno {
   programa_version_edicion: ProgramaVersionEdicion;
   tipo_descuento: TipoDescuento | null;
   control_documentacion: ControlDocumentacionAlumno[];
+  inscripcion_confirmada: boolean;
+  beca_confirmada: boolean;
+  fecha_confirmacion_inscripcion: string | null;
+  carpeta_fisica_recibida: boolean;
+  fecha_recepcion_carpeta: string | null;
+  fecha_limite_carpeta_fisica: string | null;
+  dias_restantes_carpeta_fisica: number | null;
   created_at: string;
   updated_at: string;
 }
