@@ -196,4 +196,18 @@ export class DocenteCalificarComponent implements OnInit {
   volver(): void {
     this.navBack.retornar(['/docente/mis-modulos']);
   }
+
+  descargarAsistencia(): void {
+    this.service.descargarAsistencia(this.idDpm).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `asistencia_${this.datos()?.modulo.sigla || this.idDpm}.xlsx`;
+        a.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => this.snackbar.open('Error al descargar la planilla de asistencia', 'Cerrar', { duration: 3000 }),
+    });
+  }
 }
