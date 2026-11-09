@@ -23,6 +23,19 @@ export interface SolicitudMigracion {
   motivo: string;
 }
 
+// Subconjunto común entre `Solicitud` (solicitar/subir-documento) y
+// `SolicitudConDetalle` (mis-solicitudes, ya enriquecida con programa/edición):
+// las pantallas de alumno que solo necesitan estado/documentos tipan sus
+// signals con esto para aceptar la respuesta de cualquiera de los dos
+// endpoints sin casteos.
+export interface SolicitudResumen {
+  id_solicitud: number | null;
+  estado: string;
+  motivo_rechazo: string | null;
+  documentos: DocumentoSolicitud[];
+  incorporacion: SolicitudIncorporacion | null;
+}
+
 export interface Solicitud {
   id_solicitud: number;
   id_tipo_solicitud: number;

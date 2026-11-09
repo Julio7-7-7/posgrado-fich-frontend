@@ -29,7 +29,7 @@ import { Carrera } from '../../../carreras/models/carrera.model';
 import { RequisitoResumen } from '../../models/modalidad-academica.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { DetalleProgramaAlumno } from '../../models/detalle-programa-alumno.model';
-import { Solicitud, DocumentoSolicitud } from '../../models/solicitud-incorporacion.model';
+import { DocumentoSolicitud, SolicitudResumen } from '../../models/solicitud-incorporacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
@@ -85,7 +85,7 @@ export class InscribirComponent implements OnInit {
 
   currentStep = signal(1);
   esIncorporacion = signal(false);
-  solicitud = signal<Solicitud | null>(null);
+  solicitud = signal<SolicitudResumen | null>(null);
   dpaId = signal<number | null>(null);
 
   descuentosDisponibles = computed(() => {
@@ -240,7 +240,7 @@ export class InscribirComponent implements OnInit {
         if (sol) {
           this.solicitud.set(sol);
           const allUploaded = sol.documentos && sol.documentos.length > 0 && sol.documentos.every(d => !!d.url_documento);
-          if (allUploaded || sol.estado !== 'pendiente') {
+          if (allUploaded || sol.estado !== 'borrador') {
             this.currentStep.set(4);
           } else {
             this.currentStep.set(3);
@@ -435,13 +435,14 @@ export class InscribirComponent implements OnInit {
     const file = this.uploadFile();
     const docId = this.expandedDocId();
     const sol = this.solicitud();
-    if (!file || !docId || !sol) return;
+    if (!file || !docId || !sol || !sol.id_solicitud) return;
+    const idSolicitud = sol.id_solicitud;
 
     this.subiendoDoc.set(true);
     const reader = new FileReader();
     reader.onload = () => {
       const base64 = reader.result as string;
-      this.detalleService.subirDocumentoSolicitud(sol.id_solicitud, docId, base64)
+      this.detalleService.subirDocumentoSolicitud(idSolicitud, docId, base64)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (updatedSol) => {

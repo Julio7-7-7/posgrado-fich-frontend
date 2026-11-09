@@ -129,6 +129,29 @@
     </div>
   </div>
 
+  @if (puedeMarcarCarpetaFisica) {
+    <div class="decisiones-row">
+      <span class="decisiones-label">Carpeta física</span>
+      <div class="decisiones-actions">
+        @if (p.carpeta_fisica_recibida) {
+          <span class="confirmado-pill"><mat-icon>check_circle</mat-icon> Recibida</span>
+          <button mat-stroked-button (click)="toggleCarpetaFisica()">
+            <mat-icon>undo</mat-icon> Marcar como no recibida
+          </button>
+        } @else {
+          @if (p.dias_restantes_carpeta_fisica !== null) {
+            <span class="plazo-badge" [style.background]="'var(--fich-plazo-' + escalaCarpetaFisica() + ')'">
+              {{ p.dias_restantes_carpeta_fisica! < 0 ? 'Venció ' + fechaLimiteCarpetaFisica() : 'Vence ' + fechaLimiteCarpetaFisica() + ' (' + p.dias_restantes_carpeta_fisica + ' días)' }}
+            </span>
+          }
+          <button mat-flat-button color="primary" (click)="toggleCarpetaFisica()">
+            <mat-icon>local_shipping</mat-icon> Marcar carpeta física recibida
+          </button>
+        }
+      </div>
+    </div>
+  }
+
   @if (p.id_tipo_descuento) {
     <div class="decisiones-row">
       <span class="decisiones-label">Beca</span>

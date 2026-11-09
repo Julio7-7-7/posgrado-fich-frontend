@@ -331,6 +331,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         kind: 'children',
         load: () => import('../../features/inscripciones/routes/requisitos-incorporacion.routes').then(m => m.REQUISITOS_INCORPORACION_ROUTES),
       },
+      {
+        path: '/plazo-entrega-fisica',
+        label: 'Plazo de Entrega Física',
+        icon: 'local_shipping',
+        feature: 'documentacion',
+        permiso: 'plazo_entrega_fisica.ver',
+        kind: 'children',
+        load: () => import('../../features/plazo-entrega-fisica/routes/plazo-entrega-fisica.routes').then(m => m.PLAZO_ENTREGA_FISICA_ROUTES),
+      },
     ],
   },
   {

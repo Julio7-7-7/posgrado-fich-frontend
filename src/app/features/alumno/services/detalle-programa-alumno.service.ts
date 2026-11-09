@@ -51,8 +51,8 @@ export class DetalleProgramaAlumnoService extends ApiService {
     );
   }
 
-  getMisSolicitudes(): Observable<Solicitud[]> {
-    return this.http.get<Solicitud[]>(`${this.baseUrl}/solicitud/mis-solicitudes`);
+  getMisSolicitudes(): Observable<SolicitudConDetalle[]> {
+    return this.http.get<SolicitudConDetalle[]>(`${this.baseUrl}/solicitud/mis-solicitudes`);
   }
 
   puedeMigrar(idDpa: number): Observable<PuedeMigrarResponse> {

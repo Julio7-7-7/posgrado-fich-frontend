@@ -20,6 +20,13 @@
   color: var(--fich-text-faint);
 }
 
+.section-subtitle {
+  margin: 24px 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--fich-text-secondary);
+}
+
 .loading {
   display: flex;
   flex-direction: column;

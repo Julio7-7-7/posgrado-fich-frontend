@@ -21,6 +21,7 @@ import { mediaUrl } from '../../../../core/services/media.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { RetirarAdministrativoDialogComponent } from '../../../inscripciones/components/retirar-administrativo-dialog/retirar-administrativo-dialog';
 import { RechazarBecaDialogComponent } from '../../components/rechazar-beca-dialog/rechazar-beca-dialog';
+import { escalaPlazoCarpetaFisica, EscalaPlazoCarpetaFisica } from '../../../../core/utils/plazo-carpeta-fisica-utils';
 
 export interface DocMatrizDialogData {
   postulante: PostulanteResponse;
@@ -180,6 +181,20 @@ export class DocMatrizDialogComponent {
 
   get puedeRechazarInscripcion(): boolean {
     return this.auth.hasPermiso('alumnos.retirar_administrativo') && this.p.estado === 'postulante';
+  }
+
+  get puedeMarcarCarpetaFisica(): boolean {
+    return this.auth.hasPermiso('documentos.revisar');
+  }
+
+  escalaCarpetaFisica(): EscalaPlazoCarpetaFisica {
+    return escalaPlazoCarpetaFisica(this.p.dias_restantes_carpeta_fisica ?? 0, this.p.dias_totales_plazo_carpeta_fisica ?? 0);
+  }
+
+  fechaLimiteCarpetaFisica(): string {
+    const fecha = this.p.fecha_limite_carpeta_fisica;
+    if (!fecha) return '';
+    return new Date(fecha + 'T00:00:00').toLocaleDateString('es-BO');
   }
 
   get puedeRechazarBeca(): boolean {
@@ -449,6 +464,23 @@ export class DocMatrizDialogComponent {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  toggleCarpetaFisica(): void {
+    const nuevoValor = !this.p.carpeta_fisica_recibida;
+    this.service.marcarCarpetaFisica(this.p.id_detalle_programa_alumno, nuevoValor)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.p.carpeta_fisica_recibida = nuevoValor;
+          this.cdr.detectChanges();
+          this.snackbar.open(
+            nuevoValor ? 'Carpeta física marcada como recibida' : 'Carpeta física marcada como no recibida',
+            'Cerrar', { duration: 2000 },
+          );
+        },
+        error: err => this.snackbar.open(err.error?.detail || 'Error al actualizar la carpeta física', 'Cerrar', { duration: 3000 }),
+      });
   }
 
   close(): void {

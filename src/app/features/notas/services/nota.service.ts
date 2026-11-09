@@ -27,6 +27,10 @@ export class NotaService extends ApiService {
     return this.http.get<DocenteModuloDetalle>(`${this.baseUrl}/notas/por-modulo/${idDpm}`);
   }
 
+  descargarAsistencia(idDpm: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/notas/por-modulo/${idDpm}/asistencia`, { responseType: 'blob' });
+  }
+
   create(data: NotaCreate): Observable<NotaResponse> {
     return this.http.post<NotaResponse>(`${this.baseUrl}/notas/`, data);
   }
