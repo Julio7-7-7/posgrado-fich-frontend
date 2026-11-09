@@ -36,6 +36,9 @@ export interface PostulanteResponse {
   inscripcion_confirmada: boolean;
   beca_confirmada: boolean;
   carpeta_fisica_recibida: boolean;
+  fecha_limite_carpeta_fisica: string | null;
+  dias_restantes_carpeta_fisica: number | null;
+  dias_totales_plazo_carpeta_fisica: number | null;
   numero_formulario_descuento: string | null;
   modulo_inicio: number;
   alumno: {

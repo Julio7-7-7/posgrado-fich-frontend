@@ -53,6 +53,7 @@ export interface DetalleProgramaAlumno {
   fecha_recepcion_carpeta: string | null;
   fecha_limite_carpeta_fisica: string | null;
   dias_restantes_carpeta_fisica: number | null;
+  dias_totales_plazo_carpeta_fisica: number | null;
   created_at: string;
   updated_at: string;
 }

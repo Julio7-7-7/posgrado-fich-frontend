@@ -104,6 +104,12 @@ body {
   --fich-info-lighter: #e0f2fe;
   --fich-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
 
+  /* ─── Escala de plazo (carpeta física, SCRUM-19): 4 niveles por % restante ─── */
+  --fich-plazo-verde: var(--fich-success);
+  --fich-plazo-amarillo: #ca8a04;
+  --fich-plazo-naranja: #ea580c;
+  --fich-plazo-rojo: var(--fich-danger);
+
   /* ─── Semantic Estado Colors ─── */
   --fich-est-programado: #1d4ed8;
   --fich-est-programado-bg: #eff6ff;
@@ -305,6 +311,8 @@ body {
     --fich-info: #38bdf8;
     --fich-info-light: #0a2540;
     --fich-info-lighter: #11304f;
+    --fich-plazo-amarillo: #eab308;
+    --fich-plazo-naranja: #fb923c;
 
     /* ─── Semantic Estado Colors ───
        El fondo y el borde se derivan del propio color con
