@@ -13,7 +13,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DetalleProgramaAlumnoService } from '../../services/detalle-programa-alumno.service';
 import { DetalleProgramaAlumno, ControlDocumentacionAlumno, EstadoDetalleAlumno } from '../../models/detalle-programa-alumno.model';
-import { Solicitud, DocumentoSolicitud } from '../../models/solicitud-incorporacion.model';
+import { DocumentoSolicitud, SolicitudResumen } from '../../models/solicitud-incorporacion.model';
 import { SolicitudRequisitoService } from '../../../inscripciones/services/solicitud-requisito.service';
 import { SolicitudRequisito } from '../../../inscripciones/models/solicitud-requisito.model';
 import { InscripcionEdicionService } from '../../../inscripciones/services/inscripcion-edicion.service';
@@ -30,6 +30,7 @@ import { NotaHistorialDialogComponent } from '../../../../shared/components/nota
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { extraerMensajeError } from '../../../../core/utils/error-utils';
+import { escalaPlazoCarpetaFisica, EscalaPlazoCarpetaFisica } from '../../../../core/utils/plazo-carpeta-fisica-utils';
 
 const ESTADO_HITOS: { estado: EstadoDetalleAlumno; titulo: string; descripcion: string; icono: string }[] = [
   { estado: 'postulante', titulo: 'Postulación', descripcion: 'Tu solicitud fue recibida', icono: 'how_to_reg' },
@@ -134,8 +135,8 @@ export class InscripcionDetailComponent implements OnInit {
 
 
   inscripcion = signal<DetalleProgramaAlumno | null>(null);
-  solicitud = signal<Solicitud | null>(null);
-  solicitudReincorporacion = signal<Solicitud | null>(null);
+  solicitud = signal<SolicitudResumen | null>(null);
+  solicitudReincorporacion = signal<SolicitudResumen | null>(null);
   cargando = signal(true);
   motivoReincorporacion = signal('');
   enviandoReincorporacion = signal(false);
@@ -166,7 +167,7 @@ export class InscripcionDetailComponent implements OnInit {
   showMigracionForm = signal(false);
   motivoMigracion = signal('');
   enviandoMigracion = signal(false);
-  solicitudMigracion = signal<Solicitud | null>(null);
+  solicitudMigracion = signal<SolicitudResumen | null>(null);
 
   requisitosMigracion = signal<SolicitudRequisito[]>([]);
   migrReqFiles = signal<Record<number, { file: File; name: string; size: string }>>({});
@@ -517,7 +518,7 @@ export class InscripcionDetailComponent implements OnInit {
     });
   }
 
-  private _subirReincReqFiles(sol: Solicitud): void {
+  private _subirReincReqFiles(sol: SolicitudResumen): void {
     const pending = this.reincReqFiles();
     const entries = Object.entries(pending);
     if (entries.length === 0) {
@@ -530,6 +531,11 @@ export class InscripcionDetailComponent implements OnInit {
       );
       return;
     }
+    if (!sol.id_solicitud) {
+      this.enviandoReincorporacion.set(false);
+      return;
+    }
+    const idSolicitud = sol.id_solicitud;
 
     const uploadNext = (idx: number): void => {
       if (idx >= entries.length) {
@@ -553,7 +559,7 @@ export class InscripcionDetailComponent implements OnInit {
       const reader = new FileReader();
       reader.onload = () => {
         const base64 = reader.result as string;
-        this.detalleService.subirDocumentoSolicitud(sol.id_solicitud, doc.id_solicitud_documento, base64)
+        this.detalleService.subirDocumentoSolicitud(idSolicitud, doc.id_solicitud_documento, base64)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: (updatedSol) => {
@@ -897,7 +903,7 @@ export class InscripcionDetailComponent implements OnInit {
 
   migrReqSubidos = computed(() => Object.keys(this.migrReqFiles()).length);
 
-  private _subirMigrReqFiles(sol: Solicitud): void {
+  private _subirMigrReqFiles(sol: SolicitudResumen): void {
     const pending = this.migrReqFiles();
     const entries = Object.entries(pending);
     if (entries.length === 0) {
@@ -912,6 +918,11 @@ export class InscripcionDetailComponent implements OnInit {
       );
       return;
     }
+    if (!sol.id_solicitud) {
+      this.enviandoMigracion.set(false);
+      return;
+    }
+    const idSolicitud = sol.id_solicitud;
 
     const uploadNext = (idx: number): void => {
       if (idx >= entries.length) {
@@ -937,7 +948,7 @@ export class InscripcionDetailComponent implements OnInit {
       const reader = new FileReader();
       reader.onload = () => {
         const base64 = reader.result as string;
-        this.detalleService.subirDocumentoSolicitud(sol.id_solicitud, doc.id_solicitud_documento, base64)
+        this.detalleService.subirDocumentoSolicitud(idSolicitud, doc.id_solicitud_documento, base64)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe({
             next: (updatedSol) => {
@@ -996,6 +1007,15 @@ export class InscripcionDetailComponent implements OnInit {
 
   carpetaFisicaVencida(): boolean {
     return (this.inscripcion()?.dias_restantes_carpeta_fisica ?? 0) < 0;
+  }
+
+  escalaCarpetaFisica(): EscalaPlazoCarpetaFisica {
+    const ins = this.inscripcion();
+    return escalaPlazoCarpetaFisica(ins?.dias_restantes_carpeta_fisica ?? 0, ins?.dias_totales_plazo_carpeta_fisica ?? 0);
+  }
+
+  diasRestantesCarpetaFisica(): number {
+    return this.inscripcion()?.dias_restantes_carpeta_fisica ?? 0;
   }
 
   fechaLimiteCarpetaFisica(): string {
@@ -1115,7 +1135,8 @@ export class InscripcionDetailComponent implements OnInit {
     const file = this.pendingReincFile();
     const docId = this.pendingReincDocId();
     const sol = this.solicitudReincorporacion();
-    if (!file || !docId || !sol) return;
+    if (!file || !docId || !sol || !sol.id_solicitud) return;
+    const idSolicitud = sol.id_solicitud;
 
     this.pendingReincFile.set(null);
     this.pendingReincDocId.set(null);
@@ -1137,7 +1158,7 @@ export class InscripcionDetailComponent implements OnInit {
       this.uploadReincState.set('subiendo');
       const base64 = reader.result as string;
       this.detalleService.subirDocumentoSolicitud(
-        sol.id_solicitud, docId, base64
+        idSolicitud, docId, base64
       ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (updatedSol) => {
           this.uploadReincProgress.set(100);

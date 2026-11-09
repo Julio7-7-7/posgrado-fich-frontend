@@ -505,6 +505,14 @@
 .carta-status-badge.aprobada { background: var(--fich-success-lighter); color: #166534; }
 .carta-status-badge.rechazada { background: var(--fich-est-truncado-border); color: var(--fich-danger); }
 
+/* Plazo de carpeta física (SCRUM-19): color por escala, no por aprobado/rechazado */
+.carta-card.plazo-carpeta-fisica { border-color: color-mix(in srgb, currentColor 35%, transparent); }
+.carta-card.plazo-carpeta-fisica.escala-verde { color: var(--fich-plazo-verde); background: color-mix(in srgb, var(--fich-plazo-verde) 8%, var(--fich-bg-card)); }
+.carta-card.plazo-carpeta-fisica.escala-amarillo { color: var(--fich-plazo-amarillo); background: color-mix(in srgb, var(--fich-plazo-amarillo) 8%, var(--fich-bg-card)); }
+.carta-card.plazo-carpeta-fisica.escala-naranja { color: var(--fich-plazo-naranja); background: color-mix(in srgb, var(--fich-plazo-naranja) 8%, var(--fich-bg-card)); }
+.carta-card.plazo-carpeta-fisica.escala-rojo { color: var(--fich-plazo-rojo); background: color-mix(in srgb, var(--fich-plazo-rojo) 8%, var(--fich-bg-card)); }
+.carta-card.plazo-carpeta-fisica .carta-status-badge { color: white; }
+
 /* Migración */
 .migracion-card { border: 1px solid var(--fich-est-verificacion-border); background: var(--fich-est-verificacion-bg); }
 .migracion-card.pendiente { border-color: var(--fich-est-pendiente-border); background: var(--fich-est-pendiente-bg); }

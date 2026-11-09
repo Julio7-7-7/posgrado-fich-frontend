@@ -139,6 +139,11 @@
             <mat-icon>undo</mat-icon> Marcar como no recibida
           </button>
         } @else {
+          @if (p.dias_restantes_carpeta_fisica !== null) {
+            <span class="plazo-badge" [style.background]="'var(--fich-plazo-' + escalaCarpetaFisica() + ')'">
+              {{ p.dias_restantes_carpeta_fisica! < 0 ? 'Venció ' + fechaLimiteCarpetaFisica() : 'Vence ' + fechaLimiteCarpetaFisica() + ' (' + p.dias_restantes_carpeta_fisica + ' días)' }}
+            </span>
+          }
           <button mat-flat-button color="primary" (click)="toggleCarpetaFisica()">
             <mat-icon>local_shipping</mat-icon> Marcar carpeta física recibida
           </button>

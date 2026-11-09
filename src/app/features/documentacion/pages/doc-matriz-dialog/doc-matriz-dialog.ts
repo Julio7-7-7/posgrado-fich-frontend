@@ -21,6 +21,7 @@ import { mediaUrl } from '../../../../core/services/media.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { RetirarAdministrativoDialogComponent } from '../../../inscripciones/components/retirar-administrativo-dialog/retirar-administrativo-dialog';
 import { RechazarBecaDialogComponent } from '../../components/rechazar-beca-dialog/rechazar-beca-dialog';
+import { escalaPlazoCarpetaFisica, EscalaPlazoCarpetaFisica } from '../../../../core/utils/plazo-carpeta-fisica-utils';
 
 export interface DocMatrizDialogData {
   postulante: PostulanteResponse;
@@ -184,6 +185,16 @@ export class DocMatrizDialogComponent {
 
   get puedeMarcarCarpetaFisica(): boolean {
     return this.auth.hasPermiso('documentos.revisar');
+  }
+
+  escalaCarpetaFisica(): EscalaPlazoCarpetaFisica {
+    return escalaPlazoCarpetaFisica(this.p.dias_restantes_carpeta_fisica ?? 0, this.p.dias_totales_plazo_carpeta_fisica ?? 0);
+  }
+
+  fechaLimiteCarpetaFisica(): string {
+    const fecha = this.p.fecha_limite_carpeta_fisica;
+    if (!fecha) return '';
+    return new Date(fecha + 'T00:00:00').toLocaleDateString('es-BO');
   }
 
   get puedeRechazarBeca(): boolean {

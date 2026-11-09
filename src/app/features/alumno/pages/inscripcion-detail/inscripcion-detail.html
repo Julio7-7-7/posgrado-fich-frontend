@@ -157,6 +157,26 @@
 
     <div class="main-col">
 
+        @if (mostrarAvisoCarpetaFisica()) {
+          <mat-card class="section-card carta-card plazo-carpeta-fisica" [class]="'escala-' + escalaCarpetaFisica()">
+            <div class="carta-prompt">
+              <mat-icon [style.color]="'var(--fich-plazo-' + escalaCarpetaFisica() + ')'">local_shipping</mat-icon>
+              <div class="carta-text">
+                @if (carpetaFisicaVencida()) {
+                  <h3>Carpeta física vencida</h3>
+                  <p>El plazo para entregar tu carpeta física en Postgrado venció el {{ fechaLimiteCarpetaFisica() }}. Acercate a la facultad lo antes posible.</p>
+                } @else {
+                  <h3>Entrega de carpeta física pendiente</h3>
+                  <p>Tenés hasta el {{ fechaLimiteCarpetaFisica() }} para hacer llegar tu carpeta física a las instalaciones de Postgrado.</p>
+                }
+              </div>
+              <span class="carta-status-badge" [style.background]="'var(--fich-plazo-' + escalaCarpetaFisica() + ')'">
+                {{ carpetaFisicaVencida() ? 'Vencida' : diasRestantesCarpetaFisica() + ' días' }}
+              </span>
+            </div>
+          </mat-card>
+        }
+
         <div class="tabs-bar">
           @for (t of tabsVisibles(); track t.id) {
             <button class="tab-btn" [class.active]="activeTab() === t.id" (click)="cambiarTab(t.id)">
@@ -904,32 +924,6 @@
               </button>
             </div>
           </mat-card>
-        }
-
-        @if (mostrarAvisoCarpetaFisica()) {
-          @if (carpetaFisicaVencida()) {
-            <mat-card class="section-card carta-card rechazada">
-              <div class="carta-prompt">
-                <mat-icon [style.color]="'#ef4444'">local_shipping</mat-icon>
-                <div class="carta-text">
-                  <h3>Carpeta física vencida</h3>
-                  <p>El plazo para entregar tu carpeta física en Postgrado venció el {{ fechaLimiteCarpetaFisica() }}. Acercate a la facultad lo antes posible.</p>
-                </div>
-                <span class="carta-status-badge rechazada">Vencida</span>
-              </div>
-            </mat-card>
-          } @else {
-            <mat-card class="section-card carta-card pendiente">
-              <div class="carta-prompt">
-                <mat-icon [style.color]="'#f59e0b'">local_shipping</mat-icon>
-                <div class="carta-text">
-                  <h3>Entrega de carpeta física pendiente</h3>
-                  <p>Tenés hasta el {{ fechaLimiteCarpetaFisica() }} para hacer llegar tu carpeta física a las instalaciones de Postgrado.</p>
-                </div>
-                <span class="carta-status-badge pendiente">Pendiente</span>
-              </div>
-            </mat-card>
-          }
         }
 
         @if (showMigracionCard()) {
