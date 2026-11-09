@@ -11,14 +11,64 @@
     </div>
   }
 
-  @if (!cargando() && inscripciones().length === 0) {
+  @if (!cargando() && inscripciones().length === 0 && solicitudesPendientes().length === 0) {
     <div class="empty">
       <mat-icon>info</mat-icon>
       <p>Todavía no tenés inscripciones. Explorá la oferta académica para inscribirte.</p>
     </div>
   }
 
+  @if (!cargando() && solicitudesPendientes().length > 0) {
+    <h2 class="section-subtitle">Solicitudes en curso</h2>
+    <div class="inscripciones-list">
+      @for (sol of solicitudesPendientes(); track sol.id_solicitud) {
+        <mat-card class="inscripcion-card" (click)="verSolicitud(sol)">
+          <mat-card-content>
+            <div class="card-top">
+              <div class="programa-info">
+                <h3>{{ sol.programa_nombre || 'Programa' }}</h3>
+                @if (sol.edicion_numero) {
+                  <p class="edicion-info">Ed. {{ sol.edicion_numero }} — {{ sol.edicion_semestre }}-{{ sol.edicion_anio }}</p>
+                }
+              </div>
+              <div class="chips-right">
+                <span class="incorporacion-badge">{{ solicitudTipoLabel(sol) }}</span>
+                <div class="estado-chip" style="background: #f59e0b20; color: #f59e0b; border-color: #f59e0b">
+                  {{ estadoSolicitudLabel(sol) }}
+                </div>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="details">
+              <div class="detail-item">
+                <span class="label">Solicitada</span>
+                <span class="value">{{ convertirFecha(sol.created_at.split('T')[0]) }}</span>
+              </div>
+            </div>
+
+            @if (solicitudDocsProgreso(sol)) {
+              <div class="docs-block">
+                <div class="docs-head">
+                  <span class="docs-label">Documentación</span>
+                  <span class="docs-count">{{ solicitudDocsProgreso(sol) }} subidos</span>
+                </div>
+              </div>
+            }
+          </mat-card-content>
+          <div class="card-arrow">
+            <mat-icon>chevron_right</mat-icon>
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+
   @if (!cargando() && inscripciones().length > 0) {
+    @if (solicitudesPendientes().length > 0) {
+      <h2 class="section-subtitle">Programas a los que estás inscripto</h2>
+    }
     <div class="inscripciones-list">
       @for (ins of inscripciones(); track ins.id_detalle_programa_alumno) {
         <mat-card class="inscripcion-card" (click)="verDetalle(ins)">

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -10,7 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { DetalleProgramaAlumnoService } from '../../services/detalle-programa-alumno.service';
 import { DetalleProgramaAlumno, EstadoDetalleAlumno } from '../../models/detalle-programa-alumno.model';
-import { Solicitud } from '../../models/solicitud-incorporacion.model';
+import { SolicitudConDetalle } from '../../models/solicitud-incorporacion.model';
 
 @Component({
   selector: 'app-inscripciones',
@@ -29,8 +29,19 @@ export class InscripcionesComponent implements OnInit {
   private router = inject(Router);
 
   inscripciones = signal<DetalleProgramaAlumno[]>([]);
-  solicitudes = signal<Solicitud[]>([]);
+  solicitudes = signal<SolicitudConDetalle[]>([]);
   cargando = signal(true);
+
+  // Solicitudes de incorporación en curso (borrador/pendiente) que todavía no
+  // tienen una inscripción real (se crea recién al aprobar, ver SolicitudResponse
+  // en el backend) — sin esto, el alumno no ve rastro de lo que pidió hasta que
+  // el admin lo aprueba. Las de id_detalle_origen (reincorporación/migración) ya
+  // tienen su propia fila visible en `inscripciones` aunque diga "Retirado".
+  solicitudesPendientes = computed(() =>
+    this.solicitudes().filter(s =>
+      ['borrador', 'pendiente'].includes(s.estado) && !s.id_detalle_origen
+    )
+  );
 
   ngOnInit(): void {
     this.cargarInscripciones();
@@ -111,5 +122,31 @@ export class InscripcionesComponent implements OnInit {
     const total = ins.control_documentacion.length;
     const aceptados = ins.control_documentacion.filter(c => c.estado === 'aceptado').length;
     return Math.round((aceptados / total) * 100);
+  }
+
+  verSolicitud(sol: SolicitudConDetalle): void {
+    if (sol.incorporacion) {
+      this.router.navigate(['/alumnos', 'inscribir', sol.incorporacion.id_programa_version_edicion]);
+    }
+  }
+
+  estadoSolicitudLabel(sol: SolicitudConDetalle): string {
+    return sol.estado === 'pendiente' ? 'Pendiente de revisión' : 'Faltan documentos';
+  }
+
+  solicitudTipoLabel(sol: SolicitudConDetalle): string {
+    const labels: Record<string, string> = {
+      incorporacion: 'Incorporación',
+      reincorporacion: 'Reincorporación',
+      migracion: 'Migración',
+    };
+    return labels[sol.tipo_codigo] || sol.tipo_codigo;
+  }
+
+  solicitudDocsProgreso(sol: SolicitudConDetalle): string {
+    if (!sol.documentos || sol.documentos.length === 0) return '';
+    const total = sol.documentos.length;
+    const subidos = sol.documentos.filter(d => !!d.url_documento).length;
+    return `${subidos}/${total}`;
   }
 }
