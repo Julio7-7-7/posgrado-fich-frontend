@@ -503,6 +503,9 @@ export class TranscriptComponent implements OnInit {
       transferencia: 'Transferencia',
       retiro: 'Retiro',
       modificacion: 'Modificación',
+      beca_perdida: 'Beca perdida',
+      beca_reactivada: 'Beca reactivada',
+      beca_anulada: 'Beca anulada',
     };
     return labels[tipo] || tipo;
   }

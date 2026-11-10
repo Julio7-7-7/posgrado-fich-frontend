@@ -1,0 +1,15 @@
+.anular-beca-content { width: 100%; box-sizing: border-box; overflow-x: hidden; }
+
+.dialog-nota {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 13px; border-radius: 12px; margin-bottom: 14px;
+  background: var(--fich-danger-light, #fef2f2);
+  border: 1px solid var(--fich-border-light);
+  font-size: 12px; line-height: 1.5; color: var(--fich-text-muted);
+}
+.dialog-nota mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--fich-danger); flex-shrink: 0; margin-top: 1px; }
+
+.col-full { width: 100%; }
+
+.upload-section { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.act-label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--fich-text-faint); }

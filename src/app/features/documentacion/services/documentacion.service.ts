@@ -45,6 +45,14 @@ export class DocumentacionService extends ApiService {
     return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/rechazar-beca`, { motivo });
   }
 
+  reactivarBeca(idDetalle: number, motivo: string, respaldo: string): Observable<unknown> {
+    return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/reactivar-beca`, { motivo, respaldo });
+  }
+
+  anularBeca(idDetalle: number, motivo: string, respaldo: string): Observable<unknown> {
+    return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/anular-beca`, { motivo, respaldo });
+  }
+
   marcarCarpetaFisica(idDetalle: number, recibida: boolean): Observable<unknown> {
     return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/carpeta-fisica`, { recibida });
   }

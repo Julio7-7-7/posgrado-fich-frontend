@@ -162,6 +162,7 @@ export interface AlumnoPagosMatrix {
   beca_activa: boolean;
   beca_motivo: string | null;
   beca_tipo?: string | null;
+  tiene_beca_perdida: boolean;
   matricula: MatriculaPagos;
   cuotas: CuotaPagos[];
   otros: OtrosPagos;
