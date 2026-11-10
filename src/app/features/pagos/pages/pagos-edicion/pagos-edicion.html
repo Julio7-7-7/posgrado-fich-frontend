@@ -232,6 +232,18 @@
                             (click)="verBoletas(a, $event)">
                       <mat-icon>receipt_long</mat-icon>
                     </button>
+                    @if (a.tiene_beca_perdida && puedeReactivarBeca()) {
+                      <button mat-icon-button class="reactivar-beca-btn" (click)="reactivarBeca(a, $event)"
+                              matTooltip="Reactivar beca">
+                        <mat-icon>restore</mat-icon>
+                      </button>
+                    }
+                    @if (a.beca_activa && puedeAnularBeca()) {
+                      <button mat-icon-button class="anular-beca-btn" (click)="anularBeca(a, $event)"
+                              matTooltip="Anular beca">
+                        <mat-icon>money_off</mat-icon>
+                      </button>
+                    }
                   </span>
                 </td>
               </tr>

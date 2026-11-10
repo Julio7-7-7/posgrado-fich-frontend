@@ -12,6 +12,8 @@ import { PagoService } from '../../services/pago.service';
 import { AlumnoPagosMatrix, CuotaPagos, PagosEdicionData } from '../../models/pago.model';
 import { OrdenPagoDialog } from '../orden-pago-dialog/orden-pago-dialog';
 import { BoletasAlumnoDialog } from '../boletas-alumno-dialog/boletas-alumno-dialog';
+import { ReactivarBecaDialogComponent } from '../../../documentacion/components/reactivar-beca-dialog/reactivar-beca-dialog';
+import { AnularBecaDialogComponent } from '../../../documentacion/components/anular-beca-dialog/anular-beca-dialog';
 import { AuthService } from '../../../../core/services/auth.service';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
@@ -45,6 +47,8 @@ export class PagosEdicionComponent implements OnInit {
   @ViewChild('matrizWrap', { read: ElementRef }) private matrizWrap!: ElementRef<HTMLElement>;
 
   puedeRegistrar = computed(() => this.auth.hasPermiso('pagos.registrar'));
+  puedeReactivarBeca = computed(() => this.auth.hasPermiso('becas.reactivar'));
+  puedeAnularBeca = computed(() => this.auth.hasPermiso('becas.anular'));
 
   data = signal<PagosEdicionData | null>(null);
   isLoading = signal(true);
@@ -306,6 +310,32 @@ export class PagosEdicionComponent implements OnInit {
         precio: this.data()?.precio ?? 0,
         orden: a.orden_activa,
       },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) this.cargarDatos();
+    });
+  }
+
+  reactivarBeca(a: AlumnoPagosMatrix, event: MouseEvent): void {
+    event.stopPropagation();
+    const dialogRef = this.dialog.open(ReactivarBecaDialogComponent, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: { idDetalle: a.id_detalle_programa_alumno },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) this.cargarDatos();
+    });
+  }
+
+  anularBeca(a: AlumnoPagosMatrix, event: MouseEvent): void {
+    event.stopPropagation();
+    const dialogRef = this.dialog.open(AnularBecaDialogComponent, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: { idDetalle: a.id_detalle_programa_alumno },
     });
 
     dialogRef.afterClosed().subscribe(result => {

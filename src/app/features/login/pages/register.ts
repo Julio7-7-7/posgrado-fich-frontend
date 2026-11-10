@@ -56,6 +56,13 @@ export class RegisterComponent implements OnInit {
   honeypot = '';
   turnstileToken = '';
 
+  soloNumeros(event: KeyboardEvent) {
+    const char = event.key;
+    if (char.length === 1 && !/^[0-9]$/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
   onTurnstileToken(token: string): void {
     this.turnstileToken = token;
   }

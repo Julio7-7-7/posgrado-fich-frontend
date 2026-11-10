@@ -805,6 +805,20 @@ details.filtros-fila-detalle summary::marker {
 
 .col-beca { min-width: 130px; }
 
+.reactivar-beca-btn {
+  width: 28px; height: 28px; line-height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--fich-feature-pagos, #15803d);
+}
+.reactivar-beca-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
+.anular-beca-btn {
+  width: 28px; height: 28px; line-height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--fich-danger);
+}
+.anular-beca-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+
 .beca-pill {
   display: inline-flex;
   align-items: center;

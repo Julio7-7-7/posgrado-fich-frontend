@@ -1,0 +1,56 @@
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>restore</mat-icon>
+  </div>
+  <div>
+    <h2 mat-dialog-title>Reactivar beca</h2>
+    <p class="header-sub">El alumno recupera el descuento que perdió por reprobación.</p>
+  </div>
+  <button mat-icon-button class="close-btn" (click)="cerrar()" matTooltip="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="reactivar-beca-content">
+  <div class="dialog-nota">
+    <mat-icon>info</mat-icon>
+    <span>
+      Reactivación discrecional (levantamiento de sanción o corrección de nota). Vuelve a perderse
+      sola si el alumno reprueba otro módulo.
+    </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="col-full">
+    <mat-label>Motivo de la reactivación (obligatorio)</mat-label>
+    <mat-icon matPrefix>description</mat-icon>
+    <textarea matInput rows="3" required [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" name="motivo"
+              placeholder="P. ej.: se corrigió la nota del módulo 3 por recuperatorio informal"></textarea>
+  </mat-form-field>
+
+  <div class="upload-section">
+    <span class="act-label">Comprobante (obligatorio)</span>
+    <app-upload-box
+      accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
+      [fileName]="archivoNombre()"
+      [fileSize]="archivoTamano()"
+      [showConfirmButtons]="false"
+      (picked)="onFileSelected($event)">
+    </app-upload-box>
+    @if (archivoNombre()) {
+      <button mat-stroked-button type="button" (click)="quitarArchivo()">
+        <mat-icon>delete</mat-icon> Quitar archivo
+      </button>
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button color="primary" [disabled]="!puedeGuardar() || guardando()" (click)="guardar()">
+    @if (guardando()) {
+      <ng-container><mat-spinner diameter="16"></mat-spinner> Reactivando...</ng-container>
+    } @else {
+      <ng-container><mat-icon>restore</mat-icon> Reactivar beca</ng-container>
+    }
+  </button>
+</mat-dialog-actions>

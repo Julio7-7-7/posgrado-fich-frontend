@@ -88,6 +88,13 @@ export class UsuarioEditDialog {
     this.form.titulo = u.titulo ?? '';
   }
 
+  soloNumeros(event: KeyboardEvent) {
+    const char = event.key;
+    if (char.length === 1 && !/^[0-9]$/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
   guardar(): void {
     if (!this.form.email.trim()) {
       this.snackBar.open('El email es obligatorio', 'Cerrar', { duration: 3000 });

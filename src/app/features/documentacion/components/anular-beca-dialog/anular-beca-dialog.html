@@ -1,0 +1,57 @@
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>money_off</mat-icon>
+  </div>
+  <div>
+    <h2 mat-dialog-title>Anular beca</h2>
+    <p class="header-sub">El alumno sigue activo en el programa, solo pierde el descuento.</p>
+  </div>
+  <button mat-icon-button class="close-btn" (click)="cerrar()" matTooltip="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="anular-beca-content">
+  <div class="dialog-nota">
+    <mat-icon>warning</mat-icon>
+    <span>
+      Para abandono o falta grave contra la universidad. No retira al alumno del programa —
+      para eso usá "Retirar administrativamente". Queda registrada en el historial y se puede
+      reactivar después si corresponde.
+    </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="col-full">
+    <mat-label>Motivo de la anulación (obligatorio)</mat-label>
+    <mat-icon matPrefix>description</mat-icon>
+    <textarea matInput rows="3" required [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" name="motivo"
+              placeholder="P. ej.: falta grave comprobada contra la universidad"></textarea>
+  </mat-form-field>
+
+  <div class="upload-section">
+    <span class="act-label">Comprobante (obligatorio)</span>
+    <app-upload-box
+      accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
+      [fileName]="archivoNombre()"
+      [fileSize]="archivoTamano()"
+      [showConfirmButtons]="false"
+      (picked)="onFileSelected($event)">
+    </app-upload-box>
+    @if (archivoNombre()) {
+      <button mat-stroked-button type="button" (click)="quitarArchivo()">
+        <mat-icon>delete</mat-icon> Quitar archivo
+      </button>
+    }
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button color="warn" [disabled]="!puedeGuardar() || guardando()" (click)="guardar()">
+    @if (guardando()) {
+      <ng-container><mat-spinner diameter="16"></mat-spinner> Anulando...</ng-container>
+    } @else {
+      <ng-container><mat-icon>money_off</mat-icon> Anular beca</ng-container>
+    }
+  </button>
+</mat-dialog-actions>
