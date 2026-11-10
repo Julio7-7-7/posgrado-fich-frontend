@@ -258,6 +258,13 @@ export class InscribirComponent implements OnInit {
     this.currentStep.update(s => s + 1);
   }
 
+  soloNumeros(event: KeyboardEvent) {
+    const char = event.key;
+    if (char.length === 1 && !/^[0-9]$/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
   onModalidadChange(idModalidad: number | null): void {
     this.selectedModalidad.set(idModalidad);
     if (!idModalidad) {
