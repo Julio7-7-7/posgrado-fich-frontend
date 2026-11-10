@@ -121,6 +121,13 @@ export class CargaHistoricaPageComponent implements OnInit {
     fecha_inscripcion: [null as string | Date | null],
   });
 
+  soloNumeros(event: KeyboardEvent) {
+    const char = event.key;
+    if (char.length === 1 && !/^[0-9]$/.test(char)) {
+      event.preventDefault();
+    }
+  }
+
   esEducacionContinua(): boolean {
     const modId = this.nuevoForm.value.id_modalidad_academica;
     if (modId == null) return false;

@@ -336,7 +336,8 @@
                 </mat-form-field>
                 <mat-form-field appearance="outline" class="span-2">
                   <mat-label>Número de registro *</mat-label>
-                  <input matInput formControlName="numero_registro" placeholder="Ej: REG-2025-001">
+                  <input matInput formControlName="numero_registro" inputmode="numeric" placeholder="Ej: 2025001"
+                         (keypress)="soloNumeros($event)">
                   <mat-hint>Obligatorio para la modalidad Educación Continua</mat-hint>
                 </mat-form-field>
               }
