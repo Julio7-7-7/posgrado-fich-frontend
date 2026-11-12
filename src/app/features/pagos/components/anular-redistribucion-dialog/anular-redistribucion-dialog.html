@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>
+  <mat-icon>block</mat-icon> Anular redistribución
+</h2>
+
+<div mat-dialog-content>
+  <div class="boleta-info">
+    <span class="info-row">Monto: <b>{{ fmt(data.redistribucion.monto_total) }} Bs</b></span>
+    <span class="info-row">Motivo original: <b>{{ data.redistribucion.motivo }}</b></span>
+  </div>
+
+  <p class="warning-text">
+    Al anular, los montos adicionales que recibieron los alumnos activos dejan de contar y
+    el/los alumno(s) retirado(s) vuelven a aparecer como pendientes de redistribuir.
+  </p>
+
+  <mat-form-field appearance="outline" class="full-width">
+    <mat-label>Motivo de la anulación</mat-label>
+    <textarea matInput rows="3" [(ngModel)]="motivo" placeholder="Ej: módulo de corte equivocado, fórmula incorrecta"></textarea>
+  </mat-form-field>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="dialogRef.close(false)">Cancelar</button>
+  <button mat-flat-button type="button" color="warn" (click)="anular()" [disabled]="isSubmitting()">
+    @if (isSubmitting()) {
+      <mat-icon class="spinner-icon">sync</mat-icon>
+    } @else {
+      <mat-icon>block</mat-icon>
+    }
+    Anular
+  </button>
+</div>
