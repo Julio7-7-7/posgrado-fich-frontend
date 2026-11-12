@@ -752,6 +752,89 @@ details.filtros-fila-detalle summary::marker {
   margin-top: 8px;
 }
 
+.redistribuciones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.redistribucion-row {
+  border: 1px solid var(--fich-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--fich-bg-card);
+}
+.redistribucion-row.anulada {
+  opacity: 0.62;
+  background: var(--fich-bg-subtle);
+}
+
+.redistribucion-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--fich-border-light);
+}
+
+.redistribucion-monto {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--fich-text);
+}
+
+.redistribucion-meta {
+  font-size: 0.78rem;
+  color: var(--fich-text-muted);
+  margin-right: auto;
+}
+
+.redistribucion-motivo {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  color: var(--fich-text-secondary);
+}
+
+.redistribucion-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.redistribucion-footer .meta-item {
+  font-size: 0.74rem;
+  color: var(--fich-text-muted);
+}
+.redistribucion-footer .meta-item.anulacion {
+  color: var(--fich-est-truncado);
+}
+
+.redistribucion-footer .anular-btn {
+  font-size: 0.75rem;
+}
+
+.redistribucion-head .estado-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: var(--fich-radius-full);
+}
+.redistribucion-head .estado-pill.confirmado {
+  background: var(--fich-success-lighter);
+  color: #166534;
+}
+.redistribucion-head .estado-pill.anulado {
+  background: var(--fich-est-truncado-border);
+  color: var(--fich-est-truncado);
+}
+
 /* ─── Informe económico de la edición ─── */
 .informe-btn { font-size: 0.8rem; }
 .informe-btn mat-icon { font-size: 17px; }

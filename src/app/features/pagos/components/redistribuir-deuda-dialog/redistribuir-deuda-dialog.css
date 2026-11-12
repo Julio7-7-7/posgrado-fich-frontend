@@ -1,0 +1,69 @@
+.redistribuir-content { width: 100%; box-sizing: border-box; overflow-x: hidden; }
+
+.dialog-nota {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 10px 13px; border-radius: 12px; margin-bottom: 14px;
+  background: var(--fich-primary-light, #eff6ff);
+  border: 1px solid var(--fich-border-light);
+  font-size: 12px; line-height: 1.5; color: var(--fich-text-muted);
+}
+.dialog-nota mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--fich-primary); flex-shrink: 0; margin-top: 1px; }
+
+.retirados-list {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 16px;
+}
+.retirado-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border-radius: 10px;
+  background: var(--fich-bg-subtle);
+  font-size: 0.85rem;
+}
+.retirado-deuda { font-weight: 700; color: var(--fich-danger, #b91c1c); }
+
+.form-hint {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  color: var(--fich-text-secondary);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 16px;
+}
+@media (max-width: 640px) {
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+.form-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+.preview-block {
+  border: 1px solid var(--fich-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  background: var(--fich-bg-card);
+}
+.preview-head {
+  display: flex; align-items: center; gap: 12px;
+  padding-bottom: 10px; margin-bottom: 10px;
+  border-bottom: 1px solid var(--fich-border-light);
+}
+.preview-total-label { font-size: 0.8rem; color: var(--fich-text-muted); }
+.preview-total-monto { font-size: 1.1rem; font-weight: 800; color: var(--fich-text); margin-right: auto; }
+
+.preview-list { display: flex; flex-direction: column; gap: 4px; }
+.preview-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 6px 2px;
+  font-size: 0.82rem;
+  border-bottom: 1px dashed var(--fich-border-light);
+}
+.preview-row:last-child { border-bottom: none; }
+.preview-row-total { font-weight: 700; color: var(--fich-text-secondary); font-variant-numeric: tabular-nums; }
+
+.col-full { width: 100%; }
+
+.upload-section { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.act-label { font-size: 0.78rem; font-weight: 700; color: var(--fich-text-secondary); }

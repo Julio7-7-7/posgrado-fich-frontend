@@ -1,0 +1,123 @@
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>balance</mat-icon>
+  </div>
+  <div>
+    <h2 mat-dialog-title>Redistribuir deuda</h2>
+    <p class="header-sub">La deuda de alumnos retirados se reparte entre los activos de la edición.</p>
+  </div>
+  <button mat-icon-button class="close-btn" (click)="cerrar()" matTooltip="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="redistribuir-content">
+  <div class="dialog-nota">
+    <mat-icon>info</mat-icon>
+    <span>
+      Alumnos retirados pendientes: {{ data.retiradosPendientes.length }}.
+      La deuda se cuenta desde el módulo de corte que elijas acá — lo que ya
+      se cursó o se pagó antes de ese módulo no se vuelve a tocar.
+    </span>
+  </div>
+
+  <div class="retirados-list">
+    @for (r of data.retiradosPendientes; track r.id_detalle_programa_alumno) {
+      <div class="retirado-row">
+        <span>{{ r.apellido }} {{ r.nombre }}</span>
+        <span class="retirado-deuda">{{ fmt(r.deuda_total) }} Bs</span>
+      </div>
+    }
+  </div>
+
+  @if (!preview()) {
+    <p class="form-hint">Desde dónde se cuenta la deuda y desde dónde sube la cuota de los activos restantes.</p>
+    <div class="form-grid">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Módulo de corte</mat-label>
+        <mat-select [ngModel]="idModuloCorte()" (ngModelChange)="idModuloCorte.set($event)">
+          @for (m of data.modulos; track m.id_detalle_programa_modulo) {
+            <mat-option [value]="m.id_detalle_programa_modulo">{{ m.orden }}. {{ m.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Participantes</mat-label>
+        <mat-select [ngModel]="participantes()" (ngModelChange)="participantes.set($event)">
+          <mat-option value="todos">Todos los activos</mat-option>
+          <mat-option value="sin_beca">Solo los que no tienen beca</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Método</mat-label>
+        <mat-select [ngModel]="metodo()" (ngModelChange)="metodo.set($event)">
+          <mat-option value="igualitario">Partes iguales</mat-option>
+          <mat-option value="proporcional">Proporcional a la cuota de cada uno</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="form-actions">
+      <button mat-flat-button color="primary" [disabled]="!puedePrevisualizar() || previsualizando()" (click)="previsualizar()">
+        @if (previsualizando()) { <mat-spinner diameter="18"></mat-spinner> } @else { Previsualizar }
+      </button>
+    </div>
+  } @else {
+    <div class="preview-block">
+      <div class="preview-head">
+        <span class="preview-total-label">Monto total a redistribuir</span>
+        <span class="preview-total-monto">{{ fmt(preview()!.monto_total) }} Bs</span>
+        <button mat-button type="button" (click)="cambiarConfiguracion()">
+          <mat-icon>tune</mat-icon> Cambiar configuración
+        </button>
+      </div>
+      <div class="preview-list">
+        @for (a of preview()!.ajustes_por_alumno; track a.id_detalle_programa_alumno) {
+          <div class="preview-row">
+            <span>{{ a.apellido }} {{ a.nombre }}</span>
+            <span>{{ fmt(a.monto_por_modulo) }} Bs × {{ a.modulos_afectados }} módulo(s)</span>
+            <span class="preview-row-total">{{ fmt(a.monto_total_alumno) }} Bs</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <mat-form-field appearance="outline" class="col-full">
+      <mat-label>Motivo (obligatorio)</mat-label>
+      <mat-icon matPrefix>description</mat-icon>
+      <textarea matInput rows="3" required [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" name="motivo"
+                placeholder="P. ej.: retiro de 2 alumnos, cupo mínimo comprometido"></textarea>
+    </mat-form-field>
+
+    <div class="upload-section">
+      <span class="act-label">Respaldo (obligatorio)</span>
+      <app-upload-box
+        accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"
+        [fileName]="archivoNombre()"
+        [fileSize]="archivoTamano()"
+        [showConfirmButtons]="false"
+        (picked)="onFileSelected($event)">
+      </app-upload-box>
+      @if (archivoNombre()) {
+        <button mat-stroked-button type="button" (click)="quitarArchivo()">
+          <mat-icon>delete</mat-icon> Quitar archivo
+        </button>
+      }
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="cerrar()">Cancelar</button>
+  @if (preview()) {
+    <button mat-flat-button color="primary" [disabled]="!puedeConfirmar() || guardando()" (click)="confirmar()">
+      @if (guardando()) {
+        <ng-container><mat-spinner diameter="16"></mat-spinner> Redistribuyendo...</ng-container>
+      } @else {
+        <ng-container><mat-icon>balance</mat-icon> Confirmar redistribución</ng-container>
+      }
+    </button>
+  }
+</mat-dialog-actions>
