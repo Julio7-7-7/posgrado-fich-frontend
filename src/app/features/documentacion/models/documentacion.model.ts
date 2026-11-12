@@ -100,3 +100,12 @@ export interface ProgramaVersionEdicionResponse {
   programa_version: ProgramaVersionResponse;
   created_at: string;
 }
+
+export interface HistorialBecaItem {
+  id_historial: number;
+  tipo_movimiento: 'beca_perdida' | 'beca_anulada' | 'beca_reactivada';
+  motivo: string | null;
+  usuario: string | null;
+  comprobante_url: string | null;
+  fecha: string;
+}

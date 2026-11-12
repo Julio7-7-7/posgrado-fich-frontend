@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
   ProgramaVersionEdicionResponse, PostulanteResponse, ControlDocumentacionResponse, ControlDocumentacionUpdate,
-  BusquedaPostulanteItem,
+  BusquedaPostulanteItem, HistorialBecaItem,
 } from '../models/documentacion.model';
 
 @Injectable({ providedIn: 'root' })
@@ -51,6 +51,10 @@ export class DocumentacionService extends ApiService {
 
   anularBeca(idDetalle: number, motivo: string, respaldo: string): Observable<unknown> {
     return this.http.patch(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/anular-beca`, { motivo, respaldo });
+  }
+
+  historialBeca(idDetalle: number): Observable<HistorialBecaItem[]> {
+    return this.http.get<HistorialBecaItem[]>(`${this.baseUrl}/detalle-programa-alumno/${idDetalle}/historial-beca`);
   }
 
   marcarCarpetaFisica(idDetalle: number, recibida: boolean): Observable<unknown> {
