@@ -8,6 +8,7 @@ export interface PagoItemResponse {
   id_detalle_programa_modulo: number | null;
   monto: number;
   concepto: string;
+  tipo_concepto: 'cuota' | 'matricula' | 'tutoria' | 'otros';
 }
 
 export interface TransaccionPagoResponse {
