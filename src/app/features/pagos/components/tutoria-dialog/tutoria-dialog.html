@@ -1,0 +1,40 @@
+<div class="dialog-header">
+  <div class="header-icon">
+    <mat-icon>school</mat-icon>
+  </div>
+  <div>
+    <h2 mat-dialog-title>Activar tutoría</h2>
+    <p class="header-sub">Módulo {{ data.moduloOrden }} — {{ data.moduloNombre }}</p>
+  </div>
+  <button mat-icon-button class="close-btn" (click)="cerrar()" matTooltip="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="tutoria-content">
+  <div class="dialog-nota">
+    <mat-icon>info</mat-icon>
+    <span>
+      Genera una orden de pago por el <strong>precio completo del módulo, sin descuento</strong> —
+      es la sanción por no haber pagado la cuota a tiempo. Se cobra igual que cualquier otra orden.
+    </span>
+  </div>
+
+  <mat-form-field appearance="outline" class="col-full">
+    <mat-label>Motivo (obligatorio)</mat-label>
+    <mat-icon matPrefix>description</mat-icon>
+    <textarea matInput rows="3" required [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" name="motivo"
+              placeholder="P. ej.: el alumno pide que se le cuente el módulo pagando tutoría"></textarea>
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button (click)="cerrar()">Cancelar</button>
+  <button mat-flat-button color="primary" [disabled]="!puedeGuardar() || guardando()" (click)="guardar()">
+    @if (guardando()) {
+      <ng-container><mat-spinner diameter="16"></mat-spinner> Activando...</ng-container>
+    } @else {
+      <ng-container><mat-icon>school</mat-icon> Activar tutoría</ng-container>
+    }
+  </button>
+</mat-dialog-actions>

@@ -181,6 +181,12 @@
                           <span class="pago-track-fill" [class.parcial]="cuota.pct > 0 && cuota.pct < 100"
                                 [style.width.%]="pctClamped(cuota.pagado, cuota.esperado)"></span>
                         </span>
+                        @if (mostrarActivarTutoria(a, cuota)) {
+                          <button mat-icon-button class="tutoria-btn" (click)="activarTutoria(a, cuota, $event)"
+                                  matTooltip="Activar tutoría (precio completo del módulo)">
+                            <mat-icon>school</mat-icon>
+                          </button>
+                        }
                       </span>
                     } @else {
                       <span class="pago-cell">

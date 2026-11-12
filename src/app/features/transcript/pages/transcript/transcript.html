@@ -276,8 +276,8 @@
                       <mat-icon>description</mat-icon>
                       <span>{{ tr.motivo }}</span>
                       @if (tr.comprobante_url) {
-                        <a [href]="mediaUrl(tr.comprobante_url)" target="_blank" class="comprobante-link" matTooltip="Ver respaldo">
-                          <mat-icon>attach_file</mat-icon>
+                        <a [href]="mediaUrl(tr.comprobante_url)" target="_blank" class="comprobante-link">
+                          <mat-icon>attach_file</mat-icon>Ver respaldo
                         </a>
                       }
                     </div>
@@ -334,6 +334,19 @@
                       </div>
                     }
                   </div>
+
+                  @if (trx.codigo_boleta || trx.comprobante) {
+                    <div class="pago-boleta-row">
+                      @if (trx.codigo_boleta) {
+                        <span class="pago-boleta-codigo"><mat-icon>tag</mat-icon>N&deg; Boleta: {{ trx.codigo_boleta }}</span>
+                      }
+                      @if (trx.comprobante) {
+                        <a [href]="mediaUrl(trx.comprobante)" target="_blank" rel="noopener" class="comprobante-link">
+                          <mat-icon>attach_file</mat-icon>Ver comprobante
+                        </a>
+                      }
+                    </div>
+                  }
 
                   @if (trx.estado === 'confirmado' && trx.cobrado_por) {
                     <div class="pago-cobrado-note">
@@ -428,7 +441,7 @@
                     </span>
                   }
                   @if (doc.url_documento) {
-                    <a class="doc-ver-link" [href]="doc.url_documento" target="_blank" rel="noopener">
+                    <a class="doc-ver-link" [href]="mediaUrl(doc.url_documento)" target="_blank" rel="noopener">
                       <mat-icon>open_in_new</mat-icon>Ver documento
                     </a>
                   }

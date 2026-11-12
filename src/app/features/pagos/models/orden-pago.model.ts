@@ -1,7 +1,7 @@
 /* ===== Órdenes de pago ===== */
 
 export interface OrdenPagoItem {
-  tipo: 'matricula' | 'cuota';
+  tipo: 'matricula' | 'cuota' | 'tutoria';
   id_detalle_programa_modulo: number | null;
   concepto: string;
   monto: number;
@@ -11,6 +11,12 @@ export interface OrdenPagoEmitir {
   id_detalle_programa_alumno: number;
   cubre_matricula: boolean;
   cantidad_modulos: number;
+}
+
+export interface OrdenPagoTutoria {
+  id_detalle_programa_alumno: number;
+  id_detalle_programa_modulo: number;
+  motivo: string;
 }
 
 export interface OrdenPagoPagar {

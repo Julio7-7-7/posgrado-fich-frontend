@@ -13,6 +13,8 @@ import { FormsModule } from '@angular/forms';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { PagoService } from '../../services/pago.service';
 import { OrdenPagoService } from '../../services/orden-pago.service';
+import { DocumentacionService } from '../../../documentacion/services/documentacion.service';
+import { HistorialBecaItem } from '../../../documentacion/models/documentacion.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { FinancieroAlumno, TransaccionTranscript } from '../../models/pago.model';
 import { OrdenPagoResponse } from '../../models/orden-pago.model';
@@ -44,6 +46,7 @@ interface BoletasDialogData {
 export class BoletasAlumnoDialog implements OnInit {
   private service = inject(PagoService);
   private ordenService = inject(OrdenPagoService);
+  private documentacionService = inject(DocumentacionService);
   private auth = inject(AuthService);
   private snackbar = inject(MatSnackBar);
   private dialog = inject(MatDialog);
@@ -66,6 +69,15 @@ export class BoletasAlumnoDialog implements OnInit {
   financiero = signal<FinancieroAlumno | null>(null);
 
   usuarioSesion = signal('');
+
+  historialBeca = signal<HistorialBecaItem[]>([]);
+  historialBecaLoading = signal(true);
+
+  private readonly LABELS_BECA: Record<string, string> = {
+    beca_perdida: 'Beca perdida',
+    beca_anulada: 'Beca anulada',
+    beca_reactivada: 'Beca reactivada',
+  };
 
   constructor() {
     this.cargarUsuarioSesion();
@@ -116,6 +128,22 @@ export class BoletasAlumnoDialog implements OnInit {
         this.snackbar.open('Error al cargar las boletas', 'Cerrar', { duration: 3000 });
       },
     });
+    this.documentacionService.historialBeca(this.data.idDetalleProgramaAlumno).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: movimientos => {
+        this.historialBeca.set(movimientos);
+        this.historialBecaLoading.set(false);
+      },
+      error: () => this.historialBecaLoading.set(false),
+    });
+  }
+
+  labelBeca(tipo: string): string {
+    return this.LABELS_BECA[tipo] || tipo;
+  }
+
+  fechaHora(iso: string): string {
+    const d = new Date(iso);
+    return `${d.toLocaleDateString('es-BO')} ${d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' })}`;
   }
 
   fmt(n: number): string {

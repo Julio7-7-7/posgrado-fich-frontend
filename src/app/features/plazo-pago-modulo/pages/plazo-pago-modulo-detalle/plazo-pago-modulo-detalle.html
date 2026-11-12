@@ -1,0 +1,102 @@
+<div class="page-container">
+
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <button mat-icon-button (click)="irAtras()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-icon">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div>
+          <h2>Plazo de Pago de Módulo</h2>
+          <p class="subtitle">{{ tipoProgramaNombre() || 'Tipo de programa' }} — días hábiles para pagar la cuota desde el inicio del módulo</p>
+        </div>
+      </div>
+      @if (puedeCrear()) {
+        <button mat-flat-button color="primary" (click)="abrirForm()" [disabled]="formVisible()">
+          <mat-icon>add</mat-icon> Nuevo plazo
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (formVisible() && puedeCrear()) {
+    <div class="form-card">
+      <h3>Nuevo plazo</h3>
+      <p class="form-hint">Se activa automáticamente al guardar y desactiva el plazo anterior de este tipo de programa. Nunca se editan — cada cambio queda registrado como una fila nueva. Solo afecta a ediciones creadas después de activarlo (las que ya están en curso siguen con el plazo que tenían al nacer). Si no hay plazo activo, no se aplica ninguna consecuencia por impago.</p>
+      <div class="form-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Días hábiles de plazo</mat-label>
+          <input matInput type="number" min="1" [ngModel]="diasHabilesPlazo()" (ngModelChange)="diasHabilesPlazo.set($event)">
+          <mat-hint>Lunes a viernes, sin contar feriados, desde el inicio del módulo</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Motivo del cambio (opcional)</mat-label>
+          <input matInput [ngModel]="motivo()" (ngModelChange)="motivo.set($event)" placeholder="Ej: Ajuste de norma UAGRM 2027">
+        </mat-form-field>
+      </div>
+      <div class="form-actions">
+        <button mat-button (click)="cancelarForm()">Cancelar</button>
+        <button mat-flat-button color="primary" [disabled]="guardando()" (click)="guardarNuevoPlazo()">
+          @if (guardando()) { <mat-spinner diameter="18"></mat-spinner> } @else { Guardar y activar }
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <span>Cargando plazos...</span>
+    </div>
+  } @else if (plazos().length === 0) {
+    <div class="empty-state">
+      <mat-icon>payments</mat-icon>
+      <h4>Sin plazo de pago configurado</h4>
+      <p>Mientras no haya un plazo activo, ninguna edición de este tipo de programa aplica consecuencias por impago de un módulo.</p>
+    </div>
+  } @else {
+    <div class="config-list">
+      @for (p of plazos(); track p.id_plazo_pago_modulo) {
+        <div class="config-card" [class.activa]="p.estado === 'activo'">
+          <div class="config-header">
+            @if (p.estado === 'activo') {
+              <span class="pill-activa"><span class="pill-dot"></span>Activo</span>
+            } @else {
+              <span class="pill-inactiva">Inactivo</span>
+            }
+          </div>
+
+          <div class="config-stats">
+            <div class="config-stat">
+              <div class="config-stat-icon"><mat-icon>payments</mat-icon></div>
+              <div class="config-stat-texto">
+                <strong>{{ p.dias_habiles_plazo }}</strong>
+                <span>días hábiles de plazo</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-audit">
+            <span class="audit-linea">
+              <mat-icon>add_circle</mat-icon>
+              Creado por <strong>{{ p.creado_por_nombre || 'Sistema' }}</strong> · {{ formatearFecha(p.created_at) }}
+            </span>
+            @if (p.vigencia_fin) {
+              <span class="audit-linea audit-desactivado">
+                <mat-icon>cancel</mat-icon>
+                Desactivado por <strong>{{ p.desactivado_por_nombre || 'Sistema' }}</strong> · {{ formatearFecha(p.vigencia_fin) }}
+              </span>
+            }
+          </div>
+
+          @if (p.motivo) {
+            <p class="config-motivo"><mat-icon>sticky_note_2</mat-icon>{{ p.motivo }}</p>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

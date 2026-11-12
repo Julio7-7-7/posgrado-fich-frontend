@@ -229,6 +229,35 @@
       }
     </div>
   }
+
+  @if (!historialBecaLoading() && historialBeca().length > 0) {
+    <div class="section-title">
+      <mat-icon>card_giftcard</mat-icon> Historial de beca
+    </div>
+    <div class="historial-beca-list">
+      @for (m of historialBeca(); track m.id_historial) {
+        <div class="historial-beca-row">
+          <div class="historial-beca-head">
+            <span class="historial-beca-tipo">{{ labelBeca(m.tipo_movimiento) }}</span>
+            <span class="historial-beca-fecha">{{ fechaHora(m.fecha) }}</span>
+          </div>
+          @if (m.motivo) {
+            <p class="historial-beca-motivo">{{ m.motivo }}</p>
+          }
+          <div class="historial-beca-meta">
+            @if (m.usuario) {
+              <span class="meta-item"><mat-icon>person</mat-icon> {{ m.usuario }}</span>
+            }
+            @if (m.comprobante_url) {
+              <a class="comprobante-link" [href]="comprobanteUrl(m.comprobante_url)" target="_blank" rel="noopener">
+                <mat-icon>attach_file</mat-icon> Ver respaldo
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
   </div>
 </div>
 
