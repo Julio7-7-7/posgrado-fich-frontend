@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import {
-  OrdenPagoBaja, OrdenPagoEmitir, OrdenPagoPagar, OrdenPagoPreview, OrdenPagoResponse,
+  OrdenPagoBaja, OrdenPagoEmitir, OrdenPagoPagar, OrdenPagoPreview, OrdenPagoResponse, OrdenPagoTutoria,
 } from '../models/orden-pago.model';
 import { TransaccionPagoResponse } from '../models/pago.model';
 
@@ -39,5 +39,9 @@ export class OrdenPagoService extends ApiService {
 
   anular(id: number, data: OrdenPagoBaja): Observable<OrdenPagoResponse> {
     return this.http.patch<OrdenPagoResponse>(`${this.baseUrl}/ordenes-pago/${id}/anular`, data);
+  }
+
+  activarTutoria(data: OrdenPagoTutoria): Observable<OrdenPagoResponse> {
+    return this.http.post<OrdenPagoResponse>(`${this.baseUrl}/ordenes-pago/tutoria`, data);
   }
 }

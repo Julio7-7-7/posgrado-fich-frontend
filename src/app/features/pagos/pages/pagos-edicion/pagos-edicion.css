@@ -819,6 +819,13 @@ details.filtros-fila-detalle summary::marker {
 }
 .anular-beca-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
 
+.tutoria-btn {
+  width: 22px; height: 22px; line-height: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--fich-primary);
+}
+.tutoria-btn mat-icon { font-size: 15px; width: 15px; height: 15px; }
+
 .beca-pill {
   display: inline-flex;
   align-items: center;

@@ -227,6 +227,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         kind: 'children',
         load: () => import('../../features/pagos/routes/informe-economico.routes').then(m => m.INFORME_ECONOMICO_ROUTES),
       },
+      {
+        path: '/plazo-pago-modulo',
+        label: 'Plazo de Pago de Módulo',
+        icon: 'event_busy',
+        feature: 'pagos',
+        permiso: 'plazo_pago_modulo.ver',
+        kind: 'children',
+        load: () => import('../../features/plazo-pago-modulo/routes/plazo-pago-modulo.routes').then(m => m.PLAZO_PAGO_MODULO_ROUTES),
+      },
     ],
   },
   {

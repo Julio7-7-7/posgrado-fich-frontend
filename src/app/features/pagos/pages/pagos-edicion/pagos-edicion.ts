@@ -14,6 +14,7 @@ import { OrdenPagoDialog } from '../orden-pago-dialog/orden-pago-dialog';
 import { BoletasAlumnoDialog } from '../boletas-alumno-dialog/boletas-alumno-dialog';
 import { ReactivarBecaDialogComponent } from '../../../documentacion/components/reactivar-beca-dialog/reactivar-beca-dialog';
 import { AnularBecaDialogComponent } from '../../../documentacion/components/anular-beca-dialog/anular-beca-dialog';
+import { TutoriaDialogComponent } from '../../components/tutoria-dialog/tutoria-dialog';
 import { AuthService } from '../../../../core/services/auth.service';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
@@ -49,6 +50,7 @@ export class PagosEdicionComponent implements OnInit {
   puedeRegistrar = computed(() => this.auth.hasPermiso('pagos.registrar'));
   puedeReactivarBeca = computed(() => this.auth.hasPermiso('becas.reactivar'));
   puedeAnularBeca = computed(() => this.auth.hasPermiso('becas.anular'));
+  puedeActivarTutoria = computed(() => this.auth.hasPermiso('pagos.registrar'));
 
   data = signal<PagosEdicionData | null>(null);
   isLoading = signal(true);
@@ -336,6 +338,28 @@ export class PagosEdicionComponent implements OnInit {
       width: '480px',
       maxWidth: 'calc(100vw - 32px)',
       data: { idDetalle: a.id_detalle_programa_alumno },
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) this.cargarDatos();
+    });
+  }
+
+  mostrarActivarTutoria(a: AlumnoPagosMatrix, c: CuotaPagos): boolean {
+    return a.tiene_beca_perdida && c.pagado < c.esperado && this.puedeActivarTutoria();
+  }
+
+  activarTutoria(a: AlumnoPagosMatrix, c: CuotaPagos, event: MouseEvent): void {
+    event.stopPropagation();
+    const dialogRef = this.dialog.open(TutoriaDialogComponent, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: {
+        idDetalleProgramaAlumno: a.id_detalle_programa_alumno,
+        idDetalleProgramaModulo: c.id_detalle_programa_modulo,
+        moduloOrden: c.orden,
+        moduloNombre: c.nombre,
+      },
     });
 
     dialogRef.afterClosed().subscribe(result => {
