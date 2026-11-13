@@ -35,6 +35,7 @@ import { DetalleProgramaAlumno } from '../../models/detalle-programa-alumno.mode
 import { DocumentoSolicitud, SolicitudResumen } from '../../models/solicitud-incorporacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { fotoEdicion } from '../../../../core/utils/foto-utils';
+import { extraerMensajeError } from '../../../../core/utils/error-utils';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { EDAD_MINIMA_ANIOS, cumpleEdadMinima } from '../../../../core/utils/edad-utils';
 
@@ -337,7 +338,7 @@ export class InscribirComponent implements OnInit {
       next: () => this._confirmarInscripcion(ed),
       error: (err) => {
         this.guardando.set(false);
-        const msg = err.error?.detail || 'No se pudieron guardar tus datos personales';
+        const msg = extraerMensajeError(err, 'No se pudieron guardar tus datos personales');
         this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
       },
     });
@@ -385,7 +386,7 @@ export class InscribirComponent implements OnInit {
         },
         error: (err) => {
           this.guardando.set(false);
-          const msg = err.error?.detail || 'Error al crear solicitud';
+          const msg = extraerMensajeError(err, 'Error al crear solicitud');
           this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
         },
       });
@@ -428,7 +429,7 @@ export class InscribirComponent implements OnInit {
       },
       error: (err) => {
         this.guardando.set(false);
-        const msg = err.error?.detail || 'Error al inscribirte';
+        const msg = extraerMensajeError(err, 'Error al inscribirte');
         this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
       },
     });
@@ -494,7 +495,7 @@ export class InscribirComponent implements OnInit {
           },
           error: (err) => {
             this.subiendoDoc.set(false);
-            this.snackBar.open(err.error?.detail || 'Error al subir documento', 'Cerrar', { duration: 4000 });
+            this.snackBar.open(extraerMensajeError(err, 'Error al subir documento'), 'Cerrar', { duration: 4000 });
           },
         });
     };
