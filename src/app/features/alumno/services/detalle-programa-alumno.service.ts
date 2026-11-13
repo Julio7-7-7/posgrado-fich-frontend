@@ -71,6 +71,7 @@ export class DetalleProgramaAlumnoService extends ApiService {
     numero_registro?: string | null;
     id_modulo_inicio?: number | null;
     motivo?: string;
+    justificacion_deuda?: string | null;
   }): Observable<SolicitudConDetalle> {
     return this.http.post<SolicitudConDetalle>(`${this.baseUrl}/solicitud/crear-admin`, data);
   }

@@ -1,0 +1,77 @@
+h2[mat-dialog-title] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+}
+
+h2[mat-dialog-title].title-deuda { color: var(--fich-danger); }
+h2[mat-dialog-title].title-deuda mat-icon { color: var(--fich-danger); }
+h2[mat-dialog-title].title-abandono { color: var(--fich-warning); }
+h2[mat-dialog-title].title-abandono mat-icon { color: var(--fich-warning); }
+
+mat-dialog-content {
+  min-width: 420px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.warning-text {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+
+.warning-deuda {
+  color: var(--fich-text-secondary);
+  background: var(--fich-danger-light);
+  border: 1px solid var(--fich-danger-border);
+}
+
+.warning-bloqueo {
+  color: var(--fich-danger);
+  background: var(--fich-danger-light);
+  border: 1px solid var(--fich-danger-border);
+  font-weight: 600;
+}
+
+.warning-abandono {
+  color: var(--fich-text-secondary);
+  background: var(--fich-warning-light);
+  border: 1px solid var(--fich-warning-border);
+}
+
+.lista-inscripciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.item-inscripcion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: var(--fich-bg-hover);
+}
+
+.item-programa {
+  color: var(--fich-text);
+}
+
+.item-monto {
+  color: var(--fich-danger);
+  white-space: nowrap;
+}
+
+.item-monto b {
+  font-variant-numeric: tabular-nums;
+}
