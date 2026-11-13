@@ -1,0 +1,69 @@
+<div class="page-container">
+
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>description</mat-icon>
+        </div>
+        <div>
+          <h2>{{ esNueva() ? 'Nueva Plantilla' : 'Editar Plantilla' }}</h2>
+          <p class="subtitle">Compromiso de pago — redacción con campos de fusión</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="loading-state">
+      <mat-spinner diameter="50" color="primary"></mat-spinner>
+    </div>
+  } @else {
+    <div class="form-panel">
+      <div class="form-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Tipo de programa</mat-label>
+          <mat-select [(ngModel)]="idTipoPrograma">
+            @for (tp of tiposPrograma(); track tp.id_tipo_programa) {
+              <mat-option [value]="tp.id_tipo_programa">{{ tp.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Variante de beca</mat-label>
+          <mat-select [(ngModel)]="idTipoDescuento">
+            <mat-option [value]="null">Sin beca</mat-option>
+            @for (td of tiposDescuento(); track td.id_tipo_descuento) {
+              <mat-option [value]="td.id_tipo_descuento">{{ td.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre de la plantilla</mat-label>
+        <input matInput [(ngModel)]="nombre" placeholder='Ej. "Diplomado — Becado 50%"'>
+      </mat-form-field>
+
+      <div class="editor-toolbar-extra">
+        <app-campo-fusion-menu (insertar)="insertarCampo($event)"></app-campo-fusion-menu>
+      </div>
+
+      <quill-editor
+        theme="snow"
+        [modules]="{ toolbar: [['bold', 'italic', 'underline'], [{ list: 'bullet' }, { list: 'ordered' }]] }"
+        (onEditorCreated)="onEditorCreated($event)"
+        [styles]="{ 'min-height': '400px' }">
+      </quill-editor>
+
+      <div class="form-actions">
+        <button mat-button type="button" routerLink="/compromisos-pago/plantillas">Cancelar</button>
+        <button mat-raised-button color="primary" type="button" [disabled]="guardando()" (click)="guardar()">
+          <mat-icon>save</mat-icon>
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,67 @@
+/* Impresión: Compromiso de Pago (SCRUM-12). Portrait, named page propia,
+   contenido de largo variable (sin la altura fija de orden-pago).
+   viewEncapsulation: None para que @page compromiso-pago y page: funcionen. */
+@media print {
+  @page compromiso-pago {
+    size: Letter portrait;
+    margin: 15mm 18mm;
+  }
+
+  app-print-compromiso-pago {
+    display: block;
+  }
+
+  app-print-compromiso-pago .print-doc {
+    page: compromiso-pago;
+    width: 100%;
+    box-sizing: border-box;
+    color: #000;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
+
+.cp-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10mm;
+  margin-bottom: 4mm;
+}
+
+.cp-logo {
+  height: 18mm;
+  object-fit: contain;
+}
+
+.cp-titulo {
+  flex: 1;
+  text-align: center;
+}
+
+.cp-titulo h1 {
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.cp-subtitle {
+  font-size: 11px;
+  font-weight: 600;
+  margin: 2mm 0 0;
+}
+
+.cp-separador {
+  border: none;
+  border-top: 1.5px solid #000;
+  margin: 0 0 5mm;
+}
+
+.cp-contenido {
+  text-align: justify;
+}
+
+.cp-contenido p {
+  margin: 0 0 3mm;
+}

@@ -246,6 +246,12 @@
                             (click)="verBoletas(a, $event)">
                       <mat-icon>receipt_long</mat-icon>
                     </button>
+                    @if (puedeGestionarCompromiso()) {
+                      <button mat-icon-button class="compromiso-pago-btn" matTooltip="Compromiso de pago"
+                              (click)="abrirCompromisoPago(a, $event)">
+                        <mat-icon>description</mat-icon>
+                      </button>
+                    }
                     @if (a.tiene_beca_perdida && puedeReactivarBeca()) {
                       <button mat-icon-button class="reactivar-beca-btn" (click)="reactivarBeca(a, $event)"
                               matTooltip="Reactivar beca">

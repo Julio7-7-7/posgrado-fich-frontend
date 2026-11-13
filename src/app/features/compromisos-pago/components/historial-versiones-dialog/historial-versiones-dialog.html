@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>
+  <mat-icon>history</mat-icon>
+  Historial de versiones
+</h2>
+
+<mat-dialog-content>
+  @if (cargando()) {
+    <div class="loading"><mat-spinner diameter="32"></mat-spinner></div>
+  } @else if (versiones().length === 0) {
+    <p>No hay versiones registradas.</p>
+  } @else {
+    <ul class="lista-versiones">
+      @for (v of versiones(); track v.id_compromiso_pago_version) {
+        <li [class.activa]="v.numero_version === seleccionActual() || v.numero_version === seleccionAnterior()">
+          <span class="num">v{{ v.numero_version }}</span>
+          <span class="usuario">{{ v.usuario_nombre }}</span>
+          <span class="fecha">{{ formatearFecha(v.created_at) }}</span>
+          <button mat-button type="button" (click)="seleccionAnterior.set(v.numero_version)"
+                  [class.elegido]="seleccionAnterior() === v.numero_version">Comparar desde</button>
+          <button mat-button type="button" (click)="seleccionActual.set(v.numero_version)"
+                  [class.elegido]="seleccionActual() === v.numero_version">Comparar hasta</button>
+        </li>
+      }
+    </ul>
+
+    @if (diff()) {
+      <div class="diff-box">
+        @for (parte of diff(); track $index) {
+          <span [class.agregado]="parte.added" [class.quitado]="parte.removed">{{ parte.value }}</span>
+        }
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="dialogRef.close()">Cerrar</button>
+</mat-dialog-actions>

@@ -57,6 +57,7 @@ export class PagosEdicionComponent implements OnInit {
   puedeAnularBeca = computed(() => this.auth.hasPermiso('becas.anular'));
   puedeActivarTutoria = computed(() => this.auth.hasPermiso('pagos.registrar'));
   puedeRedistribuirDeuda = computed(() => this.auth.hasPermiso('deuda.redistribuir'));
+  puedeGestionarCompromiso = computed(() => this.auth.hasPermiso('compromisos_pago.gestionar'));
 
   pendientesRedistribucion = signal<AlumnoRetiradoPendiente[]>([]);
   modulosRedistribucion = signal<ModuloEdicionOpcion[]>([]);
@@ -447,6 +448,11 @@ export class PagosEdicionComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result: boolean | undefined) => {
       if (result) this.cargarDatos();
     });
+  }
+
+  abrirCompromisoPago(a: AlumnoPagosMatrix, event: MouseEvent): void {
+    event.stopPropagation();
+    this.router.navigate(['/compromisos-pago/generar', a.id_detalle_programa_alumno]);
   }
 
   iniciales(a: AlumnoPagosMatrix): string {
