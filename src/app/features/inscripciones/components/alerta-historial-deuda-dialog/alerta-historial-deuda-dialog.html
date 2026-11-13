@@ -1,0 +1,58 @@
+<h2 mat-dialog-title [class.title-deuda]="esDeuda" [class.title-abandono]="!esDeuda">
+  <mat-icon>{{ esDeuda ? 'report' : 'info' }}</mat-icon>
+  {{ esDeuda ? 'Historial de deuda' : 'Historial de abandono' }}
+</h2>
+
+<div mat-dialog-content>
+  @if (esDeuda) {
+    <p class="warning-text warning-deuda">
+      Este alumno tiene {{ data.historial.inscripciones_con_deuda.length === 1 ? 'una inscripción anterior' : 'inscripciones anteriores' }}
+      retirada(s) con saldo pendiente.
+    </p>
+    <div class="lista-inscripciones">
+      @for (item of data.historial.inscripciones_con_deuda; track item.id_detalle_programa_alumno) {
+        <div class="item-inscripcion item-deuda">
+          <span class="item-programa">{{ item.programa }} · Ed. {{ item.edicion }} ({{ item.semestre }}-{{ item.anio }})</span>
+          <span class="item-monto">Deuda: <b>{{ fmt(item.deuda) }} Bs</b></span>
+        </div>
+      }
+    </div>
+
+    @if (esBloqueoDuro) {
+      <p class="warning-text warning-bloqueo">
+        No podés inscribirte mientras tengas esta deuda pendiente. Contactate con administración para regularizarla.
+      </p>
+    } @else {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Justificación para inscribir de todos modos</mat-label>
+        <textarea matInput rows="3" [(ngModel)]="justificacion" placeholder="Ej: Director autorizó, el alumno se compromete a regularizar"></textarea>
+      </mat-form-field>
+    }
+  } @else {
+    <p class="warning-text warning-abandono">
+      Este alumno se retiró de {{ data.historial.inscripciones_abandono.length === 1 ? 'una inscripción anterior' : 'inscripciones anteriores' }}
+      sin deber nada — es solo informativo, no bloquea la inscripción.
+    </p>
+    <div class="lista-inscripciones">
+      @for (item of data.historial.inscripciones_abandono; track item.id_detalle_programa_alumno) {
+        <div class="item-inscripcion item-abandono">
+          <span class="item-programa">{{ item.programa }} · Ed. {{ item.edicion }} ({{ item.semestre }}-{{ item.anio }})</span>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<div mat-dialog-actions align="end">
+  @if (esBloqueoDuro) {
+    <button mat-flat-button type="button" (click)="cancelar()">Entendido</button>
+  } @else if (esDeuda) {
+    <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button type="button" color="warn" (click)="inscribirDeTodosModos()">
+      <mat-icon>warning</mat-icon> Inscribir de todos modos
+    </button>
+  } @else {
+    <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+    <button mat-flat-button type="button" (click)="continuarSinDeuda()">Continuar</button>
+  }
+</div>

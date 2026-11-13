@@ -18,6 +18,8 @@ import { AlumnoAdminFormComponent } from '../../../alumnos-admin/pages/alumno-ad
 import { ModalidadAcademicaService } from '../../../alumno/services/modalidad-academica.service';
 import { CarreraService } from '../../../carreras/services/carrera.service';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
+import { HistorialDeudaService } from '../../../alumno/services/historial-deuda.service';
+import { AlertaHistorialDeudaDialog, AlertaHistorialDeudaResultado } from '../alerta-historial-deuda-dialog/alerta-historial-deuda-dialog';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { Alumno } from '../../../alumno/models/alumno.model';
 import { ModalidadAcademica } from '../../../alumno/models/modalidad-academica.model';
@@ -54,6 +56,7 @@ export class EmpezarIncorporacionDialogComponent implements OnInit {
   private readonly modalidadService = inject(ModalidadAcademicaService);
   private readonly carreraService = inject(CarreraService);
   private readonly detalleProgramaAlumnoService = inject(DetalleProgramaAlumnoService);
+  private readonly historialDeudaService = inject(HistorialDeudaService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
 
@@ -73,6 +76,7 @@ export class EmpezarIncorporacionDialogComponent implements OnInit {
   readonly selectedCarrera = signal<number | null>(null);
   readonly enviando = signal(false);
   readonly cargando = signal(true);
+  readonly justificacionDeuda = signal<string | null>(null);
 
   readonly esEducacionContinua = computed(() => {
     const id = this.modalidadSeleccionada();
@@ -145,9 +149,29 @@ export class EmpezarIncorporacionDialogComponent implements OnInit {
   }
 
   seleccionarAlumno(alumno: Alumno): void {
-    this.alumnoSeleccionado.set(alumno);
+    this.justificacionDeuda.set(null);
     this.busquedaControl.setValue('');
     this.resultados.set([]);
+    this.historialDeudaService.consultar(alumno.id_alumno).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (historial) => {
+        if (historial.nivel === 'limpio') {
+          this.alumnoSeleccionado.set(alumno);
+          return;
+        }
+        this.dialog.open(AlertaHistorialDeudaDialog, {
+          width: '480px',
+          data: { historial },
+        }).afterClosed().subscribe((res: AlertaHistorialDeudaResultado | undefined) => {
+          if (!res?.continuar) return;
+          this.justificacionDeuda.set(res.justificacion || null);
+          this.alumnoSeleccionado.set(alumno);
+        });
+      },
+      // Si la consulta falla, no se bloquea el flujo por un problema ajeno a la deuda misma.
+      error: () => this.alumnoSeleccionado.set(alumno),
+    });
   }
 
   abrirCrearAlumno(): void {
@@ -162,6 +186,7 @@ export class EmpezarIncorporacionDialogComponent implements OnInit {
 
   quitarAlumno(): void {
     this.alumnoSeleccionado.set(null);
+    this.justificacionDeuda.set(null);
     this.busquedaControl.setValue('');
     this.resultados.set([]);
   }
@@ -196,6 +221,7 @@ export class EmpezarIncorporacionDialogComponent implements OnInit {
         id_modalidad_academica: this.modalidadSeleccionada(),
         id_carrera: this.esEducacionContinua() ? this.selectedCarrera() : null,
         motivo: 'Incorporación iniciada desde administración',
+        justificacion_deuda: this.justificacionDeuda(),
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
