@@ -1,0 +1,75 @@
+h2[mat-dialog-title] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+mat-dialog-content {
+  min-width: 480px;
+  max-width: 640px;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.lista-versiones {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lista-versiones li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.lista-versiones li.activa {
+  background: var(--fich-bg-hover);
+}
+
+.num {
+  font-family: 'Roboto Mono', monospace;
+  font-weight: 700;
+  min-width: 32px;
+}
+
+.usuario {
+  flex: 1;
+}
+
+.fecha {
+  color: var(--fich-text-secondary);
+  font-size: 0.85rem;
+}
+
+button.elegido {
+  color: var(--fich-primary);
+  font-weight: 700;
+}
+
+.diff-box {
+  border: 1px solid var(--fich-border-light);
+  border-radius: 8px;
+  padding: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.diff-box .agregado {
+  background: #d1fae5;
+  text-decoration: none;
+}
+
+.diff-box .quitado {
+  background: #fee2e2;
+  text-decoration: line-through;
+}

@@ -1,0 +1,81 @@
+<div class="page-container">
+
+  <div class="header-card">
+    <div class="header-card-top">
+      <div class="header-card-title">
+        <div class="header-icon">
+          <mat-icon>receipt_long</mat-icon>
+        </div>
+        <div>
+          <h2>{{ modoGenerar() ? 'Generar Compromiso de Pago' : 'Compromiso de Pago' }}</h2>
+          @if (compromiso()) {
+            <p class="subtitle">{{ compromiso()!.alumno_nombre }} — {{ compromiso()!.programa_nombre }}</p>
+          }
+        </div>
+      </div>
+      @if (!modoGenerar() && compromiso()) {
+        <div class="header-actions">
+          <button mat-stroked-button type="button" (click)="verHistorial()">
+            <mat-icon>history</mat-icon> Historial
+          </button>
+          <button mat-stroked-button type="button" [disabled]="exportando()" (click)="exportarWord()">
+            <mat-icon>description</mat-icon> Exportar Word
+          </button>
+          <button mat-stroked-button type="button" (click)="imprimir()">
+            <mat-icon>print</mat-icon> Imprimir
+          </button>
+          @if (!esAnulado) {
+            <button mat-stroked-button color="warn" type="button" (click)="anular()">
+              <mat-icon>block</mat-icon> Anular
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="loading-state">
+      <mat-spinner diameter="50" color="primary"></mat-spinner>
+    </div>
+  } @else {
+    @if (esAnulado) {
+      <div class="anulado-banner">
+        <mat-icon>block</mat-icon>
+        Este compromiso está anulado. Motivo: {{ compromiso()?.motivo_anulacion }}
+      </div>
+    }
+
+    <div class="form-panel">
+      @if (!esAnulado) {
+        <div class="editor-toolbar-extra">
+          <app-campo-fusion-menu (insertar)="insertarCampo($event)"></app-campo-fusion-menu>
+        </div>
+      }
+
+      <quill-editor
+        theme="snow"
+        [readOnly]="esAnulado"
+        [modules]="{ toolbar: [['bold', 'italic', 'underline'], [{ list: 'bullet' }, { list: 'ordered' }]] }"
+        (onEditorCreated)="onEditorCreated($event)"
+        [styles]="{ 'min-height': '500px' }">
+      </quill-editor>
+
+      @if (!esAnulado) {
+        <div class="form-actions">
+          <button mat-button type="button" routerLink="/compromisos-pago">Cancelar</button>
+          <button mat-raised-button color="primary" type="button" [disabled]="guardando()" (click)="guardar()">
+            <mat-icon>save</mat-icon>
+            {{ guardando() ? 'Guardando...' : (modoGenerar() ? 'Generar' : 'Guardar nueva versión') }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (compromiso()) {
+  <div class="print-area">
+    <app-print-compromiso-pago [contenidoHtml]="compromiso()!.contenido_html" [alumnoNombre]="compromiso()!.alumno_nombre" />
+  </div>
+}
