@@ -17,7 +17,10 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import { AlumnoService } from '../../../alumno/services/alumno.service';
+import { HistorialDeudaService } from '../../../alumno/services/historial-deuda.service';
+import { AlertaHistorialDeudaDialog, AlertaHistorialDeudaResultado } from '../../components/alerta-historial-deuda-dialog/alerta-historial-deuda-dialog';
 import { ModalidadAcademicaService } from '../../../alumno/services/modalidad-academica.service';
 import { TipoDescuentoService } from '../../../alumno/services/tipo-descuento.service';
 import { DetalleProgramaAlumnoService } from '../../../alumno/services/detalle-programa-alumno.service';
@@ -63,6 +66,8 @@ export class InscribirAlumnoComponent implements OnInit {
   private carreraService = inject(CarreraService);
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
+  private historialDeudaService = inject(HistorialDeudaService);
+  private dialog = inject(MatDialog);
 
   private busqueda$ = new Subject<string>();
   private busquedaSeq = 0;
@@ -119,6 +124,7 @@ export class InscribirAlumnoComponent implements OnInit {
   selectedCarrera = signal<number | null>(null);
   numeroRegistro = signal('');
   numeroTituloProvision = signal('');
+  justificacionDeuda = signal<string | null>(null);
 
   inscribiendo = signal(false);
   resultadoInscripcion = signal<any>(null);
@@ -435,6 +441,30 @@ export class InscribirAlumnoComponent implements OnInit {
   }
 
   seleccionarAlumno(alumno: Alumno) {
+    this.justificacionDeuda.set(null);
+    this.historialDeudaService.consultar(alumno.id_alumno).pipe(
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({
+      next: (historial) => {
+        if (historial.nivel === 'limpio') {
+          this.avanzarConAlumno(alumno);
+          return;
+        }
+        this.dialog.open(AlertaHistorialDeudaDialog, {
+          width: '480px',
+          data: { historial },
+        }).afterClosed().subscribe((res: AlertaHistorialDeudaResultado | undefined) => {
+          if (!res?.continuar) return;
+          this.justificacionDeuda.set(res.justificacion || null);
+          this.avanzarConAlumno(alumno);
+        });
+      },
+      // Si la consulta falla, no se bloquea la inscripción por un problema ajeno a la deuda misma.
+      error: () => this.avanzarConAlumno(alumno),
+    });
+  }
+
+  private avanzarConAlumno(alumno: Alumno) {
     this.alumnoSeleccionado.set(alumno);
     this.currentStep.set(2);
     this.selectedModalidad.set(null);
@@ -551,6 +581,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedCarrera.set(null);
     this.numeroRegistro.set('');
     this.numeroTituloProvision.set('');
+    this.justificacionDeuda.set(null);
   }
 
   inscribir() {
@@ -586,6 +617,9 @@ export class InscribirAlumnoComponent implements OnInit {
     if (this.esProfesionales()) {
       data.numero_registro = this.numeroRegistro().trim() || null;
       data.numero_titulo_provision = this.numeroTituloProvision().trim() || null;
+    }
+    if (this.justificacionDeuda()) {
+      data.justificacion_deuda = this.justificacionDeuda();
     }
 
     this.detalleService.inscribirAdmin(data).pipe(
@@ -631,6 +665,7 @@ export class InscribirAlumnoComponent implements OnInit {
     this.selectedCarrera.set(null);
     this.numeroRegistro.set('');
     this.numeroTituloProvision.set('');
+    this.justificacionDeuda.set(null);
     this.resultadoInscripcion.set(null);
     this.formAlumno.set(this.formAlumnoVacio());
     this.personaVinculada.set(null);

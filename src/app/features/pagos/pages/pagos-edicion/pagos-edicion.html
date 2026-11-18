@@ -7,6 +7,14 @@
         {{ modulos().length }} cuotas · {{ activos().length }} alumnos · Matrícula {{ fmt(matriculaEdicion()) }} Bs · Precio {{ fmt(precioEdicion()) }} Bs
       </span>
       <div class="acciones-right">
+        @if (puedeRedistribuirDeuda()) {
+          <button mat-stroked-button class="informe-btn" [disabled]="pendientesRedistribucion().length === 0"
+                  [matTooltip]="pendientesRedistribucion().length === 0 ? 'No hay deuda de alumnos retirados pendiente de redistribuir' : 'Redistribuir la deuda de alumnos retirados entre los activos'"
+                  (click)="abrirRedistribuirDeuda()">
+            <mat-icon>balance</mat-icon>
+            Redistribuir deuda
+          </button>
+        }
         <button mat-stroked-button class="informe-btn" (click)="imprimirInforme()" matTooltip="Imprimir informe económico de la edición">
           <mat-icon>print</mat-icon>
           Informe económico
@@ -238,6 +246,12 @@
                             (click)="verBoletas(a, $event)">
                       <mat-icon>receipt_long</mat-icon>
                     </button>
+                    @if (puedeGestionarCompromiso()) {
+                      <button mat-icon-button class="compromiso-pago-btn" matTooltip="Compromiso de pago"
+                              (click)="abrirCompromisoPago(a, $event)">
+                        <mat-icon>description</mat-icon>
+                      </button>
+                    }
                     @if (a.tiene_beca_perdida && puedeReactivarBeca()) {
                       <button mat-icon-button class="reactivar-beca-btn" (click)="reactivarBeca(a, $event)"
                               matTooltip="Reactivar beca">
@@ -343,6 +357,45 @@
                   }
                 </tbody>
               </table>
+            </div>
+          }
+        </div>
+      }
+
+      @if (historialRedistribuciones().length > 0) {
+        <div class="retirados-section">
+          <button class="retirados-toggle" (click)="showRedistribuciones.set(!showRedistribuciones())">
+            <mat-icon class="toggle-chevron" [class.rotated]="showRedistribuciones()">expand_more</mat-icon>
+            <span>Redistribuciones de deuda ({{ historialRedistribuciones().length }})</span>
+          </button>
+          @if (showRedistribuciones()) {
+            <div class="redistribuciones-list">
+              @for (r of historialRedistribuciones(); track r.id_redistribucion) {
+                <div class="redistribucion-row" [class.anulada]="r.estado === 'anulada'">
+                  <div class="redistribucion-head">
+                    <span class="redistribucion-monto">{{ fmt(r.monto_total) }} Bs</span>
+                    <span class="redistribucion-meta">
+                      Desde {{ r.modulo_corte_nombre }} ·
+                      {{ r.participantes === 'todos' ? 'Todos los activos' : 'Solo sin beca' }} ·
+                      {{ r.metodo === 'igualitario' ? 'Partes iguales' : 'Proporcional' }}
+                    </span>
+                    <span class="estado-pill" [class.confirmado]="r.estado === 'activa'" [class.anulado]="r.estado === 'anulada'">
+                      {{ r.estado === 'activa' ? 'Activa' : 'Anulada' }}
+                    </span>
+                  </div>
+                  <p class="redistribucion-motivo">{{ r.motivo }}</p>
+                  <div class="redistribucion-footer">
+                    <span class="meta-item">{{ r.creado_por }} · {{ r.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+                    @if (r.estado === 'anulada') {
+                      <span class="meta-item anulacion">Anulada: {{ r.motivo_anulacion }} ({{ r.anulado_por }})</span>
+                    } @else if (puedeRedistribuirDeuda()) {
+                      <button mat-stroked-button color="warn" class="anular-btn" (click)="anularRedistribucion(r)">
+                        <mat-icon>block</mat-icon> Anular
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
             </div>
           }
         </div>

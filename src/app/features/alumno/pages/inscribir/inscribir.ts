@@ -16,7 +16,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
 import { AlumnoService } from '../../services/alumno.service';
+import { HistorialDeudaService } from '../../services/historial-deuda.service';
+import { AlertaHistorialDeudaDialog } from '../../../inscripciones/components/alerta-historial-deuda-dialog/alerta-historial-deuda-dialog';
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { ModalidadAcademicaService } from '../../services/modalidad-academica.service';
 import { TipoDescuentoService } from '../../services/tipo-descuento.service';
@@ -32,6 +35,7 @@ import { DetalleProgramaAlumno } from '../../models/detalle-programa-alumno.mode
 import { DocumentoSolicitud, SolicitudResumen } from '../../models/solicitud-incorporacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { fotoEdicion } from '../../../../core/utils/foto-utils';
+import { extraerMensajeError } from '../../../../core/utils/error-utils';
 import { UploadBoxComponent } from '../../../../shared/components/upload-box/upload-box';
 import { EDAD_MINIMA_ANIOS, cumpleEdadMinima } from '../../../../core/utils/edad-utils';
 
@@ -59,6 +63,8 @@ export class InscribirComponent implements OnInit {
   private carreraService = inject(CarreraService);
   private snackBar = inject(MatSnackBar);
   private destroyRef = inject(DestroyRef);
+  private historialDeudaService = inject(HistorialDeudaService);
+  private dialog = inject(MatDialog);
 
   edicion = signal<ProgramaVersionEdicion | null>(null);
   alumno = signal<Alumno | null>(null);
@@ -332,7 +338,7 @@ export class InscribirComponent implements OnInit {
       next: () => this._confirmarInscripcion(ed),
       error: (err) => {
         this.guardando.set(false);
-        const msg = err.error?.detail || 'No se pudieron guardar tus datos personales';
+        const msg = extraerMensajeError(err, 'No se pudieron guardar tus datos personales');
         this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
       },
     });
@@ -380,30 +386,53 @@ export class InscribirComponent implements OnInit {
         },
         error: (err) => {
           this.guardando.set(false);
-          const msg = err.error?.detail || 'Error al crear solicitud';
+          const msg = extraerMensajeError(err, 'Error al crear solicitud');
           this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
         },
       });
     } else {
-      this.detalleService.autoInscribir({
-        id_programa_version_edicion: ed.id_programa_version_edicion,
-        id_modalidad_academica: this.selectedModalidad()!,
-        id_tipo_descuento: this.selectedDescuento(),
-        id_carrera: idCarrera,
-        numero_registro: numeroRegistro,
-      }).subscribe({
-        next: (dpa) => {
+      const idAlumno = this.alumno()?.id_alumno;
+      if (!idAlumno) {
+        this._ejecutarAutoInscribir(ed, idCarrera, numeroRegistro);
+        return;
+      }
+      this.historialDeudaService.consultar(idAlumno).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (historial) => {
+          if (historial.nivel !== 'deuda') {
+            this._ejecutarAutoInscribir(ed, idCarrera, numeroRegistro);
+            return;
+          }
           this.guardando.set(false);
-          this.snackBar.open('¡Inscripción exitosa! Revisá la documentación pendiente.', 'Cerrar', { duration: 5000 });
-          this.router.navigate(['/alumnos', 'inscripciones']);
+          this.dialog.open(AlertaHistorialDeudaDialog, {
+            width: '480px',
+            data: { historial, bloqueoDuro: true },
+          });
         },
-        error: (err) => {
-          this.guardando.set(false);
-          const msg = err.error?.detail || 'Error al inscribirte';
-          this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
-        },
+        // Si la consulta falla, no se bloquea la inscripción por un problema ajeno a la deuda misma.
+        error: () => this._ejecutarAutoInscribir(ed, idCarrera, numeroRegistro),
       });
     }
+  }
+
+  private _ejecutarAutoInscribir(ed: ProgramaVersionEdicion, idCarrera: number | null | undefined, numeroRegistro: string | null | undefined): void {
+    this.detalleService.autoInscribir({
+      id_programa_version_edicion: ed.id_programa_version_edicion,
+      id_modalidad_academica: this.selectedModalidad()!,
+      id_tipo_descuento: this.selectedDescuento(),
+      id_carrera: idCarrera,
+      numero_registro: numeroRegistro,
+    }).subscribe({
+      next: (dpa) => {
+        this.guardando.set(false);
+        this.snackBar.open('¡Inscripción exitosa! Revisá la documentación pendiente.', 'Cerrar', { duration: 5000 });
+        this.router.navigate(['/alumnos', 'inscripciones']);
+      },
+      error: (err) => {
+        this.guardando.set(false);
+        const msg = extraerMensajeError(err, 'Error al inscribirte');
+        this.snackBar.open(msg, 'Cerrar', { duration: 5000 });
+      },
+    });
   }
 
   toggleDocExpand(docId: number): void {
@@ -466,7 +495,7 @@ export class InscribirComponent implements OnInit {
           },
           error: (err) => {
             this.subiendoDoc.set(false);
-            this.snackBar.open(err.error?.detail || 'Error al subir documento', 'Cerrar', { duration: 4000 });
+            this.snackBar.open(extraerMensajeError(err, 'Error al subir documento'), 'Cerrar', { duration: 4000 });
           },
         });
     };

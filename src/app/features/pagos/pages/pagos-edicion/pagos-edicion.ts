@@ -15,6 +15,10 @@ import { BoletasAlumnoDialog } from '../boletas-alumno-dialog/boletas-alumno-dia
 import { ReactivarBecaDialogComponent } from '../../../documentacion/components/reactivar-beca-dialog/reactivar-beca-dialog';
 import { AnularBecaDialogComponent } from '../../../documentacion/components/anular-beca-dialog/anular-beca-dialog';
 import { TutoriaDialogComponent } from '../../components/tutoria-dialog/tutoria-dialog';
+import { RedistribuirDeudaDialogComponent } from '../../components/redistribuir-deuda-dialog/redistribuir-deuda-dialog';
+import { AnularRedistribucionDialog } from '../../components/anular-redistribucion-dialog/anular-redistribucion-dialog';
+import { RedistribucionService } from '../../services/redistribucion.service';
+import { AlumnoRetiradoPendiente, ModuloEdicionOpcion, RedistribucionDeudaResponse } from '../../models/redistribucion.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
@@ -44,6 +48,7 @@ export class PagosEdicionComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private auth = inject(AuthService);
   private edicionService = inject(EdicionService);
+  private redistribucionService = inject(RedistribucionService);
 
   @ViewChild('matrizWrap', { read: ElementRef }) private matrizWrap!: ElementRef<HTMLElement>;
 
@@ -51,6 +56,13 @@ export class PagosEdicionComponent implements OnInit {
   puedeReactivarBeca = computed(() => this.auth.hasPermiso('becas.reactivar'));
   puedeAnularBeca = computed(() => this.auth.hasPermiso('becas.anular'));
   puedeActivarTutoria = computed(() => this.auth.hasPermiso('pagos.registrar'));
+  puedeRedistribuirDeuda = computed(() => this.auth.hasPermiso('deuda.redistribuir'));
+  puedeGestionarCompromiso = computed(() => this.auth.hasPermiso('compromisos_pago.gestionar'));
+
+  pendientesRedistribucion = signal<AlumnoRetiradoPendiente[]>([]);
+  modulosRedistribucion = signal<ModuloEdicionOpcion[]>([]);
+  historialRedistribuciones = signal<RedistribucionDeudaResponse[]>([]);
+  showRedistribuciones = signal(false);
 
   data = signal<PagosEdicionData | null>(null);
   isLoading = signal(true);
@@ -171,6 +183,55 @@ export class PagosEdicionComponent implements OnInit {
     this.cargarDatos();
     this.cargarUsuarioSesion();
     this.cargarEdicionInfo();
+    this.cargarRedistribuciones();
+  }
+
+  private cargarRedistribuciones(): void {
+    if (this.puedeRedistribuirDeuda()) {
+      this.redistribucionService.getPendientes(this.idEdicion).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (resp) => {
+          this.pendientesRedistribucion.set(resp.retirados_pendientes);
+          this.modulosRedistribucion.set(resp.modulos);
+        },
+      });
+    }
+    this.redistribucionService.getPorEdicion(this.idEdicion).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (eventos) => this.historialRedistribuciones.set(eventos),
+    });
+  }
+
+  abrirRedistribuirDeuda(): void {
+    const dialogRef = this.dialog.open(RedistribuirDeudaDialogComponent, {
+      width: '620px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: '94vh',
+      data: {
+        idProgramaVersionEdicion: this.idEdicion,
+        retiradosPendientes: this.pendientesRedistribucion(),
+        modulos: this.modulosRedistribucion(),
+      },
+    });
+    dialogRef.afterClosed().subscribe((result: boolean | undefined) => {
+      if (result) {
+        this.cargarDatos();
+        this.cargarRedistribuciones();
+      }
+    });
+  }
+
+  anularRedistribucion(r: RedistribucionDeudaResponse): void {
+    const dialogRef = this.dialog.open(AnularRedistribucionDialog, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: { redistribucion: r },
+    });
+    dialogRef.afterClosed().subscribe((result: boolean | undefined) => {
+      if (result) {
+        this.snackbar.open('Redistribución anulada', 'Cerrar', { duration: 2500 });
+        this.cargarDatos();
+        this.cargarRedistribuciones();
+      }
+    });
   }
 
   private cargarEdicionInfo(): void {
@@ -387,6 +448,11 @@ export class PagosEdicionComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result: boolean | undefined) => {
       if (result) this.cargarDatos();
     });
+  }
+
+  abrirCompromisoPago(a: AlumnoPagosMatrix, event: MouseEvent): void {
+    event.stopPropagation();
+    this.router.navigate(['/compromisos-pago/generar', a.id_detalle_programa_alumno]);
   }
 
   iniciales(a: AlumnoPagosMatrix): string {

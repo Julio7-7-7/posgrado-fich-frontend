@@ -236,6 +236,15 @@ export const NAV_MODULES: NavModuleGroup[] = [
         kind: 'children',
         load: () => import('../../features/plazo-pago-modulo/routes/plazo-pago-modulo.routes').then(m => m.PLAZO_PAGO_MODULO_ROUTES),
       },
+      {
+        path: '/compromisos-pago',
+        label: 'Compromiso de Pago',
+        icon: 'receipt_long',
+        feature: 'pagos',
+        permiso: 'compromisos_pago.gestionar',
+        kind: 'children',
+        load: () => import('../../features/compromisos-pago/routes/compromisos-pago.routes').then(m => m.COMPROMISOS_PAGO_ROUTES),
+      },
     ],
   },
   {
