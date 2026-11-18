@@ -25,6 +25,8 @@ export class PrintInformeNotasComponent {
 
   informe = input<InformeNotas | null>(null);
   certificados = input<CertificadoNotasInfo[]>([]);
+  soloPagados = input(false);
+  alumnoFiltro = input<number | null>(null);
 
   esBorrador = computed(() => {
     const d = this.informe();
@@ -138,13 +140,21 @@ export class PrintInformeNotasComponent {
 
   /** Filas que se muestran en una carrera (en final, solo cumplidores; retirados solo en borrador). */
   filasDeCarrera(carrera: InformeCarrera): InformeMatrizFila[] {
-    if (!this.cumpleDisponible()) {
-      return carrera.matriz_filas;
+    let filas = carrera.matriz_filas;
+    if (this.cumpleDisponible() && !this.esBorrador()) {
+      filas = filas.filter(f => f.cumple || f.elegible);
     }
-    if (!this.esBorrador()) {
-      return carrera.matriz_filas.filter(f => f.cumple || f.elegible);
+    // Filtros de borrador (compartir con estudiantes): solo pagados y/o un alumno puntual.
+    if (this.esBorrador()) {
+      if (this.soloPagados()) {
+        filas = filas.filter(f => f.estado_pagos === 'Completo');
+      }
+      const idAlumno = this.alumnoFiltro();
+      if (idAlumno != null) {
+        filas = filas.filter(f => f.id_detalle_programa_alumno === idAlumno);
+      }
     }
-    return carrera.matriz_filas;
+    return filas;
   }
 
   tieneFilas(carrera: InformeCarrera): boolean {
