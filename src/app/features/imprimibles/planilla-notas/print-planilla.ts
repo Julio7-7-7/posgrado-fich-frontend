@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { EdicionContextoComponent } from '../../../shared/components/edicion-contexto/edicion-contexto';
 import { AlumnoNotas, NotaResponse, ModuloNotaResumen } from '../../notas/models/nota.model';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../core/utils/identificador-utils';
 
 @Component({
   selector: 'app-print-planilla',
@@ -32,6 +33,14 @@ export class PrintPlanillaComponent {
 
   nombreAlumno(a: AlumnoNotas): string {
     return a.alumno ? `${a.alumno.apellido} ${a.alumno.nombre}` : 'Alumno sin datos';
+  }
+
+  identificadorAlumno(a: AlumnoNotas): string {
+    return identificadorAlumno(a.alumno);
+  }
+
+  etiquetaIdentificadorAlumno(a: AlumnoNotas): string {
+    return etiquetaIdentificadorAlumno(a.alumno);
   }
 
   inicialesAlumno(a: AlumnoNotas): string {

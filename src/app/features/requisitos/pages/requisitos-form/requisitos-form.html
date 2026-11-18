@@ -16,7 +16,7 @@
     <div class="field">
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Nombre</mat-label>
-        <input matInput formControlName="nombre" placeholder="Ej: Cédula de Identidad" maxlength="200">
+        <input matInput formControlName="nombre" placeholder="Ej: Cédula de Identidad" maxlength="100">
         @if (form.get('nombre')?.hasError('required')) {
           <mat-error>El nombre es obligatorio</mat-error>
         }
@@ -26,7 +26,7 @@
     <div class="field">
       <mat-form-field appearance="outline" class="full-width">
         <mat-label>Descripción</mat-label>
-        <textarea matInput formControlName="descripcion" rows="2" placeholder="Descripción breve del documento..." maxlength="500"></textarea>
+        <textarea matInput formControlName="descripcion" rows="2" placeholder="Descripción breve del documento..." maxlength="255"></textarea>
       </mat-form-field>
     </div>
 

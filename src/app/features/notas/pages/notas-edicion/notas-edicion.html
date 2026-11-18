@@ -93,7 +93,7 @@
                     <span class="alumno-avatar">{{ initials(a) }}</span>
                     <span class="alumno-info">
                       <span class="alumno-nombre" [matTooltip]="nombreAlumno(a)" [matTooltipPosition]="'above'">{{ nombreAlumno(a) }}</span>
-                      <span class="alumno-ci">CI: {{ a.alumno?.ci || '—' }}</span>
+                      <span class="alumno-ci">{{ etiquetaIdentificadorAlumno(a) }}: {{ identificadorAlumno(a) }}</span>
                     </span>
                     @if (puedeVerAlumnos()) {
                       <mat-icon class="alumno-go">chevron_right</mat-icon>
@@ -168,7 +168,7 @@
                           <span class="alumno-avatar">{{ initials(a) }}</span>
                           <span class="alumno-info">
                             <span class="alumno-nombre">{{ nombreAlumno(a) }}</span>
-                            <span class="alumno-ci">CI: {{ a.alumno?.ci || '—' }}</span>
+                            <span class="alumno-ci">{{ etiquetaIdentificadorAlumno(a) }}: {{ identificadorAlumno(a) }}</span>
                           </span>
                           @if (puedeVerAlumnos()) {
                             <mat-icon class="alumno-go">chevron_right</mat-icon>

@@ -18,6 +18,7 @@ import { OrdenPagoDialog } from '../orden-pago-dialog/orden-pago-dialog';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { fotoEdicion } from '../../../../core/utils/foto-utils';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 
 @Component({
   selector: 'app-pagos-admin',
@@ -201,6 +202,14 @@ export class PagosAdminComponent implements OnInit {
 
   nombreAlumno(r: BusquedaPagosItem): string {
     return r.alumno ? `${r.alumno.apellido} ${r.alumno.nombre}` : 'Alumno sin datos';
+  }
+
+  identificadorAlumno(r: BusquedaPagosItem): string {
+    return identificadorAlumno(r.alumno);
+  }
+
+  etiquetaIdentificadorAlumno(r: BusquedaPagosItem): string {
+    return etiquetaIdentificadorAlumno(r.alumno);
   }
 
   iniciales(r: BusquedaPagosItem): string {

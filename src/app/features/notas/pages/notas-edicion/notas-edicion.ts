@@ -13,6 +13,7 @@ import { NotaHistorialDialogComponent } from '../../../../shared/components/nota
 import { AlumnoNotas, NotasEdicionData, NotaResponse } from '../../models/nota.model';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
@@ -217,6 +218,14 @@ export class NotasEdicionComponent implements OnInit {
 
   nombreAlumno(a: AlumnoNotas): string {
     return a.alumno ? `${a.alumno.apellido} ${a.alumno.nombre}` : 'Alumno sin datos';
+  }
+
+  identificadorAlumno(a: AlumnoNotas): string {
+    return identificadorAlumno(a.alumno);
+  }
+
+  etiquetaIdentificadorAlumno(a: AlumnoNotas): string {
+    return etiquetaIdentificadorAlumno(a.alumno);
   }
 
   inicialesAlumno(a: AlumnoNotas): string {

@@ -1,5 +1,6 @@
 import { Component, OnInit, signal, computed, inject, DestroyRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,6 +11,8 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTableModule } from '@angular/material/table';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { DocumentacionService } from '../../services/documentacion.service';
 import {
   PostulanteResponse,
@@ -18,6 +21,7 @@ import {
 import { DocMatrizDialogComponent } from '../doc-matriz-dialog/doc-matriz-dialog';
 import { DocAprobacionComponent } from '../doc-aprobacion/doc-aprobacion';
 import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
 import { EdicionService } from '../../../edicion/services/edicion.service';
@@ -48,11 +52,12 @@ function esCarta(requisitoNombre: string): boolean {
   selector: 'app-doc-matriz',
   standalone: true,
   imports: [
-    CommonModule,
+    CommonModule, FormsModule,
     MatIconModule, MatButtonModule, MatTooltipModule,
     MatProgressSpinnerModule, MatProgressBarModule,
     MatSnackBarModule, MatDialogModule, EdicionContextoComponent,
     PrintMatrizDocComponent, MatTableModule,
+    MatFormFieldModule, MatInputModule,
   ],
   templateUrl: './doc-matriz.html',
   styleUrl: './doc-matriz.css',
@@ -82,6 +87,7 @@ export class DocMatrizComponent implements OnInit {
   filtroEstado = signal('');
   filtroModalidad = signal<number | ''>('');
   filtroCarrera = signal<string>('');
+  busqueda = signal('');
   sortsModalidad = signal<Record<number, SortDir>>({});
   edicionData = signal<ProgramaVersionEdicion | null>(null);
 
@@ -129,7 +135,7 @@ export class DocMatrizComponent implements OnInit {
     };
   });
 
-  tieneFiltros = computed(() => !!this.filtroEstado() || this.filtroModalidad() !== '' || this.filtroCarrera() !== '');
+  tieneFiltros = computed(() => !!this.filtroEstado() || this.filtroModalidad() !== '' || this.filtroCarrera() !== '' || !!this.busqueda());
 
   openFiltro = signal<'estado' | 'modalidad' | 'carrera' | null>(null);
 
@@ -226,6 +232,13 @@ export class DocMatrizComponent implements OnInit {
           return false;
         }
       }
+      const q = this.busqueda().trim().toLowerCase();
+      if (q) {
+        const nombre = `${p.alumno?.apellido || ''} ${p.alumno?.nombre || ''}`.toLowerCase();
+        const ci = (p.alumno?.ci || '').toLowerCase();
+        const numeroRegistro = (p.alumno?.numero_registro || '').toLowerCase();
+        if (!nombre.includes(q) && !ci.includes(q) && !numeroRegistro.includes(q)) return false;
+      }
       return true;
     });
 
@@ -253,7 +266,21 @@ export class DocMatrizComponent implements OnInit {
     this.filtroEstado.set('');
     this.filtroModalidad.set('');
     this.filtroCarrera.set('');
+    this.busqueda.set('');
     this.aplicarFiltro();
+  }
+
+  onBusqueda(valor: string): void {
+    this.busqueda.set(valor);
+    this.aplicarFiltro();
+  }
+
+  identificadorAlumno(p: PostulanteResponse): string {
+    return identificadorAlumno(p.alumno);
+  }
+
+  etiquetaIdentificadorAlumno(p: PostulanteResponse): string {
+    return etiquetaIdentificadorAlumno(p.alumno);
   }
 
   getCeldaEstado(p: PostulanteResponse, reqId: number): string {

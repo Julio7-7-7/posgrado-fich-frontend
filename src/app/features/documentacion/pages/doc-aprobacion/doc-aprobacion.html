@@ -146,7 +146,7 @@
                 <div class="alumno-text">
                   <span class="alumno-nombre">{{ nombrePostulante(p) }}</span>
                   <span class="alumno-meta">
-                    <span>CI: {{ p.alumno?.ci || '—' }}</span>
+                    <span>{{ etiquetaIdentificadorPostulante(p) }}: {{ identificadorPostulante(p) }}</span>
                     @if (p.carrera) { <span>· {{ p.carrera }}</span> }
                   </span>
                 </div>

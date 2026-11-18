@@ -5,6 +5,13 @@
   @if (!isLoading() && allPostulantes().length > 0) {
     <div class="control-panel">
       <div class="control-panel-top">
+        <mat-form-field appearance="outline" class="header-search" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput
+                 [ngModel]="busqueda()"
+                 (ngModelChange)="onBusqueda($event)"
+                 placeholder="Buscar por nombre, apellido, CI o N° registro">
+        </mat-form-field>
         <div class="filtro-trigger-wrap">
           <button type="button" class="filtro-trigger" [class.active]="!!filtroEstado()"
                   (click)="toggleFiltroPanel('estado', $event)">
@@ -177,7 +184,7 @@
             <div class="alumno-cell">
               <div class="alumno-text">
                 <span class="alumno-nombre">{{ nombrePostulante(element) }}</span>
-                <span class="alumno-ci">CI: {{ element.alumno?.ci || '—' }}</span>
+                <span class="alumno-ci">{{ etiquetaIdentificadorAlumno(element) }}: {{ identificadorAlumno(element) }}</span>
               </div>
               @if (tipoCarta(element)) {
                 <span class="incorporado-tag" [matTooltip]="'Solicitud de ' + tipoCarta(element)">

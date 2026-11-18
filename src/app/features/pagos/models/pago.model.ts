@@ -157,6 +157,7 @@ export interface AlumnoPagosMatrix {
     nombre: string;
     apellido: string;
     ci: string | null;
+    numero_registro: string | null;
   } | null;
   estado: string;
   descuento_aplicado: number;

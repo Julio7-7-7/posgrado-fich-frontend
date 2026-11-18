@@ -3,6 +3,7 @@ import { OrdenPagoResponse } from '../../pagos/models/orden-pago.model';
 import { LOGO_FICH, LOGO_UPGC } from '../../../core/utils/imagenes';
 import { aFechaDisplay } from '../../../core/utils/date-utils';
 import { montoEnLetras } from '../../../core/utils/monto-letras';
+import { identificadorAlumno } from '../../../core/utils/identificador-utils';
 
 interface FilaResumen {
   concepto: string;
@@ -38,11 +39,7 @@ export class PrintOrdenPagoComponent {
     return [o.alumno.apellido, o.alumno.nombre].filter(Boolean).join(' ');
   });
 
-  registroOci = computed(() => {
-    const a = this.orden().alumno;
-    if (!a) return '—';
-    return a.numero_registro || a.ci || '—';
-  });
+  registroOci = computed(() => identificadorAlumno(this.orden().alumno));
 
   fechaCorta = computed(() => aFechaDisplay(this.orden().fecha_emision));
 

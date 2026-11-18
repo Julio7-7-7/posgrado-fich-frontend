@@ -33,6 +33,7 @@ import { TipoDescuento } from '../../../alumno/models/tipo-descuento.model';
 import { Carrera } from '../../../carreras/models/carrera.model';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
 import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 import { cumpleEdadMinima } from '../../../../core/utils/edad-utils';
 
 const ITEMS_POR_PAGINA = 10;
@@ -683,6 +684,14 @@ export class InscribirAlumnoComponent implements OnInit {
     const a = this.alumnoSeleccionado();
     if (!a) return '';
     return a.ci || '';
+  }
+
+  getIdentificadorAlumno(): string {
+    return identificadorAlumno(this.alumnoSeleccionado());
+  }
+
+  getEtiquetaIdentificadorAlumno(): string {
+    return etiquetaIdentificadorAlumno(this.alumnoSeleccionado());
   }
 
   getEmailAlumno(): string {

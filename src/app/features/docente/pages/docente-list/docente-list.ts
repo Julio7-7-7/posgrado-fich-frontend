@@ -21,7 +21,7 @@ import { DocenteService } from '../../services/docente.service';
 import { Docente } from '../../models/docente.model';
 import { DocenteFormComponent } from '../docente-form/docente-form';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { RolesService } from '../../../roles/services/roles.service';
 import { RolResponse } from '../../../roles/models/roles.model';
@@ -96,9 +96,9 @@ export class DocenteListComponent implements OnInit {
 
     const resultado = this.listaTotal().filter(item =>
       item.estado === estado &&
-      (item.nombre.toLowerCase().includes(busqueda) ||
-       item.apellido.toLowerCase().includes(busqueda) ||
-       item.ci.toLowerCase().includes(busqueda))
+      (coincideNombre(item, this.terminoBusqueda()) ||
+       item.ci.toLowerCase().includes(busqueda) ||
+       (item.celular ?? '').toLowerCase().includes(busqueda))
     );
 
     if (!key) return resultado;

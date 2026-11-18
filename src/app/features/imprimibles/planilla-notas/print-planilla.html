@@ -32,7 +32,7 @@
             <span class="np-alumno-avatar">{{ inicialesAlumno(a) }}</span>
             <div class="np-alumno-txt">
               <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
-              <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
+              <div class="np-alumno-ci">{{ etiquetaIdentificadorAlumno(a) }}: {{ identificadorAlumno(a) }}</div>
             </div>
           </div>
         </td>
@@ -76,7 +76,7 @@
               <span class="np-alumno-avatar">{{ inicialesAlumno(a) }}</span>
               <div class="np-alumno-txt">
                 <div class="np-alumno-nombre">{{ nombreAlumno(a) }}</div>
-                <div class="np-alumno-ci">CI: {{ a.alumno?.ci || '—' }}</div>
+                <div class="np-alumno-ci">{{ etiquetaIdentificadorAlumno(a) }}: {{ identificadorAlumno(a) }}</div>
               </div>
             </div>
           </td>
