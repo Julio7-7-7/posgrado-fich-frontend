@@ -160,7 +160,7 @@
                     <span class="alumno-avatar">{{ iniciales(a) }}</span>
                     <span class="alumno-info">
                       <span class="alumno-nombre" [matTooltip]="nombreAlumno(a)" [matTooltipPosition]="'above'">{{ nombreAlumno(a) }}</span>
-                      <span class="alumno-ci">CI: {{ a.alumno?.ci || '—' }}</span>
+                      <span class="alumno-ci">{{ etiquetaIdentificadorAlumno(a) }}: {{ identificadorAlumno(a) }}</span>
                       @if (a.orden_activa; as ord) {
                         <button class="orden-chip" (click)="abrirOrden(a, $event)"
                                 [matTooltip]="'Orden emitida sin cobrar — ' + ord.numero" [matTooltipPosition]="'above'">
@@ -308,7 +308,7 @@
                           <span class="alumno-avatar">{{ iniciales(a) }}</span>
                           <span class="alumno-info">
                             <span class="alumno-nombre">{{ nombreAlumno(a) }}</span>
-                            <span class="alumno-ci">CI: {{ a.alumno?.ci || '—' }}</span>
+                            <span class="alumno-ci">{{ etiquetaIdentificadorAlumno(a) }}: {{ identificadorAlumno(a) }}</span>
                           </span>
                         </span>
                       </td>

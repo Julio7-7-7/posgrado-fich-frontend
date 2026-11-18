@@ -13,6 +13,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angu
 import { DocumentacionService } from '../../services/documentacion.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { nombreCompleto as nombreCompletoFmt, inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 import { PostulanteResponse, ControlDocumentacionResponse } from '../../models/documentacion.model';
 import { mediaUrl } from '../../../../core/services/media.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog';
@@ -107,7 +108,8 @@ export class DocAprobacionComponent implements OnInit {
       if (q) {
         const nombre = `${p.alumno?.apellido || ''} ${p.alumno?.nombre || ''}`.toLowerCase();
         const ci = (p.alumno?.ci || '').toLowerCase();
-        if (!nombre.includes(q) && !ci.includes(q)) return false;
+        const numeroRegistro = (p.alumno?.numero_registro || '').toLowerCase();
+        if (!nombre.includes(q) && !ci.includes(q) && !numeroRegistro.includes(q)) return false;
       }
       return true;
     });
@@ -191,6 +193,14 @@ export class DocAprobacionComponent implements OnInit {
 
   nombrePostulante(p: PostulanteResponse): string {
     return nombreCompletoFmt(p.alumno) || 'Sin datos';
+  }
+
+  identificadorPostulante(p: PostulanteResponse): string {
+    return identificadorAlumno(p.alumno);
+  }
+
+  etiquetaIdentificadorPostulante(p: PostulanteResponse): string {
+    return etiquetaIdentificadorAlumno(p.alumno);
   }
 
   iniciales(p: PostulanteResponse): string {

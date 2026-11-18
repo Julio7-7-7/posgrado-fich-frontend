@@ -5,8 +5,8 @@
   <div class="header-info">
     <h2 mat-dialog-title>{{ nombreCompleto }}</h2>
     <div class="header-meta">
-      @if (p.alumno?.ci) {
-        <span class="meta-chip"><mat-icon>badge</mat-icon> CI: {{ p.alumno!.ci }}</span>
+      @if (identificadorAlumno !== '—') {
+        <span class="meta-chip"><mat-icon>badge</mat-icon> {{ etiquetaIdentificadorAlumno }}: {{ identificadorAlumno }}</span>
       }
       @if (p.alumno?.correo) {
         <span class="meta-chip"><mat-icon>email</mat-icon> {{ p.alumno!.correo }}</span>

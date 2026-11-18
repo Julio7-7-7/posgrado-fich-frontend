@@ -16,6 +16,7 @@ import { EdicionContextoComponent } from '../../../../shared/components/edicion-
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { extraerMensajeError, extraerSolicitudExistente } from '../../../../core/utils/error-utils';
 import { mediaUrl } from '../../../../core/services/media.service';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 
 interface EdicionMigracion {
   id_programa_version_edicion: number;
@@ -196,6 +197,14 @@ export class CandidatosMigracionComponent implements OnInit {
 
   nombreCompleto(c: CandidatoMigracion): string {
     return [c.alumno_apellido, c.alumno_nombre].filter(Boolean).join(' ') || 'Sin nombre';
+  }
+
+  identificador(c: CandidatoMigracion): string {
+    return identificadorAlumno({ numero_registro: c.alumno_numero_registro, ci: c.alumno_ci });
+  }
+
+  etiquetaIdentificador(c: CandidatoMigracion): string {
+    return etiquetaIdentificadorAlumno({ numero_registro: c.alumno_numero_registro, ci: c.alumno_ci });
   }
 
   gestionLabel(g: EdicionMigracion): string {

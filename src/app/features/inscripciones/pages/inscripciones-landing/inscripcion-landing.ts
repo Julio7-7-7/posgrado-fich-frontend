@@ -15,6 +15,7 @@ import { NavigationBackService } from '../../../../core/navigation/navigation-ba
 import { mediaUrl } from '../../../../core/services/media.service';
 import { fotoEdicion } from '../../../../core/utils/foto-utils';
 import { nombreCompleto, inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 
 const ESTADO_LABELS: Record<string, string> = {
   postulante: 'Postulante',
@@ -117,6 +118,14 @@ export class InscripcionesLandingComponent implements OnInit {
 
   nombreAlumno(r: BusquedaPostulanteItem): string {
     return r.alumno ? nombreCompleto(r.alumno) : 'Alumno sin datos';
+  }
+
+  identificadorAlumno(r: BusquedaPostulanteItem): string {
+    return identificadorAlumno(r.alumno);
+  }
+
+  etiquetaIdentificadorAlumno(r: BusquedaPostulanteItem): string {
+    return etiquetaIdentificadorAlumno(r.alumno);
   }
 
   iniciales(r: BusquedaPostulanteItem): string {

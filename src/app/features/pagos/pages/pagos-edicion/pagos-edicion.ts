@@ -23,6 +23,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { SortDir, sortItems } from '../../../../core/utils/sort-utils';
 import { maxTextWidth } from '../../../../core/utils/measure-text';
 import { EdicionContextoComponent } from '../../../../shared/components/edicion-contexto/edicion-contexto';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 import { imprimirInformeEconomico, deudaAlumno as deudaAlumnoUtil } from '../../utils/informe-economico.util';
 import { EdicionService } from '../../../edicion/services/edicion.service';
 import { ProgramaVersionEdicion } from '../../../edicion/models/edicion.model';
@@ -463,6 +464,14 @@ export class PagosEdicionComponent implements OnInit {
 
   nombreAlumno(a: AlumnoPagosMatrix): string {
     return a.alumno ? `${a.alumno.apellido} ${a.alumno.nombre}` : 'Alumno sin datos';
+  }
+
+  identificadorAlumno(a: AlumnoPagosMatrix): string {
+    return identificadorAlumno(a.alumno);
+  }
+
+  etiquetaIdentificadorAlumno(a: AlumnoPagosMatrix): string {
+    return etiquetaIdentificadorAlumno(a.alumno);
   }
 
   imprimirInforme(): void {

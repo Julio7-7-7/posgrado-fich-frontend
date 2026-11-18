@@ -56,7 +56,7 @@
             <span class="resultado-info">
               <span class="resultado-nombre">{{ nombreAlumno(r) }}</span>
               <span class="resultado-meta">
-                CI: {{ r.alumno?.ci || '—' }} · {{ r.programa }} — {{ etiquetaEdicion(r) }}
+                {{ etiquetaIdentificadorAlumno(r) }}: {{ identificadorAlumno(r) }} · {{ r.programa }} — {{ etiquetaEdicion(r) }}
                 <span class="resultado-modalidad">{{ r.modalidad }}</span>
               </span>
             </span>

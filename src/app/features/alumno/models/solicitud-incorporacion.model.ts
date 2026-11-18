@@ -226,6 +226,7 @@ export interface CandidatoMigracion {
   alumno_nombre: string | null;
   alumno_apellido: string | null;
   alumno_ci: string | null;
+  alumno_numero_registro: string | null;
   id_detalle_programa_alumno: number;
   id_programa_version_edicion: number;
   dpa_estado: string;
@@ -247,6 +248,7 @@ export interface CandidatoReincorporacion {
   alumno_nombre: string | null;
   alumno_apellido: string | null;
   alumno_ci: string | null;
+  alumno_numero_registro: string | null;
   id_detalle_programa_alumno: number;
   id_programa_version_edicion: number;
   programa_nombre: string | null;

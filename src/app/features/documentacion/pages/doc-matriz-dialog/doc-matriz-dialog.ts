@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DocumentacionService } from '../../services/documentacion.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { nombreCompleto as nombreCompletoFmt, inicialesNombre } from '../../../../core/utils/nombre-utils';
+import { identificadorAlumno, etiquetaIdentificadorAlumno } from '../../../../core/utils/identificador-utils';
 import {
   PostulanteResponse,
   ControlDocumentacionResponse,
@@ -73,6 +74,14 @@ export class DocMatrizDialogComponent {
 
   get iniciales(): string {
     return inicialesNombre(this.p.alumno);
+  }
+
+  get identificadorAlumno(): string {
+    return identificadorAlumno(this.p.alumno);
+  }
+
+  get etiquetaIdentificadorAlumno(): string {
+    return etiquetaIdentificadorAlumno(this.p.alumno);
   }
 
   get progresoPct(): number {
