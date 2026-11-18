@@ -335,7 +335,7 @@
           <div class="selected-alumno-info">
             <strong>{{ getNombreAlumno() }}</strong>
             <span>
-              @if (getCiAlumno()) { CI: {{ getCiAlumno() }} } · {{ getEmailAlumno() }}
+              @if (getIdentificadorAlumno() !== '—') { {{ getEtiquetaIdentificadorAlumno() }}: {{ getIdentificadorAlumno() }} } · {{ getEmailAlumno() }}
             </span>
           </div>
           <button mat-icon-button (click)="volverAPaso1()" matTooltip="Cambiar alumno">

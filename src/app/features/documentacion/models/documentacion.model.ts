@@ -47,6 +47,7 @@ export interface PostulanteResponse {
     apellido: string;
     ci: string | null;
     correo: string | null;
+    numero_registro: string | null;
   } | null;
   control_documentacion: ControlDocumentacionResponse[];
   docs_completados: number;

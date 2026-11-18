@@ -29,7 +29,7 @@
           <input matInput
                  [ngModel]="searchText()"
                  (ngModelChange)="onSearch($event)"
-                 placeholder="Buscar por nombre, CI, correo...">
+                 placeholder="Buscar por nombre, apellido, CI, celular, N° registro o correo...">
           @if (searchText()) {
             <button mat-icon-button matSuffix (click)="onSearch('')">
               <mat-icon>close</mat-icon>

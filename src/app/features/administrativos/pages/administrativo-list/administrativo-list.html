@@ -29,7 +29,7 @@
           <input matInput
                  [ngModel]="terminoBusqueda()"
                  (ngModelChange)="terminoBusqueda.set($event)"
-                 placeholder="Buscar nombre o CI">
+                 placeholder="Buscar por nombre, apellido, CI o celular">
           @if (terminoBusqueda()) {
             <button mat-icon-button matSuffix (click)="terminoBusqueda.set('')">
               <mat-icon>close</mat-icon>

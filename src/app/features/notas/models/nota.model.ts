@@ -50,6 +50,7 @@ export interface AlumnoNotas {
     nombre: string;
     apellido: string;
     ci: string | null;
+    numero_registro: string | null;
   } | null;
   modulo_inicio: number;
   estado: string;

@@ -19,7 +19,7 @@ import { AlumnoAdminFormComponent } from '../alumno-admin-form/alumno-admin-form
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import { AuthService } from '../../../../core/services/auth.service';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 
 @Component({
   selector: 'app-alumnos-admin-list',
@@ -135,9 +135,10 @@ export class AlumnosAdminListComponent implements OnInit {
     }
     this.filteredAlumnos.set(
       this.alumnos().filter(a =>
-        a.nombre.toLowerCase().includes(term) ||
-        a.apellido.toLowerCase().includes(term) ||
+        coincideNombre(a, this.searchText()) ||
         (a.ci && a.ci.toLowerCase().includes(term)) ||
+        (a.celular && a.celular.toLowerCase().includes(term)) ||
+        (a.numero_registro && a.numero_registro.toLowerCase().includes(term)) ||
         a.correo.toLowerCase().includes(term)
       )
     );

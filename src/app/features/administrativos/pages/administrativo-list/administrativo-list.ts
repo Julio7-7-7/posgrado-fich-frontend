@@ -20,7 +20,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { AdministrativoService } from '../../services/administrativo.service';
 import { Administrativo } from '../../models/administrativo.model';
 import { AdministrativoFormComponent } from '../administrativo-form/administrativo-form';
-import { nombreCompleto } from '../../../../core/utils/nombre-utils';
+import { nombreCompleto, coincideNombre } from '../../../../core/utils/nombre-utils';
 import { sortItems, SortDir } from '../../../../core/utils/sort-utils';
 import { RolesService } from '../../../roles/services/roles.service';
 import { RolResponse } from '../../../roles/models/roles.model';
@@ -94,9 +94,9 @@ export class AdministrativoListComponent implements OnInit {
 
     const resultado = this.listaTotal().filter(item =>
       item.estado === estado &&
-      (item.nombre.toLowerCase().includes(busqueda) ||
-       item.apellido.toLowerCase().includes(busqueda) ||
-       item.ci.toLowerCase().includes(busqueda))
+      (coincideNombre(item, this.terminoBusqueda()) ||
+       item.ci.toLowerCase().includes(busqueda) ||
+       (item.celular ?? '').toLowerCase().includes(busqueda))
     );
 
     if (!key) return resultado;

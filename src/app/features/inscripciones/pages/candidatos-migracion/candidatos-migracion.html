@@ -34,7 +34,7 @@
                 <td mat-cell *matCellDef="let c" class="tbl-alumno">
                   <span class="alumno-primario">{{ nombreCompleto(c) }}</span>
                   <span class="alumno-secundario">
-                    {{ c.programa_nombre }} · CI: {{ c.alumno_ci }}
+                    {{ c.programa_nombre }} · {{ etiquetaIdentificador(c) }}: {{ identificador(c) }}
                   </span>
                 </td>
               </ng-container>
@@ -92,7 +92,7 @@
                 <td mat-cell *matCellDef="let c" class="tbl-alumno">
                   <span class="alumno-primario">{{ nombreCompleto(c) }}</span>
                   <span class="alumno-secundario">
-                    {{ c.programa_nombre }} · CI: {{ c.alumno_ci }}
+                    {{ c.programa_nombre }} · {{ etiquetaIdentificador(c) }}: {{ identificador(c) }}
                   </span>
                 </td>
               </ng-container>
