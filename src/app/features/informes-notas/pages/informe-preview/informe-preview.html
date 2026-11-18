@@ -18,6 +18,23 @@
     </button>
   </div>
 
+  @if (esBorrador() && contenido()) {
+    <div class="preview-filtros">
+      <mat-checkbox [checked]="soloPagados()" (change)="soloPagados.set($event.checked)" color="primary">
+        Solo alumnos al día en pagos
+      </mat-checkbox>
+      <mat-form-field appearance="outline" class="alumno-select">
+        <mat-label>Alumno</mat-label>
+        <mat-select [value]="alumnoFiltro()" (selectionChange)="alumnoFiltro.set($event.value)">
+          <mat-option [value]="null">Todos los alumnos</mat-option>
+          @for (a of alumnosDisponibles(); track a.id_detalle_programa_alumno) {
+            <mat-option [value]="a.id_detalle_programa_alumno">{{ a.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  }
+
   @if (cargando()) {
     <div class="loading-state">
       <mat-spinner diameter="36"></mat-spinner>
@@ -28,7 +45,11 @@
       @if (esBorrador()) {
         <div class="watermark-borrador">BORRADOR</div>
       }
-      <app-print-informe-notas [informe]="data()" [certificados]="certificados()" />
+      <app-print-informe-notas
+        [informe]="data()"
+        [certificados]="certificados()"
+        [soloPagados]="soloPagados()"
+        [alumnoFiltro]="alumnoFiltro()" />
     </div>
   } @else {
     <div class="empty-state">

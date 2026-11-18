@@ -6,6 +6,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { InformeNotasService } from '../../services/informe-notas.service';
 import { NavigationBackService } from '../../../../core/navigation/navigation-back.service';
 import {
@@ -13,10 +16,18 @@ import {
 } from '../../models/informe-notas.model';
 import { PrintInformeNotasComponent } from '../../../../features/imprimibles/informe-notas/print-informe-notas';
 
+interface AlumnoOption {
+  id_detalle_programa_alumno: number;
+  nombre: string;
+}
+
 @Component({
   selector: 'app-informe-preview',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatSnackBarModule, MatProgressSpinnerModule, PrintInformeNotasComponent],
+  imports: [
+    CommonModule, MatButtonModule, MatIconModule, MatSnackBarModule, MatProgressSpinnerModule,
+    MatFormFieldModule, MatSelectModule, MatCheckboxModule, PrintInformeNotasComponent,
+  ],
   templateUrl: './informe-preview.html',
   styleUrl: './informe-preview.css',
 })
@@ -41,6 +52,19 @@ export class InformePreviewComponent implements OnInit {
   contenido = computed<InformeContenido | null>(() => {
     const d = this.data();
     return d?.contenido ?? null;
+  });
+
+  soloPagados = signal(false);
+  alumnoFiltro = signal<number | null>(null);
+
+  alumnosDisponibles = computed<AlumnoOption[]>(() => {
+    const c = this.contenido();
+    if (!c) return [];
+    const opciones = (c.carreras ?? []).flatMap(car => car.matriz_filas.map(f => ({
+      id_detalle_programa_alumno: f.id_detalle_programa_alumno,
+      nombre: `${f.apellido} ${f.nombre}`.trim(),
+    })));
+    return opciones.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   });
 
   ngOnInit(): void {

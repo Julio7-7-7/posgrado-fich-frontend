@@ -45,6 +45,17 @@
   color: var(--fich-text-secondary);
 }
 
+.preview-filtros {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.preview-filtros .alumno-select {
+  width: 260px;
+}
+
 .print-area {
   min-width: 0;
   overflow-x: auto;
