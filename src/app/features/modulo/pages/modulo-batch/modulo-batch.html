@@ -119,7 +119,7 @@
 
                 <mat-form-field appearance="outline" class="full-width">
                   <mat-label>Descripción</mat-label>
-                  <textarea matInput [formControl]="fc(form, 'descripcion')" placeholder="Ej: Contenido del módulo..." rows="2" maxlength="500"></textarea>
+                  <textarea matInput [formControl]="fc(form, 'descripcion')" placeholder="Ej: Contenido del módulo..." rows="2" maxlength="200"></textarea>
                   <mat-hint align="end">{{ form.get('descripcion')?.value?.length || 0 }}/500</mat-hint>
                 </mat-form-field>
               </div>
