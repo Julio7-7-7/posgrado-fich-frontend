@@ -293,15 +293,18 @@ app-edicion-contexto { display: block; margin-bottom: 20px; }
   flex: 0 0 auto;
 }
 
-/* Columna de módulo destacada (navegación desde módulos) */
+/* Columna de módulo destacada (navegación desde módulos). Fondo
+   TRANSLÚCIDO (no sólido) a propósito: superpuesto al cebrado de filas se
+   mezcla con él en vez de taparlo — un fondo opaco igual en todas las filas
+   aplana el cebrado y se lee como un bloque pegado encima de la tabla. */
 .matriz thead th.col-destacada {
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .matriz tbody td.col-destacada {
-  background: var(--fich-feature-notas-light);
-  box-shadow: inset 3px 0 0 var(--fich-feature-notas);
+  background: color-mix(in srgb, var(--fich-feature-notas) 9%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--fich-feature-notas) 55%, transparent);
 }
 
 .matriz thead th.col-destacada .th-num {
