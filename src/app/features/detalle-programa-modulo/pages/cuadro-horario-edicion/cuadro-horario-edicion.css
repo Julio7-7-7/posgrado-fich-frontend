@@ -7,6 +7,16 @@
   app-cuadro-horario-edicion .print-area {
     page: cuadroHorario;
   }
+
+  /* El mecanismo global oculta con visibility:hidden (no display:none),
+     así que .ch-page sigue ocupando layout aunque no se vea — su
+     min-height:100vh de pantalla sumaba una hoja en blanco extra al
+     final, porque .print-area (absolute) queda overlay encima sin
+     "restarle" esa altura al flujo normal. */
+  app-cuadro-horario-edicion .ch-page {
+    min-height: 0;
+    padding: 0;
+  }
 }
 
 app-cuadro-horario-edicion .ch-page {
