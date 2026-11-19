@@ -307,6 +307,16 @@ app-edicion-contexto { display: block; margin-bottom: 20px; }
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--fich-feature-notas) 55%, transparent);
 }
 
+/* Redondeo donde el tinte realmente se ve (el cuerpo) — en el header el
+   fondo es casi invisible contra el navy, redondear ahí no cambiaba nada. */
+.matriz tbody tr:first-child td.col-destacada {
+  border-radius: 10px 10px 0 0;
+}
+
+.matriz tbody tr:last-child td.col-destacada {
+  border-radius: 0 0 10px 10px;
+}
+
 .matriz thead th.col-destacada .th-num {
   background: var(--fich-feature-notas);
   color: #fff;
