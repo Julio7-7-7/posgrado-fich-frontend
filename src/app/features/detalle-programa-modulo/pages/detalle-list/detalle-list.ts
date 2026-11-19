@@ -200,7 +200,8 @@ export class DetalleListComponent implements OnInit {
 
   abrirReordenar() {
     const dialogRef = this.dialog.open(ReordenarModulosDialogComponent, {
-      width: '600px',
+      width: '820px',
+      maxWidth: '95vw',
       data: {
         idEdicion: this.idEdicion(),
         modulos: this.detalles(),
