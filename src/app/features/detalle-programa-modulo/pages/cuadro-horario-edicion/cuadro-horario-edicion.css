@@ -156,41 +156,50 @@ app-cuadro-horario-edicion .ch-programacion-academica {
   color: #b45309;
 }
 
-app-cuadro-horario-edicion .ch-info-boxes {
-  display: flex;
-  gap: 10px;
+/* Ficha técnica — mismo patrón que .l-meta-tabla de Lista de Inscritos
+   (header fuerte / valor claro), con el índigo propio de este documento
+   en vez del navy de lista-inscritos, para no mezclar dos acentos en el
+   mismo papel. */
+app-cuadro-horario-edicion .ch-meta-tabla {
+  width: 100%;
+  border-collapse: collapse;
   margin-bottom: 18px;
-}
-
-app-cuadro-horario-edicion .ch-info-box {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  border: 1px solid #4338ca;
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 6px rgba(67, 56, 202, 0.12);
 }
 
-app-cuadro-horario-edicion .ch-info-gestion .ch-info-label { background: #4338ca; }
-app-cuadro-horario-edicion .ch-info-gestion .ch-info-valor { color: #3730a3; }
-
-app-cuadro-horario-edicion .ch-info-modalidad .ch-info-label { background: #0f766e; }
-app-cuadro-horario-edicion .ch-info-modalidad .ch-info-valor { color: #0f766e; }
-
-app-cuadro-horario-edicion .ch-info-label {
+app-cuadro-horario-edicion .ch-meta-tabla th {
+  background: linear-gradient(135deg, #4338ca, #3730a3);
   color: #fff;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 4px 10px;
+  letter-spacing: 0.05em;
+  padding: 6px 8px;
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-app-cuadro-horario-edicion .ch-info-valor {
-  padding: 6px 10px;
-  font-size: 13px;
+app-cuadro-horario-edicion .ch-meta-tabla th:last-child {
+  border-right: none;
+}
+
+app-cuadro-horario-edicion .ch-meta-tabla td {
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 12.5px;
   font-weight: 800;
-  background: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 8px;
+  text-align: center;
+  border-right: 1px solid #c7d2fe;
+  border-top: 1px solid #c7d2fe;
+}
+
+app-cuadro-horario-edicion .ch-meta-tabla td:last-child {
+  border-right: none;
 }
 
 app-cuadro-horario-edicion .ch-tabla-titulo {
@@ -377,5 +386,9 @@ app-cuadro-horario-edicion .ch-vacio {
     border-radius: 0;
     max-width: none;
     padding: 0;
+  }
+
+  app-cuadro-horario-edicion .ch-meta-tabla {
+    box-shadow: none;
   }
 }

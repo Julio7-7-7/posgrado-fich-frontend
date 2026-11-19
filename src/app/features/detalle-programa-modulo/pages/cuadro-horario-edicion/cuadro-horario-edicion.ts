@@ -148,6 +148,14 @@ export class CuadroHorarioEdicionComponent implements OnInit {
     return hora?.slice(0, 5) || '';
   }
 
+  fechaImpresion(): string {
+    return new Date().toLocaleDateString('es-BO');
+  }
+
+  fmtMonto(monto: number | null | undefined): string {
+    return 'Bs ' + (monto ?? 0).toLocaleString('es-BO');
+  }
+
   volver(): void {
     const base = this.router.url.replace(/\/modulos\/horario.*/, '/modulos');
     this.navBack.retornar([base]);
