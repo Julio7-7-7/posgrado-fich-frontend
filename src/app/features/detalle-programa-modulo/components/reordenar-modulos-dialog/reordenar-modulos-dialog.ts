@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DetalleProgramaModulo } from '../../models/detalle.model';
@@ -21,19 +22,24 @@ export interface ReordenarModulosData {
   imports: [
     CommonModule,
     MatDialogModule, MatButtonModule, MatIconModule,
-    MatSnackBarModule, MatProgressSpinnerModule,
+    MatSnackBarModule, MatProgressSpinnerModule, MatTooltipModule,
     DragDropModule,
   ],
   template: `
-    <h2 mat-dialog-title>
-      <mat-icon>swap_vert</mat-icon>
-      Reordenar módulos
-    </h2>
+    <div class="dialog-header">
+      <div class="header-icon">
+        <mat-icon>swap_vert</mat-icon>
+      </div>
+      <div>
+        <h2 mat-dialog-title>Reordenar módulos</h2>
+        <p class="header-sub">Arrastre para cambiar el orden — cada módulo hereda la fecha del puesto donde cae.</p>
+      </div>
+      <button mat-icon-button class="close-btn" (click)="onNoClick()" matTooltip="Cerrar" [disabled]="saving()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
 
     <mat-dialog-content>
-      <p class="reorden-hint">Arrastre los módulos para cambiar su orden. Al guardar, las fechas quedan
-        ancladas a la posición: cada módulo hereda la fecha del puesto donde cae.</p>
-
       <div cdkDropList class="reorden-list" (cdkDropListDropped)="onDrop($event)">
         @for (m of modulos(); track m.id_detalle_programa_modulo; let i = $index) {
           <div class="reorden-item" cdkDrag>
@@ -76,8 +82,6 @@ export interface ReordenarModulosData {
   `,
   styles: [`
     :host { display: block; }
-    h2 mat-icon { vertical-align: middle; margin-right: 8px; color: var(--fich-primary); }
-    .reorden-hint { color: var(--fich-text-muted); font-size: 0.85rem; margin: 0 0 16px; }
     .reorden-list { display: flex; flex-direction: column; gap: 6px; min-width: 480px; }
     .reorden-item {
       display: flex;

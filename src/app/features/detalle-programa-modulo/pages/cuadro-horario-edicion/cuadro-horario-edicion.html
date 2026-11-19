@@ -46,18 +46,30 @@
           <p class="ch-programacion-academica">PROGRAMACIÓN ACADÉMICA {{ ed.anio }}</p>
         </div>
 
-        <div class="ch-info-boxes">
-          <div class="ch-info-box ch-info-gestion">
-            <span class="ch-info-label">Gestión</span>
-            <span class="ch-info-valor">{{ ed.gestion }}</span>
-          </div>
-          <div class="ch-info-box ch-info-modalidad">
-            <span class="ch-info-label">Modalidad</span>
-            <span class="ch-info-valor">{{ modalidadLabel(ed.modalidad) }}</span>
-          </div>
-        </div>
-
-        <h3 class="ch-tabla-titulo">{{ ed.programa_version.programa.nombre_programa }}</h3>
+        <table class="ch-meta-tabla">
+          <thead>
+            <tr>
+              <th>Versión</th>
+              <th>Edición</th>
+              <th>Gestión</th>
+              <th>Fecha</th>
+              <th>Precio Programa</th>
+              <th>Matrícula</th>
+              <th>Modalidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>V{{ ed.programa_version.version }}</td>
+              <td>E{{ ed.edicion }}</td>
+              <td>{{ ed.gestion }}</td>
+              <td>{{ fechaImpresion() }}</td>
+              <td>{{ fmtMonto(ed.precio) }}</td>
+              <td>{{ fmtMonto(ed.matricula) }}</td>
+              <td>{{ modalidadLabel(ed.modalidad) }}</td>
+            </tr>
+          </tbody>
+        </table>
 
         @if (filas().length === 0) {
           <div class="ch-vacio">

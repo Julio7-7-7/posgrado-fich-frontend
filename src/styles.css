@@ -1389,6 +1389,38 @@ mat-dialog-content form {
     display: none !important;
   }
 
+  /* html/body tienen height:100% fijo (no min-height) todo el tiempo — en
+     impresión eso fuerza el body a medir exactamente el alto del viewport
+     ORIGINAL de la página aunque su contenido real (con .app-shell ya
+     colapsado abajo) sea mucho más corto, y ese sobrante vacío es lo que
+     termina generando la hoja en blanco de más. */
+  html, body {
+    height: auto !important;
+  }
+
+  /* Mismo problema de ".page-container" pero un nivel más arriba: .app-shell
+     (layout/app.css) tiene min-height:100vh y .app-content/app-footer un
+     margin-top:96px para despejar el navbar fijo — ninguno de los dos se
+     ve (visibility:hidden), pero ambos siguen ocupando layout y sumaban una
+     hoja en blanco extra en CUALQUIER página-ruta (no diálogo) cuyo
+     contenido imprimible fuera más corto que ~100vh+96px (bug real
+     encontrado en Cuadro Horario, 2026-11-19 — afecta a cualquier otra
+     página-ruta con un imprimible corto, no solo esa). app-navbar/app-footer
+     en sí no hacen falta en el papel, se ocultan del todo. */
+  .app-shell {
+    min-height: 0 !important;
+  }
+
+  .app-content,
+  app-footer {
+    margin-top: 0 !important;
+  }
+
+  app-navbar,
+  app-footer {
+    display: none !important;
+  }
+
   .cdk-overlay-container,
   .cdk-overlay-pane,
   .mat-mdc-dialog-container,

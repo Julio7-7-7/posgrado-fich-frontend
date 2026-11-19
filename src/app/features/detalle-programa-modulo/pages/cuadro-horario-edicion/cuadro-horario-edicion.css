@@ -7,6 +7,16 @@
   app-cuadro-horario-edicion .print-area {
     page: cuadroHorario;
   }
+
+  /* El mecanismo global oculta con visibility:hidden (no display:none),
+     así que .ch-page sigue ocupando layout aunque no se vea — su
+     min-height:100vh de pantalla sumaba una hoja en blanco extra al
+     final, porque .print-area (absolute) queda overlay encima sin
+     "restarle" esa altura al flujo normal. */
+  app-cuadro-horario-edicion .ch-page {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
 }
 
 app-cuadro-horario-edicion .ch-page {
@@ -67,17 +77,6 @@ app-cuadro-horario-edicion .ch-documento {
   overflow: hidden;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
-}
-
-/* Banda superior — mismo lenguaje visual que .header-card (Regla 1), en
-   degradé índigo→teal para anclar el documento a la paleta del sistema
-   sin competir con el membrete institucional de abajo. */
-app-cuadro-horario-edicion .ch-documento::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 7px;
-  background: linear-gradient(90deg, #4338ca 0%, #4338ca 55%, #0f766e 100%);
 }
 
 app-cuadro-horario-edicion .ch-encabezado {
@@ -156,62 +155,49 @@ app-cuadro-horario-edicion .ch-programacion-academica {
   color: #b45309;
 }
 
-app-cuadro-horario-edicion .ch-info-boxes {
-  display: flex;
-  gap: 10px;
+/* Ficha técnica — mismo patrón que .l-meta-tabla de Lista de Inscritos
+   (header fuerte / valor claro), con el índigo propio de este documento
+   en vez del navy de lista-inscritos, para no mezclar dos acentos en el
+   mismo papel. */
+app-cuadro-horario-edicion .ch-meta-tabla {
+  width: 100%;
+  border-collapse: collapse;
   margin-bottom: 18px;
-}
-
-app-cuadro-horario-edicion .ch-info-box {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  border: 1px solid #4338ca;
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid #cbd5e1;
 }
 
-app-cuadro-horario-edicion .ch-info-gestion .ch-info-label { background: #4338ca; }
-app-cuadro-horario-edicion .ch-info-gestion .ch-info-valor { color: #3730a3; }
-
-app-cuadro-horario-edicion .ch-info-modalidad .ch-info-label { background: #0f766e; }
-app-cuadro-horario-edicion .ch-info-modalidad .ch-info-valor { color: #0f766e; }
-
-app-cuadro-horario-edicion .ch-info-label {
+app-cuadro-horario-edicion .ch-meta-tabla th {
+  background: #4338ca;
   color: #fff;
   font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 4px 10px;
-}
-
-app-cuadro-horario-edicion .ch-info-valor {
-  padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 800;
-  background: #f8fafc;
-}
-
-app-cuadro-horario-edicion .ch-tabla-titulo {
-  position: relative;
-  margin: 0 0 14px;
-  padding-bottom: 8px;
-  font-size: 14px;
   font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 6px 8px;
   text-align: center;
-  color: #111827;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-app-cuadro-horario-edicion .ch-tabla-titulo::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 50%;
-  transform: translateX(-50%);
-  width: 64px; height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #4338ca, #0f766e);
+app-cuadro-horario-edicion .ch-meta-tabla th:last-child {
+  border-right: none;
+}
+
+app-cuadro-horario-edicion .ch-meta-tabla td {
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 7px 8px;
+  text-align: center;
+  border-right: 1px solid #c7d2fe;
+  border-top: 1px solid #c7d2fe;
+}
+
+app-cuadro-horario-edicion .ch-meta-tabla td:last-child {
+  border-right: none;
 }
 
 /* ─── Tabla ─── */
@@ -221,6 +207,8 @@ app-cuadro-horario-edicion .ch-tabla {
   border-collapse: collapse;
   font-size: 10.5px;
   border: 1px solid #4338ca;
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 app-cuadro-horario-edicion .ch-tabla th {
