@@ -14,8 +14,8 @@
      final, porque .print-area (absolute) queda overlay encima sin
      "restarle" esa altura al flujo normal. */
   app-cuadro-horario-edicion .ch-page {
-    min-height: 0;
-    padding: 0;
+    min-height: 0 !important;
+    padding: 0 !important;
   }
 }
 
