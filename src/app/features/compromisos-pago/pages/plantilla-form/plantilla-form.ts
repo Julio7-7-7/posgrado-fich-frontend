@@ -56,8 +56,14 @@ export class PlantillaFormComponent implements OnInit {
   nombre = '';
 
   ngOnInit(): void {
-    this.tipoProgramaService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => this.tiposPrograma.set(data));
-    this.tipoDescuentoService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => this.tiposDescuento.set(data));
+    this.tipoProgramaService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: data => this.tiposPrograma.set(data),
+      error: () => this.snackbar.open('Error al cargar tipos de programa', 'Cerrar', { duration: 4000 }),
+    });
+    this.tipoDescuentoService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: data => this.tiposDescuento.set(data),
+      error: () => this.snackbar.open('Error al cargar tipos de descuento', 'Cerrar', { duration: 4000 }),
+    });
 
     const param = this.route.snapshot.paramMap.get('id');
     if (!param || param === 'nueva') {
