@@ -87,7 +87,10 @@ export class DocenteListComponent implements OnInit {
 
   ngOnInit(): void {
     this.cargarDatos();
-    this.rolesService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => this.roles.set(data));
+    this.rolesService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: data => this.roles.set(data),
+      error: () => this.snackbar.open('Error al cargar roles', 'Cerrar', { duration: 4000 }),
+    });
   }
 
   private filtrarYOrdenar(estado: string) {
