@@ -191,18 +191,19 @@ export class UsuariosListComponent implements OnInit {
   }
 
   private cargarContadores(): void {
+    const onError = () => this.snackbar.open('Error al cargar contadores', 'Cerrar', { duration: 4000 });
     this.service.getPersonas(1, 1, '', null, 'no')
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(data => this.contadorSinCuenta.set(data.total));
+      .subscribe({ next: data => this.contadorSinCuenta.set(data.total), error: onError });
     this.service.getPersonas(1, 1, '', null, 'si')
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(data => this.contadorConCuenta.set(data.total));
+      .subscribe({ next: data => this.contadorConCuenta.set(data.total), error: onError });
     this.service.getPersonas(1, 1, '', null, 'si', 'si')
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(data => this.contadorActivos.set(data.total));
+      .subscribe({ next: data => this.contadorActivos.set(data.total), error: onError });
     this.service.getPersonas(1, 1, '', null, 'si', 'no')
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(data => this.contadorInactivos.set(data.total));
+      .subscribe({ next: data => this.contadorInactivos.set(data.total), error: onError });
   }
 
   paginaAnterior(): void {
