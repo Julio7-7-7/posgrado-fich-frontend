@@ -47,20 +47,7 @@ export class PrintOrdenPagoComponent {
 
   totalNumero = computed(() => this.fmt(this.orden().monto_total));
 
-  /* TODO confirmar el campo real: probamos varios nombres típicos
-     (creado_por, usuario, usuario_creacion) porque no vimos el modelo
-     OrdenPagoResponse. Reemplazar por el campo correcto una vez confirmado. */
-  emitidaPor = computed(() => {
-    const o = this.orden() as any;
-    return (
-      o.creado_por ||
-      o.usuario_creacion ||
-      o.usuario?.nombre_completo ||
-      o.usuario?.nombre ||
-      o.emitido_por ||
-      '—'
-    );
-  });
+  emitidaPor = computed(() => this.orden().creado_por || '—');
 
   programaCompleto = computed(() => {
     const e = this.orden().edicion;
