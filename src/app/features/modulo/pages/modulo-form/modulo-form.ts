@@ -72,7 +72,7 @@ export class ModuloFormComponent implements OnInit {
       nombre_modulo: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(200)]],
       horas_academicas: [null, [Validators.required, Validators.min(1)]],
       horas_practicas: [null, [Validators.required, Validators.min(1)]],
-      descripcion: ['', [Validators.maxLength(500)]],
+      descripcion: ['', [Validators.maxLength(200)]],
       estado: ['activo', Validators.required],
     });
 

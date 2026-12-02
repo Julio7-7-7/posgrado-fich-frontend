@@ -149,7 +149,7 @@ export class EdicionFormComponent implements OnInit {
       fecha_inicio: [null],
       fecha_fin: [null],
       cupo_maximo: [null, [Validators.min(1)]],
-      descripcion: ['', [Validators.maxLength(500)]],
+      descripcion: ['', [Validators.maxLength(200)]],
       precio: [null, [Validators.min(0)]],
       matricula: [200, [Validators.min(0)]],
     });
