@@ -4,6 +4,13 @@ import { AppComponent } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
+    // jsdom no implementa matchMedia (lo usa el tema claro/oscuro)
+    window.matchMedia ??= ((query: string) => ({
+      matches: false, media: query, onchange: null,
+      addEventListener: () => {}, removeEventListener: () => {},
+      addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+
     await TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [provideRouter([])],

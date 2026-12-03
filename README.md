@@ -5,6 +5,7 @@
 **Interfaz web del sistema de gestión administrativa y académica de la Unidad de Posgrado**
 Facultad Integral del Chaco · UAGRM
 
+<a href="https://github.com/Julio7-7-7/posgrado-fich-frontend/actions/workflows/ci.yml"><img src="https://github.com/Julio7-7-7/posgrado-fich-frontend/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 <img src="https://img.shields.io/badge/Angular-21-DD0031?style=flat&logo=angular&logoColor=white" />
 <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white" />
 <img src="https://img.shields.io/badge/Angular_Material-1e3a8a?style=flat&logo=angular&logoColor=white" />
@@ -106,7 +107,13 @@ Abrí **http://localhost:4200**. Para entrar, usá el usuario que crea el `seed.
 |---|---|
 | `npm start` | Servidor de desarrollo con recarga automática |
 | `npm run build` | Build de producción en `dist/frontend/browser` |
-| `npm test` | Pruebas unitarias |
+| `npm test` | Pruebas unitarias (Vitest) |
+
+### Pruebas y CI
+
+Cada push a `main` y cada pull request pasan por **GitHub Actions** ([`ci.yml`](.github/workflows/ci.yml)): instala con `npm ci`, corre las pruebas unitarias y hace el build de producción. Si algo no compila o una prueba falla, no llega a Vercel sin que se note.
+
+Las pruebas cubren, entre otras cosas, el **monto en letras** de los comprobantes, la **validación de edad mínima** de los formularios y el **diálogo de confirmación** usado en todas las acciones delicadas.
 
 ---
 
