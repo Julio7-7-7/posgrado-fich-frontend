@@ -37,19 +37,17 @@ Es la aplicación que usa el personal de la Unidad de Posgrado en su día a día
 
 ## 🖼️ Pantallas
 
-> Las capturas usan **datos ficticios** cargados en una base de prueba.
-
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/login.jpg" alt="Inicio de sesión" /><p align="center"><b>Inicio de sesión</b><br/><sub>Login en dos pasos: credenciales y luego rol</sub></p></td>
-    <td width="50%"><img src="docs/img/dashboard.jpg" alt="Panel principal" /><p align="center"><b>Panel principal</b><br/><sub>Cronograma de módulos y pendientes del día</sub></p></td>
+    <td width="50%"><img src="docs/img/rol.jpg" alt="Selección de perfil" /><p align="center"><b>Inicio de sesión</b><br/><sub>Login en dos pasos: credenciales y luego el perfil</sub></p></td>
+    <td width="50%"><img src="docs/img/dashboard.jpg" alt="Panel principal" /><p align="center"><b>Panel principal</b><br/><sub>Cronograma de módulos y lo que requiere atención hoy</sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/img/inscripciones.jpg" alt="Inscripciones de una edición" /><p align="center"><b>Inscripciones</b><br/><sub>Alumnos por edición con filtros y búsqueda</sub></p></td>
-    <td width="50%"><img src="docs/img/pagos.jpg" alt="Pagos de una edición" /><p align="center"><b>Pagos</b><br/><sub>Cuotas por módulo, deuda y avance de cada alumno</sub></p></td>
+    <td width="50%"><img src="docs/img/inscripciones.jpg" alt="Gestión de inscripciones" /><p align="center"><b>Inscripciones</b><br/><sub>Ediciones de cada programa, con búsqueda de alumnos</sub></p></td>
+    <td width="50%"><img src="docs/img/pagos.jpg" alt="Gestión de pagos" /><p align="center"><b>Pagos</b><br/><sub>Lo recaudado y la deuda de cada edición, de un vistazo</sub></p></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/img/pagos-ediciones.jpg" alt="Resumen de pagos por edición" /><p align="center"><b>Resumen económico por edición</b><br/><sub>Lo recaudado y lo pendiente de cada programa, de un vistazo</sub></p></td>
+    <td colspan="2"><img src="docs/img/reportes.jpg" alt="Reporte económico" /><p align="center"><b>Reporte económico</b><br/><sub>Ingresos por mes y por programa, deuda pendiente y deudores, listo para imprimir</sub></p></td>
   </tr>
 </table>
 
